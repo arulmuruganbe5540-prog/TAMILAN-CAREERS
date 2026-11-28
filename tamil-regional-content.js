@@ -167,6 +167,8 @@ function isTamilNaduPrivate(job){
  const location=String(job?.location||'').trim().toLowerCase();
  const country=String(job?.country_name||'').trim().toLowerCase();
  if(country&&country!=='india')return false;
+ const foreignCountrySuffix=/(?:,|\\s)(usa|u\\.s\\.a\\.?|united states(?: of america)?|uk|u\\.k\\.?|united kingdom|canada|australia|uae|united arab emirates|singapore|malaysia|germany|france|japan|china|saudi arabia|qatar|kuwait|oman|bahrain|new zealand|ireland|south africa)$/i.test(location);
+ if(foreignCountrySuffix)return false;
  const isIndia=country==='india'||location==='india'||location.endsWith(', india')||location.endsWith(' india');
  if(!isIndia)return false;
  if(location.includes('tamil nadu')||location.includes('tamilnadu'))return true;
