@@ -39,6 +39,11 @@ assert.match(privateJobsPage, /function translatedSearchValue\(j,key,fallback\)/
 assert.match(privateJobsPage, /searchValues\(j,\['education_level','qualification_tags'\]\)/, "qualification filters should match translated and original qualification values");
 assert.match(privateJobsPage, /searchValues\(j,\['education_level','job_title','description','qualification_tags','required_skills'\]\)/, "trade filters should search translated and original job fields");
 assert.match(privateJobsPage, /searchValues\(j,\['job_title'\]\)/, "role filters should match translated job titles");
+const stateJobsPage = await readFile(resolve(root, "state-jobs.html"), "utf8");
+assert.match(stateJobsPage, /const translated=tamilTranslations\\?\\.\\[job\\.id\\]\\|\\|\\{\\}/, "Tamil Nadu government filters should read approved per-job translations");
+assert.match(stateJobsPage, /const translatedTagValue=translated\\.qualification_tags/, "government qualification filters should include translated qualification tags");
+assert.match(stateJobsPage, /const education=\\[job\\.education_level,translated\\.education_level\\]/, "government qualification filters should match translated education levels and original source values");
+assert.match(stateJobsPage, /return tagMatch\\|\\|educationMatch/, "government qualification filters should preserve either original or translated matches");
 
 const supabaseStub = `
 window.supabase = {
