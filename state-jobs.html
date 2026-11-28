@@ -111,14 +111,18 @@ let allRows=[],page=1;
 function isStateGovernmentJob(job){const scope=String(job.government_scope||'').trim().toLowerCase().replace(/[ _-]+/g,' ');if(scope==='state'||scope==='state government')return true;if(scope)return false;const category=String(job.government_category||'').trim().toLowerCase().replace(/[ _-]+/g,' ');return category.includes('state government')||category==='tamil nadu government (legacy)'}
 function matchesQualification(job,q){
  if(!q)return true;
- const tags=Array.isArray(job.qualification_tags)?job.qualification_tags:[];
+ const translated=tamilTranslations?.[job.id]||{};
+ const originalTags=Array.isArray(job.qualification_tags)?job.qualification_tags:[];
+ const translatedTagValue=translated.qualification_tags;
+ const translatedTags=Array.isArray(translatedTagValue)?translatedTagValue:(typeof translatedTagValue==='string'?translatedTagValue.split(/[,\\n]/):[]);
+ const tags=[...originalTags,...translatedTags];
  const keys=aliases[q]||[q.toLowerCase()];
  const tagMatch=tags.some(tag=>{
   const raw=String(tag||'').trim().toLowerCase();
   const group=raw.includes('::')?raw.split('::')[0].trim():raw;
   return group===q.toLowerCase()||keys.some(key=>group===key||raw===key);
  });
- const education=String(job.education_level||'').toLowerCase();
+ const education=[job.education_level,translated.education_level].filter(Boolean).join(' ').toLowerCase();
  const educationMatch=keys.some(key=>education.includes(key));
  if(q==='Degree' && (education.includes('postgraduate')||education.includes('post graduate')||education.includes('master degree')||education.includes('masters degree')) && !['bachelor','graduation','graduate','b.e','b.e.','b.tech','b.sc','b.com','bba','bca','mbbs','llb'].some(term=>education.includes(term))) return tagMatch;
  return tagMatch||educationMatch;
