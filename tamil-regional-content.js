@@ -166,6 +166,7 @@ function isTamilNaduGovernment(job){const state=String(job?.state_name||'').trim
 function isTamilNaduPrivate(job){
  const location=String(job?.location||'').trim().toLowerCase();
  const country=String(job?.country_name||'').trim().toLowerCase();
+ if(country&&country!=='india')return false;
  const isIndia=country==='india'||location==='india'||location.endsWith(', india')||location.endsWith(' india');
  if(!isIndia)return false;
  if(location.includes('tamil nadu')||location.includes('tamilnadu'))return true;
