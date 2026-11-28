@@ -77,7 +77,9 @@ if(allRowsTamilNadu){document.documentElement.lang='ta';document.title='தம�
 if(tamilPrivateRows.length&&window.TCTamil){
  tamilPrivateTranslations=await window.TCTamil.loadApprovedTranslations(db,'private_job_translations',tamilPrivateRows.map(j=>j.id));
 }
-function qualificationMatches(j,q){const values=Array.isArray(j.qualification_tags)?j.qualification_tags:[];return String(j.education_level||'').toLowerCase().includes(q.toLowerCase())||values.some(x=>String(x).toLowerCase().includes(q.toLowerCase()))}
+function translatedSearchValue(j,key,fallback){if(!window.TCTamil||!window.TCTamil.isTamilNaduPrivate(j))return fallback;return window.TCTamil.value(tamilPrivateTranslations,j.id,key,fallback)}
+function searchValues(j,keys){const values=[];keys.forEach(key=>{const original=j[key];if(Array.isArray(original))values.push(...original);else if(original)values.push(original);const translated=translatedSearchValue(j,key,'');if(translated)values.push(translated)});return values.map(v=>String(v).toLocaleLowerCase('ta-IN'))}
+function qualificationMatches(j,q){const term=String(q||'').toLocaleLowerCase('ta-IN');return searchValues(j,['education_level','qualification_tags']).some(v=>v.includes(term))}
 function jobRow(j){
 const tamil=window.TCTamil&&window.TCTamil.isTamilNaduPrivate(j);
 const tv=(key,fallback)=>{if(!tamil)return fallback;const translated=window.TCTamil.value(tamilPrivateTranslations,j.id,key,'');return translated||'தமிழ் மொழிபெயர்ப்பு மதிப்பாய்வில் உள்ளது'};
@@ -110,7 +112,7 @@ extra='<div class="notice">Select your '+esc(q)+' trade or branch to view matchi
 }else if(view==='trade'){
 const q=params.get('qualification')||'',t=params.get('trade')||'';heading=esc(displayRole(t))+' · Matching Jobs';
 extra='<div class="notice">'+esc(displayQualification(q))+' · '+esc(displayRole(t))+'</div>';
-const term=t.toLowerCase();list=jobs.filter(j=>{const tags=Array.isArray(j.qualification_tags)?j.qualification_tags:[];const skills=Array.isArray(j.required_skills)?j.required_skills:[];const hay=[j.education_level,j.job_title,j.description,...tags,...skills].join(' ').toLowerCase();return hay.includes(term);});
+const term=t.toLocaleLowerCase('ta-IN');list=jobs.filter(j=>searchValues(j,['education_level','job_title','description','qualification_tags','required_skills']).some(value=>value.includes(term)));
 }else if(view==='qualification'){
 const q=params.get('qualification')||'';heading=esc(displayQualification(q))+(allRowsTamilNadu?' கல்வித் தகுதி வேலைவாய்ப்புகள்':' Qualification Jobs');list=jobs.filter(j=>qualificationMatches(j,q));
 }else if(view==='category'){
@@ -120,7 +122,7 @@ if(intl){extra='<div class="notice">Country selected: '+esc(c)+'. Select a role 
 }else if(view==='role'){
 const r=params.get('role')||'',c=params.get('category')||'';heading=esc(displayRole(r))+' · Matching Jobs';
 extra='<div class="section-title">Related Qualifications</div><div class="box-grid qual-grid">'+qualifications.map((q,i)=>'<a class="tile" style="--tile:'+['#315b9b','#16816d','#b66a35','#7950a8','#2879a8'][i%5]+'" href="?view=qualification&qualification='+encodeURIComponent(q)+'">'+esc(displayQualification(q))+'</a>').join('')+'</div><div class="section-title">Related Skills & Courses</div><div class="info-grid"><div class="info-box"><b>Required Skills</b><span>Skills listed by the employer for this role</span></div><div class="info-box"><b>Related Courses</b><span>Education and training related to this role</span></div></div>';
-list=jobs.filter(j=>String(j.job_title||'').toLowerCase().includes(r.toLowerCase())||r.toLowerCase().includes(String(j.job_title||'').toLowerCase()));
+const term=r.toLocaleLowerCase('ta-IN');list=jobs.filter(j=>searchValues(j,['job_title']).some(value=>value.includes(term)||term.includes(value)));
 if(intl&&c)list=list.filter(j=>String(j.country_name||'').toLowerCase()===c.toLowerCase());
 }else return;
 if(allRowsTamilNadu){heading=heading.replace(' · Matching Jobs',' · பொருந்தும் வேலைவாய்ப்புகள்').replace(' · Job Roles',' · பணிப் பிரிவுகள்');if(extra)extra=extra.replace('Select your ','உங்கள் ').replace(' trade or branch to view matching vacancies.',' தொழில் அல்லது பிரிவைத் தேர்ந்தெடுத்து பொருந்தும் வேலைவாய்ப்புகளைப் பார்க்கவும்.').replace('Required Skills','தேவையான திறன்கள்').replace('Related Courses','தொடர்புடைய படிப்புகள்').replace('Skills listed by the employer for this role','இந்தப் பணிக்காக நிறுவனம் குறிப்பிட்ட திறன்கள்').replace('Education and training related to this role','இந்தப் பணிக்குத் தொடர்புடைய கல்வி மற்றும் பயிற்சி').replace('Matching Jobs','பொருந்தும் வேலைவாய்ப்புகள்');}
