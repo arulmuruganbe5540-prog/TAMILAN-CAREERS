@@ -61,6 +61,7 @@ for (const qualificationPage of ["8th-pass-government-jobs.html","10th-pass-gove
   assert.ok(html.includes("loadApprovedTranslations(sb,'government_job_translations',tnIds)"), qualificationPage + " should load approved translations for Tamil Nadu government jobs");
   assert.ok(html.includes("const translatedTags="), qualificationPage + " should include translated qualification tags in matching");
   assert.ok(html.includes("translated.education_level"), qualificationPage + " should include translated education levels in matching");
+  assert.ok(/[\\u0B80-\\u0BFF]/.test(html), qualificationPage + " should include Tamil qualification aliases for translated tags");
   assert.ok(html.includes("function displayQualification(j)"), qualificationPage + " should display approved translated qualification values");
   assert.ok(html.includes("tamilValue(j,'job_title'"), qualificationPage + " should display Tamil Nadu job titles in Tamil");
   assert.ok(html.includes("tamilJob(j)?'விவரங்கள்':'View'"), qualificationPage + " should localize the Tamil Nadu job detail link");
