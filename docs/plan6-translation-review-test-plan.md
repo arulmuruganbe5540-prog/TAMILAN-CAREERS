@@ -74,6 +74,11 @@ Related implementation: `supabase/migrations/20261128120000_plan6_translation_re
 41. Government official Apply URLs and verified private employer/ATS Apply URLs remain unchanged; discovery URLs are not substituted.
 42. Test desktop and Android mobile layouts, pagination, filters, breadcrumbs, date/salary formatting, empty states, and console/network errors.
 
+## G. Source-job deletion and cascade behavior
+
+43. A direct DELETE of a government or private translation row is rejected while its source job exists.
+44. Deleting a disposable source job is allowed to cascade-delete its translation row; the original translation audit records remain queryable by the Super Admin audit RPC using the retained job UUID. Confirm no production job is used.
+
 ## Execution record
 
-No tests in this document have been executed yet. Fill in the staging project reference, migration run identifier, test date, tester, evidence links, and pass/fail results only after a separate staging environment is confirmed. Production migration, PR merge, and deployment require separate explicit approval.
+No tests in this document have been executed yet. The plan now contains 44 test cases. Fill in the staging project reference, migration run identifier, test date, tester, evidence links, and pass/fail results only after a separate staging environment is confirmed. Production migration, PR merge, and deployment require separate explicit approval.
