@@ -79,6 +79,7 @@ Related implementation: `supabase/migrations/20261128120000_plan6_translation_re
 43. A direct DELETE of a government or private translation row is rejected while its source job exists.
 44. Deleting a disposable source job is allowed to cascade-delete its translation row; verify the guard sees the parent job as absent during the FK action, and confirm the original translation audit records remain queryable by the Super Admin audit RPC using the retained job UUID. Confirm no production job is used.
 45. A private job whose location mentions “Tamil Nadu” but whose country is outside India is rejected by both the application eligibility helper and the database trigger.
+46. A private job with `country_name = USA` and a location ending in “Tamil Nadu, India” is rejected by both the application eligibility helper and the database trigger; a conflicting country field must take precedence over the location suffix.
 
 ## Execution record
 
