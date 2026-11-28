@@ -55,6 +55,23 @@ const tamilRegionalHelper = await readFile(resolve(root, "tamil-regional-content
 for (const label of ["Apply Online", "View Official Notification PDF", "Job Overview", "Share This Job", "Important: Read the official notification carefully and confirm eligibility, dates and application instructions on the recruiting authority website before applying."]) {
   assert.ok(tamilRegionalHelper.includes("'" + label + "'"), "Tamil regional labels should include: " + label);
 }
+for (const qualificationPage of ["8th-pass-government-jobs.html","10th-pass-government-jobs.html","12th-pass-government-jobs.html","iti-government-jobs.html","diploma-government-jobs.html","degree-government-jobs.html"]) {
+  const html = await readFile(resolve(root, qualificationPage), "utf8");
+  assert.ok(html.includes('src="tamil-regional-content.js?v=1"'), qualificationPage + " should load the regional Tamil helper");
+  assert.ok(html.includes("loadApprovedTranslations(sb,'government_job_translations',tnIds)"), qualificationPage + " should load approved translations for Tamil Nadu government jobs");
+  assert.ok(html.includes("const translatedTags="), qualificationPage + " should include translated qualification tags in matching");
+  assert.ok(html.includes("translated.education_level"), qualificationPage + " should include translated education levels in matching");
+  assert.ok(html.includes("function displayQualification(j)"), qualificationPage + " should display approved translated qualification values");
+  assert.ok(html.includes("tamilValue(j,'job_title'"), qualificationPage + " should display Tamil Nadu job titles in Tamil");
+  assert.ok(html.includes("date(j.application_deadline,tamilJob(j))"), qualificationPage + " should format Tamil Nadu deadlines using Tamil locale");
+}
+const allStateJobsPage = await readFile(resolve(root, "state-government-jobs.html"), "utf8");
+assert.ok(allStateJobsPage.includes("tamil-regional-content.js?v=1"), "all-state government directory should load regional Tamil helper");
+assert.ok(allStateJobsPage.includes("loadApprovedTranslations(sb,'government_job_translations',tnIds)"), "all-state government directory should load approved Tamil Nadu translations");
+assert.ok(allStateJobsPage.includes("tamilValue(j,'job_title'"), "all-state government directory should localize Tamil Nadu job rows");
+const tamilNaduInfoPage = await readFile(resolve(root, "tamil-nadu-government-jobs.html"), "utf8");
+assert.match(tamilNaduInfoPage, /<html lang="ta">/i, "Tamil Nadu government information page should declare Tamil");
+assert.ok(tamilNaduInfoPage.includes("தமிழ்நாடு அரசு வேலைவாய்ப்புகள்"), "Tamil Nadu government information page should render Tamil content");
 const stateJobsPage = await readFile(resolve(root, "state-jobs.html"), "utf8");
 assert.ok(stateJobsPage.includes("const translated=tamilTranslations?.[job.id]||{}"), "Tamil Nadu government filters should read approved per-job translations");
 assert.ok(stateJobsPage.includes("const translatedTagValue=translated.qualification_tags"), "government qualification filters should include translated qualification tags");
