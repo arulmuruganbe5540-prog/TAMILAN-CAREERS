@@ -41,6 +41,7 @@ begin
       select 1
       from public.private_jobs j
       where j.id = new.job_id
+        and lower(btrim(coalesce(j.country_name, ''))) in ('', 'india')
         and (
           lower(btrim(coalesce(j.country_name, ''))) = 'india'
           or lower(btrim(coalesce(j.location, ''))) = 'india'
