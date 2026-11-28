@@ -129,7 +129,10 @@ try {
   for (const path of [
     "index.html", "government-jobs.html", "private-jobs.html", "international-jobs.html",
     "job-seeker-auth.html", "employer-auth.html", "company-job-portal.html",
-    "apply-private-job.html", "apply-international-job.html", "mangai-control-center.html"
+    "apply-private-job.html", "apply-international-job.html", "mangai-control-center.html",
+    "8th-pass-government-jobs.html", "10th-pass-government-jobs.html", "12th-pass-government-jobs.html",
+    "iti-government-jobs.html", "diploma-government-jobs.html", "degree-government-jobs.html",
+    "state-government-jobs.html", "tamil-nadu-government-jobs.html"
   ]) {
     await load(path);
     const title = await page.title();
@@ -191,7 +194,7 @@ try {
   assert.equal(await page.locator(".language-toggle, [data-lang-choice], [data-ui-lang], .tc-admin-language").count(), 0, "Tamil translation workspace must not expose a language switch");
 
   await context.close();
-  console.log("Browser smoke checks passed: 10 page loads, mobile viewport declarations, student/employer auth tabs, password mismatch validation, password visibility, protected account/application guards, market labels, and English-only Super Admin UI with legacy language controls removed.");
+  console.log("Browser smoke checks passed: 18 page loads, mobile viewport declarations, student/employer auth tabs, password mismatch validation, password visibility, protected account/application guards, market labels, and English-only Super Admin UI with legacy language controls removed.");
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
