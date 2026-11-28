@@ -50,8 +50,8 @@ begin
         and (
           lower(coalesce(j.location, '')) like '%tamil nadu%'
           or lower(coalesce(j.location, '')) like '%tamilnadu%'
-          or split_part(regexp_replace(lower(btrim(coalesce(j.location, ''))), '[ ,|].*
-    ) into v_is_tamil_nadu;
+          or lower(btrim(coalesce(j.location, ''))) ~ '^(chennai|salem|namakkal|coimbatore|madurai|erode|vellore|tiruppur|thanjavur|tirunelveli|kanchipuram|cuddalore|dindigul|karur|krishnagiri|dharmapuri|villupuram|kallakurichi|perambalur|ariyalur|sivaganga|virudhunagar|thoothukudi|tenkasi|nilgiris|ooty|ranipet|chengalpattu|tiruvallur|mayiladuthurai|nagapattinam|pudukkottai|ramanathapuram|tiruchirappalli|trichy)([ ,|]|$)'
+        ) into v_is_tamil_nadu;
   end if;
 
   if not v_is_tamil_nadu then
