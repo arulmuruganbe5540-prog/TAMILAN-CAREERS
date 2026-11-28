@@ -83,4 +83,4 @@ Related implementation: `supabase/migrations/20261128120000_plan6_translation_re
 
 ## Execution record
 
-No tests in this document have been executed yet. The plan now contains 45 test cases. The delete guard uses source-job existence rather than trigger nesting depth; cascade behavior must be confirmed on staging. Fill in the staging project reference, migration run identifier, test date, tester, evidence links, and pass/fail results only after a separate staging environment is confirmed. Production migration, PR merge, and deployment require separate explicit approval.
+No tests in this document have been executed yet. The plan now contains 46 test cases. The delete guard uses source-job existence rather than trigger nesting depth; cascade behavior must be confirmed on staging. Fill in the staging project reference, migration run identifier, test date, tester, evidence links, and pass/fail results only after a separate staging environment is confirmed. Production migration, PR merge, and deployment require separate explicit approval.
