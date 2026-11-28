@@ -11,12 +11,18 @@ declare
   v_check jsonb;
   v_is_tamil_nadu boolean := false;
 begin
-  -- Block direct deletion of translation rows, but allow the nested DELETE issued
-  -- by the source-job ON DELETE CASCADE action. The audit table intentionally has no
-  -- cascading FK, so the historical audit entries remain available after job removal.
+  -- Block deletion while the source job still exists. During the source job's
+  -- ON DELETE CASCADE action the parent row is already gone, so its translation may
+  -- be removed while the independent audit history remains retained.
   if tg_op = 'DELETE' then
-    if pg_catalog.pg_trigger_depth() <= 1 then
-      raise exception 'Translation records cannot be deleted directly; preserve the audit trail.';
+    if tg_table_name = 'government_job_translations' then
+      if exists (select 1 from public.government_jobs j where j.id = old.job_id) then
+        raise exception 'Translation records cannot be deleted directly; preserve the audit trail.';
+      end if;
+    elsif tg_table_name = 'private_job_translations' then
+      if exists (select 1 from public.private_jobs j where j.id = old.job_id) then
+        raise exception 'Translation records cannot be deleted directly; preserve the audit trail.';
+      end if;
     end if;
     return old;
   end if;
