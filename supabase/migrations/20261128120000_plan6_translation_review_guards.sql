@@ -11,10 +11,14 @@ declare
   v_check jsonb;
   v_is_tamil_nadu boolean := false;
 begin
-  -- Translation rows are retained as the source of review history; deactivate or correct
-  -- them through a new review instead of deleting the record and orphaning its audit trail.
+  -- Block direct deletion of translation rows, but allow the nested DELETE issued
+  -- by the source-job ON DELETE CASCADE action. The audit table intentionally has no
+  -- cascading FK, so the historical audit entries remain available after job removal.
   if tg_op = 'DELETE' then
-    raise exception 'Translation records cannot be deleted; preserve the audit trail.';
+    if pg_catalog.pg_trigger_depth() <= 1 then
+      raise exception 'Translation records cannot be deleted directly; preserve the audit trail.';
+    end if;
+    return old;
   end if;
 
   -- Enforce the Plan 6 regional boundary in the database as well as the admin UI.
