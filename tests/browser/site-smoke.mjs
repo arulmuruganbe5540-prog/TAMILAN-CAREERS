@@ -44,6 +44,17 @@ assert.ok(governmentJobsPage.includes("translated.education_level"), "government
 assert.match(privateJobsPage, /searchValues\(j,\['education_level','qualification_tags'\]\)/, "qualification filters should match translated and original qualification values");
 assert.match(privateJobsPage, /searchValues\(j,\['education_level','job_title','description','qualification_tags','required_skills'\]\)/, "trade filters should search translated and original job fields");
 assert.match(privateJobsPage, /searchValues\(j,\['job_title'\]\)/, "role filters should match translated job titles");
+const governmentJobDetailsPage = await readFile(resolve(root, "government-job-details.html"), "utf8");
+assert.ok(governmentJobDetailsPage.includes('src="tamil-regional-content.js?v=1"'), "government job details should load the regional Tamil helper");
+assert.ok(governmentJobDetailsPage.includes("window.TCTamil.isTamilNaduGovernment(j)"), "only Tamil Nadu state government job details should enter Tamil mode");
+assert.ok(governmentJobDetailsPage.includes("window.TCTamil.loadApprovedTranslations(sb,'government_job_translations',[j.id])"), "government job details should load the approved translation for the selected job");
+assert.ok(governmentJobDetailsPage.includes("window.TCTamil.localizeStatic(document.body)"), "Tamil government job details should localize static headings and action labels after rendering");
+assert.ok(governmentJobDetailsPage.includes("const apply=url(j.application_url,true)"), "government job details should retain the original official application URL");
+assert.ok(!governmentJobDetailsPage.includes("'application_url','official_notification_url'"), "translation fields must not overwrite official application or notification URLs");
+const tamilRegionalHelper = await readFile(resolve(root, "tamil-regional-content.js"), "utf8");
+for (const label of ["Apply Online", "View Official Notification PDF", "Job Overview", "Share This Job", "Important: Read the official notification carefully and confirm eligibility, dates and application instructions on the recruiting authority website before applying."]) {
+  assert.ok(tamilRegionalHelper.includes("'" + label + "'"), "Tamil regional labels should include: " + label);
+}
 const stateJobsPage = await readFile(resolve(root, "state-jobs.html"), "utf8");
 assert.ok(stateJobsPage.includes("const translated=tamilTranslations?.[job.id]||{}"), "Tamil Nadu government filters should read approved per-job translations");
 assert.ok(stateJobsPage.includes("const translatedTagValue=translated.qualification_tags"), "government qualification filters should include translated qualification tags");
