@@ -36,6 +36,11 @@ for (const name of adminPages) {
 
 const privateJobsPage = await readFile(resolve(root, "private-jobs.html"), "utf8");
 assert.match(privateJobsPage, /function translatedSearchValue\(j,key,fallback\)/, "private job filters should read approved Tamil translations");
+const governmentJobsPage = await readFile(resolve(root, "government-jobs.html"), "utf8");
+assert.ok(governmentJobsPage.includes('src="tamil-regional-content.js?v=1"'), "all-government listings should load the regional Tamil helper");
+assert.ok(governmentJobsPage.includes("TCTamil.loadApprovedTranslations(sb,'government_job_translations',tnIds)"), "all-government listings should load only approved Tamil Nadu government translations");
+assert.ok(governmentJobsPage.includes("function approvedTamil(j,key,fallback)"), "all-government listings should localize eligible Tamil Nadu government rows");
+assert.ok(governmentJobsPage.includes("translated.education_level"), "government qualification filters should include approved translated education levels");
 assert.match(privateJobsPage, /searchValues\(j,\['education_level','qualification_tags'\]\)/, "qualification filters should match translated and original qualification values");
 assert.match(privateJobsPage, /searchValues\(j,\['education_level','job_title','description','qualification_tags','required_skills'\]\)/, "trade filters should search translated and original job fields");
 assert.match(privateJobsPage, /searchValues\(j,\['job_title'\]\)/, "role filters should match translated job titles");
