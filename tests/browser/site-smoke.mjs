@@ -79,6 +79,7 @@ assert.ok(stateJobsPage.includes("const translated=tamilTranslations?.[job.id]||
 assert.ok(stateJobsPage.includes("const translatedTagValue=translated.qualification_tags"), "government qualification filters should include translated qualification tags");
 assert.ok(stateJobsPage.includes("const education=[job.education_level,translated.education_level]"), "government qualification filters should match translated education levels and original source values");
 assert.ok(stateJobsPage.includes("return tagMatch||educationMatch"), "government qualification filters should preserve either original or translated matches");
+assert.ok(stateJobsPage.includes("'10ஆம் வகுப்பு'") && stateJobsPage.includes("'பட்டப்படிப்பு'"), "Tamil Nadu qualification filters should recognize Tamil translated qualification names");
 
 const supabaseStub = `
 window.supabase = {
