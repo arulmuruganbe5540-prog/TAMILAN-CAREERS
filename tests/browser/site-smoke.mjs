@@ -51,6 +51,10 @@ assert.ok(governmentJobDetailsPage.includes("window.TCTamil.loadApprovedTranslat
 assert.ok(governmentJobDetailsPage.includes("window.TCTamil.localizeStatic(document.body)"), "Tamil government job details should localize static headings and action labels after rendering");
 assert.ok(governmentJobDetailsPage.includes("apply=url(j.application_url,true)"), "government job details should retain the original official application URL");
 assert.ok(!governmentJobDetailsPage.includes("'application_url','official_notification_url'"), "translation fields must not overwrite official application or notification URLs");
+assert.ok(governmentJobDetailsPage.includes("const missingTamil='தமிழ் மொழிபெயர்ப்பு சரிபார்ப்பில் உள்ளது'"), "Tamil Nadu government details should use a Tamil review-pending fallback instead of leaking untranslated English");
+assert.ok(governmentJobDetailsPage.includes("const tamilFields=['job_title','department_name','employer_name','location','job_category','education_level','qualification_tags','description','age_limit','age_relaxation','application_fee','notification_number','selection_process','how_to_apply','additional_info','experience_requirement','recruitment_authority','government_category','job_type_label']"), "government detail translation coverage should include all public-facing job information fields");
+assert.ok(governmentJobDetailsPage.includes("else j[k]=missingTamil"), "missing Tamil detail fields should not fall back to original English source values");
+assert.ok(governmentJobDetailsPage.includes("apply=url(j.application_url,true)"), "the apply action should continue to use the original application URL after Tamil localization");
 const tamilRegionalHelper = await readFile(resolve(root, "tamil-regional-content.js"), "utf8");
 for (const label of ["Apply Online", "View Official Notification PDF", "Job Overview", "Share This Job", "Important: Read the official notification carefully and confirm eligibility, dates and application instructions on the recruiting authority website before applying."]) {
   assert.ok(tamilRegionalHelper.includes("'" + label + "'"), "Tamil regional labels should include: " + label);
