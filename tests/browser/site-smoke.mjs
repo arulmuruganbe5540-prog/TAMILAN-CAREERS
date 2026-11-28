@@ -34,6 +34,12 @@ for (const name of adminPages) {
   }
 }
 
+const privateJobsPage = await readFile(resolve(root, "private-jobs.html"), "utf8");
+assert.match(privateJobsPage, /function translatedSearchValue\(j,key,fallback\)/, "private job filters should read approved Tamil translations");
+assert.match(privateJobsPage, /searchValues\(j,\['education_level','qualification_tags'\]\)/, "qualification filters should match translated and original qualification values");
+assert.match(privateJobsPage, /searchValues\(j,\['education_level','job_title','description','qualification_tags','required_skills'\]\)/, "trade filters should search translated and original job fields");
+assert.match(privateJobsPage, /searchValues\(j,\['job_title'\]\)/, "role filters should match translated job titles");
+
 const supabaseStub = `
 window.supabase = {
   createClient: () => {
