@@ -48,7 +48,7 @@ export function evaluateGovernmentNoticeVerification(
   const extractedTextPresent = typeof extraction.text === "string" && extraction.text.trim().length >= 100;
   const sourceHostMatches = !!source && sameOfficialHost(review.official_url, source.base_url);
   const applyUrl = v.verified_official_apply_url;
-  const officialApplyUrlPresent = sameOfficialHost(applyUrl, source?.base_url);
+  const officialApplyUrlPresent = typeof applyUrl === "string" && (() => { try { return new URL(applyUrl).protocol === "https:" && v.apply_url_host_verified === true; } catch { return false; } })();
   const duplicateStatus = typeof v.duplicate_status === "string" ? v.duplicate_status : "not_checked";
 
   if (!source || source.enabled !== true) reasons.push("registered official source is missing or disabled");
@@ -67,7 +67,7 @@ export function evaluateGovernmentNoticeVerification(
   ] as const) {
     if (v[key] !== true) reasons.push(label + " has not been verified against the official notice");
   }
-  if (!officialApplyUrlPresent) reasons.push("separately recorded official Apply URL is missing or outside the registered source host");
+  if (!officialApplyUrlPresent) reasons.push("separately recorded official Apply URL is missing, non-HTTPS, or its destination host was not independently verified");
   if (v.duplicate_checked !== true) reasons.push("duplicate check is incomplete");
   if (!["no_exact_duplicate_found", "manually_confirmed_distinct"].includes(duplicateStatus)) {
     reasons.push("duplicate status is not cleared");
