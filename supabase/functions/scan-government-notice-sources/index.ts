@@ -126,7 +126,7 @@ Deno.serve(async (req) => {
           if(!safeUrl(target.toString(),s.base_url)) continue;
           const isPdf=/\.pdf(?:$|[?#])/i.test(target.pathname+target.search);
           if((label.length<5||label.length>200||!keywords.test(label))&&!isPdf) continue;
-          const fallbackTitle=decodeURIComponent(target.pathname.split("/").pop()||"").replace(/\\.pdf$/i,"").replace(/[_-]+/g," ").trim();
+          const fallbackTitle=decodeURIComponent(target.pathname.split("/").pop()||"").replace(/\.pdf$/i,"").replace(/[_-]+/g," ").trim();
           const title=(label.length>=5&&label.length<=200&&keywords.test(label))?label:(fallbackTitle||s.authority+" official PDF notice").slice(0,200);
           rows.push({source_id:s.id,title,official_url:target.toString(),category:category(title,target.toString()),notice_date:null,details:{authority:s.authority,state:s.state,scope:s.scope,discovery_type:isPdf?"official_pdf_link":"official_homepage_link",pdf_document_url:isPdf?target.toString():null,warning:"Candidate has not yet been verified against the official notice."},verification:{official_source_host_checked:true,notice_document_opened:false,notification_number_verified:false,dates_verified:false,vacancies_verified:false,eligibility_verified:false,application_link_verified:false,duplicate_checked:false,duplicate_status:"not_checked"},status:"pending"});
         }
