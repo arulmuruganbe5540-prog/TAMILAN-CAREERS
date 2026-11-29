@@ -27,6 +27,8 @@ jobs:
         run: deno check supabase/functions/extract-government-notice-pdf/index.ts
       - name: Type-check scheduled government PDF pipeline
         run: deno check supabase/functions/scan-government-notice-sources/index.ts
+      - name: Type-check Super Admin notice verification endpoint
+        run: deno check supabase/functions/verify-government-notice/index.ts
       - name: Run publication safety tests
         run: deno test --no-check supabase/functions/_shared/job-publication-gates.test.ts
       - name: Run official notice verification tests
