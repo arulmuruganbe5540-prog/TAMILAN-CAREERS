@@ -96,6 +96,8 @@ jobs:
           TEST_ROOT="$RUNNER_TEMP/mangai-local-supabase"
           mkdir -p "$TEST_ROOT/supabase/migrations" "$TEST_ROOT/supabase/functions"
           cp supabase/config.toml "$TEST_ROOT/supabase/config.toml"
+          # Give this disposable stack its own Docker project/port namespace.
+          sed -i 's/^project_id = "qkmljuuusfjowexvybvy"$/project_id = "mangai-ci-auth-mfa"/' "$TEST_ROOT/supabase/config.toml"
           cp supabase/migrations/20261126150000_mangaiyarkarasi_control_foundation.sql "$TEST_ROOT/supabase/migrations/"
           cp -R supabase/functions/mangai-control-api "$TEST_ROOT/supabase/functions/"
           cp -R supabase/functions/publish-verified-external-job-candidates "$TEST_ROOT/supabase/functions/"
