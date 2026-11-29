@@ -143,7 +143,7 @@ Deno.serve(async (req) => {
     admin.from("government_jobs").select("job_title,official_notification_url,official_website_url").limit(5000)
   ]);
   if(rv.error||jv.error) return reply({error:"Duplicate check failed",detail:rv.error?.message||jv.error?.message},500);
-  const normalize=(value:string)=>value.toLowerCase().normalize("NFKC").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+  const normalize=(value:string)=>value.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ");
   const existingUrls=new Set<string>();
   const existingTitles=new Set<string>();
   for(const r of [...(rv.data||[])]) { if(r.official_url) existingUrls.add(r.official_url); if(r.title) existingTitles.add(normalize(r.title)); }
