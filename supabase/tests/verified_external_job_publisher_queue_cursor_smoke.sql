@@ -2,6 +2,8 @@
 -- Runs after verified_external_job_publisher_smoke.sql and its migration.
 \set ON_ERROR_STOP on
 
+update public.external_job_candidates set status = 'ignored' where status = 'verified';
+
 insert into public.external_job_candidates(
   id,source_id,title,official_url,country,region,source_type,status,reviewed_by,reviewed_at
 )
