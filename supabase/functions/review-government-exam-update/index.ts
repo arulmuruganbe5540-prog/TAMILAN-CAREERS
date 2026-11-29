@@ -50,5 +50,10 @@ Deno.serve(async(req)=>{
     if(insertError)return reply({error:"Could not append review decision",detail:insertError.message},500);
     return reply({ok:true,event,public_record_changed:false,note:decision==="approved"?"Review approved and recorded. A separate explicit publishing action is still required; no public data was changed.":"Review rejected and recorded. No public data was changed."},201);
   }
+  if(body.action==="history"){
+    const {data:history,error}=await admin.from("government_exam_update_review_events").select("id,review_id,exam_update_id,event_type,actor_user_id,evidence_url,previous_values,proposed_values,decision_reason,created_at").order("created_at",{ascending:false}).limit(50);
+    if(error)return reply({error:"Could not load review audit history",detail:error.message},500);
+    return reply({ok:true,history:history||[],count:history?.length||0});
+  }
   return reply({error:"action must be submit or decide"},400);
 });
