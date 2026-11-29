@@ -49,7 +49,7 @@ Cron expressions below use UTC. India Standard Time is UTC+05:30.
 | International source discovery | `scan-external-job-sources` | `45 */6 * * *` | Only if the deployed function supports a market-scoped invocation; otherwise retain one shared scan and avoid duplicate scans. |
 | External candidate analysis | `analyze-external-job-candidates` | `*/30 * * * *` | Existing production observation showed every 5 minutes despite a Cron label saying every 30 minutes. Reconcile actual expression, label, and function load before changing it. |
 | Verified Government publisher | `publish-verified-government-notice-reviews` | `*/15 * * * *` | Requires a preview/canary approval first; keep per-run limit at or below 20. |
-| Verified Private/International publisher | `publish-verified-external-job-candidates` | `7,22,37,52 * * * *` | **Proposed only; do not activate** until durable external queue pagination is implemented and tested. Then max 20 per run; registered employer-owned sources only. |
+| Verified Private/International publisher | `publish-verified-external-job-candidates` | `7,22,37,52 * * * *` | Proposed only until deployment, preview/canary validation, and explicit release approval. Durable queue pagination is now implemented and PostgreSQL-tested; max 20 per run; registered employer-owned sources only. |
 
 ## Activation sequence
 
@@ -58,7 +58,7 @@ Cron expressions below use UTC. India Standard Time is UTC+05:30.
 3. Verify scheduler signing secrets exist server-side and test a signed request against a non-production environment. Reject missing, expired, replayed, or invalid signatures.
 4. Enable discovery and extraction first. Monitor source errors, rate limits, robots.txt outcomes, extraction quality, and queue growth.
 5. Enable source-change, exam-update, and expiry monitors in dry-run mode. Confirm they do not mutate public job content or verification state.
-6. Implement and test the external publisher's durable queue cursor before any scheduled activation. Then run Government and external publisher preview requests. Inspect eligible and blocked counts, source identities, official Apply URLs, duplicate results, country/market, closing dates, and reviewer audit metadata.
+6. Run Government and external publisher preview requests. Inspect eligible and blocked counts, source identities, official Apply URLs, duplicate results, country/market, closing dates, reviewer audit metadata, and the external publisher's persisted cursor position.
 7. After explicit release approval, publish a small canary batch. Confirm public listing correctness, market/table separation, Apply destination, idempotent retry, and audit records.
 8. Increase to the normal bounded batch only after the canary is reviewed. Keep an immediate pause/disable path for each workflow.
 
