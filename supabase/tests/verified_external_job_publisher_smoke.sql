@@ -112,6 +112,9 @@ begin
 
   v_verification := jsonb_set(v_verification,'{analysis,fields,title}','"Expired Private Engineer"'::jsonb,true);
   v_verification := jsonb_set(v_verification,'{analysis,fields,company}','"Expired Example Ltd"'::jsonb,true);
+  v_verification := jsonb_set(v_verification,'{analysis,fields,location}','"Coimbatore, Tamil Nadu"'::jsonb,true);
+  v_verification := jsonb_set(v_verification,'{analysis,fields,country_name}','"India"'::jsonb,true);
+  v_verification := jsonb_set(v_verification,'{analysis,fields,application_url}','"https://expired.example.in/apply/101"'::jsonb,true);
   v_verification := jsonb_set(v_verification,'{analysis,fields,valid_through}',to_jsonb(to_char(current_date - 1,'YYYY-MM-DD')),true);
   insert into public.external_job_candidates(id,source_id,title,official_url,country,region,source_type,verification,status,reviewed_by,reviewed_at)
   values (v_expired_id,'india-expired','Expired Private Engineer','https://expired.example.in/jobs/101','India','India','india_company',v_verification,'verified',v_user,now());
@@ -125,6 +128,9 @@ begin
 
   v_verification := jsonb_set(v_verification,'{analysis,fields,title}','"Duplicate Private Engineer"'::jsonb,true);
   v_verification := jsonb_set(v_verification,'{analysis,fields,company}','"Example India Ltd"'::jsonb,true);
+  v_verification := jsonb_set(v_verification,'{analysis,fields,location}','"Chennai, Tamil Nadu"'::jsonb,true);
+  v_verification := jsonb_set(v_verification,'{analysis,fields,country_name}','"India"'::jsonb,true);
+  v_verification := jsonb_set(v_verification,'{analysis,fields,application_url}','"https://careers.example.in/apply/123"'::jsonb,true);
   v_verification := jsonb_set(v_verification,'{analysis,fields,valid_through}',to_jsonb(v_deadline),true);
   insert into public.external_job_candidates(id,source_id,title,official_url,country,region,source_type,verification,status,reviewed_by,reviewed_at)
   values (v_duplicate_id,'india-duplicate','Duplicate Private Engineer','https://careers.example.in/jobs/123','India','Chennai','india_company',v_verification,'verified',v_user,now());
