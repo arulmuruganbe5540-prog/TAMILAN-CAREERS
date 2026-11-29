@@ -1,5 +1,12 @@
 \set ON_ERROR_STOP on
 -- This smoke test runs after the Government publisher fixture and both publisher migrations.
+insert into public.government_notice_reviews(
+  id,source_id,title,official_url,category,status,verified_by,verified_at,ai_extraction_status
+) values
+ ('33333333-3333-4333-8333-333333333331','central-demo','Queue test one','https://recruitment.gov.in/q1','recruitment','pending','11111111-1111-4111-8111-111111111111','2026-11-20T10:00:00Z','completed'),
+ ('33333333-3333-4333-8333-333333333332','central-demo','Queue test two','https://recruitment.gov.in/q2','recruitment','pending','11111111-1111-4111-8111-111111111111','2026-11-20T10:00:00Z','completed'),
+ ('33333333-3333-4333-8333-333333333333','central-demo','Queue test three','https://recruitment.gov.in/q3','recruitment','pending','11111111-1111-4111-8111-111111111111','2026-11-20T10:00:00Z','completed');
+
 do $$
 declare
   c record;
@@ -11,23 +18,31 @@ begin
     raise exception 'New Government publisher cursor must begin at the start of a scan cycle';
   end if;
 
+  select count(*) into page_count
+  from public.tc_get_government_notice_queue_page(null,null,500);
+  if page_count <> 3 then
+    raise exception 'Expected three pending verified rows on the first keyset page; found %', page_count;
+  end if;
+
   advanced := public.tc_advance_government_notice_publisher_cursor(
     c.version, '2026-11-20T10:00:00Z'::timestamptz,
-    '00000000-0000-4000-8000-000000000001'::uuid, false
+    '33333333-3333-4333-8333-333333333331'::uuid, false
   );
   if not advanced then raise exception 'Expected initial cursor advance to succeed'; end if;
 
   select count(*) into page_count
   from public.tc_get_government_notice_queue_page(
     '2026-11-20T10:00:00Z'::timestamptz,
-    '00000000-0000-4000-8000-000000000001'::uuid,
+    '33333333-3333-4333-8333-333333333331'::uuid,
     500
   );
-  if page_count < 0 then raise exception 'Queue page count cannot be negative'; end if;
+  if page_count <> 2 then
+    raise exception 'Expected keyset page to return the two later IDs with equal timestamps; found %', page_count;
+  end if;
 
   if public.tc_advance_government_notice_publisher_cursor(
     c.version, '2026-11-21T10:00:00Z'::timestamptz,
-    '00000000-0000-4000-8000-000000000002'::uuid, false
+    '33333333-3333-4333-8333-333333333332'::uuid, false
   ) then
     raise exception 'Stale cursor version must not overwrite a newer cursor';
   end if;

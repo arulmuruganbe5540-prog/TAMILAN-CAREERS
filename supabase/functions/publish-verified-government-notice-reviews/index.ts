@@ -71,7 +71,7 @@ Deno.serve(async(req:Request)=>{
   const last=page.length?page[page.length-1]:null;
   const resetCursor=page.length<PAGE_SIZE;
   let cursorAdvanced=false;
-  if(last||resetCursor){
+  if(publish && (last||resetCursor)){
     const {data:advanceData,error:advanceError}=await admin.rpc("tc_advance_government_notice_publisher_cursor",{
       p_expected_version:cursor.version,
       p_cursor_verified_at:resetCursor?null:last.verified_at,
@@ -82,7 +82,7 @@ Deno.serve(async(req:Request)=>{
     cursorAdvanced=advanceData===true;
   }
   return reply({ok:failed===0,publish_requested:publish,dry_run:!publish,checked:results.length,scan_limit:PAGE_SIZE,publish_limit:limit,
-    has_more_candidates:page.length===PAGE_SIZE,scan_cycle_complete:resetCursor,cursor_advanced:cursorAdvanced,
+    has_more_candidates:page.length===PAGE_SIZE,scan_cycle_complete:publish && resetCursor,cursor_advanced:cursorAdvanced,
     eligible,published,blocked,failed,results,
-    note:publish?"Only verified, gate-passing Government recruitment notices were sent to the atomic publisher. Queue scanning advances by a stable verified_at/id cursor; publication remains capped per run.":"Preview only. No Government jobs were published. The queue cursor advances to the next page."});
+    note:publish?"Only verified, gate-passing Government recruitment notices were sent to the atomic publisher. Queue scanning advances by a stable verified_at/id cursor; publication remains capped per run.":"Preview only. No Government jobs were published and the queue cursor is unchanged."});
 });
