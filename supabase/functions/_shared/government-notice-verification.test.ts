@@ -10,7 +10,7 @@ const review = {
   verification: {
     notice_document_opened: true, notification_number_verified: true, dates_verified: true,
     vacancies_verified: true, eligibility_verified: true, application_link_verified: true,
-    verified_official_apply_url: "https://recruitment.example.gov.in/apply",
+    verified_official_apply_url: "https://apply.example.gov.in/form", apply_url_host_verified: true,
     duplicate_checked: true, duplicate_status: "no_exact_duplicate_found", authenticity_risk: "low",
   },
 };
@@ -29,10 +29,10 @@ Deno.test("AI extraction signals alone never satisfy manual fact verification", 
   assertEquals(result.reasons.includes("eligibility/qualification has not been verified against the official notice"), true);
 });
 
-Deno.test("rejects a lookalike or external Apply host", () => {
+Deno.test("rejects an Apply host that has not been independently verified", () => {
   const result = evaluateGovernmentNoticeVerification({
     ...review,
-    verification: { ...review.verification, verified_official_apply_url: "https://recruitment.example.gov.in.attacker.test/apply" },
+    verification: { ...review.verification, verified_official_apply_url: "https://recruitment.example.gov.in.attacker.test/apply", apply_url_host_verified: false },
   }, source);
   assertEquals(result.ready, false);
   assertEquals(result.evidence.officialApplyUrlPresent, false);
