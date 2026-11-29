@@ -43,9 +43,13 @@ export function evaluateGovernmentNoticeVerification(
   const reasons: string[] = [];
   const v = review.verification || {};
   const details = review.details || {};
-  const extraction = details.pdf_extraction && typeof details.pdf_extraction === "object"
+  const pdfExtraction = details.pdf_extraction && typeof details.pdf_extraction === "object"
     ? details.pdf_extraction as Record<string, unknown> : {};
-  const extractedTextPresent = typeof extraction.text === "string" && extraction.text.trim().length >= 100;
+  const htmlExtraction = details.html_extraction && typeof details.html_extraction === "object"
+    ? details.html_extraction as Record<string, unknown> : {};
+  const extractedTextPresent = [pdfExtraction, htmlExtraction].some((item) =>
+    typeof item.text === "string" && item.text.trim().length >= 100
+  );
   const sourceHostMatches = !!source && sameOfficialHost(review.official_url, source.base_url);
   const applyUrl = v.verified_official_apply_url;
   const officialApplyUrlPresent = typeof applyUrl === "string" && (() => { try { return new URL(applyUrl).protocol === "https:" && v.apply_url_host_verified === true; } catch { return false; } })();
@@ -56,7 +60,7 @@ export function evaluateGovernmentNoticeVerification(
   if (!sourceHostMatches) reasons.push("notice URL is not HTTPS on the registered official source host");
   if (!review.title || review.title.trim().length < 5) reasons.push("notice title is missing");
   if (!extractedTextPresent) reasons.push("official PDF text has not been extracted or is too short");
-  if (review.ai_extraction_status !== "completed") reasons.push("PDF extraction status is not completed");
+  if (review.ai_extraction_status !== "completed") reasons.push("official notice text extraction status is not completed");
   if (v.notice_document_opened !== true) reasons.push("official notice has not been explicitly opened and checked");
   for (const [key, label] of [
     ["notification_number_verified", "notification/reference number"],
