@@ -6,6 +6,8 @@ on:
     paths:
       - "supabase/functions/mangai-control-api/**"
       - "supabase/migrations/*mangaiyarkarasi*"
+      - "supabase/migrations/*verified_external_job_publisher*"
+      - "supabase/tests/verified_external_job_publisher*"
       - "supabase/tests/mangaiyarkarasi*"
       - "supabase/config.toml"
       - ".github/workflows/mangai-control-api-check.yml"
@@ -15,6 +17,8 @@ on:
     paths:
       - "supabase/functions/mangai-control-api/**"
       - "supabase/migrations/*mangaiyarkarasi*"
+      - "supabase/migrations/*verified_external_job_publisher*"
+      - "supabase/tests/verified_external_job_publisher*"
       - "supabase/tests/mangaiyarkarasi*"
       - "supabase/config.toml"
       - ".github/workflows/mangai-control-api-check.yml"
