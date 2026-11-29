@@ -97,7 +97,7 @@ Active Cron schedules found:
 - Indian Private / International source scan: every 6 hours (15 */6 * * *).
 - External candidate analysis: every 5 minutes (*/5 * * * *; the current cron job name says every-30m but the actual schedule is 5 minutes).
 
-Important current limitation: the existing Government scanner adds discovery candidates to government_notice_reviews; it does not publish jobs. The current external analyzer records extracted fields and AI-assisted risk review, explicitly sets publication_allowed=false, leaves candidates pending and returns published=0. Therefore automatic discovery/analysis exists, but automatic verified publication and source-backed ongoing updates are NOT yet implemented by this audit. Do not represent the website as fully autonomous until the missing stages are implemented and tested.
+Important current limitation: the existing Government scanner adds discovery candidates to government_notice_reviews; it does not publish jobs. The current external analyzer records extracted fields and AI-assisted risk review, explicitly sets publication_allowed=false, leaves candidates pending and returns published=0. Source-change and exam-update monitors have now been added to the development branch, but they are not deployed or scheduled. Automatic verified publication, verified field updates, Admin controls/alerts, and end-to-end live monitoring are still NOT implemented. Do not represent the website as fully autonomous.
 
 ## Implementation and release sequence
 
@@ -111,3 +111,11 @@ Important current limitation: the existing Government scanner adds discovery can
 8. Deploy only after the Owner has reviewed the exact tested release and explicitly approved production deployment.
 
 A branch commit or draft PR is not a production deployment. No live function, Cron schedule, database record, existing job or existing translation is changed by adding this specification.
+
+
+## Development-branch monitoring components (29 Nov 2026)
+- `monitor-government-notice-changes`: dry-run by default; checks active official notices against enabled source domains, robots.txt and bounded HTML retrieval; compares SHA-256 fingerprints. Apply mode stores only monitoring metadata in `government_notices.details.source_monitor`. It does not alter the public notice text or verify changed facts.
+- `monitor-government-exam-updates`: dry-run by default; checks only verified, published, official Government exam updates against enabled registered sources. It detects changes to Hall Ticket, Result, Answer Key and exam-date notice pages using SHA-256 fingerprints. A separate service-role-only state table is defined by an additive migration; the migration has not been applied to any database.
+- `monitor-government-job-expiry`: dry-run by default; previews expired published jobs and those expiring within 48 hours. Apply mode is explicit and only closes published records whose application deadline has elapsed.
+- GitHub Actions type-checks all three monitors and existing PDF/HTML extraction, scanner and verification functions. The latest run for commit `3de5ade8abb5a01d70f263554fa63f9959f4e590` passed.
+- No monitor is deployed or scheduled in production. No migration was applied, no live Cron was changed, and no public record was updated.
