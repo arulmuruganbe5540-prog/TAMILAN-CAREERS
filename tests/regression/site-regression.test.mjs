@@ -123,7 +123,8 @@ test("verified external publisher is preview-first, AAL2 protected and market-se
   includes(publisher, /body\.publish === true/, "Publisher must require explicit publish=true");
   includes(publisher, /currentLevel === ["']aal2["']/, "Publisher must require AAL2 for Super Admin");
   includes(publisher, /tc_verify_job_source_scan_signature/, "Publisher must validate signed scheduler requests");
-  includes(publisher, /eq\(["']status["'], ["']verified["']\)/, "Publisher must only load verified candidates");
+  includes(publisher, /tc_get_external_job_candidate_queue_page/, "Publisher must read candidates through the durable paginated queue");
+  includes(migration, /where c\.status = 'verified'/, "Durable external queue must filter to verified candidates");
   includes(migration, /v_candidate\.status <> 'verified'/, "Database publisher must independently require verified status");
   includes(migration, /private_jobs/, "Indian Private destination missing");
   includes(migration, /international_jobs/, "International destination missing");
