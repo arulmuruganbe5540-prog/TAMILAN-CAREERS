@@ -49,8 +49,10 @@ jobs:
         run: deno fmt --check supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/policy.ts supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts
       - name: Lint
         run: deno lint supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/policy.ts supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts
-      - name: Type-check control API
-        run: deno check --config supabase/functions/mangai-control-api/deno.json supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts
+      - name: Type-check control API and external publisher
+        run: |
+          deno check --config supabase/functions/mangai-control-api/deno.json supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts
+          deno check supabase/functions/publish-verified-external-job-candidates/index.ts
       - name: Run authorization policy unit tests
         run: deno test --config supabase/functions/mangai-control-api/deno.json supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts
       - name: Verify database smoke test contains fail-fast security assertions
@@ -221,6 +223,8 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261129200000_verified_external_job_publisher.sql
       - name: Test atomic publish, market separation, expiry, duplicate and idempotency
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_external_job_publisher_smoke.sql
+      - name: Test external publisher durable queue pagination and cursor compare-and-swap
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_external_job_publisher_queue_cursor_smoke.sql
       - name: Prepare isolated Government publisher schema fixture
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_government_job_publisher_fixture.sql
       - name: Apply Government publisher migration to ephemeral PostgreSQL

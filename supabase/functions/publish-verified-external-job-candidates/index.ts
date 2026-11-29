@@ -11,6 +11,10 @@ const H = {
   "Cache-Control": "no-store",
 };
 const reply = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: H });
+const PAGE_SIZE = 500;
+const MAX_PAGES_PER_REQUEST = 10;
+
+type Cursor = { cursor_reviewed_at: string | null; cursor_candidate_id: string | null; version: number };
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: H });
@@ -31,10 +35,7 @@ Deno.serve(async (req: Request) => {
   } catch { /* Empty scheduled requests default to preview-only. */ }
   const publish = body.publish === true;
   const requestedLimit = Number.isInteger(body.limit) ? Number(body.limit) : 10;
-  // Keep publication batches small, but scan a wider verified queue so an
-  // older blocked candidate cannot permanently hide later eligible records.
   const publishLimit = Math.max(1, Math.min(20, requestedLimit));
-  const scanLimit = 500;
 
   let superAdminAuthorized = false;
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -67,89 +68,144 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "Super Admin AAL2 or a valid signed scheduler request is required" }, 401);
   }
 
-  const { data: candidates, error: candidateError } = await admin.from("external_job_candidates")
-    .select("id,source_id,title,official_url,country,region,source_type,verification,status,reviewed_by,reviewed_at")
-    .eq("status", "verified")
-    .order("reviewed_at", { ascending: true })
-    .limit(scanLimit);
-  if (candidateError) return reply({ error: "Could not load verified candidates", detail: candidateError.message }, 500);
-  if (!candidates?.length) {
-    return reply({ ok: true, publish_requested: publish, eligible: 0, published: 0, blocked: 0, results: [], note: "No verified candidates are waiting for publication." });
+  const { data: cursorRows, error: cursorError } = await admin.rpc("tc_get_external_job_publisher_cursor");
+  if (cursorError || !cursorRows?.length) {
+    return reply({ error: "Could not load durable external publisher cursor", detail: cursorError?.message || "Cursor state is missing" }, 500);
   }
-
-  const sourceIds = [...new Set(candidates.map(candidate => candidate.source_id))];
-  const { data: sources, error: sourceError } = await admin.from("external_job_sources")
-    .select("id,source_name,source_type,country,base_url,enabled")
-    .in("id", sourceIds);
-  if (sourceError) return reply({ error: "Could not load registered employer sources", detail: sourceError.message }, 500);
-  const sourceMap = new Map((sources || []).map(source => [source.id, source]));
-
-  let eligible = 0, published = 0, blocked = 0, failed = 0, publishAttempts = 0;
+  let cursor = cursorRows[0] as Cursor;
+  const initialCursor = { ...cursor };
+  let eligible = 0, published = 0, blocked = 0, failed = 0, publishAttempts = 0, checked = 0;
+  let pagesScanned = 0, cursorAdvanced = false, cycleReset = false, hasMoreCandidates = false;
   const results: Array<Record<string, unknown>> = [];
 
-  for (const candidate of candidates) {
-    const source = sourceMap.get(candidate.source_id);
-    const verification = candidate.verification && typeof candidate.verification === "object"
-      ? candidate.verification as Record<string, unknown> : {};
-    const analysis = verification.analysis && typeof verification.analysis === "object"
-      ? verification.analysis as Record<string, unknown> : {};
-    if (!source) {
-      blocked++;
-      results.push({ id: candidate.id, title: candidate.title, eligible: false, reasons: ["registered_employer_source_not_found"] });
-      continue;
+  for (let pageNumber = 0; pageNumber < MAX_PAGES_PER_REQUEST; pageNumber++) {
+    const { data: candidates, error: candidateError } = await admin.rpc("tc_get_external_job_candidate_queue_page", {
+      p_after_reviewed_at: cursor.cursor_reviewed_at,
+      p_after_candidate_id: cursor.cursor_candidate_id,
+      p_page_size: PAGE_SIZE,
+    });
+    if (candidateError) {
+      return reply({ error: "Could not load verified candidate page", detail: candidateError.message, checked, published }, 500);
     }
 
-    const gate = evaluateExternalJobPublicationGate({
-      source,
-      candidate,
-      analysis,
-      verification,
-    });
-    if (!gate.eligible) {
-      blocked++;
-      results.push({ id: candidate.id, title: candidate.title, market: gate.market, eligible: false, reasons: gate.reasons });
-      continue;
+    if (!candidates?.length) {
+      if (publish) {
+        const { data: reset, error: resetError } = await admin.rpc("tc_advance_external_job_publisher_cursor", {
+          p_expected_version: cursor.version,
+          p_cursor_reviewed_at: null,
+          p_cursor_candidate_id: null,
+          p_reset: true,
+        });
+        if (resetError || reset !== true) {
+          return reply({ error: "Could not reset completed external publisher scan cycle", detail: resetError?.message || "Cursor compare-and-swap failed", checked, published }, 409);
+        }
+        cycleReset = true;
+        cursorAdvanced = true;
+      }
+      break;
     }
-    eligible++;
+
+    pagesScanned++;
+    const sourceIds = [...new Set(candidates.map((candidate: Record<string, unknown>) => candidate.source_id).filter(Boolean))];
+    const { data: sources, error: sourceError } = await admin.from("external_job_sources")
+      .select("id,source_name,source_type,country,base_url,enabled")
+      .in("id", sourceIds);
+    if (sourceError) return reply({ error: "Could not load registered employer sources", detail: sourceError.message, checked, published }, 500);
+    const sourceMap = new Map((sources || []).map((source: Record<string, unknown>) => [source.id, source]));
+
+    let lastProcessed: Record<string, unknown> | null = null;
+    for (const candidate of candidates as Array<Record<string, unknown>>) {
+      const source = sourceMap.get(candidate.source_id) as Record<string, unknown> | undefined;
+      const verification = candidate.verification && typeof candidate.verification === "object"
+        ? candidate.verification as Record<string, unknown> : {};
+      const analysis = verification.analysis && typeof verification.analysis === "object"
+        ? verification.analysis as Record<string, unknown> : {};
+
+      if (!source) {
+        blocked++;
+        results.push({ id: candidate.id, title: candidate.title, eligible: false, reasons: ["registered_employer_source_not_found"] });
+      } else {
+        const gate = evaluateExternalJobPublicationGate({ source, candidate, analysis, verification });
+        if (!gate.eligible) {
+          blocked++;
+          results.push({ id: candidate.id, title: candidate.title, market: gate.market, eligible: false, reasons: gate.reasons });
+        } else {
+          eligible++;
+          if (!publish) {
+            results.push({ id: candidate.id, title: candidate.title, market: gate.market, eligible: true, published: false, note: "Preview only; no database rows were changed." });
+          } else if (publishAttempts < publishLimit) {
+            publishAttempts++;
+            const { data, error } = await admin.rpc("tc_publish_verified_external_job_candidate", { p_candidate_id: candidate.id });
+            if (error || !data?.success) {
+              failed++;
+              results.push({ id: candidate.id, title: candidate.title, market: gate.market, eligible: true, published: false, error: error?.message || "Publisher did not confirm success" });
+            } else {
+              published++;
+              results.push({
+                id: candidate.id, title: candidate.title, market: gate.market,
+                eligible: true, published: true, job_id: data.job_id,
+                destination_table: data.table, idempotent: data.idempotent === true,
+              });
+            }
+          } else {
+            hasMoreCandidates = true;
+            break;
+          }
+        }
+      }
+      checked++;
+      lastProcessed = candidate;
+    }
 
     if (!publish) {
-      results.push({ id: candidate.id, title: candidate.title, market: gate.market, eligible: true, published: false, note: "Preview only; no database rows were changed." });
+      // Preview traverses pages without changing the persisted cursor. It is bounded
+      // so a large queue cannot make a manual preview request run indefinitely.
+      cursor = {
+        cursor_reviewed_at: candidates[candidates.length - 1].reviewed_at ?? "-infinity",
+        cursor_candidate_id: candidates[candidates.length - 1].id,
+        version: cursor.version,
+      };
+      if (candidates.length < PAGE_SIZE) break;
       continue;
     }
 
-    if (publishAttempts >= publishLimit) break;
-    publishAttempts++;
-    const { data, error } = await admin.rpc("tc_publish_verified_external_job_candidate", {
-      p_candidate_id: candidate.id,
-    });
-    if (error || !data?.success) {
-      failed++;
-      results.push({ id: candidate.id, title: candidate.title, market: gate.market, eligible: true, published: false, error: error?.message || "Publisher did not confirm success" });
-      continue;
+    if (lastProcessed) {
+      const cursorTimestamp = lastProcessed.reviewed_at ?? "-infinity";
+      const { data: advanced, error: advanceError } = await admin.rpc("tc_advance_external_job_publisher_cursor", {
+        p_expected_version: cursor.version,
+        p_cursor_reviewed_at: cursorTimestamp,
+        p_cursor_candidate_id: lastProcessed.id,
+        p_reset: false,
+      });
+      if (advanceError || advanced !== true) {
+        return reply({ error: "External publisher cursor compare-and-swap failed; retry is safe because publication is idempotent", detail: advanceError?.message || "Cursor version conflict", checked, published }, 409);
+      }
+      cursor = { cursor_reviewed_at: cursorTimestamp, cursor_candidate_id: lastProcessed.id, version: cursor.version + 1 };
+      cursorAdvanced = true;
     }
-    published++;
-    results.push({
-      id: candidate.id, title: candidate.title, market: gate.market,
-      eligible: true, published: true, job_id: data.job_id,
-      destination_table: data.table, idempotent: data.idempotent === true,
-    });
+
+    if (hasMoreCandidates || candidates.length < PAGE_SIZE) break;
   }
 
   return reply({
     ok: failed === 0,
     publish_requested: publish,
     dry_run: !publish,
-    checked: results.length,
-    scan_limit: scanLimit,
+    checked,
+    pages_scanned: pagesScanned,
+    page_size: PAGE_SIZE,
+    max_pages_per_request: MAX_PAGES_PER_REQUEST,
     publish_limit: publishLimit,
-    has_more_candidates: candidates.length === scanLimit,
+    has_more_candidates: hasMoreCandidates || pagesScanned === MAX_PAGES_PER_REQUEST,
+    cursor_advanced: cursorAdvanced,
+    scan_cycle_reset: cycleReset,
     eligible,
     published,
     blocked,
     failed,
     results,
     note: publish
-      ? "Only manually verified, gate-passing employer-source candidates were sent to the atomic database publisher. Publication is capped per request; the wider scan skips blocked older candidates."
-      : "Preview only. No jobs were published and no database rows were changed. The wider scan checks past blocked older candidates."
+      ? "Only manually verified employer-source candidates passing all gates were sent to the atomic publisher. The durable keyset cursor advances only over processed rows; retries are safe and each request is bounded."
+      : "Preview only. No jobs or cursor state were changed. Results are read from the current durable queue position and bounded to a maximum of ten pages."
   });
 });

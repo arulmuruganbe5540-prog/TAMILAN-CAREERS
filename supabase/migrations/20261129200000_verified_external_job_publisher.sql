@@ -332,3 +332,103 @@ $function$;
 
 revoke all on function public.tc_publish_verified_external_job_candidate(uuid) from public, anon, authenticated;
 grant execute on function public.tc_publish_verified_external_job_candidate(uuid) to service_role;
+
+-- Durable keyset cursor for the External (Indian Private + International) publisher.
+-- Kept in this not-yet-released publisher migration so the cursor schema and RPCs
+-- are installed atomically with the publisher that consumes them.
+create table if not exists private.external_job_publisher_state (
+  id smallint primary key default 1 check (id = 1),
+  cursor_reviewed_at timestamptz,
+  cursor_candidate_id uuid,
+  version bigint not null default 0,
+  updated_at timestamptz not null default now(),
+  check ((cursor_reviewed_at is null) = (cursor_candidate_id is null))
+);
+
+alter table private.external_job_publisher_state enable row level security;
+revoke all on private.external_job_publisher_state from public, anon, authenticated;
+grant select, update on private.external_job_publisher_state to service_role;
+insert into private.external_job_publisher_state(id)
+values (1)
+on conflict (id) do nothing;
+
+-- Include null reviewed_at rows deterministically at the start of each cycle.
+create index if not exists external_job_candidates_verified_queue_cursor_idx
+  on public.external_job_candidates (
+    (coalesce(reviewed_at, '-infinity'::timestamptz)),
+    id
+  )
+  where status = 'verified';
+
+create or replace function public.tc_get_external_job_publisher_cursor()
+returns table(cursor_reviewed_at timestamptz, cursor_candidate_id uuid, version bigint)
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select s.cursor_reviewed_at, s.cursor_candidate_id, s.version
+  from private.external_job_publisher_state s
+  where s.id = 1;
+$function$;
+
+create or replace function public.tc_get_external_job_candidate_queue_page(
+  p_after_reviewed_at timestamptz default null,
+  p_after_candidate_id uuid default null,
+  p_page_size integer default 500
+)
+returns setof public.external_job_candidates
+language sql
+security invoker
+set search_path = ''
+stable
+as $function$
+  select c.*
+  from public.external_job_candidates c
+  where c.status = 'verified'
+    and (
+      (p_after_reviewed_at is null and p_after_candidate_id is null)
+      or (
+        coalesce(c.reviewed_at, '-infinity'::timestamptz),
+        c.id
+      ) > (p_after_reviewed_at, p_after_candidate_id)
+    )
+  order by coalesce(c.reviewed_at, '-infinity'::timestamptz) asc, c.id asc
+  limit greatest(1, least(coalesce(p_page_size, 500), 500));
+$function$;
+
+create or replace function public.tc_advance_external_job_publisher_cursor(
+  p_expected_version bigint,
+  p_cursor_reviewed_at timestamptz,
+  p_cursor_candidate_id uuid,
+  p_reset boolean default false
+)
+returns boolean
+language plpgsql
+security invoker
+set search_path = ''
+as $function$
+declare
+  changed integer;
+begin
+  if not coalesce(p_reset, false)
+     and (p_cursor_reviewed_at is null or p_cursor_candidate_id is null) then
+    raise exception 'Both external publisher cursor values are required unless resetting the scan cycle';
+  end if;
+
+  update private.external_job_publisher_state
+  set cursor_reviewed_at = case when p_reset then null else p_cursor_reviewed_at end,
+      cursor_candidate_id = case when p_reset then null else p_cursor_candidate_id end,
+      version = version + 1,
+      updated_at = now()
+  where id = 1 and version = p_expected_version;
+  get diagnostics changed = row_count;
+  return changed = 1;
+end;
+$function$;
+
+revoke all on function public.tc_get_external_job_publisher_cursor() from public, anon, authenticated;
+revoke all on function public.tc_get_external_job_candidate_queue_page(timestamptz, uuid, integer) from public, anon, authenticated;
+revoke all on function public.tc_advance_external_job_publisher_cursor(bigint, timestamptz, uuid, boolean) from public, anon, authenticated;
+grant execute on function public.tc_get_external_job_publisher_cursor() to service_role;
+grant execute on function public.tc_get_external_job_candidate_queue_page(timestamptz, uuid, integer) to service_role;
+grant execute on function public.tc_advance_external_job_publisher_cursor(bigint, timestamptz, uuid, boolean) to service_role;
