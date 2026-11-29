@@ -46,6 +46,8 @@ jobs:
         run: deno check supabase/functions/analyze-external-job-candidates/index.ts
       - name: Type-check verified Private and International publisher
         run: deno check supabase/functions/publish-verified-external-job-candidates/index.ts
+      - name: Type-check verified Government publisher
+        run: deno check supabase/functions/publish-verified-government-notice-reviews/index.ts
       - name: Run Government auto-publication gate tests
         run: deno test supabase/functions/_shared/government-job-publication-gates.test.ts
       - name: Run publication safety tests
