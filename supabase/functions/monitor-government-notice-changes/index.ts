@@ -17,7 +17,7 @@ async function inspect(url:string,base:string){if(!hostMatches(url,base))return 
   if(!res.ok)return {ok:false,reason:"Official page returned HTTP "+res.status};
   const type=(res.headers.get("content-type")||"").toLowerCase();if(!type.includes("text/html")&&!type.includes("application/xhtml+xml"))return {ok:false,reason:"Only HTML notice pages are supported in this monitor"};
   const text=extractText(await bounded(res,2*1024*1024));if(text.length<100)return {ok:false,reason:"Not enough readable source text"};
-  return {ok:true,hash:await sha256(text),characters:text.length,excerpt:text.slice(0,900)};
+  return {ok:true,hash:await sha256(text),characters:text.length};
 }
 Deno.serve(async(req)=>{
   if(req.method==="OPTIONS")return new Response("ok",{headers:cors});if(req.method!=="POST")return reply({error:"POST only"},405);
@@ -43,13 +43,13 @@ Deno.serve(async(req)=>{
     const previous=typeof old.last_hash==="string"?old.last_hash:null;
     const status=previous===null?"baseline":previous===page.hash?"unchanged":"changed";
     if(status==="changed")changed++;if(status==="baseline")baselined++;
-    results.push({id:n.id,title:n.title,status,previous_checked_at:old.checked_at||null,characters:page.characters,excerpt:status==="changed"?page.excerpt:undefined});
+    results.push({id:n.id,title:n.title,status,previous_checked_at:old.checked_at||null,characters:page.characters});
     if(!dryRun){
-      const monitor={...old,last_hash:page.hash,checked_at:new Date().toISOString(),last_status:status,last_change_detected_at:status==="changed"?new Date().toISOString():(old.last_change_detected_at||null),last_excerpt:status==="changed"?page.excerpt:(old.last_excerpt||null)};
+      const monitor={...old,previous_hash:status==="changed"?previous:(old.previous_hash||null),last_hash:page.hash,checked_at:new Date().toISOString(),last_status:status,last_change_detected_at:status==="changed"?new Date().toISOString():(old.last_change_detected_at||null)};
       const details={...(n.details||{}),source_monitor:monitor};
-      const {error:updateError}=await admin.from("government_notices").update({details,updated_at:new Date().toISOString()}).eq("id",n.id);
+      const {error:updateError}=await admin.from("government_notices").update({details}).eq("id",n.id);
       if(updateError){results[results.length-1]={...results[results.length-1],save_error:updateError.message};}else stored++;
     }
   }
-  return reply({ok:true,mode:dryRun?"dry_run":"apply",checked:results.length,changed,baselined,blocked,metadata_rows_saved:stored,results,note:dryRun?"Preview only. No database rows changed. Apply mode stores only a hash/check timestamp and a short change excerpt in government_notices.details.source_monitor; it does not alter public notice text, verify new facts, create exam updates, or publish content. A changed source must be reviewed by a Super Admin.":"Source monitoring metadata saved only. No public notice content or exam dates were changed."});
+  return reply({ok:true,mode:dryRun?"dry_run":"apply",checked:results.length,changed,baselined,blocked,metadata_rows_saved:stored,results,note:dryRun?"Preview only. No database rows changed. Apply mode stores only content hashes and check timestamps in government_notices.details.source_monitor; it does not alter public notice text, verify new facts, create exam updates, or publish content. A changed source must be reviewed by a Super Admin.":"Source monitoring metadata saved only. No public notice content or exam dates were changed."});
 });
