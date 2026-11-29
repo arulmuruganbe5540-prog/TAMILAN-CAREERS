@@ -57,7 +57,7 @@
    if(publish){hasPreview=false;$('publishBtn').disabled=true;say('Publish request completed. Run a fresh preview before another publish operation.')}
    else say('Preview completed. No records were changed.');
   }catch(e){$('result').textContent=String(e.message||e);$('publishBtn').disabled=true;hasPreview=false}
-  finally{btn.disabled=false;if(!authorized){$('previewBtn').disabled=true;$('publishBtn').disabled=true}}
+  finally{if(!authorized){$('previewBtn').disabled=true;$('publishBtn').disabled=true}else{$('previewBtn').disabled=false;$('publishBtn').disabled=publish||!hasPreview}}
  }
  $('previewBtn').addEventListener('click',()=>call(false));
  $('publishBtn').addEventListener('click',()=>{if(!hasPreview||!authorized)return;if(!confirm('Publish only the eligible verified Government notices shown in the latest preview? This will create public job records.'))return;call(true)});
