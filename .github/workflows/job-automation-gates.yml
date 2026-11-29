@@ -5,6 +5,7 @@ on:
     paths:
       - "supabase/functions/**"
       - "supabase/migrations/**"
+      - "supabase/tests/verified_external_job_publisher*"
       - ".github/workflows/job-automation-gates.yml"
   push:
     branches:
