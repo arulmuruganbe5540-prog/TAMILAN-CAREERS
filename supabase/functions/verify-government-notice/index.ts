@@ -93,19 +93,29 @@ Deno.serve(async (req) => {
   } catch { return reply({ error: "Official notice URL is invalid" }, 400); }
 
   const [reviewDuplicates, jobs] = await Promise.all([
-    admin.from("government_notice_reviews").select("id,title,official_url").neq("id", reviewId).limit(5000),
-    admin.from("government_jobs").select("job_title,official_notification_url").limit(5000),
+    admin.from("government_notice_reviews").select("id,title,official_url,notice_reference").neq("id", reviewId).limit(5000),
+    admin.from("government_jobs").select("id,job_title,official_notification_url,notification_number").limit(5000),
   ]);
   if (reviewDuplicates.error || jobs.error) return reply({ error: "Duplicate check could not be completed" }, 500);
   const candidateTitle = normalize(review.title || "");
   const candidateUrl = review.official_url;
-  const duplicate = [...(reviewDuplicates.data || []), ...(jobs.data || [])].some((row: any) =>
-    (row.official_url && row.official_url === candidateUrl) ||
-    (row.official_notification_url && row.official_notification_url === candidateUrl) ||
+  const allExisting = [
+    ...(reviewDuplicates.data || []).map((row: any) => ({ id: row.id, title: row.title, url: row.official_url, reference: row.notice_reference })),
+    ...(jobs.data || []).map((row: any) => ({ id: row.id, title: row.job_title, url: row.official_notification_url, reference: row.notification_number })),
+  ];
+  const exactDuplicate = allExisting.some((row: any) => row.url && normalize(row.url) === normalize(candidateUrl));
+  if (exactDuplicate) return reply({ error: "The same official notice URL already exists. Verification is blocked.", duplicate: true }, 409);
+  const possibleDuplicates = allExisting.filter((row: any) =>
     (row.title && normalize(row.title) === candidateTitle) ||
-    (row.job_title && normalize(row.job_title) === candidateTitle)
+    (noticeReference && row.reference && normalize(row.reference) === normalize(noticeReference))
   );
-  if (duplicate) return reply({ error: "Possible duplicate detected. This notice was not marked verified.", duplicate: true }, 409);
+  const manuallyDistinct = facts.duplicate_status === "manually_confirmed_distinct";
+  if (possibleDuplicates.length && !manuallyDistinct) {
+    return reply({
+      error: "Similar title or notification reference found. Inspect these records and set duplicate_status to manually_confirmed_distinct only if the recruitment is genuinely different.",
+      possible_duplicates: possibleDuplicates.slice(0, 20).map((row: any) => ({ id: row.id, title: row.title, reference: row.reference })),
+    }, 409);
+  }
 
   const isTamilNaduState = source.scope.toLowerCase() === "state" && (source.state || "").toLowerCase() === "tamil nadu";
   const tamilTitle = typeof tamilPublicListing.title === "string" ? tamilPublicListing.title.trim().slice(0, 300) : "";
@@ -150,7 +160,7 @@ Deno.serve(async (req) => {
     verified_official_apply_url: applyUrl,
     apply_url_host_verified: true,
     duplicate_checked: true,
-    duplicate_status: "no_exact_duplicate_found",
+    duplicate_status: possibleDuplicates.length ? "manually_confirmed_distinct" : "no_exact_duplicate_found",
     authenticity_risk: "low",
     verified_by: user.id,
     verified_at: now,
