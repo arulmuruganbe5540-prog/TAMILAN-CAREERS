@@ -96,6 +96,7 @@ export function evaluateGovernmentPublicationGate(
   const applyUrl = verification.verified_official_apply_url;
   if (typeof applyUrl !== "string" || !/^https:\/\//i.test(applyUrl) || verification.apply_url_host_verified !== true || facts.official_apply_url !== applyUrl) reasons.push("separately verified official Apply URL is missing or inconsistent");
   if (!review.verified_by || facts.verified_by !== review.verified_by || !review.verified_at || facts.verified_at !== review.verified_at) reasons.push("Super Admin verification audit metadata is missing or inconsistent");
+  if (!tnState && (typeof facts.public_description !== "string" || facts.public_description.trim().length < 40)) reasons.push("public job description is missing");
   if (tnState) {
     if (typeof tamilContent.title !== "string" || tamilContent.title.trim().length < 5 ||
         typeof tamilContent.description !== "string" || tamilContent.description.trim().length < 40) {
