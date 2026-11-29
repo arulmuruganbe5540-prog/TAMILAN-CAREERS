@@ -3,7 +3,7 @@ import * as pdfjs from "npm:pdfjs-dist@4.10.38/legacy/build/pdf.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "https://tamilancareers.in",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-cron-timestamp, x-cron-signature",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
@@ -75,26 +75,37 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "POST only" }, 405);
   const auth = req.headers.get("authorization") || "";
-  const token = auth.replace(/^Bearer\s+/i, "");
-  if (!token) return reply({ error: "Login required" }, 401);
+  const token = auth.replace(/^Bearer\\s+/i, "");
   const url = Deno.env.get("SUPABASE_URL"), service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !service) return reply({ error: "Server configuration missing" }, 500);
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: { user }, error: userError } = await admin.auth.getUser(token);
-  if (userError || !user) return reply({ error: "Valid authenticated session required" }, 401);
-  const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", user.id);
-  if (!roles?.some((r) => r.role === "super_admin")) return reply({ error: "Super Admin permission required" }, 403);
-  let claims: Record<string, unknown>;
-  try {
-    const part = token.split(".")[1];
-    if (!part) throw new Error("Missing JWT payload");
-    const normalized = part.replace(/-/g, "+").replace(/_/g, "/");
-    const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
-    claims = JSON.parse(atob(padded));
-  } catch {
-    return reply({ error: "Unable to verify authentication assurance level" }, 401);
+  const cronTimestamp = req.headers.get("x-cron-timestamp") || "";
+  const cronSignature = req.headers.get("x-cron-signature") || "";
+  let cronAuthorized = false;
+  if (token && cronTimestamp && cronSignature && token === service) {
+    const { data: valid, error } = await admin.rpc("tc_verify_job_source_scan_signature", {
+      p_timestamp: cronTimestamp, p_signature: cronSignature,
+    });
+    cronAuthorized = !error && valid === true;
   }
-  if (claims.aal !== "aal2") return reply({ error: "Super Admin MFA verification (aal2) is required" }, 403);
+  if (!cronAuthorized) {
+    if (!token) return reply({ error: "Login required" }, 401);
+    const { data: { user }, error: userError } = await admin.auth.getUser(token);
+    if (userError || !user) return reply({ error: "Valid authenticated session required" }, 401);
+    const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", user.id);
+    if (!roles?.some((r) => r.role === "super_admin")) return reply({ error: "Super Admin permission required" }, 403);
+    let claims: Record<string, unknown>;
+    try {
+      const part = token.split(".")[1];
+      if (!part) throw new Error("Missing JWT payload");
+      const normalized = part.replace(/-/g, "+").replace(/_/g, "/");
+      const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+      claims = JSON.parse(atob(padded));
+    } catch {
+      return reply({ error: "Unable to verify authentication assurance level" }, 401);
+    }
+    if (claims.aal !== "aal2") return reply({ error: "Super Admin MFA verification (aal2) is required" }, 403);
+  }
   let body: { review_id?: string };
   try { body = await req.json(); } catch { return reply({ error: "A valid JSON body is required" }, 400); }
   if (!body.review_id || !/^[0-9a-f-]{36}$/i.test(body.review_id)) return reply({ error: "review_id is required" }, 400);
