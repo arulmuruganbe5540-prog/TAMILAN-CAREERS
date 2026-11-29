@@ -13,6 +13,9 @@ create table if not exists public.government_exam_update_review_events (
 );
 create index if not exists government_exam_update_review_events_review_idx
   on public.government_exam_update_review_events(review_id, created_at desc);
+create unique index if not exists government_exam_update_review_one_decision_idx
+  on public.government_exam_update_review_events(review_id)
+  where event_type in ('review_approved','review_rejected');
 create index if not exists government_exam_update_review_events_exam_idx
   on public.government_exam_update_review_events(exam_update_id, created_at desc);
 alter table public.government_exam_update_review_events enable row level security;
