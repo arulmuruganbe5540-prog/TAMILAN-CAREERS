@@ -43,3 +43,12 @@ Deno.test("rejects disabled, mismatched, and non-HTTPS sources", () => {
   assertEquals(evaluateGovernmentNoticeVerification(review, { ...source, id: "other" }).ready, false);
   assertEquals(evaluateGovernmentNoticeVerification({ ...review, official_url: "http://recruitment.example.gov.in/notice.pdf" }, source).ready, false);
 });
+
+Deno.test("accepts extracted official HTML text when all manual checks pass", () => {
+  const htmlReview = {
+    ...review,
+    official_url: "https://recruitment.example.gov.in/notice",
+    details: { html_extraction: { text: "x".repeat(500) } },
+  };
+  assertEquals(evaluateGovernmentNoticeVerification(htmlReview, source).ready, true);
+});
