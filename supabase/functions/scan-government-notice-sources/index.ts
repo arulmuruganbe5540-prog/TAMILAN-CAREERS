@@ -198,11 +198,41 @@ Deno.serve(async (req) => {
       }
     }
   }
+  // Extract readable HTML notices as well as PDFs, but never treat extracted text as verified facts.
+  let htmlExtractionAttempted=0, htmlExtractionSucceeded=0;
+  if (cronAuthorized && insertedRows.length) {
+    const htmlRows=insertedRows.filter(row=>!/\\.pdf(?:$|[?#])/i.test(row.official_url)).slice(0,5);
+    for (const row of htmlRows) {
+      htmlExtractionAttempted++;
+      try {
+        const response=await fetch(url+"/functions/v1/extract-government-notice-html",{
+          method:"POST",
+          headers:{
+            "Authorization":"Bearer "+service,
+            "apikey":service,
+            "Content-Type":"application/json",
+            "x-cron-timestamp":timestamp,
+            "x-cron-signature":signature,
+          },
+          body:JSON.stringify({review_id:row.id}),
+          signal:AbortSignal.timeout(25000),
+        });
+        if(response.ok){
+          const result=await response.json();
+          if(result?.ok===true) htmlExtractionSucceeded++;
+        } else {
+          console.error("Government HTML extraction failed",row.id,response.status);
+        }
+      } catch(error) {
+        console.error("Government HTML extraction request failed",row.id,String(error).slice(0,160));
+      }
+    }
+  }
   const now=new Date().toISOString();
   await admin.from("government_notice_sources").update({last_checked_at:now,updated_at:now}).in("id",results.map(x=>x.id));
   const sourceMeta=new Map((sources||[]).map(s=>[s.id,s]));
   const historyRows=results.map(x=>{const s=sourceMeta.get(x.id);return {source_id:x.id,authority:s?.authority||"Unknown authority",scope:s?.scope||"unknown",state:s?.state||null,checked_at:now,success:x.ok,links_found:x.count,error_message:x.error||null};});
   if(historyRows.length){const {error:historyError}=await admin.from("government_notice_source_scan_history").insert(historyRows);if(historyError) console.error("scan history insert failed",historyError.message);}
 
-  return reply({ok:true,checked_sources:results.length,successful_sources:results.filter(x=>x.ok).length,failed_sources:results.filter(x=>!x.ok).length,found_links:found.length,unique_links:candidates.length,exact_url_duplicates:exactUrlDuplicates,possible_title_duplicates:possibleTitleDuplicates,new_review_items:inserted,pdf_extraction_attempted:pdfExtractionAttempted,pdf_extraction_succeeded:pdfExtractionSucceeded,published:0,source_results:results,note:"New PDF notices may have their text extracted automatically after discovery. All extracted facts remain unverified and nothing is auto-published."});
+  return reply({ok:true,checked_sources:results.length,successful_sources:results.filter(x=>x.ok).length,failed_sources:results.filter(x=>!x.ok).length,found_links:found.length,unique_links:candidates.length,exact_url_duplicates:exactUrlDuplicates,possible_title_duplicates:possibleTitleDuplicates,new_review_items:inserted,pdf_extraction_attempted:pdfExtractionAttempted,pdf_extraction_succeeded:pdfExtractionSucceeded,html_extraction_attempted:htmlExtractionAttempted,html_extraction_succeeded:htmlExtractionSucceeded,published:0,source_results:results,note:"New PDF and HTML notices may have text extracted automatically after discovery. All extracted facts remain unverified and nothing is auto-published."});
 });
