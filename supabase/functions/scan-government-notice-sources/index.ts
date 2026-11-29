@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
           const label=clean(m[2]);
           let target:URL; try{target=new URL(h[1]||h[2]||h[3],s.base_url)}catch{continue}
           if(!safeUrl(target.toString(),s.base_url)) continue;
-          const isPdf=/\\.pdf(?:$|[?#])/i.test(target.pathname+target.search);
+          const isPdf=/\.pdf(?:$|[?#])/i.test(target.pathname+target.search);
           if((label.length<5||label.length>200||!keywords.test(label))&&!isPdf) continue;
           const fallbackTitle=decodeURIComponent(target.pathname.split("/").pop()||"").replace(/\\.pdf$/i,"").replace(/[_-]+/g," ").trim();
           const title=(label.length>=5&&label.length<=200&&keywords.test(label))?label:(fallbackTitle||s.authority+" official PDF notice").slice(0,200);
