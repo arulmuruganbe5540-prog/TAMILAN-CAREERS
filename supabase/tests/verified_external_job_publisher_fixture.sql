@@ -111,3 +111,7 @@ create table public.international_jobs (
   visa_notes text,
   experience_requirement text
 );
+
+-- The isolated test session runs as service_role to exercise the exact RPC grants.
+grant select, insert, update on public.external_job_sources, public.external_job_candidates,
+  public.private_jobs, public.international_jobs to service_role;
