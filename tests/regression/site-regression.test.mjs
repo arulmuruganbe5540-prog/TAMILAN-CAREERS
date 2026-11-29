@@ -117,7 +117,11 @@ test("static local links in core workflows resolve to repository files", () => {
           /^(?:https?:|mailto:|tel:|javascript:|data:|\/\/)/i.test(value)) continue;
       const target = value.split(/[?#]/, 1)[0];
       if (!target) continue;
-      const resolved = resolve(root, page.includes("/") ? page.slice(0, page.lastIndexOf("/") + 1) + target : target);
+      // A leading slash is site-root-relative, not an external URL.
+      const localTarget = target.startsWith("/")
+        ? target.slice(1)
+        : (page.includes("/") ? page.slice(0, page.lastIndexOf("/") + 1) + target : target);
+      const resolved = resolve(root, localTarget);
       if (!existsSync(resolved)) missing.push(`${page} -> ${value}`);
     }
   }
