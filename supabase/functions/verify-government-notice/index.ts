@@ -63,6 +63,8 @@ Deno.serve(async (req) => {
   const vacancies = facts.vacancies === null ? null : facts.vacancies;
   const eligibility = typeof facts.eligibility_summary === "string" ? facts.eligibility_summary.trim().slice(0, 12000) : "";
   const applyUrl = facts.official_apply_url;
+  const publicDescription = typeof facts.public_description === "string" ? facts.public_description.trim().slice(0, 16000) : "";
+  const tamilPublicListing = facts.tamil_public_listing && typeof facts.tamil_public_listing === "object" ? facts.tamil_public_listing as Record<string, unknown> : {};
   if (!noticeReference || (noticeDate !== null && !validDate(noticeDate)) ||
       (applicationStart !== null && !validDate(applicationStart)) ||
       (applicationEnd !== null && !validDate(applicationEnd)) ||
@@ -105,7 +107,17 @@ Deno.serve(async (req) => {
   );
   if (duplicate) return reply({ error: "Possible duplicate detected. This notice was not marked verified.", duplicate: true }, 409);
 
+  const isTamilNaduState = source.scope.toLowerCase() === "state" && (source.state || "").toLowerCase() === "tamil nadu";
+  const tamilTitle = typeof tamilPublicListing.title === "string" ? tamilPublicListing.title.trim().slice(0, 300) : "";
+  const tamilDescription = typeof tamilPublicListing.description === "string" ? tamilPublicListing.description.trim().slice(0, 16000) : "";
+  if (isTamilNaduState ? (tamilTitle.length < 5 || tamilDescription.length < 40) : publicDescription.length < 40) {
+    return reply({ error: isTamilNaduState ? "Provide the Tamil public job title and description before verification." : "Provide a public job description before verification." }, 400);
+  }
   const existingDetails = review.details && typeof review.details === "object" ? review.details : {};
+  const existingPdf = existingDetails.pdf_extraction && typeof existingDetails.pdf_extraction === "object" ? existingDetails.pdf_extraction as Record<string, unknown> : {};
+  const existingHtml = existingDetails.html_extraction && typeof existingDetails.html_extraction === "object" ? existingDetails.html_extraction as Record<string, unknown> : {};
+  const originalSourceContent = typeof facts.original_source_content === "string" ? facts.original_source_content.trim().slice(0, 100000) : String(existingPdf.text || existingHtml.text || "").slice(0, 100000);
+  if (originalSourceContent.trim().length < 100) return reply({ error: "Original official notice text could not be preserved." }, 409);
   const existingVerification = review.verification && typeof review.verification === "object" ? review.verification : {};
   const now = new Date().toISOString();
   const details = {
