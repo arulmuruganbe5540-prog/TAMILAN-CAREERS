@@ -42,6 +42,17 @@ export function evaluateExternalJobPublicationGate(input: {
   const market = classifyExternalMarket(source);
   if (market === "unknown") reasons.push("market_not_explicitly_classified");
 
+  if (source.enabled !== true) reasons.push("registered_source_is_disabled");
+  if (market === "indian_private" && text(source.source_type).toLowerCase() !== "india_company") {
+    reasons.push("source_is_not_an_indian_employer_career_site");
+  }
+  if (market === "international" && text(source.source_type).toLowerCase() !== "foreign_company") {
+    reasons.push("source_is_not_an_international_employer_career_site");
+  }
+  if (market === "indian_private" && !["india", "in"].includes(text(source.country).toLowerCase())) {
+    reasons.push("indian_employer_country_not_confirmed");
+  }
+
   const sourceUrl = safeHttpsUrl(source.base_url);
   const noticeUrl = safeHttpsUrl(candidate.official_url);
   if (!sourceUrl || !noticeUrl || !sameOrSubdomain(noticeUrl, sourceUrl)) {
@@ -53,6 +64,28 @@ export function evaluateExternalJobPublicationGate(input: {
   for (const field of ["title", "company", "description", "location", "application_url"]) {
     if (!text(fields[field])) reasons.push("missing_" + field);
   }
+  const countryName = text(fields.country_name);
+  if (market === "indian_private" && countryName.toLowerCase() !== "india") {
+    reasons.push("indian_job_country_must_be_india");
+  }
+  if (market === "international" && (!countryName || countryName.toLowerCase() === "india")) {
+    reasons.push("international_job_country_not_explicitly_confirmed");
+  }
+
+  const validThrough = text(fields.valid_through);
+  const deadline = validThrough ? new Date(validThrough + (validThrough.length === 10 ? "T23:59:59Z" : "")) : null;
+  if (!deadline || Number.isNaN(deadline.getTime())) {
+    reasons.push("verified_application_deadline_missing_or_invalid");
+  } else if (deadline.getTime() <= Date.now()) {
+    reasons.push("application_deadline_has_passed");
+  }
+  const datePosted = text(fields.date_posted);
+  if (datePosted) {
+    const posted = new Date(datePosted);
+    if (Number.isNaN(posted.getTime())) reasons.push("posting_date_invalid");
+    else if (posted.getTime() > Date.now() + 24 * 60 * 60 * 1000) reasons.push("posting_date_is_in_the_future");
+  }
+
   const applyUrl = safeHttpsUrl(fields.application_url);
   if (!applyUrl) reasons.push("official_apply_url_not_valid_https");
   else if (sourceUrl && !sameOrSubdomain(applyUrl, sourceUrl) &&
