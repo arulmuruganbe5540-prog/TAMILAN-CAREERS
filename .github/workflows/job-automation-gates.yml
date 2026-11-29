@@ -3,7 +3,7 @@ name: Job automation publication-gate tests
 on:
   pull_request:
     paths:
-      - "supabase/functions/_shared/**"
+      - "supabase/functions/**"
       - ".github/workflows/job-automation-gates.yml"
   push:
     branches:
