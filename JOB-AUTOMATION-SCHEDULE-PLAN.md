@@ -10,6 +10,30 @@ Status: proposed only. This document does not create, change, or activate any Su
 - Before activation, confirm the exact deployed function version, accepted request body, required secrets, and current Cron inventory from the target Supabase project.
 - Start with preview/dry-run behavior wherever supported. Publishing must be enabled only after a separate explicit approval and a successful preview/canary review.
 
+
+## Read-only production inventory snapshot (29 Nov 2026)
+
+The following values were read from the production `cron.job` and `cron.job_run_details` catalogs. No schedule or run record was changed.
+
+| Live Cron job name | Actual UTC expression | Successful runs in preceding 24h | Failed runs |
+|---|---:|---:|---:|
+| `scan-government-notices-every-6-hours` | `0 */2 * * *` | 12 | 0 |
+| `scan-company-job-sources-every-6-hours` | `15 */6 * * *` | 4 | 0 |
+| `analyze-external-job-candidates-every-30m` | `*/5 * * * *` | 288 | 0 |
+| `expire-published-jobs-daily` | `35 18 * * *` | 1 | 0 |
+| `tc-interview-reminders-15m` | `*/15 * * * *` | 96 | 0 |
+
+All five active jobs had zero failed runs in that 24-hour snapshot. The displayed job names are not authoritative descriptions of their cadence: the Government scanner label says six hours but its expression is every two hours; the external analyzer label says 30 minutes but its expression is every five minutes.
+
+### Audit decisions
+
+- Do not change the analyzer cadence based only on its misleading label. Its 288 successful daily executions indicate the current five-minute load is active; assess queue volume, execution duration, and function resource usage before proposing 30 minutes.
+- Do not add a second International scan schedule until the deployed scanner demonstrably accepts and enforces a market-scoped request. The current live inventory shows one shared company-source scanner schedule.
+- The existing expiry job runs at 18:35 UTC (00:05 IST). The proposed 18:50 UTC time below is a suggested later alignment, not a correction that has been applied.
+- The Government publisher and Private/International publisher are implemented on the development branch but are not part of this live Cron inventory. Their proposed schedules remain inactive until deployment, preview, canary, and explicit release approval.
+- The scheduler signing secret name was confirmed to exist in the server-side Vault inventory; its value was not retrieved or exposed. Presence alone does not prove every deployed function has the correct signing configuration.
+- This is a point-in-time audit, not a guarantee of future job health. Recheck the inventory and recent run history immediately before any production activation.
+
 ## Proposed cadence
 
 Cron expressions below use UTC. India Standard Time is UTC+05:30.
