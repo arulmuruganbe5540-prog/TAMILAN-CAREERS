@@ -159,10 +159,44 @@ Deno.serve(async (req) => {
   });
   const possibleTitleDuplicates=ready.filter(x=>(x.verification as Record<string,unknown>).duplicate_status==="possible_duplicate").length;
   let inserted=0;
+  const insertedRows: Array<{id:string;official_url:string}> = [];
   if(ready.length){
-    const {data,error}=await admin.from("government_notice_reviews").upsert(ready,{onConflict:"official_url",ignoreDuplicates:true}).select("id");
+    const {data,error}=await admin.from("government_notice_reviews").upsert(ready,{onConflict:"official_url",ignoreDuplicates:true}).select("id,official_url");
     if(error) return reply({error:"Unable to add candidates to the review queue",detail:error.message},500);
+    insertedRows.push(...(data||[]));
     inserted=data?.length||0;
+  }
+  // The scheduled scanner may automatically extract a small batch of newly discovered PDFs.
+  // The extractor independently validates the cron signature, Super Admin MFA path,
+  // registered source domain and robots.txt before it reads any document.
+  let pdfExtractionAttempted=0, pdfExtractionSucceeded=0;
+  if (cronAuthorized && insertedRows.length) {
+    const pdfRows=insertedRows.filter(row=>/\\.pdf(?:$|[?#])/i.test(row.official_url)).slice(0,5);
+    for (const row of pdfRows) {
+      pdfExtractionAttempted++;
+      try {
+        const response=await fetch(url+"/functions/v1/extract-government-notice-pdf",{
+          method:"POST",
+          headers:{
+            "Authorization":"Bearer "+service,
+            "apikey":service,
+            "Content-Type":"application/json",
+            "x-cron-timestamp":timestamp,
+            "x-cron-signature":signature,
+          },
+          body:JSON.stringify({review_id:row.id}),
+          signal:AbortSignal.timeout(30000),
+        });
+        if(response.ok){
+          const result=await response.json();
+          if(result?.ok===true) pdfExtractionSucceeded++;
+        } else {
+          console.error("Government PDF extraction failed",row.id,response.status);
+        }
+      } catch(error) {
+        console.error("Government PDF extraction request failed",row.id,String(error).slice(0,160));
+      }
+    }
   }
   const now=new Date().toISOString();
   await admin.from("government_notice_sources").update({last_checked_at:now,updated_at:now}).in("id",results.map(x=>x.id));
@@ -170,5 +204,5 @@ Deno.serve(async (req) => {
   const historyRows=results.map(x=>{const s=sourceMeta.get(x.id);return {source_id:x.id,authority:s?.authority||"Unknown authority",scope:s?.scope||"unknown",state:s?.state||null,checked_at:now,success:x.ok,links_found:x.count,error_message:x.error||null};});
   if(historyRows.length){const {error:historyError}=await admin.from("government_notice_source_scan_history").insert(historyRows);if(historyError) console.error("scan history insert failed",historyError.message);}
 
-  return reply({ok:true,checked_sources:results.length,successful_sources:results.filter(x=>x.ok).length,failed_sources:results.filter(x=>!x.ok).length,found_links:found.length,unique_links:candidates.length,exact_url_duplicates:exactUrlDuplicates,possible_title_duplicates:possibleTitleDuplicates,new_review_items:inserted,published:0,source_results:results,note:"All discovered notices were added for human review only; nothing was auto-published."});
+  return reply({ok:true,checked_sources:results.length,successful_sources:results.filter(x=>x.ok).length,failed_sources:results.filter(x=>!x.ok).length,found_links:found.length,unique_links:candidates.length,exact_url_duplicates:exactUrlDuplicates,possible_title_duplicates:possibleTitleDuplicates,new_review_items:inserted,pdf_extraction_attempted:pdfExtractionAttempted,pdf_extraction_succeeded:pdfExtractionSucceeded,published:0,source_results:results,note:"New PDF notices may have their text extracted automatically after discovery. All extracted facts remain unverified and nothing is auto-published."});
 });
