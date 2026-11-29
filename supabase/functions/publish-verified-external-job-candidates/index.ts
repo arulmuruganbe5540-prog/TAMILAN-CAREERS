@@ -170,17 +170,19 @@ Deno.serve(async (req: Request) => {
     }
 
     if (lastProcessed) {
-      const cursorTimestamp = lastProcessed.reviewed_at ?? "-infinity";
+      const cursorTimestamp: string = typeof lastProcessed.reviewed_at === "string"
+        ? lastProcessed.reviewed_at : "-infinity";
+      const cursorCandidateId: string = String(lastProcessed.id);
       const { data: advanced, error: advanceError } = await admin.rpc("tc_advance_external_job_publisher_cursor", {
         p_expected_version: cursor.version,
         p_cursor_reviewed_at: cursorTimestamp,
-        p_cursor_candidate_id: lastProcessed.id,
+        p_cursor_candidate_id: cursorCandidateId,
         p_reset: false,
       });
       if (advanceError || advanced !== true) {
         return reply({ error: "External publisher cursor compare-and-swap failed; retry is safe because publication is idempotent", detail: advanceError?.message || "Cursor version conflict", checked, published }, 409);
       }
-      cursor = { cursor_reviewed_at: cursorTimestamp, cursor_candidate_id: lastProcessed.id, version: cursor.version + 1 };
+      cursor = { cursor_reviewed_at: cursorTimestamp, cursor_candidate_id: cursorCandidateId, version: cursor.version + 1 };
       cursorAdvanced = true;
     }
 
