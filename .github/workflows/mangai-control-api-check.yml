@@ -7,7 +7,9 @@ on:
       - "supabase/functions/mangai-control-api/**"
       - "supabase/migrations/*mangaiyarkarasi*"
       - "supabase/migrations/*verified_external_job_publisher*"
+      - "supabase/migrations/*verified_government_job_publisher*"
       - "supabase/tests/verified_external_job_publisher*"
+      - "supabase/tests/verified_government_job_publisher*"
       - "supabase/tests/mangaiyarkarasi*"
       - "supabase/config.toml"
       - ".github/workflows/mangai-control-api-check.yml"
@@ -209,3 +211,9 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261129200000_verified_external_job_publisher.sql
       - name: Test atomic publish, market separation, expiry, duplicate and idempotency
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_external_job_publisher_smoke.sql
+      - name: Prepare isolated Government publisher schema fixture
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_government_job_publisher_fixture.sql
+      - name: Apply Government publisher migration to ephemeral PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261129230000_verified_government_job_publisher.sql
+      - name: Test Government publisher atomic insert and idempotent retry
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_government_job_publisher_smoke.sql
