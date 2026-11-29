@@ -9,7 +9,7 @@ on:
     branches:
       - job-automation-rollout
     paths:
-      - "supabase/functions/_shared/**"
+      - "supabase/functions/**"
       - ".github/workflows/job-automation-gates.yml"
 
 permissions:
