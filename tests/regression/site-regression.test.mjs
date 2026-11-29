@@ -100,6 +100,21 @@ test("public homepage does not expose the private Mangai control workspace or AP
   assert.doesNotMatch(home, /mangai-control-center\.html|mangai-control-api/, "Private control internals must not be linked from the public homepage");
 });
 
+
+test("private and international source inbox requires MFA and records evidence without publishing", () => {
+  const inbox = read("super-admin-job-source-inbox.html");
+  includes(inbox, /<html[^>]*lang=["']en["']/i, "Admin review UI must use English document language");
+  includes(inbox, /getAuthenticatorAssuranceLevel\(\)/, "Super Admin review page must check MFA assurance");
+  includes(inbox, /currentLevel\s*!==\s*['"]aal2['"]/, "Super Admin review page must require AAL2");
+  includes(inbox, /data-folder=["']india["']/, "Separate Indian Private review folder missing");
+  includes(inbox, /data-folder=["']international["']/, "Separate International review folder missing");
+  includes(inbox, /externalGateReasons\(/, "Publication gate reasons must be evaluated in the review UI");
+  includes(inbox, /reviewApplyUrl/, "Admin must verify and record the official Apply URL separately");
+  includes(inbox, /saveCandidateReview/, "Evidence checklist save workflow missing");
+  includes(inbox, /publication_allowed:false/, "Verification must not enable publication");
+  assert.doesNotMatch(inbox, /private_jobs['"]\)\.insert|international_jobs['"]\)\.insert/, "Source review UI must not publish or create public jobs");
+});
+
 test("static local links in core workflows resolve to repository files", () => {
   const pages = [
     "index.html", "job-seeker-auth.html", "employer-auth.html",
