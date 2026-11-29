@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "POST only" }, 405);
   const auth = req.headers.get("authorization") || "";
-  const token = auth.replace(/^Bearer\\s+/i, "");
+  const token = auth.replace(/^Bearer\s+/i, "");
   const url = Deno.env.get("SUPABASE_URL"), service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !service) return reply({ error: "Server configuration missing" }, 500);
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
