@@ -31,7 +31,10 @@ Deno.serve(async (req: Request) => {
   } catch { /* Empty scheduled requests default to preview-only. */ }
   const publish = body.publish === true;
   const requestedLimit = Number.isInteger(body.limit) ? Number(body.limit) : 10;
-  const limit = Math.max(1, Math.min(20, requestedLimit));
+  // Keep publication batches small, but scan a wider verified queue so an
+  // older blocked candidate cannot permanently hide later eligible records.
+  const publishLimit = Math.max(1, Math.min(20, requestedLimit));
+  const scanLimit = 500;
 
   let superAdminAuthorized = false;
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -68,7 +71,7 @@ Deno.serve(async (req: Request) => {
     .select("id,source_id,title,official_url,country,region,source_type,verification,status,reviewed_by,reviewed_at")
     .eq("status", "verified")
     .order("reviewed_at", { ascending: true })
-    .limit(limit);
+    .limit(scanLimit);
   if (candidateError) return reply({ error: "Could not load verified candidates", detail: candidateError.message }, 500);
   if (!candidates?.length) {
     return reply({ ok: true, publish_requested: publish, eligible: 0, published: 0, blocked: 0, results: [], note: "No verified candidates are waiting for publication." });
@@ -81,7 +84,7 @@ Deno.serve(async (req: Request) => {
   if (sourceError) return reply({ error: "Could not load registered employer sources", detail: sourceError.message }, 500);
   const sourceMap = new Map((sources || []).map(source => [source.id, source]));
 
-  let eligible = 0, published = 0, blocked = 0, failed = 0;
+  let eligible = 0, published = 0, blocked = 0, failed = 0, publishAttempts = 0;
   const results: Array<Record<string, unknown>> = [];
 
   for (const candidate of candidates) {
@@ -114,6 +117,8 @@ Deno.serve(async (req: Request) => {
       continue;
     }
 
+    if (publishAttempts >= publishLimit) break;
+    publishAttempts++;
     const { data, error } = await admin.rpc("tc_publish_verified_external_job_candidate", {
       p_candidate_id: candidate.id,
     });
@@ -134,14 +139,17 @@ Deno.serve(async (req: Request) => {
     ok: failed === 0,
     publish_requested: publish,
     dry_run: !publish,
-    checked: candidates.length,
+    checked: results.length,
+    scan_limit: scanLimit,
+    publish_limit: publishLimit,
+    has_more_candidates: candidates.length === scanLimit,
     eligible,
     published,
     blocked,
     failed,
     results,
     note: publish
-      ? "Only manually verified, gate-passing employer-source candidates were sent to the atomic database publisher."
-      : "Preview only. No jobs were published and no database rows were changed.",
+      ? "Only manually verified, gate-passing employer-source candidates were sent to the atomic database publisher. Publication is capped per request; the wider scan skips blocked older candidates."
+      : "Preview only. No jobs were published and no database rows were changed. The wider scan checks past blocked older candidates."
   });
 });
