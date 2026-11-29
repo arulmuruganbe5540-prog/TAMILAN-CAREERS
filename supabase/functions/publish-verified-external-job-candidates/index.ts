@@ -73,7 +73,6 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "Could not load durable external publisher cursor", detail: cursorError?.message || "Cursor state is missing" }, 500);
   }
   let cursor = cursorRows[0] as Cursor;
-  const initialCursor = { ...cursor };
   let eligible = 0, published = 0, blocked = 0, failed = 0, publishAttempts = 0, checked = 0;
   let pagesScanned = 0, cursorAdvanced = false, cycleReset = false, hasMoreCandidates = false;
   const results: Array<Record<string, unknown>> = [];
