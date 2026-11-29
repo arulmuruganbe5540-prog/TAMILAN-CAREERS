@@ -201,7 +201,7 @@ Deno.serve(async (req) => {
   // Extract readable HTML notices as well as PDFs, but never treat extracted text as verified facts.
   let htmlExtractionAttempted=0, htmlExtractionSucceeded=0;
   if (cronAuthorized && insertedRows.length) {
-    const htmlRows=insertedRows.filter(row=>!/\\.pdf(?:$|[?#])/i.test(row.official_url)).slice(0,5);
+    const htmlRows=insertedRows.filter(row=>!/\.pdf(?:$|[?#])/i.test(row.official_url)).slice(0,5);
     for (const row of htmlRows) {
       htmlExtractionAttempted++;
       try {
