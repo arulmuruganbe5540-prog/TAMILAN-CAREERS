@@ -30,8 +30,12 @@ begin
     raise exception 'New Government publisher cursor must begin at the start of a scan cycle';
   end if;
 
-  select count(*), max(q.id) into page_count, page_last_id
-  from public.tc_get_government_notice_queue_page(null,null,500) q;
+  select count(*) into page_count
+  from public.tc_get_government_notice_queue_page(null,null,500);
+  select q.id into page_last_id
+  from public.tc_get_government_notice_queue_page(null,null,500) q
+  order by q.id desc
+  limit 1;
   if page_count <> 500 then
     raise exception 'Expected exactly 500 rows on the first keyset page; found %', page_count;
   end if;
@@ -47,12 +51,20 @@ begin
   );
   if not advanced then raise exception 'Expected initial cursor advance to succeed'; end if;
 
-  select count(*), min(q.id) into page_count, second_page_id
+  select count(*) into page_count
   from public.tc_get_government_notice_queue_page(
     '2026-11-20T10:00:00Z'::timestamptz,
     page_last_id,
     500
-  ) q;
+  );
+  select q.id into second_page_id
+  from public.tc_get_government_notice_queue_page(
+    '2026-11-20T10:00:00Z'::timestamptz,
+    page_last_id,
+    500
+  ) q
+  order by q.id asc
+  limit 1;
   if page_count <> 1 then
     raise exception 'Expected exactly one row on the second keyset page; found %', page_count;
   end if;
