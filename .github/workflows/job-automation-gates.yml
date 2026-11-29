@@ -41,7 +41,11 @@ jobs:
         run: deno check supabase/functions/verify-government-notice/index.ts
       - name: Type-check MFA-protected exam update review endpoint
         run: deno check supabase/functions/review-government-exam-update/index.ts
+      - name: Type-check private and international candidate analyzer
+        run: deno check supabase/functions/analyze-external-job-candidates/index.ts
       - name: Run publication safety tests
         run: deno test --no-check supabase/functions/_shared/job-publication-gates.test.ts
       - name: Run official notice verification tests
         run: deno test --no-check supabase/functions/_shared/government-notice-verification.test.ts
+      - name: Run private and international publication gate tests
+        run: deno test --no-check supabase/functions/_shared/external-job-publication-gates.test.ts
