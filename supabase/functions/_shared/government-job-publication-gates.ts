@@ -70,7 +70,7 @@ export function evaluateGovernmentPublicationGate(
   if (!source || source.enabled !== true) reasons.push("registered official source is missing or disabled");
   if (!source || review.source_id !== source.id) reasons.push("review record does not match the registered source");
   if (!source || !isHttpsOnRegisteredHost(review.official_url, source.base_url)) reasons.push("notice URL is not HTTPS on the registered official source host");
-  if (review.status !== "verified") reasons.push("notice has not been marked verified by a Super Admin");
+  if (review.status !== "pending" || !review.verified_by || !review.verified_at) reasons.push("notice has not completed Super Admin verification");
   if (review.category !== "recruitment") reasons.push("only recruitment notices can create a Government Job listing");
   if (review.ai_extraction_status !== "completed" || !extractionText) reasons.push("official notice PDF/HTML text extraction is incomplete");
   if (review.title.trim().length < 5) reasons.push("verified job title is missing");
@@ -94,7 +94,7 @@ export function evaluateGovernmentPublicationGate(
   if (!["no_exact_duplicate_found", "manually_confirmed_distinct"].includes(String(verification.duplicate_status || ""))) reasons.push("duplicate check is not cleared");
   if (verification.authenticity_risk !== "low") reasons.push("authenticity risk is not explicitly low");
   const applyUrl = verification.verified_official_apply_url;
-  if (typeof applyUrl !== "string" || !/^https:\/\//i.test(applyUrl) || verification.apply_url_host_verified !== true) reasons.push("separately verified official Apply URL is missing");
+  if (typeof applyUrl !== "string" || !/^https:\/\//i.test(applyUrl) || verification.apply_url_host_verified !== true || facts.official_apply_url !== applyUrl) reasons.push("separately verified official Apply URL is missing or inconsistent");
   if (!review.verified_by || facts.verified_by !== review.verified_by || !review.verified_at || facts.verified_at !== review.verified_at) reasons.push("Super Admin verification audit metadata is missing or inconsistent");
   if (tnState) {
     if (typeof tamilContent.title !== "string" || tamilContent.title.trim().length < 5 ||
