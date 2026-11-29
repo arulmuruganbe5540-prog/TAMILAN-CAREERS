@@ -8,19 +8,26 @@ on:
       - "supabase/migrations/*mangaiyarkarasi*"
       - "supabase/migrations/*verified_external_job_publisher*"
       - "supabase/migrations/*verified_government_job_publisher*"
+      - "supabase/migrations/*government_notice_queue_cursor*"
       - "supabase/tests/verified_external_job_publisher*"
       - "supabase/tests/verified_government_job_publisher*"
+      - "supabase/tests/government_notice_queue_cursor*"
       - "supabase/tests/mangaiyarkarasi*"
       - "supabase/config.toml"
       - ".github/workflows/mangai-control-api-check.yml"
   push:
     branches:
       - "mangaiyarkarasi/**"
+      - "job-automation-rollout"
     paths:
       - "supabase/functions/mangai-control-api/**"
       - "supabase/migrations/*mangaiyarkarasi*"
       - "supabase/migrations/*verified_external_job_publisher*"
+      - "supabase/migrations/*verified_government_job_publisher*"
+      - "supabase/migrations/*government_notice_queue_cursor*"
       - "supabase/tests/verified_external_job_publisher*"
+      - "supabase/tests/verified_government_job_publisher*"
+      - "supabase/tests/government_notice_queue_cursor*"
       - "supabase/tests/mangaiyarkarasi*"
       - "supabase/config.toml"
       - ".github/workflows/mangai-control-api-check.yml"
@@ -218,3 +225,7 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261129230000_verified_government_job_publisher.sql
       - name: Test Government publisher atomic insert and idempotent retry
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_government_job_publisher_smoke.sql
+      - name: Apply Government queue cursor migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261129233000_government_notice_queue_cursor.sql
+      - name: Test Government queue cursor paging, reset and compare-and-swap
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/government_notice_queue_cursor_smoke.sql
