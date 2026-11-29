@@ -37,6 +37,18 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{padding:14px 16px;margin:1
   <section class="panel"><h2>Control Modules</h2><div id="modules" class="list"><div class="empty">Waiting for API connection.</div></div></section>
   <section class="panel"><h2>Change Proposals</h2><div id="proposals" class="list"><div class="empty">Waiting for API connection.</div></div></section>
  </div>
+ <section class="panel" id="jobAutomationModules">
+  <h2>Job Automation & Verification</h2>
+  <p>Separate Government, Indian Private and International workflows. All review screens remain protected by the Super Admin session and MFA. This navigation does not enable production schedules or publish jobs by itself.</p>
+  <div class="columns">
+   <a class="item" href="super-admin-government-auto-publisher.html" style="display:block;color:inherit;text-decoration:none"><strong>Government Auto-Publisher</strong><div class="meta">Review official notices, verify source evidence and preview eligible Government listings</div><span class="pill">Preview-first · MFA required</span></a>
+   <a class="item" href="super-admin-government-source-monitor.html" style="display:block;color:inherit;text-decoration:none"><strong>Government Source Monitor</strong><div class="meta">Inspect official notice changes, expiry signals and monitoring results</div><span class="pill">Review signals only</span></a>
+   <a class="item" href="super-admin-government-update-review.html" style="display:block;color:inherit;text-decoration:none"><strong>Government Exam Update Review</strong><div class="meta">Submit evidence-backed update proposals, approve or reject and inspect audit history</div><span class="pill">Append-only review audit</span></a>
+   <a class="item" href="super-admin-job-source-inbox.html" style="display:block;color:inherit;text-decoration:none"><strong>Private & International Source Inbox</strong><div class="meta">Review employer-source candidates with separate India and International publication gates</div><span class="pill">Separate market pipelines</span></a>
+   <a class="item" href="super-admin-source-directory.html" style="display:block;color:inherit;text-decoration:none"><strong>Official Source Directory</strong><div class="meta">Manage and inspect registered source records and source ownership</div><span class="pill">Source registry</span></a>
+   <a class="item" href="super-admin-system-health.html" style="display:block;color:inherit;text-decoration:none"><strong>System Health</strong><div class="meta">Check service and database health before any release decision</div><span class="pill">Read-only diagnostics</span></a>
+  </div>
+ </section>
  <section class="panel"><h2>System Alerts</h2><div id="alerts" class="list"><div class="empty">Waiting for API connection.</div></div></section>
  <div class="foot">Security boundary: browser code uses only the public Supabase key and the signed-in user's access token. The service-role key remains server-side. Write controls are intentionally not exposed in this preview. The API and database connection must be deployed and independently verified before this page can display live records.</div>
 </main>
