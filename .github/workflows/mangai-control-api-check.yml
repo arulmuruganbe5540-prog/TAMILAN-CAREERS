@@ -198,3 +198,9 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/mangaiyarkarasi_control_foundation_smoke.sql
       - name: Verify transactional RPC success and audit-failure rollback
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/mangaiyarkarasi_control_transactions.sql
+      - name: Prepare isolated external publisher schema fixture
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_external_job_publisher_fixture.sql
+      - name: Apply external publisher migration to ephemeral PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261129200000_verified_external_job_publisher.sql
+      - name: Test atomic publish, market separation, expiry, duplicate and idempotency
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_external_job_publisher_smoke.sql
