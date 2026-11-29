@@ -21,7 +21,7 @@ on conflict (id) do nothing;
 
 create index if not exists government_notice_reviews_verified_queue_cursor_idx
   on public.government_notice_reviews (verified_at asc, id asc)
-  where status = 'pending' and verified_by is not null;
+  where status = 'pending' and verified_by is not null and verified_at is not null;
 
 create or replace function public.tc_get_government_notice_publisher_cursor()
 returns table(cursor_verified_at timestamptz, cursor_review_id uuid, version bigint)
@@ -49,6 +49,7 @@ as $function$
   from public.government_notice_reviews r
   where r.status = 'pending'
     and r.verified_by is not null
+    and r.verified_at is not null
     and (
       (p_after_verified_at is null and p_after_review_id is null)
       or (r.verified_at, r.id) > (p_after_verified_at, p_after_review_id)
