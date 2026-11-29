@@ -27,7 +27,7 @@ jobs:
         run: deno check supabase/functions/extract-government-notice-pdf/index.ts
       - name: Type-check official HTML extraction function
         run: deno check supabase/functions/extract-government-notice-html/index.ts
-      - name: Type-check Government expiry monitor
+      - name: Type-check Government source change monitor\n        run: deno check supabase/functions/monitor-government-notice-changes/index.ts\n      - name: Type-check Government expiry monitor
         run: deno check supabase/functions/monitor-government-job-expiry/index.ts
       - name: Type-check scheduled Government scanner
         run: deno check supabase/functions/scan-government-notice-sources/index.ts
