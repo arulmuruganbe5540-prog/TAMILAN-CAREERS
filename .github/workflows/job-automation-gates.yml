@@ -4,12 +4,14 @@ on:
   pull_request:
     paths:
       - "supabase/functions/**"
+      - "supabase/migrations/**"
       - ".github/workflows/job-automation-gates.yml"
   push:
     branches:
       - job-automation-rollout
     paths:
       - "supabase/functions/**"
+      - "supabase/migrations/**"
       - ".github/workflows/job-automation-gates.yml"
 
 permissions:
@@ -37,6 +39,8 @@ jobs:
         run: deno check supabase/functions/scan-government-notice-sources/index.ts
       - name: Type-check Super Admin notice verification endpoint
         run: deno check supabase/functions/verify-government-notice/index.ts
+      - name: Type-check MFA-protected exam update review endpoint
+        run: deno check supabase/functions/review-government-exam-update/index.ts
       - name: Run publication safety tests
         run: deno test --no-check supabase/functions/_shared/job-publication-gates.test.ts
       - name: Run official notice verification tests
