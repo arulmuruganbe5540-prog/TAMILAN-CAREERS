@@ -91,10 +91,10 @@ begin
     raise exception 'Official Apply destination is missing or inconsistent';
   end if;
   if r.official_url !~* '^https://' or not (
-    lower(split_part(regexp_replace(r.official_url,'^https://',''), '/', 1)) =
-      lower(split_part(regexp_replace(s.base_url,'^https://',''), '/', 1))
-    or lower(split_part(regexp_replace(r.official_url,'^https://',''), '/', 1)) like
-      '%.' || lower(split_part(regexp_replace(s.base_url,'^https://',''), '/', 1))
+    lower(split_part(regexp_replace(r.official_url,'^https://','','i'), '/', 1)) =
+      lower(split_part(regexp_replace(s.base_url,'^https://','','i'), '/', 1))
+    or lower(split_part(regexp_replace(r.official_url,'^https://','','i'), '/', 1)) like
+      '%.' || lower(split_part(regexp_replace(s.base_url,'^https://','','i'), '/', 1))
   ) then
     raise exception 'Notice URL is not on the registered HTTPS source host';
   end if;
@@ -131,7 +131,7 @@ begin
   insert into public.government_jobs (
     id, job_title, job_slug, job_code, description, vacancies,
     application_url, application_deadline, status, published_at, created_by,
-    location, education_level, employer_name, official_website_url,
+    location, education_level, qualification_tags, employer_name, official_website_url,
     official_notification_url, recruitment_authority, notification_number,
     notification_date, country_name, is_admin_managed, government_scope,
     department_name, government_category, job_type_label, application_start_date,
@@ -141,7 +141,7 @@ begin
     apply_url, (r.application_end + time '23:59:59') at time zone 'Asia/Kolkata',
     'published', now(), r.verified_by,
     coalesce(nullif(f->>'location',''),s.state,'India'),
-    r.eligibility_summary, s.authority, s.base_url, r.official_url,
+    r.eligibility_summary, coalesce(case when jsonb_typeof(f->'qualification_tags')='array' then f->'qualification_tags' end,'[]'::jsonb), s.authority, s.base_url, r.official_url,
     s.authority, r.notice_reference, r.notice_date, 'India', true,
     case when lower(s.scope)='central' then 'central' else 'state' end,
     s.authority, 'Recruitment', 'Government Recruitment',
