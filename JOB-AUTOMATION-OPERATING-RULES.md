@@ -119,3 +119,11 @@ A branch commit or draft PR is not a production deployment. No live function, Cr
 - `monitor-government-job-expiry`: dry-run by default; previews expired published jobs and those expiring within 48 hours. Apply mode is explicit and only closes published records whose application deadline has elapsed.
 - GitHub Actions type-checks all three monitors and existing PDF/HTML extraction, scanner and verification functions. The latest run for commit `3de5ade8abb5a01d70f263554fa63f9959f4e590` passed.
 - No monitor is deployed or scheduled in production. No migration was applied, no live Cron was changed, and no public record was updated.
+
+## Private / International publication gate foundation (29 Nov 2026)
+- Added a pure, independently tested gate for external job candidates. It classifies Indian Private and International markets separately, requires an HTTPS job page on the registered source domain, a distinct HTTPS Apply URL, complete structured job evidence, an unexpired role, a completed duplicate check with no match, and a low authenticity-risk signal.
+- An Apply URL on a different host is blocked unless an explicit `apply_url_host_verified=true` confirmation is stored. A discovery/job-board URL is not silently reused as the Apply destination.
+- The gate also requires explicit stored verification flags for source identity, original job page, employer identity, job facts, eligibility, dates, official Apply URL, duplicate check and authenticity, plus reviewer identity/time. AI and extracted metadata do not satisfy these checks.
+- The external candidate analyzer now records the market, gate result and exact blocking reasons for Super Admin review. Its `publication_allowed` value remains false; it does not publish or alter either public jobs table.
+- CI now type-checks the external analyzer and runs dedicated private/international gate tests.
+- This is development-branch code only. No live Edge Function, database schema, existing candidate, public job, or Cron schedule was changed.
