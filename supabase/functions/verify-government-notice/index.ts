@@ -127,6 +127,13 @@ Deno.serve(async (req) => {
       application_start: applicationStart, application_end: applicationEnd,
       vacancies, eligibility_summary: eligibility,
       official_apply_url: applyUrl,
+      public_title: isTamilNaduState ? tamilTitle : (typeof facts.public_title === "string" ? facts.public_title.trim().slice(0, 300) : review.title),
+      public_description: isTamilNaduState ? tamilDescription : publicDescription,
+      tamil_public_listing: isTamilNaduState ? { title: tamilTitle, description: tamilDescription } : null,
+      original_source_content: originalSourceContent,
+      qualification_tags: Array.isArray(facts.qualification_tags)
+        ? facts.qualification_tags.filter((tag: unknown) => typeof tag === "string" && ["8th", "10th", "12th", "ITI", "Diploma", "Degree"].includes(tag)).slice(0, 6)
+        : [],
       apply_destination_host_checked_by_super_admin: true,
       verified_at: now, verified_by: user.id,
       original_notice_url: review.official_url,
