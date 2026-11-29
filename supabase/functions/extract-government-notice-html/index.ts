@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return reply({ error: "Valid JSON body required" }, 400); }
   if (!body.review_id || !/^[0-9a-f-]{36}$/i.test(body.review_id)) return reply({ error: "review_id is required" }, 400);
   const { data: review, error: reviewError } = await admin.from("government_notice_reviews")
-    .select("id,source_id,title,official_url,details,status").eq("id", body.review_id).maybeSingle();
+    .select("id,source_id,title,official_url,details,verification,status").eq("id", body.review_id).maybeSingle();
   if (reviewError || !review) return reply({ error: "Notice review record not found" }, 404);
   if (review.status !== "pending") return reply({ error: "HTML extraction is allowed only for pending notices" }, 409);
   const { data: source } = await admin.from("government_notice_sources")
