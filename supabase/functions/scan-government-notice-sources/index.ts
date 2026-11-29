@@ -88,9 +88,9 @@ Deno.serve(async (req) => {
     }
   }
   let cronAuthorized=false;
+  const timestamp=req.headers.get("x-cron-timestamp")||"";
+  const signature=req.headers.get("x-cron-signature")||"";
   if(!superAdminAuthorized){
-    const timestamp=req.headers.get("x-cron-timestamp")||"";
-    const signature=req.headers.get("x-cron-signature")||"";
     if(timestamp&&signature){
       const {data:validSignature,error:signatureError}=await admin.rpc("tc_verify_job_source_scan_signature",{p_timestamp:timestamp,p_signature:signature});
       cronAuthorized=!signatureError&&validSignature===true;
