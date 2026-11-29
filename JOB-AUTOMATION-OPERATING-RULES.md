@@ -127,3 +127,14 @@ A branch commit or draft PR is not a production deployment. No live function, Cr
 - The external candidate analyzer now records the market, gate result and exact blocking reasons for Super Admin review. Its `publication_allowed` value remains false; it does not publish or alter either public jobs table.
 - CI now type-checks the external analyzer and runs dedicated private/international gate tests.
 - This is development-branch code only. No live Edge Function, database schema, existing candidate, public job, or Cron schedule was changed.
+
+
+## Verified Private / International auto-publication (branch-only)
+
+- Auto-publication accepts only candidates with database status `verified`, and only from enabled registered employer career sources: `india_company` for Indian Private Jobs and `foreign_company` for International Jobs. Job boards and discovery portals are not auto-publish sources.
+- The reviewer must complete all nine stored manual checks, the original official job page must match the registered HTTPS employer domain, the official Apply URL must be HTTPS and its separate host explicitly confirmed when different, structured JobPosting evidence must exist, the independent AI authenticity signal must be Low, duplicate status must be `new_candidate`, and reviewer audit metadata must match the database review record.
+- A verified future closing date is required. International listings require a manually entered destination country; India is forced to `India`.
+- The publisher inserts into `private_jobs` or `international_jobs` only, sets `status='published'` and `is_admin_managed=true`, keeps `company_id` and `source_id` null unless a separate trusted mapping is introduced, and stores the official employer page separately from the Apply URL.
+- The database publisher is atomic and idempotent: job insertion and candidate status update occur in one transaction; retries return the stored publication result. Cross-market duplicate checks run before insertion.
+- Edge Function requests default to preview-only. Publishing requires an explicit `publish=true` request plus Super Admin AAL2 or a valid signed scheduler request. No Cron schedule is added by this change.
+- No production migration, function deployment, Cron change, merge, or public database write is included in this branch work.
