@@ -5,11 +5,11 @@ const review: GovernmentPublicationReview = {
   id:"00000000-0000-4000-8000-000000000001", source_id:"tnpsc", title:"Group IV Recruitment", official_url:"https://tnpsc.gov.in/notice.pdf",
   category:"recruitment", notice_reference:"TNPSC/01/2026", notice_date:"2026-11-01", application_start:"2026-11-05",
   application_end:"2026-12-10", vacancies:100, eligibility_summary:"Degree or equivalent qualification required for this recruitment.",
-  status:"verified", ai_extraction_status:"completed", verified_by:"admin-1", verified_at:"2026-11-20T10:00:00Z",
+  status:"pending", ai_extraction_status:"completed", verified_by:"admin-1", verified_at:"2026-11-20T10:00:00Z",
   details:{pdf_extraction:{text:"x".repeat(200)},verified_notice_facts:{
     notice_reference:"TNPSC/01/2026",notice_date:"2026-11-01",application_start:"2026-11-05",application_end:"2026-12-10",
     vacancies:100,eligibility_summary:"Degree or equivalent qualification required for this recruitment.",
-    verified_by:"admin-1",verified_at:"2026-11-20T10:00:00Z",original_source_content:"x".repeat(200),
+    verified_by:"admin-1",verified_at:"2026-11-20T10:00:00Z",official_apply_url:"https://apply.tnpsc.gov.in/",original_source_content:"x".repeat(200),
     tamil_public_listing:{title:"குரூப் 4 தேர்வு",description:"தமிழ்நாடு அரசுப் பணியாளர் தேர்வாணையத்தின் ஆட்சேர்ப்பு அறிவிப்பு விவரங்கள்.".repeat(3)}
   }},
   verification:{notice_document_opened:true,notification_number_verified:true,dates_verified:true,vacancies_verified:true,
