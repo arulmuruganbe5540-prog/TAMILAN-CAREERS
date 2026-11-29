@@ -4,14 +4,14 @@ const cors={"Access-Control-Allow-Origin":"https://tamilancareers.in","Vary":"Or
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"content-type":"application/json","cache-control":"no-store"}});
 function aal2(token:string){try{const p=token.split(".")[1];if(!p)return false;const s=p.replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(atob(s+"=".repeat((4-s.length%4)%4))).aal==="aal2";}catch{return false;}}
 function sameOfficialHost(url:string,base:string){try{const a=new URL(url),b=new URL(base);return a.protocol==="https:"&&a.hostname===b.hostname;}catch{return false;}}
-function validDate(v:unknown){if(typeof v!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v;}
+function validDate(v:unknown){if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v;}
 const allowedFields=["update_title","description","published_date","exam_date"] as const;
 Deno.serve(async(req)=>{
   if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
   if(req.method!=="POST")return reply({error:"POST only"},405);
   const url=Deno.env.get("SUPABASE_URL"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),anon=Deno.env.get("SUPABASE_ANON_KEY");
   if(!url||!service||!anon)return reply({error:"Server configuration missing"},500);
-  const token=(req.headers.get("authorization")||"").replace(/^Bearer\\s+/i,"");
+  const token=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
   if(!token||!aal2(token))return reply({error:"MFA AAL2 is required"},401);
   const userClient=createClient(url,anon,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false,autoRefreshToken:false}});
   const {data:{user},error:userError}=await userClient.auth.getUser(token);
