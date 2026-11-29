@@ -25,7 +25,7 @@ create table public.government_jobs(
  id uuid primary key default gen_random_uuid(), job_title text not null, job_slug text unique,
  job_code text unique, description text not null, vacancies integer,
  application_url text, application_deadline timestamptz, status text not null default 'draft',
- published_at timestamptz, created_by uuid, location text, education_level text,
+ published_at timestamptz, created_by uuid, location text, education_level text, qualification_tags jsonb not null default '[]',
  employer_name text, official_website_url text, official_notification_url text,
  recruitment_authority text, notification_number text, notification_date date,
  country_name text not null, is_admin_managed boolean not null default false,
