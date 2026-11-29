@@ -36,6 +36,10 @@ declare
   v_table text;
   v_publication jsonb;
 begin
+  if coalesce(auth.jwt()->>'role', '') <> 'service_role' then
+    raise exception 'Only the trusted publisher service may publish verified external jobs';
+  end if;
+
   select * into v_candidate
   from public.external_job_candidates
   where id = p_candidate_id
@@ -314,3 +318,17 @@ $function$;
 revoke all on function private.tc_publish_verified_external_job_candidate(uuid) from public, anon, authenticated;
 grant usage on schema private to service_role;
 grant execute on function private.tc_publish_verified_external_job_candidate(uuid) to service_role;
+
+-- PostgREST exposes public by default. This invoker wrapper is callable only by
+-- service_role; the privileged implementation remains in the private schema.
+create or replace function public.tc_publish_verified_external_job_candidate(p_candidate_id uuid)
+returns jsonb
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.tc_publish_verified_external_job_candidate(p_candidate_id);
+$function$;
+
+revoke all on function public.tc_publish_verified_external_job_candidate(uuid) from public, anon, authenticated;
+grant execute on function public.tc_publish_verified_external_job_candidate(uuid) to service_role;
