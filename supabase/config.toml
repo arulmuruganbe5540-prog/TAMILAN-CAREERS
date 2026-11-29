@@ -6,3 +6,7 @@ verify_jwt = true
 [auth.mfa.totp]
 enroll_enabled = true
 verify_enabled = true
+
+[functions.publish-verified-external-job-candidates]
+# The function verifies Super Admin AAL2 or a signed scheduler request itself.
+verify_jwt = false
