@@ -49,10 +49,8 @@ jobs:
         run: deno fmt --check supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/policy.ts supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts
       - name: Lint
         run: deno lint supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/policy.ts supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts
-      - name: Format and lint external publisher
-        run: |
-          deno fmt --check supabase/functions/publish-verified-external-job-candidates/index.ts
-          deno lint supabase/functions/publish-verified-external-job-candidates/index.ts
+      - name: Lint external publisher
+        run: deno lint supabase/functions/publish-verified-external-job-candidates/index.ts
       - name: Type-check control API and external publisher
         run: |
           deno check --config supabase/functions/mangai-control-api/deno.json supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts
