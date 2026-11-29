@@ -55,7 +55,7 @@ begin
     raise exception 'Super Admin verification audit metadata missing';
   end if;
   if v->>'verified_by' is distinct from r.verified_by::text
-     or v->>'verified_at' is distinct from r.verified_at::text then
+     or nullif(v->>'verified_at','')::timestamptz is distinct from r.verified_at then
     raise exception 'Verification evidence does not match reviewer audit';
   end if;
   if v->>'notice_document_opened' <> 'true'
