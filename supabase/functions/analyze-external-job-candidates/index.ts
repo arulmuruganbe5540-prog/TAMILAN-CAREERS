@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { evaluateExternalJobPublicationGate } from "../_shared/external-job-publication-gates.ts";
 
 const ORIGIN = "https://tamilancareers.in";
 const H = {
@@ -311,7 +312,7 @@ Deno.serve(async (req: Request) => {
 
   const sourceIds = [...new Set(candidates.map(c => c.source_id))];
   const { data: sources, error: sourceError } = await admin.from("external_job_sources")
-    .select("id,source_name,base_url,source_type").in("id", sourceIds);
+    .select("id,source_name,base_url,source_type,country").in("id", sourceIds);
   if (sourceError) return reply({ error: "Could not load source records", detail: sourceError.message }, 500);
   const sourceMap = new Map((sources || []).map(s => [s.id, s]));
   let analyzed = 0, ready = 0, needsReview = 0, expiredCount = 0, failed = 0;
@@ -338,6 +339,15 @@ Deno.serve(async (req: Request) => {
         aiReview = { enabled: true, status: "failed", error: String(error instanceof Error ? error.message : error).slice(0, 240), human_approval_required: true };
       }
       const oldVerification = candidate.verification && typeof candidate.verification === "object" ? candidate.verification : {};
+      const gate = evaluateExternalJobPublicationGate({
+        source,
+        candidate,
+        analysis,
+        verification: {
+          ...oldVerification,
+          analysis: { ...analysis, ai_review: aiReview },
+        },
+      });
       const verification = {
         ...oldVerification,
         analysis: {
@@ -345,6 +355,12 @@ Deno.serve(async (req: Request) => {
           ai_review: aiReview,
           source_name: source.source_name,
           source_type: source.source_type,
+          market: gate.market,
+          publication_gate: {
+            eligible: gate.eligible,
+            reasons: gate.reasons,
+            evaluated_at: new Date().toISOString(),
+          },
           analyzed_at: new Date().toISOString(),
           method: aiReview.status === "completed" ? "official_page_structured_data_plus_gemini_ai" : "official_page_metadata_and_schema_org_jobposting",
           publication_allowed: false,
@@ -358,7 +374,7 @@ Deno.serve(async (req: Request) => {
       else if (analysis.status === "expired_candidate") expiredCount++;
       else needsReview++;
       const providerErrors = aiReview.status === "failed" ? ["Gemini: " + String(aiReview.error || "provider failed").slice(0, 220)] : [];
-      results.push({ id: candidate.id, title: candidate.title, status: analysis.status, structured_data_found: analysis.structured, ai_review_status: aiReview.status, ai_provider_count: aiReview.status === "completed" ? 1 : 0, ai_consensus: aiReview.status === "completed" ? "gemini_only" : "none", ai_provider_errors: providerErrors });
+      results.push({ id: candidate.id, title: candidate.title, status: analysis.status, market: gate.market, publication_gate_eligible: gate.eligible, publication_gate_reasons: gate.reasons, structured_data_found: analysis.structured, ai_review_status: aiReview.status, ai_provider_count: aiReview.status === "completed" ? 1 : 0, ai_consensus: aiReview.status === "completed" ? "gemini_only" : "none", ai_provider_errors: providerErrors });
     } catch (error) {
       failed++;
       const oldVerification = candidate.verification && typeof candidate.verification === "object" ? candidate.verification : {};
