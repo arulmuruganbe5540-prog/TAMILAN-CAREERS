@@ -51,7 +51,7 @@ begin
   end if;
   if r.verified_by is null or r.verified_at is null
      or f->>'verified_by' is distinct from r.verified_by::text
-     or f->>'verified_at' is distinct from r.verified_at::text then
+     or nullif(f->>'verified_at','')::timestamptz is distinct from r.verified_at then
     raise exception 'Super Admin verification audit metadata missing';
   end if;
   if v->>'verified_by' is distinct from r.verified_by::text
