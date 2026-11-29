@@ -16,23 +16,37 @@ const review: GovernmentPublicationReview = {
     eligibility_verified:true,application_link_verified:true,duplicate_checked:true,duplicate_status:"no_exact_duplicate_found",
     authenticity_risk:"low",verified_official_apply_url:"https://apply.tnpsc.gov.in/",apply_url_host_verified:true}
 };
+function cloneReview(): GovernmentPublicationReview {
+  return JSON.parse(JSON.stringify(review)) as GovernmentPublicationReview;
+}
 Deno.test("verified Tamil Nadu recruitment with Tamil public content passes",()=>{
-  assertEquals(evaluateGovernmentPublicationGate(review,source,"2026-11-29").allowed,true);
+  assertEquals(evaluateGovernmentPublicationGate(cloneReview(),source,"2026-11-29").allowed,true);
 });
 Deno.test("AI extraction alone never passes",()=>{
-  const r={...review,verification:{},verified_by:null,verified_at:null};
+  const r=cloneReview(); r.verification={}; r.verified_by=null; r.verified_at=null;
   assertEquals(evaluateGovernmentPublicationGate(r,source,"2026-11-29").allowed,false);
 });
 Deno.test("non-recruitment updates cannot create job records",()=>{
-  assert(evaluateGovernmentPublicationGate({...review,category:"result"},source,"2026-11-29").reasons.some(x=>x.includes("only recruitment")));
+  const r=cloneReview(); r.category="result";
+  assert(evaluateGovernmentPublicationGate(r,source,"2026-11-29").reasons.some(x=>x.includes("only recruitment")));
 });
 Deno.test("missing Tamil content blocks new Tamil Nadu jobs",()=>{
-  const r={...review,details:{pdf_extraction:{text:"x".repeat(200)},verified_notice_facts:{...review.details!.verified_notice_facts,tamil_public_listing:{}}}};
+  const r=cloneReview();
+  (r.details as Record<string, unknown>).verified_notice_facts = {
+    ...((r.details as Record<string, unknown>).verified_notice_facts as Record<string, unknown>),
+    tamil_public_listing:{}
+  };
   assert(evaluateGovernmentPublicationGate(r,source,"2026-11-29").reasons.some(x=>x.includes("Tamil public")));
 });
 Deno.test("expired recruitment cannot publish",()=>{
-  assert(evaluateGovernmentPublicationGate({...review,application_end:"2026-11-28",details:{...review.details!,verified_notice_facts:{...review.details!.verified_notice_facts,application_end:"2026-11-28"}}},source,"2026-11-29").reasons.some(x=>x.includes("expired")));
+  const r=cloneReview(); r.application_end="2026-11-28";
+  (r.details as Record<string, unknown>).verified_notice_facts = {
+    ...((r.details as Record<string, unknown>).verified_notice_facts as Record<string, unknown>),
+    application_end:"2026-11-28"
+  };
+  assert(evaluateGovernmentPublicationGate(r,source,"2026-11-29").reasons.some(x=>x.includes("expired")));
 });
 Deno.test("wrong source host blocks publication",()=>{
-  assert(evaluateGovernmentPublicationGate({...review,official_url:"https://fake.example/notice.pdf"},source,"2026-11-29").reasons.some(x=>x.includes("registered official")));
+  const r=cloneReview(); r.official_url="https://fake.example/notice.pdf";
+  assert(evaluateGovernmentPublicationGate(r,source,"2026-11-29").reasons.some(x=>x.includes("registered official")));
 });
