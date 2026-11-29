@@ -50,7 +50,7 @@ Deno.serve(async(req:Request)=>{
     if(!gate.allowed){blocked++;results.push({id:review.id,title:review.title,eligible:false,reasons:gate.reasons});continue;}
     eligible++;
     if(!publish){results.push({id:review.id,title:review.title,eligible:true,published:false,note:"Preview only; no records changed."});continue;}
-    if(attempts>=limit) break;
+    if(attempts>=limit){results.push({id:review.id,title:review.title,eligible:true,published:false,note:"Eligible; per-run publication limit reached. Kept queued for the next run."});continue;}
     attempts++;
     const {data,error:rpcError}=await admin.rpc("tc_publish_verified_government_notice",{p_review_id:review.id});
     if(rpcError||!data?.success){failed++;results.push({id:review.id,eligible:true,published:false,error:rpcError?.message||"Publisher did not confirm success"});continue;}
