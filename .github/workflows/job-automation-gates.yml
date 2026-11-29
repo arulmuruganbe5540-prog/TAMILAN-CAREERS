@@ -29,3 +29,5 @@ jobs:
         run: deno check supabase/functions/scan-government-notice-sources/index.ts
       - name: Run publication safety tests
         run: deno test --no-check supabase/functions/_shared/job-publication-gates.test.ts
+      - name: Run official notice verification tests
+        run: deno test --no-check supabase/functions/_shared/government-notice-verification.test.ts
