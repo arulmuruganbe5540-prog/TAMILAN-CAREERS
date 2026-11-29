@@ -115,6 +115,25 @@ test("private and international source inbox requires MFA and records evidence w
   assert.doesNotMatch(inbox, /private_jobs['"]\)\.insert|international_jobs['"]\)\.insert/, "Source review UI must not publish or create public jobs");
 });
 
+
+test("verified external publisher is preview-first, AAL2 protected and market-separated", () => {
+  const publisher = read("supabase/functions/publish-verified-external-job-candidates/index.ts");
+  const migration = read("supabase/migrations/20261129200000_verified_external_job_publisher.sql");
+  const config = read("supabase/config.toml");
+  includes(publisher, /body\.publish === true/, "Publisher must require explicit publish=true");
+  includes(publisher, /currentLevel === ["']aal2["']/, "Publisher must require AAL2 for Super Admin");
+  includes(publisher, /tc_verify_job_source_scan_signature/, "Publisher must validate signed scheduler requests");
+  includes(publisher, /eq\(["']status["'], ["']verified["']\)/, "Publisher must only load verified candidates");
+  includes(migration, /v_candidate\.status <> 'verified'/, "Database publisher must independently require verified status");
+  includes(migration, /private_jobs/, "Indian Private destination missing");
+  includes(migration, /international_jobs/, "International destination missing");
+  includes(migration, /for update/i, "Publisher must lock candidate rows for idempotency");
+  includes(migration, /revoke all on function public\.tc_publish_verified_external_job_candidate\(uuid\) from public, anon, authenticated/i, "Public RPC must be inaccessible to public roles");
+  includes(migration, /grant execute on function public\.tc_publish_verified_external_job_candidate\(uuid\) to service_role/i, "Public RPC must be service-role only");
+  includes(config, /\[functions\.publish-verified-external-job-candidates\][\s\S]*?verify_jwt = false/, "Signed scheduler endpoint config missing");
+  assert.doesNotMatch(publisher, /SUPABASE_SERVICE_ROLE_KEY.{0,200}return reply|console\.log\([^)]*serviceKey/i, "Service key must never be returned or logged");
+});
+
 test("static local links in core workflows resolve to repository files", () => {
   const pages = [
     "index.html", "job-seeker-auth.html", "employer-auth.html",
