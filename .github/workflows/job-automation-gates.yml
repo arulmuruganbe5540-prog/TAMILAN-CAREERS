@@ -25,7 +25,7 @@ jobs:
           deno-version: v2.x
       - name: Type-check official PDF extraction function
         run: deno check supabase/functions/extract-government-notice-pdf/index.ts
-      - name: Type-check scheduled government PDF pipeline
+      - name: Type-check official HTML extraction function\n        run: deno check supabase/functions/extract-government-notice-html/index.ts\n      - name: Type-check scheduled government PDF pipeline
         run: deno check supabase/functions/scan-government-notice-sources/index.ts
       - name: Type-check Super Admin notice verification endpoint
         run: deno check supabase/functions/verify-government-notice/index.ts
