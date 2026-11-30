@@ -102,8 +102,8 @@ Deno.serve(async(req:Request)=>{
   if(publish && (lastProcessed||resetCursor)){
     const {data:advanceData,error:advanceError}=await admin.rpc("tc_advance_government_notice_publisher_cursor",{
       p_expected_version:cursor.version,
-      p_cursor_verified_at:resetCursor?null:lastProcessed.verified_at,
-      p_cursor_review_id:resetCursor?null:lastProcessed.id,
+      p_cursor_verified_at:resetCursor?null:lastProcessed?.verified_at??null,
+      p_cursor_review_id:resetCursor?null:lastProcessed?.id??null,
       p_reset:resetCursor
     });
     if(advanceError) return reply({error:"Queue scan completed but cursor advancement failed; safe retry will re-scan this page",detail:advanceError.message,checked:results.length,published,blocked,failed},500);
