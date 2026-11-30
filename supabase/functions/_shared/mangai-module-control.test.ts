@@ -18,7 +18,8 @@ function fakeClient(
             in(column: string, keys: string[]) {
               assertEquals(column, "module_key");
               return Promise.resolve({
-                data: rows?.filter((row) => keys.includes(row.module_key)) ?? null,
+                data: rows?.filter((row) => keys.includes(row.module_key)) ??
+                  null,
                 error,
               });
             },
