@@ -1,5 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { evaluateGovernmentPublicationGate } from "../_shared/government-job-publication-gates.ts";
+type NoticeReview = Parameters<typeof evaluateGovernmentPublicationGate>[0];
+type NoticeSource = NonNullable<Parameters<typeof evaluateGovernmentPublicationGate>[1]>;
 import { isModuleEnabled, loadModuleControlSnapshot } from "../_shared/mangai-module-control.ts";
 
 const ORIGIN="https://tamilancareers.in";
@@ -14,7 +16,7 @@ Deno.serve(async(req:Request)=>{
   const url=Deno.env.get("SUPABASE_URL")||"", service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"", anon=Deno.env.get("SUPABASE_ANON_KEY")||"";
   if(!url||!service||!anon) return reply({error:"Server configuration missing"},500);
   const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
-  let body:Record<string,unknown>={}; try { const b=await req.json(); if(b&&typeof b==="object"&&!Array.isArray(b)) body=b; } catch {}
+  let body:Record<string,unknown>={}; try { const b=await req.json(); if(b&&typeof b==="object"&&!Array.isArray(b)) body=b; } catch { /* Invalid or empty body uses the safe preview default. */ }
   const publish=body.publish===true;
   const limit=Math.max(1,Math.min(20,Number.isInteger(body.limit)?Number(body.limit):10));
   let superAdmin=false;
@@ -52,15 +54,15 @@ Deno.serve(async(req:Request)=>{
     p_page_size:PAGE_SIZE
   });
   if(error) return reply({error:"Could not load the next verified Government notice page",detail:error.message},500);
-  const page=reviews||[];
-  const ids=[...new Set(page.map((r:any)=>r.source_id))];
+  const page=(reviews||[]) as NoticeReview[];
+  const ids=[...new Set(page.map((r)=>r.source_id))];
   const {data:sources,error:sourceError}=ids.length
     ? await admin.from("government_notice_sources").select("id,enabled,authority,scope,state,base_url").in("id",ids)
     : {data:[],error:null};
   if(sourceError) return reply({error:"Could not load registered official sources",detail:sourceError.message},500);
-  const sourceMap=new Map((sources||[]).map((s:any)=>[s.id,s]));
+  const sourceMap=new Map(((sources||[]) as NoticeSource[]).map((s)=>[s.id,s] as const));
   const results:Record<string,unknown>[]=[]; let eligible=0,published=0,blocked=0,failed=0,attempts=0;
-  let lastProcessed: any = null;
+  let lastProcessed: NoticeReview | null = null;
   let hasMoreCandidates = false;
   for(const review of page){
     const source=sourceMap.get(review.source_id)||null;
