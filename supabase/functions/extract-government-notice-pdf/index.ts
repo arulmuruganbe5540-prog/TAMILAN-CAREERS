@@ -80,9 +80,6 @@ Deno.serve(async (req) => {
   const url = Deno.env.get("SUPABASE_URL"), service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !service) return reply({ error: "Server configuration missing" }, 500);
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
-  const moduleControls = await loadModuleControlSnapshot(admin, ["government_jobs"]);
-  if (!moduleControls.ok) return reply({ error: "Government automation control state is unavailable; PDF extraction stopped safely." }, 503);
-  if (!isModuleEnabled(moduleControls, "government_jobs")) return reply({ ok: true, paused: true, extracted: false, note: "Government job automation is paused by the Owner. No PDF was extracted." }, 423);
   const cronTimestamp = req.headers.get("x-cron-timestamp") || "";
   const cronSignature = req.headers.get("x-cron-signature") || "";
   let cronAuthorized = false;
@@ -110,6 +107,9 @@ Deno.serve(async (req) => {
     }
     if (claims.aal !== "aal2") return reply({ error: "Super Admin MFA verification (aal2) is required" }, 403);
   }
+  const moduleControls = await loadModuleControlSnapshot(admin, ["government_jobs"]);
+  if (!moduleControls.ok) return reply({ error: "Government automation control state is unavailable; PDF extraction stopped safely." }, 503);
+  if (!isModuleEnabled(moduleControls, "government_jobs")) return reply({ ok: true, paused: true, extracted: false, note: "Government job automation is paused by the Owner. No PDF was extracted." }, 423);
   let body: { review_id?: string };
   try { body = await req.json(); } catch { return reply({ error: "A valid JSON body is required" }, 400); }
   if (!body.review_id || !/^[0-9a-f-]{36}$/i.test(body.review_id)) return reply({ error: "review_id is required" }, 400);
