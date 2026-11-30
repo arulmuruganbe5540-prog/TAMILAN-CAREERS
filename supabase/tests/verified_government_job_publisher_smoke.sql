@@ -30,7 +30,29 @@ insert into public.government_notice_reviews(
   'verified_by','11111111-1111-4111-8111-111111111111','verified_at','2026-11-20T10:00:00Z'
  ),'pending','completed','11111111-1111-4111-8111-111111111111','2026-11-20T10:00:00Z'
 );
+update public.mangai_control_modules set enabled=false where module_key='government_jobs';
 set request.jwt.claims='{"role":"service_role"}';
+set role service_role;
+do $
+declare blocked boolean := false;
+begin
+ begin
+  perform public.tc_publish_verified_government_notice('22222222-2222-4222-8222-222222222222');
+ exception when others then
+  if position('paused' in lower(sqlerrm)) > 0 then blocked := true; else raise; end if;
+ end;
+ if not blocked then raise exception 'Government publisher ignored the Owner pause control'; end if;
+end $;
+reset role;
+do $ begin
+ if (select status from public.government_notice_reviews where id='22222222-2222-4222-8222-222222222222') <> 'pending' then
+  raise exception 'Paused Government review row was modified';
+ end if;
+ if exists (select 1 from public.government_jobs where status='published') then
+  raise exception 'Paused Government notice was published';
+ end if;
+end $;
+update public.mangai_control_modules set enabled=true where module_key='government_jobs';
 set role service_role;
 select public.tc_publish_verified_government_notice('22222222-2222-4222-8222-222222222222');
 select public.tc_publish_verified_government_notice('22222222-2222-4222-8222-222222222222');
