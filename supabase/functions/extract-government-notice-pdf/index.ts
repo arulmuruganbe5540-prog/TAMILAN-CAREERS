@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isModuleEnabled, loadModuleControlSnapshot } from "../_shared/mangai-module-control.ts";
 import * as pdfjs from "npm:pdfjs-dist@4.10.38/legacy/build/pdf.mjs";
 
 const cors = {
@@ -79,6 +80,9 @@ Deno.serve(async (req) => {
   const url = Deno.env.get("SUPABASE_URL"), service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !service) return reply({ error: "Server configuration missing" }, 500);
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  const moduleControls = await loadModuleControlSnapshot(admin, ["government_jobs"]);
+  if (!moduleControls.ok) return reply({ error: "Government automation control state is unavailable; PDF extraction stopped safely." }, 503);
+  if (!isModuleEnabled(moduleControls, "government_jobs")) return reply({ ok: true, paused: true, extracted: false, note: "Government job automation is paused by the Owner. No PDF was extracted." }, 423);
   const cronTimestamp = req.headers.get("x-cron-timestamp") || "";
   const cronSignature = req.headers.get("x-cron-signature") || "";
   let cronAuthorized = false;
