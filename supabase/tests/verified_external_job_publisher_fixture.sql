@@ -8,11 +8,19 @@ create schema if not exists private;
 
 create table if not exists public.mangai_control_modules (
   module_key text primary key,
+  display_name text not null,
+  category text not null,
+  description text not null default '',
   enabled boolean not null default true
 );
-insert into public.mangai_control_modules(module_key,enabled) values
-  ('global_automation',true),('private_jobs',true),('international_jobs',true),('government_jobs',true)
-on conflict (module_key) do update set enabled=true;
+insert into public.mangai_control_modules
+  (module_key, display_name, category, enabled)
+values
+  ('global_automation', 'Global Job Automation', 'orchestration', true),
+  ('private_jobs', 'Indian Private Job Intelligence', 'jobs', true),
+  ('international_jobs', 'International Job Intelligence', 'jobs', true),
+  ('government_jobs', 'Government Job Intelligence', 'jobs', true)
+on conflict (module_key) do update set enabled = true;
 grant select, update on public.mangai_control_modules to service_role;
 create or replace function auth.jwt()
 returns jsonb
