@@ -152,3 +152,14 @@ A read-only Supabase production inspection was performed on 30 Nov 2026. No data
 - The two private-schema rate-limit tables flagged as RLS-enabled with no policies are intentionally inaccessible to browser roles; keep them server-only unless the access design is explicitly changed.
 
 Release consequence: Admin automation pause/resume, queue/source health and durable Owner alerts remain unimplemented in production. Before adding controls, design one server-authoritative control state with per-workflow pause flags, immutable audit history, role + AAL2 authorization for manual changes, and signed scheduler enforcement that checks the pause state before any write. Test the API and database policies in an isolated project first. Production changes remain subject to separate explicit Owner approval.
+
+## Mangai Owner pause/resume enforcement (30 Nov 2026)
+
+- The existing `mangai_control_modules.enabled` registry is now read server-side by the Government discovery, ingestion, PDF/HTML extraction, verified publisher, source-change monitor, exam-update monitor and expiry monitor entry points.
+- Indian Private and International source discovery, candidate analysis and verified publishing read their own independent module flags. A paused market is skipped without pausing the other market.
+- Missing control rows and database lookup failures fail closed. No automation may assume enabled when the control registry cannot be read.
+- The verified publishers do not advance the durable queue cursor when both external markets are paused; when only one market is paused, candidates from that market are left unpublished while the active market continues. Paused candidates remain eligible for a later scan cycle after resume.
+- Human Super Admin verification/review screens remain available while automation is paused; pause prevents automated discovery/extraction/monitoring/publishing, not a human Owner's review activity.
+- The module registry change is branch-only and requires its existing additive Mangai control migration. No production migration or Edge Function deployment was performed.
+- CI now includes tests for explicit enabled states, paused states, missing registry rows and database errors, plus type-checks for the newly guarded automation entry points.
+- A Pause/Resume setting is an operational control only after the control migration and matching function versions are deployed together. It must not be presented as live production control before that release.
