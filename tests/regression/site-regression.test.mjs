@@ -85,13 +85,17 @@ test("company verification and posting gates are separate for Indian private and
   includes(portal, /company_verification_requests/, "Company verification history must be checked");
 });
 
-test("Master Control preview stays read-only and keeps privileged keys out of browser code", () => {
+test("Master Control exposes only MFA-gated Owner pause controls and keeps privileged keys out of browser code", () => {
   const page = read("mangai-control-center.html");
   includes(page, /auth\.getUser\(\)/, "Owner session check missing");
   includes(page, /user_roles/, "Existing Super Admin role check missing");
   includes(page, /mangai-control-api/, "Control API connection path missing");
+  includes(page, /ownerAal2/, "AAL2 UI gate missing");
+  includes(page, /pause_module/, "Pause action is not wired to the Control API");
+  includes(page, /resume_module/, "Resume action is not wired to the Control API");
+  includes(page, /global_automation/, "Global pause control missing");
   assert.doesNotMatch(page, /SUPABASE_SERVICE_ROLE_KEY|service_role/i, "Privileged service-role credential/reference must not be in browser page");
-  assert.doesNotMatch(page, /method\s*:\s*["']POST["']|\.insert\(|\.update\(|\.delete\(/i, "Read-only preview must not expose database write handlers");
+  assert.doesNotMatch(page, /\.from\([^)]*\)\.(?:insert|update|delete)\(/i, "Browser page must not write directly to database tables");
   includes(page, /productionDeploymentEnabled/, "Production deployment state should be displayed");
 });
 
