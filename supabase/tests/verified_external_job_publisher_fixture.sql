@@ -6,12 +6,13 @@ DO $$ BEGIN CREATE ROLE service_role NOLOGIN; EXCEPTION WHEN duplicate_object TH
 create schema if not exists auth;
 create schema if not exists private;
 
-create table public.mangai_control_modules (
+create table if not exists public.mangai_control_modules (
   module_key text primary key,
   enabled boolean not null default true
 );
 insert into public.mangai_control_modules(module_key,enabled) values
-  ('private_jobs',true),('international_jobs',true),('government_jobs',true);
+  ('private_jobs',true),('international_jobs',true),('government_jobs',true)
+on conflict (module_key) do update set enabled=true;
 create or replace function auth.jwt()
 returns jsonb
 language sql
