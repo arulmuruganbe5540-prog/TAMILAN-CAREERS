@@ -169,6 +169,13 @@ jobs:
       - name: Exercise real local Auth, TOTP MFA and Edge Function request path
         run: |
           deno test --allow-env --allow-net --allow-read --config "$TEST_ROOT/supabase/functions/mangai-control-api/deno.json" "$TEST_ROOT/supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts"
+      - name: Print Edge Runtime diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/mangai-edge-runtime.log" ]; then
+            cat "$RUNNER_TEMP/mangai-edge-runtime.log"
+          fi
       - name: Stop disposable local Supabase stack
         if: always()
         shell: bash
