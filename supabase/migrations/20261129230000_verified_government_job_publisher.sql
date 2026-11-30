@@ -37,6 +37,12 @@ begin
       'review_id',p_review_id,'job_id',pub->>'job_id','status','published');
   end if;
   if r.status <> 'pending' then raise exception 'Only pending verified notices can be published'; end if;
+  if not exists (
+    select 1 from public.mangai_control_modules
+    where module_key = 'government_jobs' and enabled is true
+  ) then
+    raise exception 'Government automation is paused or its Owner control state is unavailable';
+  end if;
 
   select * into s from public.government_notice_sources where id=r.source_id and enabled=true;
   if not found then raise exception 'Registered Government source missing or disabled'; end if;
