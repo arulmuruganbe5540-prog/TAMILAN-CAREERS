@@ -16,6 +16,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{padding:14px 16px;margin:1
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0 24px}.metric,.panel{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#151d2a,#0f151f);padding:17px;min-width:0}.metric small{color:var(--muted);display:block}.metric strong{display:block;font-size:28px;color:var(--gold);margin-top:8px}
 .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{margin-bottom:14px}.list{display:grid;gap:9px}.item{padding:12px;border:1px solid #303a4b;border-radius:10px;background:#0c131e}.item strong{display:block;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}.pill{display:inline-block;padding:4px 8px;border-radius:99px;border:1px solid #4b5362;color:#d4dbea;font-size:11px;margin-top:8px}.empty{padding:16px;border:1px dashed #3d4656;border-radius:10px;color:var(--muted);font-size:13px}
 .foot{font-size:12px;color:#8995a6;margin-top:20px;line-height:1.6}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.back{color:#c5d8ed;text-decoration:none;font-size:13px}.back:hover{color:white}
+.module-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.module-actions button{padding:8px 11px;font-size:12px;border-radius:8px}.module-actions .pause{background:#38242a;border-color:#a95e68;color:#ffd6db}.module-actions .resume{background:#173b31;border-color:#4e9c78;color:#c5f5da}.module-actions .mfa-note{font-size:11px;color:#e5cc91}
 @media(max-width:760px){.columns{grid-template-columns:1fr}header{padding:17px}.panel{padding:14px}}
 </style>
 </head>
@@ -59,6 +60,10 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{padding:14px 16px;margin:1
  const API_URL=SUPABASE_URL+"/functions/v1/mangai-control-api";
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  const $=id=>document.getElementById(id);
+ let ownerAccessToken="";
+ let ownerAal2=false;
+ const jobControlModules=new Set(["government_jobs","private_jobs","international_jobs"]);
+ const tokenHasAal2=token=>{try{const p=token.split(".")[1];if(!p)return false;const b=p.replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(atob(b+"=".repeat((4-b.length%4)%4))).aal==="aal2";}catch(_e){return false;}};
  const setStatus=(message,kind="warn")=>{$("connection").textContent=message;$("connection").className="status "+kind;};
  const clear=(id)=>{$(id).replaceChildren();};
  const addEmpty=(id,message)=>{const el=document.createElement("div");el.className="empty";el.textContent=message;$(id).replaceChildren(el);};
@@ -67,6 +72,18 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{padding:14px 16px;margin:1
   const strong=document.createElement("strong");strong.textContent=title||"Untitled";item.append(strong);
   if(meta){const m=document.createElement("div");m.className="meta";m.textContent=meta;item.append(m);}
   if(badge){const b=document.createElement("span");b.className="pill";b.textContent=badge;item.append(b);}
+  if(module&&jobControlModules.has(module.module_key)){
+   const actions=document.createElement("div");actions.className="module-actions";
+   if(ownerAal2){
+    const control=document.createElement("button");control.type="button";control.className=module.enabled?"pause":"resume";
+    control.textContent=module.enabled?"Pause automation":"Resume automation";
+    control.addEventListener("click",()=>changeModuleState(module.module_key,module.enabled));
+    actions.append(control);
+   }else{
+    const note=document.createElement("span");note.className="mfa-note";note.textContent="Complete Super Admin MFA (AAL2) to change this control.";actions.append(note);
+   }
+   item.append(actions);
+  }
   parent.append(item);
  };
  async function apiGet(action,token){
@@ -74,6 +91,18 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{padding:14px 16px;margin:1
   let payload={};try{payload=await response.json();}catch(_e){}
   if(!response.ok)throw new Error(payload.error||("Control API returned HTTP "+response.status));
   return payload;
+ }
+ async function changeModuleState(moduleKey,currentlyEnabled){
+  const nextAction=currentlyEnabled?"pause_module":"resume_module";
+  const promptText=(currentlyEnabled?"Pause":"Resume")+" "+moduleKey.replace(/_/g," ")+" automation?";
+  if(!window.confirm(promptText+" This changes the server-side automation control state."))return;
+  try{
+   const response=await fetch(API_URL,{method:"POST",headers:{Authorization:"Bearer "+ownerAccessToken,apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:nextAction,module_key:moduleKey})});
+   let payload={};try{payload=await response.json();}catch(_e){}
+   if(!response.ok)throw new Error(payload.error||("Control API returned HTTP "+response.status));
+   setStatus("Automation control updated. Refreshing verified module state…","good");
+   await load();
+  }catch(error){setStatus("Control change was not confirmed: "+(error?.message||"Unknown error"),"bad");}
  }
  async function load(){
   $("refresh").disabled=true;setStatus("Verifying the signed-in Owner and connecting to the private Control API…");
@@ -85,6 +114,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{padding:14px 16px;margin:1
    $("ownerEmail").textContent=user.email||"Authenticated Owner";
    const {data:{session}}=await sb.auth.getSession();
    if(!session?.access_token){location.replace("super-admin-login.html");return;}
+   ownerAccessToken=session.access_token;ownerAal2=tokenHasAal2(ownerAccessToken);
    const [overview,modules,proposals,alerts]=await Promise.all([
     apiGet("overview",session.access_token),apiGet("modules",session.access_token),
     apiGet("proposals",session.access_token),apiGet("alerts",session.access_token)
@@ -94,7 +124,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{padding:14px 16px;margin:1
    $("alertCount").textContent=String(overview.counts?.openAlerts??0);
    $("deployState").textContent=overview.productionDeploymentEnabled===true?"Enabled":"Disabled";
    clear("modules");
-   (modules.modules||[]).forEach(m=>addItem($("modules"),m.display_name||m.module_key,[m.category||"Uncategorised",m.description||""].filter(Boolean).join(" · "),m.enabled?"Enabled":"Paused"));
+   (modules.modules||[]).forEach(m=>addItem($("modules"),m.display_name||m.module_key,[m.category||"Uncategorised",m.description||""].filter(Boolean).join(" · "),m.enabled?"Enabled":"Paused",m));
    if(!(modules.modules||[]).length)addEmpty("modules","No control modules have been registered.");
    clear("proposals");
    (proposals.proposals||[]).forEach(p=>addItem($("proposals"),p.title,[p.module_key||"General",p.risk_level||"Risk not set",p.created_at?new Date(p.created_at).toLocaleString():""].filter(Boolean).join(" · "),p.status||"Unknown status"));
