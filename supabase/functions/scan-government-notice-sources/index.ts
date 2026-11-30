@@ -1,5 +1,6 @@
 function tokenHasAal2(token:string){try{const part=token.split(".")[1];if(!part)return false;const base64=part.replace(/-/g,"+").replace(/_/g,"/");const padded=base64+"=".repeat((4-base64.length%4)%4);return JSON.parse(atob(padded)).aal==="aal2";}catch{return false;}}
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isModuleEnabled, loadModuleControlSnapshot } from "../_shared/mangai-module-control.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "https://tamilancareers.in",
@@ -97,6 +98,10 @@ Deno.serve(async (req) => {
     }
   }
   if(!superAdminAuthorized&&!cronAuthorized)return reply({error:"Unauthorized. A Super Admin session or valid scheduled-scan signature is required."},401);
+
+  const moduleControls = await loadModuleControlSnapshot(admin, ["government_jobs"]);
+  if (!moduleControls.ok) return reply({error:"Government automation control state is unavailable; source scanning stopped safely."},503);
+  if (!isModuleEnabled(moduleControls, "government_jobs")) return reply({ok:true,paused:true,scanned_sources:0,queued_candidates:0,note:"Government job automation is paused by the Owner. No sources were scanned."},423);
 
   const {data:sources,error:sourceError}=await admin.from("government_notice_sources").select("id,authority,scope,state,base_url").eq("enabled",true).order("last_checked_at",{ascending:true,nullsFirst:true}).limit(20);
   if (sourceError) return reply({error:"Unable to load registered official sources",detail:sourceError.message},500);
