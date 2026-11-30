@@ -155,12 +155,15 @@ Deno.serve(async(req)=>{
  if(!moduleControls.ok)return reply({error:"Private/International automation control state is unavailable; source scanning stopped safely."},503);
  if(!isModuleEnabled(moduleControls,"global_automation"))return reply({ok:true,paused:true,scanned_sources:0,queued_new_candidates:0,note:"Global automation is paused by the Owner. No sources were scanned."},423);
  if(!isModuleEnabled(moduleControls,"private_jobs")&&!isModuleEnabled(moduleControls,"international_jobs"))return reply({ok:true,paused:true,scanned_sources:0,queued_new_candidates:0,note:"Both Private and International job automation modules are paused. No sources were scanned."},423);
- const {data:sources,error}=await db.from("external_job_sources").select("id,source_name,source_type,country,region,base_url,monitor_mode").eq("enabled",true).limit(100);
+ const {data:sources,error}=await db.from("external_job_sources").select("id,source_name,source_type,country,region,base_url,monitor_mode").eq("enabled",true).order("last_checked_at",{ascending:true,nullsFirst:true}).limit(100);
  if(error)return reply({error:error.message},500);
  const eligible=(sources||[]).filter(s=>{if(s.monitor_mode!=="public_page")return false;const market=classifyExternalMarket(s);return market==="indian_private"?isModuleEnabled(moduleControls,"private_jobs"):market==="international"?isModuleEnabled(moduleControls,"international_jobs"):false;});
  let scanned=0,failed=0,discovered=0;const failures:string[]=[];const candidates:Record<string,unknown>[]=[];const sourceStatuses:{id:string;status:string;error:string|null}[]=[];
- for(let i=0;i<eligible.length;i+=5){
-  const batch=eligible.slice(i,i+5);
+ // Scan only the five least-recently-checked eligible sources per run.
+ // The scheduled 6-hour cycle rotates through the source list without exceeding
+ // the Edge Function execution window.
+ const batch=eligible.slice(0,5);
+ if(batch.length){
   const results=await Promise.all(batch.map(async s=>{
    try{
     const userAgent="TAMILAN-CAREERS official job source monitor/1.0";
@@ -191,6 +194,10 @@ Deno.serve(async(req)=>{
   }));
   for(const x of results){scanned++;sourceStatuses.push({id:x.s.id,status:x.error?"failed":"scanned",error:x.error});if(x.error){failed++;failures.push(x.s.id+": "+x.error);continue;}discovered+=x.rows.length;candidates.push(...x.rows);}
  }
+ // Advance the rotation immediately after the source scan, even if later
+ // duplicate comparison or queue insertion fails. Failed sources are retried
+ // after the remaining sources have had a turn.
+ await Promise.all(sourceStatuses.map(s=>db.from("external_job_sources").update({last_checked_at:new Date().toISOString(),last_status:s.status,last_error:s.error}).eq("id",s.id)));
  const unique=new Map<string,Record<string,unknown>>();for(const c of candidates){const u=String(c.official_url);if(!unique.has(u))unique.set(u,c);}
  const selected=[...unique.values()].slice(0,100);
  // Compare discoveries with the matching public jobs table before queueing.
@@ -222,6 +229,5 @@ Deno.serve(async(req)=>{
  });
  let inserted=0;
  if(compared.length){const {data,error:e}=await db.from("external_job_candidates").upsert(compared,{onConflict:"official_url",ignoreDuplicates:true}).select("id");if(e)return reply({error:"Queue insert failed",detail:e.message},500);inserted=data?.length||0;}
- await Promise.all(sourceStatuses.map(s=>db.from("external_job_sources").update({last_checked_at:new Date().toISOString(),last_status:s.status,last_error:s.error}).eq("id",s.id)));
- return reply({ok:true,scanned_sources:scanned,failed_sources:failed,discovered_links:discovered,queued_new_candidates:inserted,already_posted_duplicates:exactDuplicates,possible_title_duplicates:possibleDuplicates,new_candidates:newCandidates,manual_sources_skipped:(sources||[]).length-eligible.length,failures,published:0,note:"Discovery and duplicate comparison only; all candidates remain private for Super Admin review."});
+ return reply({ok:true,scanned_sources:scanned,deferred_sources:Math.max(0,eligible.length-scanned),failed_sources:failed,discovered_links:discovered,queued_new_candidates:inserted,already_posted_duplicates:exactDuplicates,possible_title_duplicates:possibleDuplicates,new_candidates:newCandidates,manual_sources_skipped:(sources||[]).length-eligible.length,failures,published:0,note:"Discovery and duplicate comparison only; all candidates remain private for Super Admin review."});
 });
