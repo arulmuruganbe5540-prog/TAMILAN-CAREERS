@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isModuleEnabled, loadModuleControlSnapshot } from "../_shared/mangai-module-control.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -83,6 +84,9 @@ Deno.serve(async (req) => {
   const admin = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const moduleControls = await loadModuleControlSnapshot(admin, ["government_jobs"]);
+  if (!moduleControls.ok) return json({ error: "Government automation control state is unavailable; ingestion stopped safely." }, 503);
+  if (!isModuleEnabled(moduleControls, "government_jobs")) return json({ ok: true, paused: true, inserted: 0, note: "Government job automation is paused by the Owner. No notices were ingested." }, 423);
 
   const { data: sources, error: sourceError } = await admin
     .from("government_notice_sources")
