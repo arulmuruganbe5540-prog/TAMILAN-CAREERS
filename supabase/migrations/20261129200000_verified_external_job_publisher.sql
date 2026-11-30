@@ -93,6 +93,9 @@ begin
 
   if not exists (
     select 1 from public.mangai_control_modules
+    where module_key = 'global_automation' and enabled is true
+  ) or not exists (
+    select 1 from public.mangai_control_modules
     where module_key = case when v_market = 'indian_private' then 'private_jobs' else 'international_jobs' end
       and enabled is true
   ) then
