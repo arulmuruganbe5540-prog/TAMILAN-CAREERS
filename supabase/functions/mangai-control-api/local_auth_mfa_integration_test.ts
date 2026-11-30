@@ -242,7 +242,11 @@ Deno.test("real local Supabase Auth + Edge Function enforces Owner and AAL2", as
     nonOwnerSession.session.access_token,
     "GET",
   );
-  assertEquals(nonOwnerResponse.status, 403);
+  if (nonOwnerResponse.status !== 403) {
+    throw new Error(
+      `Non-owner request should be forbidden (${nonOwnerResponse.status}): ${await nonOwnerResponse.text()}`,
+    );
+  }
 
   await adminClient.auth.admin.deleteUser(nonOwner.user.id);
   await adminClient.from("mangai_change_proposals").delete().eq(
