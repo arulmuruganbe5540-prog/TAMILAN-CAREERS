@@ -107,6 +107,22 @@ begin
   v_verification := jsonb_set(v_verification,'{analysis,fields,date_posted}',to_jsonb(v_posted),true);
   insert into public.external_job_candidates(id,source_id,title,official_url,country,region,source_type,verification,status,reviewed_by,reviewed_at)
   values (v_intl_id,'global-source','Verified International Analyst','https://jobs.example.com/job/456','Global','Toronto','foreign_company',v_verification,'verified',v_user,now());
+  update public.mangai_control_modules set enabled=false where module_key='international_jobs';
+  v_blocked := false;
+  begin
+    perform public.tc_publish_verified_external_job_candidate(v_intl_id);
+  exception when others then
+    if position('paused' in lower(sqlerrm)) > 0 then v_blocked := true; else raise; end if;
+  end;
+  if not v_blocked then raise exception 'International publisher ignored the Owner pause control'; end if;
+  if (select status from public.external_job_candidates where id=v_intl_id) <> 'verified' then
+    raise exception 'Paused International candidate was modified';
+  end if;
+  if exists (select 1 from public.international_jobs where job_title='Verified International Analyst') then
+    raise exception 'Paused International candidate was published';
+  end if;
+  update public.mangai_control_modules set enabled=true where module_key='international_jobs';
+
   v_result := public.tc_publish_verified_external_job_candidate(v_intl_id);
   if v_result->>'success' <> 'true' or v_result->>'table' <> 'international_jobs' then
     raise exception 'International candidate was not published to international_jobs: %', v_result;
