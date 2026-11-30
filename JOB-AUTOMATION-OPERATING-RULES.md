@@ -139,3 +139,16 @@ A branch commit or draft PR is not a production deployment. No live function, Cr
 - The database publisher is atomic and idempotent: job insertion and candidate status update occur in one transaction; retries return the stored publication result. Cross-market duplicate checks run before insertion.
 - Edge Function requests default to preview-only. Publishing requires an explicit `publish=true` request plus Super Admin AAL2 or a valid signed scheduler request. No Cron schedule is added by this change.
 - No production migration, function deployment, Cron change, merge, or public database write is included in this branch work.
+
+
+## Read-only production release audit (30 Nov 2026)
+
+A read-only Supabase production inspection was performed on 30 Nov 2026. No database writes, migrations, function deployments, or Cron changes were made.
+
+- The live Edge Function inventory does not contain `mangai-control-api`, `publish-verified-government-notice-reviews`, `publish-verified-external-job-candidates`, or the new Government source/exam/expiry monitors. The PR branch implementation is therefore not live.
+- The current `mangai-control-center.html` calls `/functions/v1/mangai-control-api` and expects `modules`, `proposals`, and `alerts` responses. The live database inventory contains no corresponding control-module, change-proposal, or automation-alert tables. The page is a read-only shell and cannot yet provide live control data; it must not display invented status or offer pause/resume actions until the API and storage model are implemented and tested.
+- Security Advisor reported 31 exposed-to-authenticated `SECURITY DEFINER` RPC warnings, plus leaked-password protection disabled. These findings need per-function authorization review and an Auth configuration review; do not blanket-revoke functions without inspecting intended callers and function-body checks.
+- Performance Advisor reported 44 multiple-permissive-policy warnings, 3 RLS auth-initplan warnings, 2 unindexed foreign keys, and 108 unused-index informational findings. Health Advisor returned no lints. Treat these as a triage queue, not permission to delete indexes or rewrite policies automatically.
+- The two private-schema rate-limit tables flagged as RLS-enabled with no policies are intentionally inaccessible to browser roles; keep them server-only unless the access design is explicitly changed.
+
+Release consequence: Admin automation pause/resume, queue/source health and durable Owner alerts remain unimplemented in production. Before adding controls, design one server-authoritative control state with per-workflow pause flags, immutable audit history, role + AAL2 authorization for manual changes, and signed scheduler enforcement that checks the pause state before any write. Test the API and database policies in an isolated project first. Production changes remain subject to separate explicit Owner approval.
