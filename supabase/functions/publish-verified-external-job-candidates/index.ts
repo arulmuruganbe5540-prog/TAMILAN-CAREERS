@@ -152,6 +152,10 @@ Deno.serve(async (req: Request) => {
             if (error || !data?.success) {
               failed++;
               results.push({ id: candidate.id, title: candidate.title, market: gate.market, eligible: true, published: false, error: error?.message || "Publisher did not confirm success" });
+              // Keep the failed row at the cursor boundary so a transient error is retried.
+              checked++;
+              hasMoreCandidates = true;
+              break;
             } else {
               published++;
               results.push({

@@ -1,5 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { evaluateGovernmentPublicationGate } from "../_shared/government-job-publication-gates.ts";
+type NoticeReview = Parameters<typeof evaluateGovernmentPublicationGate>[0];
+type NoticeSource = NonNullable<Parameters<typeof evaluateGovernmentPublicationGate>[1]>;
 import { isModuleEnabled, loadModuleControlSnapshot } from "../_shared/mangai-module-control.ts";
 
 const ORIGIN="https://tamilancareers.in";
@@ -14,11 +16,11 @@ Deno.serve(async(req:Request)=>{
   const url=Deno.env.get("SUPABASE_URL")||"", service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"", anon=Deno.env.get("SUPABASE_ANON_KEY")||"";
   if(!url||!service||!anon) return reply({error:"Server configuration missing"},500);
   const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
-  let body:Record<string,unknown>={}; try { const b=await req.json(); if(b&&typeof b==="object"&&!Array.isArray(b)) body=b; } catch {}
+  let body:Record<string,unknown>={}; try { const b=await req.json(); if(b&&typeof b==="object"&&!Array.isArray(b)) body=b; } catch { /* Invalid or empty body uses the safe preview default. */ }
   const publish=body.publish===true;
   const limit=Math.max(1,Math.min(20,Number.isInteger(body.limit)?Number(body.limit):10));
   let superAdmin=false;
-  const token=(req.headers.get("authorization")||"").replace(/^Bearer\\s+/i,"");
+  const token=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
   if(token){
     const userClient=createClient(url,anon,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false,autoRefreshToken:false}});
     const {data,error}=await userClient.auth.getUser(token);
@@ -52,42 +54,63 @@ Deno.serve(async(req:Request)=>{
     p_page_size:PAGE_SIZE
   });
   if(error) return reply({error:"Could not load the next verified Government notice page",detail:error.message},500);
-  const page=reviews||[];
-  const ids=[...new Set(page.map((r:any)=>r.source_id))];
+  const page=(reviews||[]) as NoticeReview[];
+  const ids=[...new Set(page.map((r)=>r.source_id))];
   const {data:sources,error:sourceError}=ids.length
     ? await admin.from("government_notice_sources").select("id,enabled,authority,scope,state,base_url").in("id",ids)
     : {data:[],error:null};
   if(sourceError) return reply({error:"Could not load registered official sources",detail:sourceError.message},500);
-  const sourceMap=new Map((sources||[]).map((s:any)=>[s.id,s]));
+  const sourceMap=new Map(((sources||[]) as NoticeSource[]).map((s)=>[s.id,s] as const));
   const results:Record<string,unknown>[]=[]; let eligible=0,published=0,blocked=0,failed=0,attempts=0;
+  let lastProcessed: NoticeReview | null = null;
+  let hasMoreCandidates = false;
   for(const review of page){
     const source=sourceMap.get(review.source_id)||null;
     const gate=evaluateGovernmentPublicationGate(review,source);
-    if(!gate.allowed){blocked++;results.push({id:review.id,title:review.title,eligible:false,reasons:gate.reasons});continue;}
+    if(!gate.allowed){
+      blocked++;
+      results.push({id:review.id,title:review.title,eligible:false,reasons:gate.reasons});
+      lastProcessed=review;
+      continue;
+    }
     eligible++;
     if(!publish){results.push({id:review.id,title:review.title,eligible:true,published:false,note:"Preview only; no records changed."});continue;}
-    if(attempts>=limit){results.push({id:review.id,title:review.title,eligible:true,published:false,note:"Eligible; per-run publication limit reached. Kept queued for the next scan cycle."});continue;}
+    if(attempts>=limit){
+      hasMoreCandidates = true;
+      results.push({id:review.id,title:review.title,eligible:true,published:false,note:"Eligible; per-run publication limit reached. Kept queued for the next scan cycle."});
+      break;
+    }
     attempts++;
     const {data,error:rpcError}=await admin.rpc("tc_publish_verified_government_notice",{p_review_id:review.id});
-    if(rpcError||!data?.success){failed++;results.push({id:review.id,eligible:true,published:false,error:rpcError?.message||"Publisher did not confirm success"});continue;}
-    published++;results.push({id:review.id,eligible:true,published:true,job_id:data.job_id,idempotent:data.idempotent===true});
+    if(rpcError||!data?.success){
+      failed++;
+      results.push({id:review.id,eligible:true,published:false,error:rpcError?.message||"Publisher did not confirm success"});
+      // Keep this row at the cursor boundary so transient failures are retried.
+      hasMoreCandidates = true;
+      break;
+    } else {
+      published++;
+      results.push({id:review.id,eligible:true,published:true,job_id:data.job_id,idempotent:data.idempotent===true});
+    }
+    lastProcessed=review;
   }
 
-  const last=page.length?page[page.length-1]:null;
-  const resetCursor=page.length<PAGE_SIZE;
+  // Advance only through rows actually processed. Never jump over eligible rows
+  // left queued by the per-run publication limit.
+  const resetCursor=page.length<PAGE_SIZE && !hasMoreCandidates;
   let cursorAdvanced=false;
-  if(publish && (last||resetCursor)){
+  if(publish && (lastProcessed||resetCursor)){
     const {data:advanceData,error:advanceError}=await admin.rpc("tc_advance_government_notice_publisher_cursor",{
       p_expected_version:cursor.version,
-      p_cursor_verified_at:resetCursor?null:last.verified_at,
-      p_cursor_review_id:resetCursor?null:last.id,
+      p_cursor_verified_at:resetCursor?null:lastProcessed?.verified_at??null,
+      p_cursor_review_id:resetCursor?null:lastProcessed?.id??null,
       p_reset:resetCursor
     });
     if(advanceError) return reply({error:"Queue scan completed but cursor advancement failed; safe retry will re-scan this page",detail:advanceError.message,checked:results.length,published,blocked,failed},500);
     cursorAdvanced=advanceData===true;
   }
   return reply({ok:failed===0,publish_requested:publish,dry_run:!publish,checked:results.length,scan_limit:PAGE_SIZE,publish_limit:limit,
-    has_more_candidates:page.length===PAGE_SIZE,scan_cycle_complete:publish && resetCursor,cursor_advanced:cursorAdvanced,
+    has_more_candidates:hasMoreCandidates || page.length===PAGE_SIZE,scan_cycle_complete:publish && resetCursor,cursor_advanced:cursorAdvanced,
     eligible,published,blocked,failed,results,
     note:publish?"Only verified, gate-passing Government recruitment notices were sent to the atomic publisher. Queue scanning advances by a stable verified_at/id cursor; publication remains capped per run.":"Preview only. No Government jobs were published and the queue cursor is unchanged."});
 });
