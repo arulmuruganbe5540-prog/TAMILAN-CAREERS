@@ -14,15 +14,15 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-      BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
       - name: Validate required secrets
         shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
         run: |
           set -euo pipefail
           test -n "$SUPABASE_DB_URL" || { echo "Missing SUPABASE_DB_URL repository secret"; exit 1; }
@@ -39,9 +39,13 @@ jobs:
 
       - name: Dump database roles, schema, and data
         shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           set -euo pipefail
           umask 077
+          cleanup() { rm -f secure-backup.tar.gz; rm -rf secure-backup; }
+          trap cleanup EXIT
           mkdir -p secure-backup
           supabase db dump --remote="$SUPABASE_DB_URL" -f secure-backup/roles.sql --role-only
           supabase db dump --remote="$SUPABASE_DB_URL" -f secure-backup/schema.sql
@@ -51,6 +55,8 @@ jobs:
 
       - name: Encrypt and verify backup before artifact upload
         shell: bash
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
         run: |
           set -euo pipefail
           umask 077
