@@ -69,8 +69,9 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "Super Admin AAL2 or a valid signed scheduler request is required" }, 401);
   }
 
-  const moduleControls = await loadModuleControlSnapshot(admin, ["private_jobs", "international_jobs"]);
+  const moduleControls = await loadModuleControlSnapshot(admin, ["global_automation", "private_jobs", "international_jobs"]);
   if (!moduleControls.ok) return reply({ error: "Private/International automation control state is unavailable; publication stopped safely." }, 503);
+  if (!isModuleEnabled(moduleControls, "global_automation")) return reply({ ok: true, paused: true, published: 0, note: "Global automation is paused by the Owner. No records or queue cursor were changed." }, 423);
   if (!isModuleEnabled(moduleControls, "private_jobs") && !isModuleEnabled(moduleControls, "international_jobs")) {
     return reply({ ok: true, paused: true, published: 0, note: "Both Private and International job automation modules are paused. No records or queue cursor were changed." }, 423);
   }
