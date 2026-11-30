@@ -214,7 +214,7 @@ Deno.serve(async(req)=>{
    const employer=normalizeText(job.employer_name);
    return !!sameTitle&&!!sourceName&&!!employer&&employer===sourceName;
   });
-  const titleOnly=!exact&&existing.find(job=>title&&normalizeText(job.job_title)===title);
+  const titleOnly=exact?undefined:existing.find(job=>Boolean(title&&normalizeText(job.job_title)===title));
   const duplicateStatus=exact?"already_posted":titleOnly?"possible_duplicate":"new_candidate";
   if(exact)exactDuplicates++;else if(titleOnly)possibleDuplicates++;else newCandidates++;
   return {...candidate,verification:{...(candidate.verification as Record<string,unknown>),duplicate_checked:true,duplicate_status:duplicateStatus,matched_job_id:exact?.id||titleOnly?.id||null,matched_job_title:exact?.job_title||titleOnly?.job_title||null,matched_job_table:market==="india"?"private_jobs":"international_jobs"}};
