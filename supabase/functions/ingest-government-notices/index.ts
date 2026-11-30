@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
   const admin = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const moduleControls = await loadModuleControlSnapshot(admin, ["government_jobs"]);
+  const moduleControls = await loadModuleControlSnapshot(admin, ["global_automation","government_jobs"]);
   if (!moduleControls.ok) return json({ error: "Government automation control state is unavailable; ingestion stopped safely." }, 503);
   if (!isModuleEnabled(moduleControls, "government_jobs")) return json({ ok: true, paused: true, inserted: 0, note: "Government job automation is paused by the Owner. No notices were ingested." }, 423);
 
