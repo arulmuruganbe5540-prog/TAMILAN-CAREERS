@@ -26,7 +26,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{padding:14px 16px;margin:1
  <div class="top-actions"><a class="back" href="super-admin.html">← Super Admin Home</a><button id="logout" type="button">Sign out</button></div>
 </header>
 <main>
- <div class="head"><div><div class="eyebrow">360° CONTROL WORKSPACE</div><h1>System Command Overview</h1><p>Owner-only, read-only integration view for control modules, proposed changes and system alerts. This page does not publish jobs or deploy code.</p></div><button id="refresh" type="button" disabled>Refresh status</button></div>
+ <div class="head"><div><div class="eyebrow">360° CONTROL WORKSPACE</div><h1>System Command Overview</h1><p>Owner-only control workspace for automation modules, proposed changes and system alerts. Job automation can be paused or resumed here; production deployment remains disabled.</p></div><button id="refresh" type="button" disabled>Refresh status</button></div>
  <div id="connection" class="status">Checking authenticated session and control API…</div>
  <section class="grid" aria-label="Control summary">
   <div class="metric"><small>Registered Modules</small><strong id="moduleCount">—</strong></div>
@@ -132,7 +132,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{padding:14px 16px;margin:1
    clear("alerts");
    (alerts.alerts||[]).forEach(a=>addItem($("alerts"),a.title,a.message||a.created_at||"",[a.severity||"Notice",a.status||"Unknown"].join(" · ")));
    if(!(alerts.alerts||[]).length)addEmpty("alerts","No system alerts are recorded.");
-   setStatus("Authenticated Owner verified. Control API data loaded successfully. Read-only mode is active.", "good");
+   setStatus(ownerAal2?"Authenticated Owner verified. AAL2 controls are available for job automation.":"Authenticated Owner verified. Read-only access is active; complete MFA to change automation controls.", "good");
   }catch(error){
    $("moduleCount").textContent="—";$("proposalCount").textContent="—";$("alertCount").textContent="—";$("deployState").textContent="Disabled";
    addEmpty("modules","Live module data unavailable.");addEmpty("proposals","Live proposal data unavailable.");addEmpty("alerts","Live alert data unavailable.");
