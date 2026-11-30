@@ -62,6 +62,22 @@ begin
   insert into public.external_job_candidates(id,source_id,title,official_url,country,region,source_type,verification,status,reviewed_by,reviewed_at)
   values (v_india_id,'india-source','Verified India Engineer','https://careers.example.in/jobs/123','India','Chennai','india_company',v_verification,'verified',v_user,now());
 
+  update public.mangai_control_modules set enabled=false where module_key='private_jobs';
+  v_blocked := false;
+  begin
+    perform public.tc_publish_verified_external_job_candidate(v_india_id);
+  exception when others then
+    if position('paused' in lower(sqlerrm)) > 0 then v_blocked := true; else raise; end if;
+  end;
+  if not v_blocked then raise exception 'Private publisher ignored the Owner pause control'; end if;
+  if (select status from public.external_job_candidates where id=v_india_id) <> 'verified' then
+    raise exception 'Paused Private candidate was modified';
+  end if;
+  if exists (select 1 from public.private_jobs where job_title='Verified India Engineer') then
+    raise exception 'Paused Private candidate was published';
+  end if;
+  update public.mangai_control_modules set enabled=true where module_key='private_jobs';
+
   v_result := public.tc_publish_verified_external_job_candidate(v_india_id);
   if v_result->>'success' <> 'true' or v_result->>'table' <> 'private_jobs' then
     raise exception 'Indian Private candidate was not published to private_jobs: %', v_result;
