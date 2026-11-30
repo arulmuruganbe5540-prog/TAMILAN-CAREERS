@@ -66,5 +66,7 @@ export function isModuleEnabled(
   snapshot: ModuleControlSnapshot,
   moduleKey: string,
 ): boolean {
-  return snapshot.ok && snapshot.enabled[moduleKey] === true;
+  if (!snapshot.ok || snapshot.enabled[moduleKey] !== true) return false;
+  return moduleKey === "global_automation" ||
+    snapshot.enabled.global_automation === true;
 }
