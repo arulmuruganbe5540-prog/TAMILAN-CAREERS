@@ -39,6 +39,9 @@ begin
   if r.status <> 'pending' then raise exception 'Only pending verified notices can be published'; end if;
   if not exists (
     select 1 from public.mangai_control_modules
+    where module_key = 'global_automation' and enabled is true
+  ) or not exists (
+    select 1 from public.mangai_control_modules
     where module_key = 'government_jobs' and enabled is true
   ) then
     raise exception 'Government automation is paused or its Owner control state is unavailable';
