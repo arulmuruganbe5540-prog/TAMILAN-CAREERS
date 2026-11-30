@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="googlebot" content="noindex,nofollow,noarchive">
+<title>Government Auto-Publisher | TAMILAN CAREERS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="mangai-admin-theme.css">
+<style>
+:root{color-scheme:dark;--bg:#071426;--panel:#10243d;--line:#244362;--cyan:#65d7ff;--muted:#a8bed2;--green:#15966a;--red:#b94b5d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eff7ff;font:14px Arial,sans-serif}.top{padding:15px 20px;background:#0d2036;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.top a{color:var(--cyan);text-decoration:none}.wrap{max-width:1200px;margin:auto;padding:22px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}.muted{color:var(--muted)}h1{font-size:25px;margin:0 0 8px}h2{font-size:18px;margin:0 0 10px;color:var(--cyan)}button{border:0;border-radius:8px;padding:11px 15px;background:#087fbd;color:white;font-weight:700;cursor:pointer}button.secondary{background:#244362}button.publish{background:#087a56}button:disabled{opacity:.45;cursor:not-allowed}.status{padding:12px;border-radius:8px;background:#173550;margin:12px 0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{background:#091b30;border:1px solid var(--line);border-radius:9px;padding:12px}.stat b{display:block;font-size:22px;color:var(--cyan);margin-top:6px}.tablewrap{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--cyan)}.ok{color:#6ee7b7}.bad{color:#fda4af}.actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#08192c;padding:12px;border-radius:8px;margin-top:12px}.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#244362;font-size:12px}@media(max-width:650px){.wrap{padding:13px}.stats{grid-template-columns:1fr 1fr}}
+</style></head><body data-ui-lang="en">
+<header class="top"><div><strong style="color:var(--cyan)">TAMILAN CAREERS · PRIVATE ADMIN</strong><div class="muted">Government Auto-Publisher Control</div></div><div><a href="super-admin-government-jobs.html">← Government Jobs Admin</a>　<button id="logout" class="secondary">Logout</button></div></header>
+<main class="wrap">
+<h1>Verified Government Notice Publisher</h1>
+<p class="muted">Only officially sourced recruitment notices with completed Super Admin verification can be published. Preview is read-only. Publishing requires a fresh AAL2 session and explicit confirmation.</p>
+<div id="authStatus" class="status">Checking Super Admin access…</div>
+<section class="panel" id="verificationPanel"><h2>Official Notice Verification</h2>
+<p class="muted">Open the original official notice, compare every fact, and submit your manual verification. This step does not publish the job.</p>
+<div class="actions"><button id="loadQueueBtn" class="secondary">Load Pending Official Notices</button><select id="noticeSelect" style="min-width:260px;max-width:100%;padding:10px;background:#08192c;color:white;border:1px solid var(--line);border-radius:8px"><option value="">Select a pending notice</option></select></div>
+<div id="noticeEvidence" class="result">Load the queue to inspect pending official notices.</div>
+<form id="verifyForm" hidden>
+<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0">
+<label>Notification Reference<input id="vReference" required style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Notice Date<input id="vNoticeDate" type="date" required style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Application Start<input id="vStart" type="date" required style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Application End / Deadline<input id="vEnd" type="date" required style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Vacancies<input id="vVacancies" type="number" min="0" step="1" required style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<label>Qualification Tags (comma separated)<input id="vTags" placeholder="10th, ITI, Diploma, Degree" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+</div>
+<label>Eligibility Summary<textarea id="vEligibility" required minlength="20" rows="3" style="display:block;width:100%;padding:10px;margin-top:5px"></textarea></label>
+<label>Official Apply URL (HTTPS)<input id="vApply" type="url" required placeholder="https://" style="display:block;width:100%;padding:10px;margin-top:5px"></label>
+<div id="englishListing"><label>Public Job Title<input id="vPublicTitle" style="display:block;width:100%;padding:10px;margin-top:5px"></label><label>Public Job Description<textarea id="vPublicDescription" minlength="40" rows="4" style="display:block;width:100%;padding:10px;margin-top:5px"></textarea></label></div>
+<div id="tamilListing" hidden><label>Tamil Public Job Title<input id="vTamilTitle" style="display:block;width:100%;padding:10px;margin-top:5px"></label><label>Tamil Public Job Description<textarea id="vTamilDescription" minlength="40" rows="4" style="display:block;width:100%;padding:10px;margin-top:5px"></textarea></label></div>
+<label>Preserved Original Official Notice Text<textarea id="vOriginal" readonly rows="5" style="display:block;width:100%;padding:10px;margin-top:5px"></textarea></label>
+<label>Duplicate Review<select id="vDuplicateStatus" style="display:block;width:100%;padding:10px;margin-top:5px"><option value="no_exact_duplicate_found">No exact duplicate found</option><option value="manually_confirmed_distinct">I checked similar records and confirmed this is a separate recruitment</option></select></label>
+<div style="margin:14px 0;padding:12px;background:#091b30;border-radius:8px"><strong>Manual verification confirmations (all required)</strong>
+<label style="display:block;margin:9px 0"><input type="checkbox" id="vConfirm0" required> I opened the original official notice.</label><label style="display:block;margin:9px 0"><input type="checkbox" id="vConfirm1" required> I verified the notification reference.</label><label style="display:block;margin:9px 0"><input type="checkbox" id="vConfirm2" required> I verified the application dates.</label><label style="display:block;margin:9px 0"><input type="checkbox" id="vConfirm3" required> I verified the vacancy count.</label><label style="display:block;margin:9px 0"><input type="checkbox" id="vConfirm4" required> I verified eligibility and qualifications.</label><label style="display:block;margin:9px 0"><input type="checkbox" id="vConfirm5" required> I opened and verified the official Apply destination.</label><label style="display:block;margin:9px 0"><input type="checkbox" id="vConfirm6" required> I completed the duplicate check.</label><label style="display:block;margin:9px 0"><input type="checkbox" id="vConfirm7" required> I confirmed the source and notice are authentic.</label>
+</div>
+<button id="verifySubmit" type="submit">Save Verified Facts (Do Not Publish)</button>
+<div id="verifyResult" class="result">No verification submitted.</div>
+</form></section>
+<section class="panel"><h2>Publication Queue</h2><p class="muted">The publisher checks up to 500 verified pending notices and attempts at most 10 eligible records per publish run.</p>
+<div class="actions"><button id="previewBtn" disabled>Preview Eligible Notices</button><button id="publishBtn" class="publish" disabled>Publish Verified Eligible Jobs</button></div>
+<div class="stats"><div class="stat">Checked<b id="checked">—</b></div><div class="stat">Eligible<b id="eligible">—</b></div><div class="stat">Blocked<b id="blocked">—</b></div><div class="stat">Published<b id="published">—</b></div></div>
+<div id="result" class="result">No preview has been run yet. Nothing has been published.</div>
+<div class="tablewrap"><table><thead><tr><th>Notice</th><th>Eligibility</th><th>Reason / Result</th></tr></thead><tbody id="rows"><tr><td colspan="3" class="muted">Run a preview to inspect the queue.</td></tr></tbody></table></div>
+</section>
+<section class="panel"><h2>Safety Rules</h2><ul><li>Only Government recruitment notices from enabled registered official sources.</li><li>Original PDF/HTML notice text and Super Admin verification audit are required.</li><li>Official Apply URL must be separately verified.</li><li>Duplicate checks, future deadline, and all verification flags must pass.</li><li>New Tamil Nadu State Government posts require Tamil public title and description, plus preserved original source text.</li><li>Preview never writes data. No schedule is active from this page.</li></ul></section>
+</main>
+<script>
+(()=> {
+ const URL='https://qkmljuuusfjowexvybvy.supabase.co';
+ const KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
+ const sb=window.supabase.createClient(URL,KEY);
+ const $=id=>document.getElementById(id);let token='',authorized=false,hasPreview=false;
+ function say(t,bad=false){$('authStatus').textContent=t;$('authStatus').style.background=bad?'#512a32':'#173550'}
+ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ let pendingRows=[],selectedNotice=null,sourceById=new Map();
+ function field(id){return $(id).value.trim()}
+ async function loadQueue(){
+  $('loadQueueBtn').disabled=true;$('noticeEvidence').textContent='Loading pending notices…';
+  try{
+   const {data,error}=await sb.from('government_notice_reviews').select('id,source_id,title,official_url,category,details,verification,created_at').eq('status','pending').is('verified_by',null).order('created_at',{ascending:false}).limit(100);
+   if(error)throw error;pendingRows=data||[];
+   const sourceIds=[...new Set(pendingRows.map(x=>x.source_id))];
+   const {data:sources,error:se}=sourceIds.length?await sb.from('government_notice_sources').select('id,authority,scope,state,base_url,enabled').in('id',sourceIds):{data:[],error:null};
+   if(se)throw se;sourceById=new Map((sources||[]).map(x=>[x.id,x]));
+   $('noticeSelect').innerHTML='<option value="">Select a pending notice</option>'+pendingRows.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+' · '+esc(x.category)+'</option>').join('');
+   $('noticeEvidence').textContent=pendingRows.length+' pending notices loaded. Select one to inspect its official source and extracted text.';
+  }catch(e){$('noticeEvidence').textContent='Unable to load pending notices: '+(e.message||e)}
+  finally{$('loadQueueBtn').disabled=false}
+ }
+ function chooseNotice(){
+  selectedNotice=pendingRows.find(x=>x.id===$('noticeSelect').value)||null;
+  const form=$('verifyForm');form.hidden=!selectedNotice;if(!selectedNotice){$('noticeEvidence').textContent='Select a pending notice.';return}
+  const source=sourceById.get(selectedNotice.source_id)||{};
+  const d=selectedNotice.details||{},pdf=d.pdf_extraction||{},html=d.html_extraction||{},raw=String(pdf.text||html.text||'');
+  const isTN=String(source.scope||'').toLowerCase()==='state'&&String(source.state||'').toLowerCase()==='tamil nadu';
+  $('noticeEvidence').innerHTML='<strong>'+esc(selectedNotice.title)+'</strong><p>Source: '+esc(source.authority||'—')+' · '+esc(source.scope||'—')+' · '+esc(source.state||'')+'</p><p>Official notice: <a style="color:var(--cyan)" href="'+esc(selectedNotice.official_url)+'" target="_blank" rel="noopener noreferrer">Open original official notice</a></p><p>Extracted text length: '+raw.length+' characters</p><p>Source host: '+esc(source.base_url||'—')+'</p>';
+  $('vPublicTitle').value=selectedNotice.title||'';$('vPublicDescription').value='';$('vTamilTitle').value='';$('vTamilDescription').value='';
+  $('englishListing').hidden=isTN;$('tamilListing').hidden=!isTN;
+  $('vOriginal').value=raw;
+  $('vReference').value='';$('vNoticeDate').value='';$('vStart').value='';$('vEnd').value='';$('vVacancies').value='';$('vTags').value='';$('vEligibility').value='';$('vApply').value='';
+  $('vDuplicateStatus').value='no_exact_duplicate_found';$('verifyResult').textContent='Inspect the official notice and complete every confirmation before submitting.';
+ }
+ async function verifyNotice(e){
+  e.preventDefault();if(!selectedNotice||!authorized)return;
+  const isTN=$('tamilListing').hidden===false;
+  const confirmations={notice_opened:true,notification_reference_checked:true,dates_checked:true,vacancies_checked:true,eligibility_checked:true,apply_destination_checked:true,duplicate_checked:true,authenticity_checked:true};
+  if(![0,1,2,3,4,5,6,7].every(i=>$('vConfirm'+i).checked)){ $('verifyResult').textContent='All eight manual confirmations are required.';return}
+  const facts={notice_reference:field('vReference'),notice_date:field('vNoticeDate'),application_start:field('vStart'),application_end:field('vEnd'),vacancies:Number(field('vVacancies')),eligibility_summary:field('vEligibility'),official_apply_url:field('vApply'),public_title:field('vPublicTitle'),public_description:field('vPublicDescription'),qualification_tags:field('vTags').split(',').map(x=>x.trim()).filter(Boolean),original_source_content:field('vOriginal'),duplicate_status:field('vDuplicateStatus')};
+  if(isTN)facts.tamil_public_listing={title:field('vTamilTitle'),description:field('vTamilDescription')};
+  $('verifySubmit').disabled=true;$('verifyResult').textContent='Submitting verification evidence…';
+  try{
+   const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Session expired. Sign in again.');
+   const res=await fetch(URL+'/functions/v1/verify-government-notice',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({review_id:selectedNotice.id,facts,confirmations})});
+   const data=await res.json();if(!res.ok)throw new Error((data.error||'Verification failed')+(data.reasons?': '+data.reasons.join('; '):'')+(data.possible_duplicates?': '+data.possible_duplicates.map(x=>x.title).join(', '):''));
+   $('verifyResult').textContent='Verified facts saved successfully. The job has NOT been published. It is now eligible for the separate publication preview, subject to all publisher gates.';
+   $('verifyForm').hidden=true;$('noticeSelect').value='';selectedNotice=null;await loadQueue();
+  }catch(err){$('verifyResult').textContent=String(err.message||err)}
+  finally{$('verifySubmit').disabled=false}
+ }
+ async function auth(){
+  const {data:{session},error}=await sb.auth.getSession();
+  if(error||!session){say('Please sign in through the Super Admin login page.',true);return}
+  token=session.access_token;
+  const {data:{user}}=await sb.auth.getUser();
+  const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);
+  const {data:aal,error:aalError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  authorized=!roleError&&!!roles?.length&&!aalError&&aal?.currentLevel==='aal2';
+  if(!authorized){say('Access denied. Super Admin role and AAL2 authentication are both required.',true);return}
+  say('Authorized · Super Admin · AAL2 verified. Preview is available.');
+  $('previewBtn').disabled=false;
+ }
+ async function call(publish){
+  const btn=publish?$('publishBtn'):$('previewBtn');btn.disabled=true;
+  $('result').textContent=publish?'Publishing explicitly approved eligible notices…':'Checking verified notices. Read-only preview…';
+  try{
+   const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Session expired. Sign in again.');
+   token=session.access_token;
+   const res=await fetch(URL+'/functions/v1/publish-verified-government-notice-reviews',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+token},body:JSON.stringify({publish,limit:10})});
+   const data=await res.json();if(!res.ok)throw new Error(data.error||'Publisher request failed');
+   $('checked').textContent=data.checked??0;$('eligible').textContent=data.eligible??0;$('blocked').textContent=data.blocked??0;$('published').textContent=data.published??0;
+   $('result').textContent=data.note||JSON.stringify(data,null,2);
+   $('rows').innerHTML=(data.results||[]).map(x=>'<tr><td><strong>'+esc(x.title||x.id)+'</strong><small>'+esc(x.id)+'</small></td><td>'+(x.eligible?'<span class="ok">Eligible</span>':'<span class="bad">Blocked</span>')+'</td><td>'+esc((x.reasons||[]).join('; ')|| (x.published?'Published · '+x.job_id:(x.note||x.error||'Passed all checks')))+'</td></tr>').join('')||'<tr><td colspan="3">No candidate notices found.</td></tr>';
+   hasPreview=!publish&&Number(data.eligible)>0;
+   $('publishBtn').disabled=!hasPreview;
+   if(publish){hasPreview=false;$('publishBtn').disabled=true;say('Publish request completed. Run a fresh preview before another publish operation.')}
+   else say('Preview completed. No records were changed.');
+  }catch(e){$('result').textContent=String(e.message||e);$('publishBtn').disabled=true;hasPreview=false}
+  finally{if(!authorized){$('previewBtn').disabled=true;$('publishBtn').disabled=true}else{$('previewBtn').disabled=false;$('publishBtn').disabled=publish||!hasPreview}}
+ }
+ $('loadQueueBtn').addEventListener('click',loadQueue);$('noticeSelect').addEventListener('change',chooseNotice);$('verifyForm').addEventListener('submit',verifyNotice);
+ $('previewBtn').addEventListener('click',()=>call(false));
+ $('publishBtn').addEventListener('click',()=>{if(!hasPreview||!authorized)return;if(!confirm('Publish only the eligible verified Government notices shown in the latest preview? This will create public job records.'))return;call(true)});
+ $('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('super-admin-login.html')});
+ auth();
+})();
+</script></body></html>

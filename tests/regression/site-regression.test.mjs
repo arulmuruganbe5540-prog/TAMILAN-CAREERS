@@ -85,19 +85,58 @@ test("company verification and posting gates are separate for Indian private and
   includes(portal, /company_verification_requests/, "Company verification history must be checked");
 });
 
-test("Master Control preview stays read-only and keeps privileged keys out of browser code", () => {
+test("Master Control exposes only MFA-gated Owner pause controls and keeps privileged keys out of browser code", () => {
   const page = read("mangai-control-center.html");
   includes(page, /auth\.getUser\(\)/, "Owner session check missing");
   includes(page, /user_roles/, "Existing Super Admin role check missing");
   includes(page, /mangai-control-api/, "Control API connection path missing");
+  includes(page, /ownerAal2/, "AAL2 UI gate missing");
+  includes(page, /pause_module/, "Pause action is not wired to the Control API");
+  includes(page, /resume_module/, "Resume action is not wired to the Control API");
+  includes(page, /global_automation/, "Global pause control missing");
   assert.doesNotMatch(page, /SUPABASE_SERVICE_ROLE_KEY|service_role/i, "Privileged service-role credential/reference must not be in browser page");
-  assert.doesNotMatch(page, /method\s*:\s*["']POST["']|\.insert\(|\.update\(|\.delete\(/i, "Read-only preview must not expose database write handlers");
+  assert.doesNotMatch(page, /\.from\([^)]*\)\.(?:insert|update|delete)\(/i, "Browser page must not write directly to database tables");
   includes(page, /productionDeploymentEnabled/, "Production deployment state should be displayed");
 });
 
 test("public homepage does not expose the private Mangai control workspace or API", () => {
   const home = read("index.html");
   assert.doesNotMatch(home, /mangai-control-center\.html|mangai-control-api/, "Private control internals must not be linked from the public homepage");
+});
+
+
+test("private and international source inbox requires MFA and records evidence without publishing", () => {
+  const inbox = read("super-admin-job-source-inbox.html");
+  includes(inbox, /<html[^>]*lang=["']en["']/i, "Admin review UI must use English document language");
+  includes(inbox, /getAuthenticatorAssuranceLevel\(\)/, "Super Admin review page must check MFA assurance");
+  includes(inbox, /currentLevel\s*!==\s*['"]aal2['"]/, "Super Admin review page must require AAL2");
+  includes(inbox, /data-folder=["']india["']/, "Separate Indian Private review folder missing");
+  includes(inbox, /data-folder=["']international["']/, "Separate International review folder missing");
+  includes(inbox, /externalGateReasons\(/, "Publication gate reasons must be evaluated in the review UI");
+  includes(inbox, /reviewApplyUrl/, "Admin must verify and record the official Apply URL separately");
+  includes(inbox, /saveCandidateReview/, "Evidence checklist save workflow missing");
+  includes(inbox, /publication_allowed:false/, "Verification must not enable publication");
+  assert.doesNotMatch(inbox, /private_jobs['"]\)\.insert|international_jobs['"]\)\.insert/, "Source review UI must not publish or create public jobs");
+});
+
+
+test("verified external publisher is preview-first, AAL2 protected and market-separated", () => {
+  const publisher = read("supabase/functions/publish-verified-external-job-candidates/index.ts");
+  const migration = read("supabase/migrations/20261129200000_verified_external_job_publisher.sql");
+  const config = read("supabase/config.toml");
+  includes(publisher, /body\.publish === true/, "Publisher must require explicit publish=true");
+  includes(publisher, /currentLevel === ["']aal2["']/, "Publisher must require AAL2 for Super Admin");
+  includes(publisher, /tc_verify_job_source_scan_signature/, "Publisher must validate signed scheduler requests");
+  includes(publisher, /tc_get_external_job_candidate_queue_page/, "Publisher must read candidates through the durable paginated queue");
+  includes(migration, /where c\.status = 'verified'/, "Durable external queue must filter to verified candidates");
+  includes(migration, /v_candidate\.status <> 'verified'/, "Database publisher must independently require verified status");
+  includes(migration, /private_jobs/, "Indian Private destination missing");
+  includes(migration, /international_jobs/, "International destination missing");
+  includes(migration, /for update/i, "Publisher must lock candidate rows for idempotency");
+  includes(migration, /revoke all on function public\.tc_publish_verified_external_job_candidate\(uuid\) from public, anon, authenticated/i, "Public RPC must be inaccessible to public roles");
+  includes(migration, /grant execute on function public\.tc_publish_verified_external_job_candidate\(uuid\) to service_role/i, "Public RPC must be service-role only");
+  includes(config, /\[functions\.publish-verified-external-job-candidates\][\s\S]*?verify_jwt = false/, "Signed scheduler endpoint config missing");
+  assert.doesNotMatch(publisher, /SUPABASE_SERVICE_ROLE_KEY.{0,200}return reply|console\.log\([^)]*serviceKey/i, "Service key must never be returned or logged");
 });
 
 test("static local links in core workflows resolve to repository files", () => {
@@ -117,7 +156,11 @@ test("static local links in core workflows resolve to repository files", () => {
           /^(?:https?:|mailto:|tel:|javascript:|data:|\/\/)/i.test(value)) continue;
       const target = value.split(/[?#]/, 1)[0];
       if (!target) continue;
-      const resolved = resolve(root, page.includes("/") ? page.slice(0, page.lastIndexOf("/") + 1) + target : target);
+      // A leading slash is site-root-relative, not an external URL.
+      const localTarget = target.startsWith("/")
+        ? target.slice(1)
+        : (page.includes("/") ? page.slice(0, page.lastIndexOf("/") + 1) + target : target);
+      const resolved = resolve(root, localTarget);
       if (!existsSync(resolved)) missing.push(`${page} -> ${value}`);
     }
   }

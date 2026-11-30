@@ -238,11 +238,35 @@ Deno.test("real local Supabase Auth + Edge Function enforces Owner and AAL2", as
       }`,
     );
   }
-  const nonOwnerResponse = await invoke(
-    nonOwnerSession.session.access_token,
-    "GET",
-  );
-  assertEquals(nonOwnerResponse.status, 403);
+  // A disposable local gateway can briefly return 502/503 while its
+  // upstream Edge Runtime worker is recycling. Retry only those transport
+  // statuses; authorization failures and every other response remain strict.
+  let nonOwnerResponse: Response | null = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    nonOwnerResponse = await invoke(
+      nonOwnerSession.session.access_token,
+      "GET",
+    );
+    if (
+      nonOwnerResponse.status !== 502 && nonOwnerResponse.status !== 503
+    ) {
+      break;
+    }
+    if (attempt < 3) {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 250 * (2 ** attempt));
+      });
+    }
+  }
+  if (!nonOwnerResponse || nonOwnerResponse.status !== 403) {
+    const responseStatus = nonOwnerResponse?.status ?? "no response";
+    const responseBody = nonOwnerResponse
+      ? await nonOwnerResponse.text()
+      : "request did not return a response";
+    throw new Error(
+      `Non-owner request should be forbidden (${responseStatus}): ${responseBody}`,
+    );
+  }
 
   await adminClient.auth.admin.deleteUser(nonOwner.user.id);
   await adminClient.from("mangai_change_proposals").delete().eq(

@@ -1,0 +1,66 @@
+name: Job automation publication-gate tests
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/**"
+      - "supabase/migrations/**"
+      - "supabase/tests/verified_external_job_publisher*"
+      - ".github/workflows/job-automation-gates.yml"
+  push:
+    branches:
+      - job-automation-rollout
+    paths:
+      - "supabase/functions/**"
+      - "supabase/migrations/**"
+      - ".github/workflows/job-automation-gates.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  publication-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check official PDF extraction function
+        run: deno check supabase/functions/extract-government-notice-pdf/index.ts
+      - name: Type-check official HTML extraction function
+        run: deno check supabase/functions/extract-government-notice-html/index.ts
+      - name: Type-check official Government exam update monitor
+        run: deno check supabase/functions/monitor-government-exam-updates/index.ts
+      - name: Type-check Government source change monitor
+        run: deno check supabase/functions/monitor-government-notice-changes/index.ts
+      - name: Type-check Government expiry monitor
+        run: deno check supabase/functions/monitor-government-job-expiry/index.ts
+      - name: Type-check scheduled Government scanner
+        run: deno check supabase/functions/scan-government-notice-sources/index.ts
+      - name: Type-check Government notice ingestion
+        run: deno check supabase/functions/ingest-government-notices/index.ts
+      - name: Type-check external source discovery
+        run: deno check supabase/functions/scan-external-job-sources/index.ts
+      - name: Type-check Super Admin notice verification endpoint
+        run: deno check supabase/functions/verify-government-notice/index.ts
+      - name: Type-check MFA-protected exam update review endpoint
+        run: deno check supabase/functions/review-government-exam-update/index.ts
+      - name: Type-check private and international candidate analyzer
+        run: deno check supabase/functions/analyze-external-job-candidates/index.ts
+      - name: Type-check verified Private and International publisher
+        run: deno check supabase/functions/publish-verified-external-job-candidates/index.ts
+      - name: Type-check verified Government publisher
+        run: deno check supabase/functions/publish-verified-government-notice-reviews/index.ts
+      - name: Run Government auto-publication gate tests
+        run: deno test supabase/functions/_shared/government-job-publication-gates.test.ts
+      - name: Run fail-closed Mangai module-control tests
+        run: deno test --config supabase/functions/mangai-control-api/deno.json supabase/functions/_shared/mangai-module-control.test.ts
+      - name: Run publication safety tests
+        run: deno test --no-check supabase/functions/_shared/job-publication-gates.test.ts
+      - name: Run official notice verification tests
+        run: deno test --no-check supabase/functions/_shared/government-notice-verification.test.ts
+      - name: Run private and international publication gate tests
+        run: deno test --no-check supabase/functions/_shared/external-job-publication-gates.test.ts
+      - name: Run publisher gate tests with type checking
+        run: deno test supabase/functions/_shared/external-job-publication-gates.test.ts

@@ -5,16 +5,31 @@ on:
   pull_request:
     paths:
       - "supabase/functions/mangai-control-api/**"
+      - "supabase/functions/_shared/mangai-module-control*"
       - "supabase/migrations/*mangaiyarkarasi*"
+      - "supabase/migrations/*verified_external_job_publisher*"
+      - "supabase/migrations/*verified_government_job_publisher*"
+      - "supabase/migrations/*government_notice_queue_cursor*"
+      - "supabase/tests/verified_external_job_publisher*"
+      - "supabase/tests/verified_government_job_publisher*"
+      - "supabase/tests/government_notice_queue_cursor*"
       - "supabase/tests/mangaiyarkarasi*"
       - "supabase/config.toml"
       - ".github/workflows/mangai-control-api-check.yml"
   push:
     branches:
       - "mangaiyarkarasi/**"
+      - "job-automation-rollout"
     paths:
       - "supabase/functions/mangai-control-api/**"
+      - "supabase/functions/_shared/mangai-module-control*"
       - "supabase/migrations/*mangaiyarkarasi*"
+      - "supabase/migrations/*verified_external_job_publisher*"
+      - "supabase/migrations/*verified_government_job_publisher*"
+      - "supabase/migrations/*government_notice_queue_cursor*"
+      - "supabase/tests/verified_external_job_publisher*"
+      - "supabase/tests/verified_government_job_publisher*"
+      - "supabase/tests/government_notice_queue_cursor*"
       - "supabase/tests/mangaiyarkarasi*"
       - "supabase/config.toml"
       - ".github/workflows/mangai-control-api-check.yml"
@@ -33,13 +48,18 @@ jobs:
         with:
           deno-version: v2.x
       - name: Format check
-        run: deno fmt --check supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/policy.ts supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts
+        run: deno fmt --check supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/policy.ts supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts supabase/functions/_shared/mangai-module-control.ts supabase/functions/_shared/mangai-module-control.test.ts
       - name: Lint
-        run: deno lint supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/policy.ts supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts
-      - name: Type-check control API
-        run: deno check --config supabase/functions/mangai-control-api/deno.json supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts
+        run: deno lint supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/policy.ts supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts supabase/functions/_shared/mangai-module-control.ts supabase/functions/_shared/mangai-module-control.test.ts
+      - name: Lint external publisher
+        run: deno lint supabase/functions/publish-verified-external-job-candidates/index.ts
+      - name: Type-check control API and external publisher
+        run: |
+          deno check --config supabase/functions/mangai-control-api/deno.json supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts
+          deno check supabase/functions/publish-verified-external-job-candidates/index.ts
+          deno check --config supabase/functions/mangai-control-api/deno.json supabase/functions/_shared/mangai-module-control.ts supabase/functions/_shared/mangai-module-control.test.ts
       - name: Run authorization policy unit tests
-        run: deno test --config supabase/functions/mangai-control-api/deno.json supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts
+        run: deno test --config supabase/functions/mangai-control-api/deno.json supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/_shared/mangai-module-control.test.ts
       - name: Verify database smoke test contains fail-fast security assertions
         run: |
           grep -q "Expected exactly one Master Owner binding" supabase/tests/mangaiyarkarasi_control_foundation_smoke.sql
@@ -83,8 +103,13 @@ jobs:
           TEST_ROOT="$RUNNER_TEMP/mangai-local-supabase"
           mkdir -p "$TEST_ROOT/supabase/migrations" "$TEST_ROOT/supabase/functions"
           cp supabase/config.toml "$TEST_ROOT/supabase/config.toml"
+          # Give this disposable stack its own Docker project/port namespace.
+          sed -i 's/^project_id = "qkmljuuusfjowexvybvy"$/project_id = "mangai-ci-auth-mfa"/' "$TEST_ROOT/supabase/config.toml"
           cp supabase/migrations/20261126150000_mangaiyarkarasi_control_foundation.sql "$TEST_ROOT/supabase/migrations/"
           cp -R supabase/functions/mangai-control-api "$TEST_ROOT/supabase/functions/"
+          cp -R supabase/functions/publish-verified-external-job-candidates "$TEST_ROOT/supabase/functions/"
+          cp -R supabase/functions/publish-verified-government-notice-reviews "$TEST_ROOT/supabase/functions/"
+          cp -R supabase/functions/_shared "$TEST_ROOT/supabase/functions/"
           cat > "$TEST_ROOT/supabase/migrations/20261126145900_local_auth_owner_fixture.sql" <<'SQL'
           create table public.user_roles (
             user_id uuid not null,
@@ -144,6 +169,13 @@ jobs:
       - name: Exercise real local Auth, TOTP MFA and Edge Function request path
         run: |
           deno test --allow-env --allow-net --allow-read --config "$TEST_ROOT/supabase/functions/mangai-control-api/deno.json" "$TEST_ROOT/supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts"
+      - name: Print Edge Runtime diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/mangai-edge-runtime.log" ]; then
+            cat "$RUNNER_TEMP/mangai-edge-runtime.log"
+          fi
       - name: Stop disposable local Supabase stack
         if: always()
         shell: bash
@@ -197,3 +229,21 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/mangaiyarkarasi_control_foundation_smoke.sql
       - name: Verify transactional RPC success and audit-failure rollback
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/mangaiyarkarasi_control_transactions.sql
+      - name: Prepare isolated external publisher schema fixture
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_external_job_publisher_fixture.sql
+      - name: Apply external publisher migration to ephemeral PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261129200000_verified_external_job_publisher.sql
+      - name: Test atomic publish, market separation, expiry, duplicate and idempotency
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_external_job_publisher_smoke.sql
+      - name: Test external publisher durable queue pagination and cursor compare-and-swap
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_external_job_publisher_queue_cursor_smoke.sql
+      - name: Prepare isolated Government publisher schema fixture
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_government_job_publisher_fixture.sql
+      - name: Apply Government publisher migration to ephemeral PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261129230000_verified_government_job_publisher.sql
+      - name: Test Government publisher atomic insert and idempotent retry
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/verified_government_job_publisher_smoke.sql
+      - name: Apply Government queue cursor migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261129233000_government_notice_queue_cursor.sql
+      - name: Test Government queue cursor paging, reset and compare-and-swap
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/government_notice_queue_cursor_smoke.sql

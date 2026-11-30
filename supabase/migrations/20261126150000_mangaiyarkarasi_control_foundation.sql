@@ -191,6 +191,7 @@ create index if not exists mangai_audit_module_created_idx
 insert into public.mangai_control_modules
   (module_key, display_name, category, description, execution_mode, permission_tier, approval_required)
 values
+  ('global_automation', 'Global Job Automation', 'orchestration', 'Master pause/resume switch for all automated job discovery, analysis, extraction, monitoring and publication pipelines.', 'automatic_safe', 'reversible', false),
   ('command_centre', 'Voice and Text Command Centre', 'orchestration', 'Tamil voice input, text fallback and bounded command routing.', 'assisted', 'owner_approval', true),
   ('government_jobs', 'Government Job Intelligence', 'jobs', 'Official-source discovery, verification and duplicate review.', 'automatic_safe', 'reversible', true),
   ('private_jobs', 'Indian Private Job Intelligence', 'jobs', 'Separate private job source and employer verification pipeline.', 'automatic_safe', 'reversible', true),

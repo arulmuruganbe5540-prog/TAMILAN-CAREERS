@@ -187,6 +187,26 @@ Deno.test("Owner with AAL2 can submit an allow-listed proposal request", async (
   assertEquals(calls, ["mangai_create_change_proposal"]);
 });
 
+Deno.test("AAL2 Owner can pause a registered job automation module", async () => {
+  const { handler, calls } = makeHandler({ assurance: "aal2" });
+  const response = await handler(request("POST", "/", {
+    action: "pause_module",
+    module_key: "government_jobs",
+  }));
+  assertEquals(response.status, 200);
+  assertEquals(calls, ["mangai_set_module_enabled"]);
+});
+
+Deno.test("AAL2 Owner can resume a registered job automation module", async () => {
+  const { handler, calls } = makeHandler({ assurance: "aal2" });
+  const response = await handler(request("POST", "/", {
+    action: "resume_module",
+    module_key: "international_jobs",
+  }));
+  assertEquals(response.status, 200);
+  assertEquals(calls, ["mangai_set_module_enabled"]);
+});
+
 Deno.test("security governance remains protected even for an AAL2 Owner", async () => {
   const { handler, calls } = makeHandler({ assurance: "aal2" });
   const response = await handler(request("POST", "/", {

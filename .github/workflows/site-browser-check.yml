@@ -5,12 +5,14 @@ on:
     paths:
       - "*.html"
       - "admin-language.js"
+      - "mangai-admin-theme.css"
       - "tests/browser/**"
       - ".github/workflows/site-browser-check.yml"
   push:
     branches:
       - "mangaiyarkarasi/**"
       - "mangai-english-admin-ui"
+      - "job-automation-rollout"
     paths:
       - "*.html"
       - "admin-language.js"

@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - "mangaiyarkarasi/**"
+      - "job-automation-rollout"
     paths:
       - "*.html"
       - "tests/regression/**"
