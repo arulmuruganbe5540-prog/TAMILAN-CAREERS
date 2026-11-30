@@ -316,8 +316,9 @@ Deno.serve(async (req: Request) => {
     .select("id,source_name,base_url,source_type,country").in("id", sourceIds);
   if (sourceError) return reply({ error: "Could not load source records", detail: sourceError.message }, 500);
   const sourceMap = new Map((sources || []).map(s => [s.id, s]));
-  const moduleControls = await loadModuleControlSnapshot(admin, ["private_jobs", "international_jobs"]);
+  const moduleControls = await loadModuleControlSnapshot(admin, ["global_automation", "private_jobs", "international_jobs"]);
   if (!moduleControls.ok) return reply({ error: "Private/International automation control state is unavailable; candidate analysis stopped safely." }, 503);
+  if (!isModuleEnabled(moduleControls, "global_automation")) return reply({ ok: true, paused: true, analyzed: 0, note: "Global automation is paused by the Owner. No candidates were analyzed." }, 423);
   const activeCandidates = candidates.filter(candidate => {
     const source = sourceMap.get(candidate.source_id);
     if (!source) return true;
