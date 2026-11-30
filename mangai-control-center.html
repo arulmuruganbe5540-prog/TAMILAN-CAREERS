@@ -62,7 +62,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{padding:14px 16px;margin:1
  const $=id=>document.getElementById(id);
  let ownerAccessToken="";
  let ownerAal2=false;
- const jobControlModules=new Set(["government_jobs","private_jobs","international_jobs"]);
+ const jobControlModules=new Set(["global_automation","government_jobs","private_jobs","international_jobs"]);
  const tokenHasAal2=token=>{try{const p=token.split(".")[1];if(!p)return false;const b=p.replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(atob(b+"=".repeat((4-b.length%4)%4))).aal==="aal2";}catch(_e){return false;}};
  const setStatus=(message,kind="warn")=>{$("connection").textContent=message;$("connection").className="status "+kind;};
  const clear=(id)=>{$(id).replaceChildren();};
