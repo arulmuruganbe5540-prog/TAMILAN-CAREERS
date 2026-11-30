@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { evaluateGovernmentPublicationGate } from "../_shared/government-job-publication-gates.ts";
+import { isModuleEnabled, loadModuleControlSnapshot } from "../_shared/mangai-module-control.ts";
 
 const ORIGIN="https://tamilancareers.in";
 const H={"Access-Control-Allow-Origin":ORIGIN,"Vary":"Origin","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type, x-cron-timestamp, x-cron-signature","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"};
@@ -35,6 +36,10 @@ Deno.serve(async(req:Request)=>{
     if(timestamp&&signature){const {data,error}=await admin.rpc("tc_verify_job_source_scan_signature",{p_timestamp:timestamp,p_signature:signature});cron=!error&&data===true;}
   }
   if(!superAdmin&&!cron) return reply({error:"Super Admin AAL2 or valid signed scheduler request required"},401);
+
+  const moduleControls = await loadModuleControlSnapshot(admin, ["government_jobs"]);
+  if (!moduleControls.ok) return reply({error:"Government automation control state is unavailable; publication stopped safely."},503);
+  if (!isModuleEnabled(moduleControls, "government_jobs")) return reply({ok:true,paused:true,published:0,note:"Government job automation is paused by the Owner. No records or queue cursor were changed."},423);
 
   const {data:cursorData,error:cursorError}=await admin.rpc("tc_get_government_notice_publisher_cursor");
   if(cursorError) return reply({error:"Could not load Government publisher scan cursor",detail:cursorError.message},500);
