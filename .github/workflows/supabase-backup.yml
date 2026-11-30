@@ -37,6 +37,41 @@ jobs:
         with:
           version: latest
 
+      - name: Validate database URL format safely
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlsplit
+
+          raw = os.environ["SUPABASE_DB_URL"]
+          try:
+              parsed = urlsplit(raw)
+              host = parsed.hostname or ""
+              port = parsed.port
+          except ValueError:
+              print("Database URL format is invalid (port or URL parsing error).")
+              raise SystemExit(1)
+
+          print(f"Parsed database URL: scheme={parsed.scheme or '(missing)'}, host={host or '(missing)'}, port={port or '(default)'}, path={parsed.path or '(missing)'}")
+
+          if parsed.scheme not in ("postgres", "postgresql"):
+              print("ERROR: Database URL must start with postgres:// or postgresql://.")
+              raise SystemExit(1)
+          if not (host.endswith(".pooler.supabase.com") or host.endswith(".supabase.co")):
+              print("ERROR: Parsed host is not a valid Supabase database host. Check that reserved password characters are percent-encoded in the GitHub secret.")
+              raise SystemExit(1)
+          if parsed.query or parsed.fragment:
+              print("ERROR: URL contains an unexpected query or fragment; a reserved character may not be percent-encoded.")
+              raise SystemExit(1)
+          if parsed.path != "/postgres":
+              print("ERROR: Database path is not /postgres; check URL encoding and the copied connection string.")
+              raise SystemExit(1)
+          PY
+
       - name: Dump database roles, schema, and data
         shell: bash
         env:
