@@ -6,6 +6,7 @@ create table if not exists public.mangai_control_modules(
 insert into public.mangai_control_modules(module_key,enabled)
 values ('government_jobs',true),('private_jobs',true),('international_jobs',true)
 on conflict (module_key) do update set enabled=true;
+grant select, update on public.mangai_control_modules to service_role;
 create or replace function auth.jwt() returns jsonb language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb
 $$;
