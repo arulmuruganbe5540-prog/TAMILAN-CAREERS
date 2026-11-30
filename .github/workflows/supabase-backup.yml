@@ -44,7 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          cleanup() { rm -f secure-backup.tar.gz; rm -rf secure-backup; }
+          cleanup() { status=$?; rm -rf secure-backup; if [ "$status" -ne 0 ]; then rm -f secure-backup.tar.gz; fi; exit "$status"; }
           trap cleanup EXIT
           mkdir -p secure-backup
           supabase db dump --remote="$SUPABASE_DB_URL" -f secure-backup/roles.sql --role-only
