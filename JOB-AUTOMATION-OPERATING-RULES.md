@@ -97,20 +97,21 @@ Active Cron schedules found:
 - Indian Private / International source scan: every 6 hours (15 */6 * * *).
 - External candidate analysis: every 5 minutes (*/5 * * * *; the current cron job name says every-30m but the actual schedule is 5 minutes).
 
-Important current limitation: the existing Government scanner adds discovery candidates to government_notice_reviews; it does not publish jobs. The current external analyzer records extracted fields and AI-assisted risk review, explicitly sets publication_allowed=false, leaves candidates pending and returns published=0. Source-change and exam-update monitors have now been added to the development branch, but they are not deployed or scheduled. Automatic verified publication, verified field updates, Admin controls/alerts, and end-to-end live monitoring are still NOT implemented. Do not represent the website as fully autonomous.
+Important production limitation: the live Government scanner adds discovery candidates to government_notice_reviews; it does not publish jobs. The live external analyzer records extracted fields and AI-assisted risk review, explicitly sets publication_allowed=false, leaves candidates pending and returns published=0. The Government publishers, external publisher, durable queue cursors, source/exam/expiry monitors, and review workflows described in the later sections are implemented on the development branch only; they are not deployed or scheduled in production. A complete production Admin pause/resume and Owner alerting experience, end-to-end live monitoring, and verified field-update application remain release work. Do not represent the live website as fully autonomous.
 
 ## Implementation and release sequence
 
-1. Preserve current public records and existing translation rows; do not run translation backfills or modify old jobs.
-2. Version the live Edge Function source in this repository and add automated tests before changing deployed functions.
-3. Build the verified-field/evidence model and idempotent publisher separately for Government, Indian Private and International tables.
-4. Add source-backed update/expiry monitoring and append-only audit history.
-5. Add the English-only Super Admin automation status/control view and Owner alerts.
-6. Test with disposable fixtures in an isolated Supabase project: duplicates, expired jobs, wrong-domain redirects, robots disallow, missing Apply URL, conflicting dates, Tamil Nadu new-job language routing, market isolation, retries and rollback.
-7. Verify the Cron schedules and function logs, then run end-to-end tests.
-8. Deploy only after the Owner has reviewed the exact tested release and explicitly approved production deployment.
+The development branch now contains the core evidence gates, MFA-protected Government notice verification, atomic/idempotent Government and external publishers, durable queue cursors for both publisher queues, Government expiry/source-change/exam-update monitors, and an audited exam-update review workflow. CI covers Deno checks, PostgreSQL/RLS/transaction and cursor smoke tests, publication gates, browser smoke, website regression, and isolated Supabase Auth/TOTP MFA integration.
 
-A branch commit or draft PR is not a production deployment. No live function, Cron schedule, database record, existing job or existing translation is changed by adding this specification.
+Remaining release work is deliberately separate from implementation:
+1. Complete the remaining Admin automation pause/resume, source-health, queue-status, and Owner alert experience; confirm which controls already exist in the current Admin UI before adding duplicates.
+2. Finish a non-production end-to-end rehearsal using an isolated Supabase project, including real signed scheduler requests, source fetch/robots behavior, verification evidence, preview, canary publish, idempotent retry, update-review audit, pause/rollback, and all three market/language routes.
+3. Re-audit production Cron inventory, deployed function versions, required secret names, source registries, and current live data immediately before release. Resolve the observed schedule-label discrepancies only through a separately reviewed change.
+4. Review the exact PR head, migration order, function deployment set, and rollback steps. Do not apply any migration to production until the Owner explicitly approves the exact release.
+5. Deploy to a non-production environment first, run preview-only monitoring and publisher requests, and inspect all results. Production deployment and any publishing activation require separate explicit Owner approval.
+6. If approved, use a small bounded canary, verify correct public rows, official Apply URLs, market separation, audit evidence and idempotent retry, then pause for Owner review before enabling the normal schedule.
+
+A branch commit or draft PR is not a production deployment. No live function, Cron schedule, database record, existing job or existing translation is changed by this specification.
 
 
 ## Development-branch monitoring components (29 Nov 2026)
