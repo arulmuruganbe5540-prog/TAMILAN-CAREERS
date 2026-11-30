@@ -11,7 +11,7 @@ create or replace function auth.jwt() returns jsonb language sql stable as $$
 $$;
 do $$ begin create role anon nologin; exception when duplicate_object then null; end $$;
 do $$ begin create role authenticated nologin; exception when duplicate_object then null; end $$;
-do $$ begin create role service_role nologin bypassrls; exception when duplicate_object then null; end $$;
+do $ begin create role service_role nologin bypassrls; exception when duplicate_object then alter role service_role bypassrls; end $;
 create table public.government_notice_sources(
  id text primary key, authority text not null, scope text not null, state text,
  base_url text not null, enabled boolean not null default true,
