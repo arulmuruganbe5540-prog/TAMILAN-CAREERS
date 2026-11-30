@@ -8,7 +8,10 @@ type ModuleControlQueryResult = {
 type ModuleControlClient = {
   from: (table: string) => {
     select: (columns: string) => {
-      in: (column: string, values: string[]) => PromiseLike<ModuleControlQueryResult>;
+      in: (
+        column: string,
+        values: string[],
+      ) => PromiseLike<ModuleControlQueryResult>;
     };
   };
 };
