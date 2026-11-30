@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isModuleEnabled, loadModuleControlSnapshot } from "../_shared/mangai-module-control.ts";
 
 const cors={
   "Access-Control-Allow-Origin":"https://tamilancareers.in",
@@ -24,6 +25,9 @@ Deno.serve(async(req)=>{
     if(!error&&user&&aal2(token)){const {data:roles}=await admin.from("user_roles").select("role").eq("user_id",user.id);authorized=!!roles?.some(x=>x.role==="super_admin");}
   }
   if(!authorized)return reply({error:"Signed scheduler or MFA-verified Super Admin required"},401);
+  const moduleControls=await loadModuleControlSnapshot(admin,["government_jobs"]);
+  if(!moduleControls.ok)return reply({error:"Government automation control state is unavailable; expiry monitoring stopped safely."},503);
+  if(!isModuleEnabled(moduleControls,"government_jobs"))return reply({ok:true,paused:true,note:"Government expiry monitoring is paused by the Owner. No expiry checks or job updates were run."},423);
   let body:{dry_run?:boolean};
   try{body=await req.json();}catch{return reply({error:"Valid JSON body required"},400);}
   const dryRun=body.dry_run!==false;
