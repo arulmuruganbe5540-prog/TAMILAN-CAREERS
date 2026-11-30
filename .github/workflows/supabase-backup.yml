@@ -49,15 +49,21 @@ jobs:
             -x "storage.buckets_vectors" -x "storage.vector_indexes"
           tar -czf secure-backup.tar.gz secure-backup
 
-      - name: Encrypt backup before artifact upload
+      - name: Encrypt and verify backup before artifact upload
         shell: bash
         run: |
           set -euo pipefail
-          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_ENCRYPTION_KEY" \
+          umask 077
+          passphrase_file="$RUNNER_TEMP/tamilan-careers-backup-passphrase"
+          trap 'rm -f "$passphrase_file" secure-backup.tar.gz; rm -rf secure-backup' EXIT
+          printf '%s' "$BACKUP_ENCRYPTION_KEY" > "$passphrase_file"
+          gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase_file" \
             --symmetric --cipher-algo AES256 \
             --output tamilan-careers-db-backup.tar.gz.gpg secure-backup.tar.gz
+          # Verify the encrypted archive can be decrypted and its tar index read before upload.
+          gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase_file" \
+            --decrypt tamilan-careers-db-backup.tar.gz.gpg | tar -tzf - >/dev/null
           sha256sum tamilan-careers-db-backup.tar.gz.gpg > tamilan-careers-db-backup.sha256
-          rm -rf secure-backup secure-backup.tar.gz
 
       - name: Upload encrypted backup artifact
         uses: actions/upload-artifact@v4
