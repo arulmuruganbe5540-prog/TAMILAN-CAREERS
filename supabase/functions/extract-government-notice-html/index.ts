@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
     if (!roles?.some((r) => r.role === "super_admin")) return reply({ error: "Super Admin permission required" }, 403);
     if (!tokenAal2(token)) return reply({ error: "Super Admin MFA verification (aal2) is required" }, 403);
   }
-  const moduleControls = await loadModuleControlSnapshot(admin, ["government_jobs"]);
+  const moduleControls = await loadModuleControlSnapshot(admin, ["global_automation","government_jobs"]);
   if (!moduleControls.ok) return reply({ error: "Government automation control state is unavailable; HTML extraction stopped safely." }, 503);
   if (!isModuleEnabled(moduleControls, "government_jobs")) return reply({ ok: true, paused: true, extracted: false, note: "Government job automation is paused by the Owner. No HTML was extracted." }, 423);
   let body: { review_id?: string };
