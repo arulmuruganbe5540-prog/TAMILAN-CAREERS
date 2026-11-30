@@ -37,7 +37,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(!superAdmin&&!cron) return reply({error:"Super Admin AAL2 or valid signed scheduler request required"},401);
 
-  const moduleControls = await loadModuleControlSnapshot(admin, ["government_jobs"]);
+  const moduleControls = await loadModuleControlSnapshot(admin, ["global_automation","government_jobs"]);
   if (!moduleControls.ok) return reply({error:"Government automation control state is unavailable; publication stopped safely."},503);
   if (!isModuleEnabled(moduleControls, "government_jobs")) return reply({ok:true,paused:true,published:0,note:"Government job automation is paused by the Owner. No records or queue cursor were changed."},423);
 
