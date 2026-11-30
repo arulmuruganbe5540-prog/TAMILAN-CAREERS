@@ -1,0 +1,57 @@
+# Production Backup and Restore Runbook
+
+This runbook is deliberately conservative. Do not apply production migrations or deploy database-dependent Edge Functions until a fresh backup has been created, verified, and its recovery path reviewed.
+
+## Current backup workflow
+
+The repository workflow `.github/workflows/supabase-backup.yml` creates an encrypted database dump artifact. It requires the GitHub Actions repository secrets:
+
+- `SUPABASE_DB_URL`
+- `BACKUP_ENCRYPTION_KEY` (at least 32 characters)
+
+Never paste either value into an issue, pull request, source file, or chat. Configure them only in the repository's Actions secrets settings.
+
+The workflow currently retains its encrypted artifact for 7 days. Download and store a verified copy in an approved secure location before that retention period expires.
+
+## Important coverage limits
+
+Supabase-managed `auth` and `storage` schemas are not included in the standard database dump used by this workflow. Therefore the encrypted SQL archive is not, by itself, a complete project recovery package.
+
+Before release, separately record and protect:
+
+- Auth user recovery/export plan (never export passwords or expose tokens).
+- Storage bucket names, public/private settings, MIME restrictions, and size limits.
+- Storage object inventory and binary exports. Current audit found 7 buckets and 0 objects, but re-check immediately before a release.
+- Required project configuration, Auth URL/redirect settings, Edge Function secrets, and scheduled jobs. Record names and configuration only; never record secret values.
+
+## Run and verify a backup
+
+1. In GitHub, open Actions and select **Secure Supabase Database Backup**.
+2. Confirm both required repository secrets are configured. Do not reveal their values.
+3. Run the workflow manually against the intended production project.
+4. Confirm every workflow step succeeds and the encrypted artifact is uploaded.
+5. Download the artifact; verify its SHA-256 file with `sha256sum -c tamilan-careers-db-backup.sha256`.
+6. Confirm the archive can be decrypted using the separately held encryption key, and that it contains the roles, schema, and data SQL files.
+7. Store the verified encrypted artifact and key separately in secure locations.
+
+A workflow run that merely starts is not a verified backup. A successful artifact upload and checksum/decryption inspection are required.
+
+## Restore rehearsal
+
+- Do not restore over Production as a test.
+- Use only a genuinely free isolated environment. Do not create a billable Supabase Preview Branch without explicit cost approval.
+- Restore roles, schema, and data in the documented order using the supported Supabase/Postgres restore procedure.
+- Recreate and verify bucket configuration separately; restore object binaries separately if any exist.
+- Verify application-critical tables, RLS policies, functions, Auth recovery approach, and Storage access behavior.
+- Record the rehearsal date, source backup checksum, environment, errors, and outcome without including secrets.
+
+## Release gate
+
+Production migrations and Edge Function deployments remain blocked until:
+
+- A fresh encrypted database backup is verified.
+- Auth and Storage recovery gaps have a documented, tested approach.
+- A restore rehearsal has succeeded in a non-production environment.
+- The release migration list and Edge Function changes have been reviewed.
+
+If any item is incomplete, stop the release.
