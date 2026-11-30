@@ -151,8 +151,9 @@ Deno.serve(async(req)=>{
   }
  }
  if(!secretAuthorized&&!superAdminAuthorized&&!cronAuthorized)return reply({error:"Unauthorized. A Super Admin session or valid scheduled-scan signature is required."},401);
- const moduleControls=await loadModuleControlSnapshot(db,["private_jobs","international_jobs"]);
+ const moduleControls=await loadModuleControlSnapshot(db,["global_automation","private_jobs","international_jobs"]);
  if(!moduleControls.ok)return reply({error:"Private/International automation control state is unavailable; source scanning stopped safely."},503);
+ if(!isModuleEnabled(moduleControls,"global_automation"))return reply({ok:true,paused:true,scanned_sources:0,queued_new_candidates:0,note:"Global automation is paused by the Owner. No sources were scanned."},423);
  if(!isModuleEnabled(moduleControls,"private_jobs")&&!isModuleEnabled(moduleControls,"international_jobs"))return reply({ok:true,paused:true,scanned_sources:0,queued_new_candidates:0,note:"Both Private and International job automation modules are paused. No sources were scanned."},423);
  const {data:sources,error}=await db.from("external_job_sources").select("id,source_name,source_type,country,region,base_url,monitor_mode").eq("enabled",true).limit(100);
  if(error)return reply({error:error.message},500);
