@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
   }
   if(!superAdminAuthorized&&!cronAuthorized)return reply({error:"Unauthorized. A Super Admin session or valid scheduled-scan signature is required."},401);
 
-  const moduleControls = await loadModuleControlSnapshot(admin, ["government_jobs"]);
+  const moduleControls = await loadModuleControlSnapshot(admin, ["global_automation","government_jobs"]);
   if (!moduleControls.ok) return reply({error:"Government automation control state is unavailable; source scanning stopped safely."},503);
   if (!isModuleEnabled(moduleControls, "government_jobs")) return reply({ok:true,paused:true,scanned_sources:0,queued_candidates:0,note:"Government job automation is paused by the Owner. No sources were scanned."},423);
 
