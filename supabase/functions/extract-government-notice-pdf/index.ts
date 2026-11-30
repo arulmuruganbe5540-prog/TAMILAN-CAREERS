@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
     }
     if (claims.aal !== "aal2") return reply({ error: "Super Admin MFA verification (aal2) is required" }, 403);
   }
-  const moduleControls = await loadModuleControlSnapshot(admin, ["government_jobs"]);
+  const moduleControls = await loadModuleControlSnapshot(admin, ["global_automation","government_jobs"]);
   if (!moduleControls.ok) return reply({ error: "Government automation control state is unavailable; PDF extraction stopped safely." }, 503);
   if (!isModuleEnabled(moduleControls, "government_jobs")) return reply({ ok: true, paused: true, extracted: false, note: "Government job automation is paused by the Owner. No PDF was extracted." }, 423);
   let body: { review_id?: string };
