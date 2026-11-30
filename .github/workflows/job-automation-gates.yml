@@ -38,6 +38,10 @@ jobs:
         run: deno check supabase/functions/monitor-government-job-expiry/index.ts
       - name: Type-check scheduled Government scanner
         run: deno check supabase/functions/scan-government-notice-sources/index.ts
+      - name: Type-check Government notice ingestion
+        run: deno check supabase/functions/ingest-government-notices/index.ts
+      - name: Type-check external source discovery
+        run: deno check supabase/functions/scan-external-job-sources/index.ts
       - name: Type-check Super Admin notice verification endpoint
         run: deno check supabase/functions/verify-government-notice/index.ts
       - name: Type-check MFA-protected exam update review endpoint
@@ -50,6 +54,8 @@ jobs:
         run: deno check supabase/functions/publish-verified-government-notice-reviews/index.ts
       - name: Run Government auto-publication gate tests
         run: deno test supabase/functions/_shared/government-job-publication-gates.test.ts
+      - name: Run fail-closed Mangai module-control tests
+        run: deno test --config supabase/functions/mangai-control-api/deno.json supabase/functions/_shared/mangai-module-control.test.ts
       - name: Run publication safety tests
         run: deno test --no-check supabase/functions/_shared/job-publication-gates.test.ts
       - name: Run official notice verification tests
