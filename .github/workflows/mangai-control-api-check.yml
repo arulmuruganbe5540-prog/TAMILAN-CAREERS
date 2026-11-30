@@ -6,6 +6,8 @@ on:
     paths:
       - "supabase/functions/mangai-control-api/**"
       - "supabase/functions/_shared/mangai-module-control*"
+      - "supabase/functions/publish-verified-external-job-candidates/**"
+      - "supabase/functions/publish-verified-government-notice-reviews/**"
       - "supabase/migrations/*mangaiyarkarasi*"
       - "supabase/migrations/*verified_external_job_publisher*"
       - "supabase/migrations/*verified_government_job_publisher*"
@@ -53,10 +55,13 @@ jobs:
         run: deno lint supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/policy.ts supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts supabase/functions/_shared/mangai-module-control.ts supabase/functions/_shared/mangai-module-control.test.ts
       - name: Lint external publisher
         run: deno lint supabase/functions/publish-verified-external-job-candidates/index.ts
+      - name: Lint Government publisher
+        run: deno lint supabase/functions/publish-verified-government-notice-reviews/index.ts
       - name: Type-check control API and external publisher
         run: |
           deno check --config supabase/functions/mangai-control-api/deno.json supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts
           deno check supabase/functions/publish-verified-external-job-candidates/index.ts
+          deno check supabase/functions/publish-verified-government-notice-reviews/index.ts
           deno check --config supabase/functions/mangai-control-api/deno.json supabase/functions/_shared/mangai-module-control.ts supabase/functions/_shared/mangai-module-control.test.ts
       - name: Run authorization policy unit tests
         run: deno test --config supabase/functions/mangai-control-api/deno.json supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/_shared/mangai-module-control.test.ts
