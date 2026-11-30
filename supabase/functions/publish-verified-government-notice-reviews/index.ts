@@ -83,6 +83,9 @@ Deno.serve(async(req:Request)=>{
     if(rpcError||!data?.success){
       failed++;
       results.push({id:review.id,eligible:true,published:false,error:rpcError?.message||"Publisher did not confirm success"});
+      // Keep this row at the cursor boundary so transient failures are retried.
+      hasMoreCandidates = true;
+      break;
     } else {
       published++;
       results.push({id:review.id,eligible:true,published:true,job_id:data.job_id,idempotent:data.idempotent===true});
