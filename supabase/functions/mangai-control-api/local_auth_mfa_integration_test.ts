@@ -244,7 +244,8 @@ Deno.test("real local Supabase Auth + Edge Function enforces Owner and AAL2", as
   );
   if (nonOwnerResponse.status !== 403) {
     throw new Error(
-      `Non-owner request should be forbidden (${nonOwnerResponse.status}): ${await nonOwnerResponse.text()}`,
+      `Non-owner request should be forbidden (${nonOwnerResponse.status}): ${await nonOwnerResponse
+        .text()}`,
     );
   }
 
