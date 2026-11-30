@@ -37,7 +37,12 @@ Deno.test("module snapshot enables only explicitly enabled registered modules", 
       { module_key: "government_jobs", enabled: true },
       { module_key: "private_jobs", enabled: false },
     ]),
-    ["global_automation", "government_jobs", "private_jobs", "international_jobs"],
+    [
+      "global_automation",
+      "government_jobs",
+      "private_jobs",
+      "international_jobs",
+    ],
   );
   assertEquals(snapshot.ok, true);
   assertEquals(isModuleEnabled(snapshot, "government_jobs"), true);
