@@ -22,6 +22,7 @@ on:
       - "job-automation-rollout"
     paths:
       - "supabase/functions/mangai-control-api/**"
+      - "supabase/functions/_shared/mangai-module-control*"
       - "supabase/migrations/*mangaiyarkarasi*"
       - "supabase/migrations/*verified_external_job_publisher*"
       - "supabase/migrations/*verified_government_job_publisher*"
@@ -47,7 +48,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Format check
-        run: deno fmt --check supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/policy.ts supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/_shared/mangai-module-control.test.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts supabase/functions/_shared/mangai-module-control.ts supabase/functions/_shared/mangai-module-control.test.ts
+        run: deno fmt --check supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/policy.ts supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts supabase/functions/_shared/mangai-module-control.ts supabase/functions/_shared/mangai-module-control.test.ts
       - name: Lint
         run: deno lint supabase/functions/mangai-control-api/index.ts supabase/functions/mangai-control-api/policy.ts supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/mangai-control-api/local_auth_mfa_integration_test.ts supabase/functions/_shared/mangai-module-control.ts supabase/functions/_shared/mangai-module-control.test.ts
       - name: Lint external publisher
@@ -58,7 +59,7 @@ jobs:
           deno check supabase/functions/publish-verified-external-job-candidates/index.ts
           deno check --config supabase/functions/mangai-control-api/deno.json supabase/functions/_shared/mangai-module-control.ts supabase/functions/_shared/mangai-module-control.test.ts
       - name: Run authorization policy unit tests
-        run: deno test --config supabase/functions/mangai-control-api/deno.json supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts
+        run: deno test --config supabase/functions/mangai-control-api/deno.json supabase/functions/mangai-control-api/policy_test.ts supabase/functions/mangai-control-api/handler_test.ts supabase/functions/_shared/mangai-module-control.test.ts
       - name: Verify database smoke test contains fail-fast security assertions
         run: |
           grep -q "Expected exactly one Master Owner binding" supabase/tests/mangaiyarkarasi_control_foundation_smoke.sql
