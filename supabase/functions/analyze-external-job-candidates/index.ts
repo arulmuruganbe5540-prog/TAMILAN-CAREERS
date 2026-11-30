@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { evaluateExternalJobPublicationGate } from "../_shared/external-job-publication-gates.ts";
+import { classifyExternalMarket, evaluateExternalJobPublicationGate } from "../_shared/external-job-publication-gates.ts";
+import { isModuleEnabled, loadModuleControlSnapshot } from "../_shared/mangai-module-control.ts";
 
 const ORIGIN = "https://tamilancareers.in";
 const H = {
@@ -302,7 +303,7 @@ Deno.serve(async (req: Request) => {
     ? candidateQuery.not("verification", "cs", '{"analysis":{"ai_review":{"status":"completed"}}}')
     : candidateQuery.not("verification", "cs", '{"analysis":{}}');
   const { data: candidates, error: candidateError } = await candidateQuery
-    .order("discovered_at", { ascending: true }).limit(requestedLimit);
+    .order("discovered_at", { ascending: true }).limit(Math.min(100, requestedLimit * 5));
   if (candidateError) return reply({ error: "Could not load pending candidates", detail: candidateError.message }, 500);
   if (!candidates?.length) {
     const { count } = await admin.from("external_job_candidates").select("id", { count: "exact", head: true })
@@ -315,10 +316,29 @@ Deno.serve(async (req: Request) => {
     .select("id,source_name,base_url,source_type,country").in("id", sourceIds);
   if (sourceError) return reply({ error: "Could not load source records", detail: sourceError.message }, 500);
   const sourceMap = new Map((sources || []).map(s => [s.id, s]));
+  const moduleControls = await loadModuleControlSnapshot(admin, ["private_jobs", "international_jobs"]);
+  if (!moduleControls.ok) return reply({ error: "Private/International automation control state is unavailable; candidate analysis stopped safely." }, 503);
+  const activeCandidates = candidates.filter(candidate => {
+    const source = sourceMap.get(candidate.source_id);
+    if (!source) return true;
+    const market = classifyExternalMarket(source);
+    return market === "indian_private"
+      ? isModuleEnabled(moduleControls, "private_jobs")
+      : market === "international"
+      ? isModuleEnabled(moduleControls, "international_jobs")
+      : true;
+  }).slice(0, requestedLimit);
+  if (!activeCandidates.length) {
+    return reply({
+      ok: true, analyzed: 0, ready_for_admin_review: 0, needs_human_review: 0,
+      expired_candidates: 0, paused_candidates_skipped: candidates.length,
+      note: "Pending candidates belong to paused markets or cannot yet be classified. No candidate rows were changed."
+    });
+  }
   let analyzed = 0, ready = 0, needsReview = 0, expiredCount = 0, failed = 0;
   const results: Array<Record<string, unknown>> = [];
 
-  for (const candidate of candidates) {
+  for (const candidate of activeCandidates) {
     const source = sourceMap.get(candidate.source_id);
     try {
       if (!source) throw new Error("Registered source record not found");
