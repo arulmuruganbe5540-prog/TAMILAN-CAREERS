@@ -1,5 +1,7 @@
 function tokenHasAal2(token:string){try{const part=token.split(".")[1];if(!part)return false;const base64=part.replace(/-/g,"+").replace(/_/g,"/");const padded=base64+"=".repeat((4-base64.length%4)%4);return JSON.parse(atob(padded)).aal==="aal2";}catch{return false;}}
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { classifyExternalMarket } from "../_shared/external-job-publication-gates.ts";
+import { isModuleEnabled, loadModuleControlSnapshot } from "../_shared/mangai-module-control.ts";
 const CORS_HEADERS={"content-type":"application/json","cache-control":"no-store","Access-Control-Allow-Origin":"https://tamilancareers.in","Vary":"Origin","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type, x-monitor-secret","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Max-Age":"86400"};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:CORS_HEADERS});
 const KEYWORDS=/job|career|vacanc|recruit|position|opening|apply|employment|hiring|engineer|analyst|manager|developer|architect|consultant|specialist|technician|associate|director|executive|scientist|sales|accountant|teacher|operator|designer|intern|trainee|administrator|officer|support|lead|supervisor|coordinator|researcher|product|program|project|finance|legal|marketing|business|quality|tester|security|cloud|data|network|system|customer|mechanic|driver|warehouse|manufacturing|medical|clinical|pharmacist|assistant|technologist/i;
@@ -149,9 +151,12 @@ Deno.serve(async(req)=>{
   }
  }
  if(!secretAuthorized&&!superAdminAuthorized&&!cronAuthorized)return reply({error:"Unauthorized. A Super Admin session or valid scheduled-scan signature is required."},401);
+ const moduleControls=await loadModuleControlSnapshot(db,["private_jobs","international_jobs"]);
+ if(!moduleControls.ok)return reply({error:"Private/International automation control state is unavailable; source scanning stopped safely."},503);
+ if(!isModuleEnabled(moduleControls,"private_jobs")&&!isModuleEnabled(moduleControls,"international_jobs"))return reply({ok:true,paused:true,scanned_sources:0,queued_new_candidates:0,note:"Both Private and International job automation modules are paused. No sources were scanned."},423);
  const {data:sources,error}=await db.from("external_job_sources").select("id,source_name,source_type,country,region,base_url,monitor_mode").eq("enabled",true).limit(100);
  if(error)return reply({error:error.message},500);
- const eligible=(sources||[]).filter(s=>s.monitor_mode==="public_page");
+ const eligible=(sources||[]).filter(s=>{if(s.monitor_mode!=="public_page")return false;const market=classifyExternalMarket(s);return market==="indian_private"?isModuleEnabled(moduleControls,"private_jobs"):market==="international"?isModuleEnabled(moduleControls,"international_jobs"):false;});
  let scanned=0,failed=0,discovered=0;const failures:string[]=[];const candidates:Record<string,unknown>[]=[];const sourceStatuses:{id:string;status:string;error:string|null}[]=[];
  for(let i=0;i<eligible.length;i+=5){
   const batch=eligible.slice(i,i+5);
