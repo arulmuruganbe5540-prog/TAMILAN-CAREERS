@@ -11,7 +11,7 @@ create table if not exists public.mangai_control_modules (
   enabled boolean not null default true
 );
 insert into public.mangai_control_modules(module_key,enabled) values
-  ('private_jobs',true),('international_jobs',true),('government_jobs',true)
+  ('global_automation',true),('private_jobs',true),('international_jobs',true),('government_jobs',true)
 on conflict (module_key) do update set enabled=true;
 grant select, update on public.mangai_control_modules to service_role;
 create or replace function auth.jwt()
