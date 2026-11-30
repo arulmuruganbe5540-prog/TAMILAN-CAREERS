@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { evaluateExternalJobPublicationGate } from "../_shared/external-job-publication-gates.ts";
+import { classifyExternalMarket, evaluateExternalJobPublicationGate } from "../_shared/external-job-publication-gates.ts";
+import { isModuleEnabled, loadModuleControlSnapshot } from "../_shared/mangai-module-control.ts";
 
 const ORIGIN = "https://tamilancareers.in";
 const H = {
@@ -68,6 +69,12 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "Super Admin AAL2 or a valid signed scheduler request is required" }, 401);
   }
 
+  const moduleControls = await loadModuleControlSnapshot(admin, ["private_jobs", "international_jobs"]);
+  if (!moduleControls.ok) return reply({ error: "Private/International automation control state is unavailable; publication stopped safely." }, 503);
+  if (!isModuleEnabled(moduleControls, "private_jobs") && !isModuleEnabled(moduleControls, "international_jobs")) {
+    return reply({ ok: true, paused: true, published: 0, note: "Both Private and International job automation modules are paused. No records or queue cursor were changed." }, 423);
+  }
+
   const { data: cursorRows, error: cursorError } = await admin.rpc("tc_get_external_job_publisher_cursor");
   if (cursorError || !cursorRows?.length) {
     return reply({ error: "Could not load durable external publisher cursor", detail: cursorError?.message || "Cursor state is missing" }, 500);
@@ -124,8 +131,14 @@ Deno.serve(async (req: Request) => {
         blocked++;
         results.push({ id: candidate.id, title: candidate.title, eligible: false, reasons: ["registered_employer_source_not_found"] });
       } else {
-        const gate = evaluateExternalJobPublicationGate({ source, candidate, analysis, verification });
-        if (!gate.eligible) {
+        const market = classifyExternalMarket(source);
+        const moduleKey = market === "indian_private" ? "private_jobs" : market === "international" ? "international_jobs" : "";
+        if (!moduleKey || !isModuleEnabled(moduleControls, moduleKey)) {
+          blocked++;
+          results.push({ id: candidate.id, title: candidate.title, market, eligible: false, reasons: [moduleKey ? "automation_module_paused" : "market_not_explicitly_classified"] });
+        } else {
+          const gate = evaluateExternalJobPublicationGate({ source, candidate, analysis, verification });
+          if (!gate.eligible) {
           blocked++;
           results.push({ id: candidate.id, title: candidate.title, market: gate.market, eligible: false, reasons: gate.reasons });
         } else {
@@ -150,6 +163,7 @@ Deno.serve(async (req: Request) => {
             hasMoreCandidates = true;
             break;
           }
+        }
         }
       }
       checked++;
