@@ -124,7 +124,12 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{padding:14px 16px;margin:1
    $("alertCount").textContent=String(overview.counts?.openAlerts??0);
    $("deployState").textContent=overview.productionDeploymentEnabled===true?"Enabled":"Disabled";
    clear("modules");
-   (modules.modules||[]).forEach(m=>addItem($("modules"),m.display_name||m.module_key,[m.category||"Uncategorised",m.description||""].filter(Boolean).join(" · "),m.enabled?"Enabled":"Paused",m));
+   const moduleRows=modules.modules||[];
+   const globalAutomationEnabled=moduleRows.find(m=>m.module_key==="global_automation")?.enabled===true;
+   moduleRows.forEach(m=>{
+    const stateLabel=m.module_key==="global_automation"?(m.enabled?"Enabled":"Paused"):(!globalAutomationEnabled&&m.enabled?"Blocked by global pause":m.enabled?"Enabled":"Paused");
+    addItem($("modules"),m.display_name||m.module_key,[m.category||"Uncategorised",m.description||""].filter(Boolean).join(" · "),stateLabel,m);
+   });
    if(!(modules.modules||[]).length)addEmpty("modules","No control modules have been registered.");
    clear("proposals");
    (proposals.proposals||[]).forEach(p=>addItem($("proposals"),p.title,[p.module_key||"General",p.risk_level||"Risk not set",p.created_at?new Date(p.created_at).toLocaleString():""].filter(Boolean).join(" · "),p.status||"Unknown status"));
