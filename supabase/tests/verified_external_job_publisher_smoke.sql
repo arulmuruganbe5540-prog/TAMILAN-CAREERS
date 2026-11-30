@@ -62,6 +62,19 @@ begin
   insert into public.external_job_candidates(id,source_id,title,official_url,country,region,source_type,verification,status,reviewed_by,reviewed_at)
   values (v_india_id,'india-source','Verified India Engineer','https://careers.example.in/jobs/123','India','Chennai','india_company',v_verification,'verified',v_user,now());
 
+  update public.mangai_control_modules set enabled=false where module_key='global_automation';
+  v_blocked := false;
+  begin
+    perform public.tc_publish_verified_external_job_candidate(v_india_id);
+  exception when others then
+    if position('paused' in lower(sqlerrm)) > 0 then v_blocked := true; else raise; end if;
+  end;
+  if not v_blocked then raise exception 'Global pause did not block external publication'; end if;
+  if (select status from public.external_job_candidates where id=v_india_id) <> 'verified' then
+    raise exception 'Global pause modified external candidate state';
+  end if;
+  update public.mangai_control_modules set enabled=true where module_key='global_automation';
+
   update public.mangai_control_modules set enabled=false where module_key='private_jobs';
   v_blocked := false;
   begin
