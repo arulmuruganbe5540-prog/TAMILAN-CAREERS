@@ -91,6 +91,14 @@ begin
     raise exception 'Only registered Indian or international employer career sites can auto-publish';
   end if;
 
+  if not exists (
+    select 1 from public.mangai_control_modules
+    where module_key = case when v_market = 'indian_private' then 'private_jobs' else 'international_jobs' end
+      and enabled is true
+  ) then
+    raise exception 'The matching Private or International automation module is paused or unavailable';
+  end if;
+
   if v_candidate.source_type is distinct from v_source.source_type then
     raise exception 'Candidate market does not match its registered employer source';
   end if;
