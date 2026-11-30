@@ -1,7 +1,7 @@
 -- Minimal isolated PostgreSQL fixture for the external publisher migration.
 DO $$ BEGIN CREATE ROLE anon NOLOGIN; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 DO $$ BEGIN CREATE ROLE authenticated NOLOGIN; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
-do $ begin create role service_role nologin bypassrls; exception when duplicate_object then alter role service_role bypassrls; end $;
+do $role$ begin create role service_role nologin bypassrls; exception when duplicate_object then alter role service_role bypassrls; end $role$;
 
 create schema if not exists auth;
 create schema if not exists private;
