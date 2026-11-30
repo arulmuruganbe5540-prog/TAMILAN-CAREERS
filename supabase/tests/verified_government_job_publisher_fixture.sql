@@ -1,5 +1,10 @@
 create schema if not exists auth;
 create schema if not exists private;
+create table public.mangai_control_modules(
+ module_key text primary key, enabled boolean not null default true
+);
+insert into public.mangai_control_modules(module_key,enabled)
+values ('government_jobs',true),('private_jobs',true),('international_jobs',true);
 create or replace function auth.jwt() returns jsonb language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb
 $$;
