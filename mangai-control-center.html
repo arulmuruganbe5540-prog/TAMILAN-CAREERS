@@ -51,7 +51,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{padding:14px 16px;margin:1
   </div>
  </section>
  <section class="panel"><h2>System Alerts</h2><div id="alerts" class="list"><div class="empty">Waiting for API connection.</div></div></section>
- <div class="foot">Security boundary: browser code uses only the public Supabase key and the signed-in user's access token. The service-role key remains server-side. Write controls are intentionally not exposed in this preview. The API and database connection must be deployed and independently verified before this page can display live records.</div>
+ <div class="foot">Security boundary: browser code uses only the public Supabase key and the signed-in user's access token. The service-role key remains server-side. Pause/Resume controls appear only for Government, Indian Private and International automation after the Owner session is verified; the server requires Super Admin role and AAL2 MFA for every change. These controls become active only after the matching database migration and Edge Function are deployed and verified.</div>
 </main>
 <script>
 (()=>{
@@ -67,7 +67,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{padding:14px 16px;margin:1
  const setStatus=(message,kind="warn")=>{$("connection").textContent=message;$("connection").className="status "+kind;};
  const clear=(id)=>{$(id).replaceChildren();};
  const addEmpty=(id,message)=>{const el=document.createElement("div");el.className="empty";el.textContent=message;$(id).replaceChildren(el);};
- const addItem=(parent,title,meta,badge)=>{
+ const addItem=(parent,title,meta,badge,module)=>{
   const item=document.createElement("article");item.className="item";
   const strong=document.createElement("strong");strong.textContent=title||"Untitled";item.append(strong);
   if(meta){const m=document.createElement("div");m.className="meta";m.textContent=meta;item.append(m);}
