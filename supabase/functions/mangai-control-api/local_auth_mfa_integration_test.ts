@@ -251,12 +251,20 @@ Deno.test("real local Supabase Auth + Edge Function enforces Owner and AAL2", as
       nonOwnerResponse.status !== 502 && nonOwnerResponse.status !== 503
     ) break;
     if (attempt < 3) {
-      await new Promise((resolve) => setTimeout(resolve, 250 * (2 ** attempt)));
+      await new Promise((resolve) =>
+        setTimeout(resolve, 250 * (2 ** attempt))
+      );
     }
   }
   if (!nonOwnerResponse || nonOwnerResponse.status !== 403) {
     throw new Error(
-      `Non-owner request should be forbidden (${nonOwnerResponse?.status ?? "no response"}): ${nonOwnerResponse ? await nonOwnerResponse.text() : "request did not return a response"}`,
+      `Non-owner request should be forbidden (${
+        nonOwnerResponse?.status ?? "no response"
+      }): ${
+        nonOwnerResponse
+          ? await nonOwnerResponse.text()
+          : "request did not return a response"
+      }`,
     );
   }
 
