@@ -24,14 +24,15 @@ export type ModuleControlSnapshot = {
  * a confirmed enabled state. The registry is never trusted from browser input.
  */
 export async function loadModuleControlSnapshot(
-  client: ModuleControlClient,
+  client: unknown,
   moduleKeys: readonly string[],
 ): Promise<ModuleControlSnapshot> {
+  const db = client as ModuleControlClient;
   const keys = [...new Set(moduleKeys)];
   if (!keys.length) return { ok: true, enabled: {} };
 
   try {
-    const { data, error } = await client
+    const { data, error } = await db
       .from("mangai_control_modules")
       .select("module_key,enabled")
       .in("module_key", keys);
