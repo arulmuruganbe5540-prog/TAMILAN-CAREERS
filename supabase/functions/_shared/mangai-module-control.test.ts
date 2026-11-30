@@ -33,10 +33,11 @@ function fakeClient(
 Deno.test("module snapshot enables only explicitly enabled registered modules", async () => {
   const snapshot = await loadModuleControlSnapshot(
     fakeClient([
+      { module_key: "global_automation", enabled: true },
       { module_key: "government_jobs", enabled: true },
       { module_key: "private_jobs", enabled: false },
     ]),
-    ["government_jobs", "private_jobs", "international_jobs"],
+    ["global_automation", "government_jobs", "private_jobs", "international_jobs"],
   );
   assertEquals(snapshot.ok, true);
   assertEquals(isModuleEnabled(snapshot, "government_jobs"), true);
@@ -46,8 +47,11 @@ Deno.test("module snapshot enables only explicitly enabled registered modules", 
 
 Deno.test("missing module registry row fails closed", async () => {
   const snapshot = await loadModuleControlSnapshot(
-    fakeClient([{ module_key: "government_jobs", enabled: true }]),
-    ["government_jobs", "international_jobs"],
+    fakeClient([
+      { module_key: "global_automation", enabled: true },
+      { module_key: "government_jobs", enabled: true },
+    ]),
+    ["global_automation", "government_jobs", "international_jobs"],
   );
   assertEquals(snapshot.ok, true);
   assertEquals(isModuleEnabled(snapshot, "international_jobs"), false);
@@ -56,9 +60,21 @@ Deno.test("missing module registry row fails closed", async () => {
 Deno.test("module registry query error fails closed for every requested module", async () => {
   const snapshot = await loadModuleControlSnapshot(
     fakeClient(null, new Error("database unavailable")),
-    ["government_jobs"],
+    ["global_automation", "government_jobs"],
   );
   assertEquals(snapshot.ok, false);
+  assertEquals(isModuleEnabled(snapshot, "government_jobs"), false);
+});
+
+Deno.test("global pause overrides an individually enabled market", async () => {
+  const snapshot = await loadModuleControlSnapshot(
+    fakeClient([
+      { module_key: "global_automation", enabled: false },
+      { module_key: "government_jobs", enabled: true },
+    ]),
+    ["global_automation", "government_jobs"],
+  );
+  assertEquals(isModuleEnabled(snapshot, "global_automation"), false);
   assertEquals(isModuleEnabled(snapshot, "government_jobs"), false);
 });
 
