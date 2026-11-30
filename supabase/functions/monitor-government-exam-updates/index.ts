@@ -29,7 +29,7 @@ Deno.serve(async(req)=>{
   if(token===service&&ts&&sig){const {data,error}=await admin.rpc("tc_verify_job_source_scan_signature",{p_timestamp:ts,p_signature:sig});authorized=!error&&data===true;}
   if(!authorized&&token&&anon){const uc=createClient(url,anon,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false,autoRefreshToken:false}});const {data:{user},error}=await uc.auth.getUser(token);if(!error&&user&&aal2(token)){const {data:roles}=await admin.from("user_roles").select("role").eq("user_id",user.id);authorized=!!roles?.some(x=>x.role==="super_admin");}}
   if(!authorized)return reply({error:"Signed scheduler or MFA-verified Super Admin required"},401);
-  const moduleControls=await loadModuleControlSnapshot(admin,["government_jobs"]);
+  const moduleControls=await loadModuleControlSnapshot(admin,["global_automation","government_jobs"]);
   if(!moduleControls.ok)return reply({error:"Government automation control state is unavailable; monitoring stopped safely."},503);
   if(!isModuleEnabled(moduleControls,"government_jobs"))return reply({ok:true,paused:true,note:"Government exam-update monitoring is paused by the Owner. No monitoring checks were run."},423);
   let body:{dry_run?:boolean;limit?:number};try{body=await req.json();}catch{return reply({error:"Valid JSON body required"},400);}
