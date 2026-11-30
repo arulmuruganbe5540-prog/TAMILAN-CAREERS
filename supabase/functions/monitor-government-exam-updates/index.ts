@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isModuleEnabled, loadModuleControlSnapshot } from "../_shared/mangai-module-control.ts";
 
 const cors={"Access-Control-Allow-Origin":"https://tamilancareers.in","Vary":"Origin","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info, x-cron-timestamp, x-cron-signature","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"content-type":"application/json","cache-control":"no-store"}});
@@ -28,6 +29,9 @@ Deno.serve(async(req)=>{
   if(token===service&&ts&&sig){const {data,error}=await admin.rpc("tc_verify_job_source_scan_signature",{p_timestamp:ts,p_signature:sig});authorized=!error&&data===true;}
   if(!authorized&&token&&anon){const uc=createClient(url,anon,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false,autoRefreshToken:false}});const {data:{user},error}=await uc.auth.getUser(token);if(!error&&user&&aal2(token)){const {data:roles}=await admin.from("user_roles").select("role").eq("user_id",user.id);authorized=!!roles?.some(x=>x.role==="super_admin");}}
   if(!authorized)return reply({error:"Signed scheduler or MFA-verified Super Admin required"},401);
+  const moduleControls=await loadModuleControlSnapshot(admin,["government_jobs"]);
+  if(!moduleControls.ok)return reply({error:"Government automation control state is unavailable; monitoring stopped safely."},503);
+  if(!isModuleEnabled(moduleControls,"government_jobs"))return reply({ok:true,paused:true,note:"Government exam-update monitoring is paused by the Owner. No monitoring checks were run."},423);
   let body:{dry_run?:boolean;limit?:number};try{body=await req.json();}catch{return reply({error:"Valid JSON body required"},400);}
   const dryRun=body.dry_run!==false,limit=Math.min(40,Math.max(1,Math.floor(body.limit||20)));
   const {data:updates,error}=await admin.from("government_exam_updates").select("id,exam_name,authority,update_type,update_title,official_url,source_name,is_official,verification_status,status").eq("is_official",true).eq("verification_status","verified").eq("status","published").order("published_at",{ascending:false}).limit(limit);
