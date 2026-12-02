@@ -192,6 +192,7 @@ test("all HTML pages have resolvable local href and src targets", () => {
           /^(?:https?:|mailto:|tel:|javascript:|data:|\/\/)/i.test(value)) continue;
       const target = value.split(/[?#]/, 1)[0];
       if (!target) continue;
+      const siteTarget = target === "/" ? "index.html" : target;
       const pageDirectory = page.includes("/") ? page.slice(0, page.lastIndexOf("/")) : ".";
       const absoluteTarget = target.startsWith("/")
         ? resolve(root, siteTarget.replace(/^\/+/, ""))
