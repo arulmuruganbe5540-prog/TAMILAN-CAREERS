@@ -43,7 +43,8 @@ A source-level route/link inventory was performed on 36 high-priority pages cove
 - [ ] Full 89-page HTML inventory and link audit
 - [x] Run static regression tests on the review branch (11 passed, 0 failed; run `46932942221`)
 - [x] Run mobile browser smoke tests on the review branch (success; run `46932862889`)
-- [ ] Verify live mobile layout and runtime data flows
+- [x] Verify all 89 HTML pages load in a 390×844 Chromium viewport and declare title/viewport metadata (run `46933176002`)
+- [ ] Verify live mobile visual quality and runtime data flows
 - [x] Fix confirmed Super Admin language-default defect in a review branch and re-run tests
 - [ ] Complete full 89-page HTML inventory and link audit
 
