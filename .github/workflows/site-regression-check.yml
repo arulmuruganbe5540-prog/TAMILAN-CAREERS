@@ -10,6 +10,7 @@ on:
     branches:
       - "mangaiyarkarasi/**"
       - "job-automation-rollout"
+      - "platform-phase1-**"
     paths:
       - "*.html"
       - "tests/regression/**"

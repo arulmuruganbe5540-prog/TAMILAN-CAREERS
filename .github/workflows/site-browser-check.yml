@@ -13,6 +13,7 @@ on:
       - "mangaiyarkarasi/**"
       - "mangai-english-admin-ui"
       - "job-automation-rollout"
+      - "platform-phase1-**"
     paths:
       - "*.html"
       - "admin-language.js"
