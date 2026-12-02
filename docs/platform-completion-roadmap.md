@@ -9,10 +9,10 @@ This is a planning/audit document only. It does not change production, publish j
 Status legend: `DONE` = verified complete; `IN PROGRESS` = partly inspected/implemented but not fully verified; `NOT STARTED` = still requires implementation or verification; `BLOCKED` = depends on an earlier step.
 
 ### Phase 1 — Public website foundation
-- [ ] IN PROGRESS — Inventory all public routes and confirm every navigation link resolves.
+- [x] DONE — Initial 36-page public/admin route inventory and static local-link target check completed; full 89-page audit remains.
 - [ ] NOT STARTED — Test homepage sections, pagination, filters, qualification cards, and state navigation.
 - [ ] NOT STARTED — Review Government / Private / International separation and official/employer Apply destinations.
-- [ ] NOT STARTED — Check responsive layouts at mobile, tablet, and desktop sizes.
+- [ ] NOT STARTED — Check responsive layouts at mobile, tablet, and desktop sizes (viewport metadata/CSS exists; no fresh browser run yet).
 - [ ] NOT STARTED — Check accessibility basics, empty/error/loading states, broken links, and console errors.
 - [ ] NOT STARTED — Verify SEO metadata, canonical URLs, structured data, sitemap coverage, and AdSense-safe ad slots.
 
@@ -27,7 +27,7 @@ Initial confirmed files on main: `index.html`, `government-jobs.html`, `private-
 Confirmed files on main include `super-admin.html`, `super-admin-login.html`, `mangai-control-center.html`, `super-admin-control-center.html`, `super-admin-security.html`, and `super-admin-system-health.html`.
 
 ### Phase 3 — Live Website Editor / Digital Twin
-- [ ] NOT STARTED — Locate and verify the current editor implementation (if any).
+- [x] DONE — Located current Control Center roadmap card; it labels Live Visual Website Builder as requiring integration. Full editor workflow is not implemented/verified.
 - [ ] NOT STARTED — Implement page selection, visual editing, responsive preview, and before/after comparison.
 - [ ] NOT STARTED — Add draft, version history, rollback, and explicit publish confirmation.
 - [ ] NOT STARTED — Ensure editor controls are never visible to public visitors.
@@ -47,7 +47,7 @@ Confirmed files on main include `super-admin.html`, `super-admin-login.html`, `m
 - [ ] DONE — Requirement confirmed: do not bulk-translate or alter already-published legacy Tamil Nadu posts.
 
 ### Phase 6 — Notification system
-- [ ] IN PROGRESS — Admin notification-management page exists; public notification bell and delivery behavior need end-to-end verification.
+- [ ] IN PROGRESS — Admin notification-management page exists; persistent public bell not confirmed by source audit.
 - [ ] NOT STARTED — Verify bell size/state before and after login, unread count, job-specific alerts, and mobile behavior.
 - [ ] NOT STARTED — Verify push/email permissions, opt-in/out, deduplication, and delivery logs.
 
@@ -65,6 +65,9 @@ Confirmed files on main include `super-admin.html`, `super-admin-login.html`, `m
 - [ ] BLOCKED — Production deployment only after checks pass and explicit owner approval.
 
 ## Initial audit notes (2026-12-02)
+- Phase 1 audit report: `docs/phase1-public-website-audit.md` on `platform-completion-tracker`.
+- Static local-link check passed for 36 selected core pages; no missing local targets were found in that sample.
+- Three Super Admin pages declare `lang=ta` (`super-admin-control-center.html`, `super-admin-notifications.html`, `super-admin-review-center.html`); verify language initialization and accessibility metadata against the English-admin requirement.
 - Public homepage and core job category pages are present on `main`.
 - Super Admin dashboard and multiple control pages are present on `main`; presence does not prove all actions are functional.
 - The notification-management page exists. Public bell behavior has not yet been confirmed on every page.
