@@ -156,6 +156,7 @@ test("static local links in core workflows resolve to repository files", () => {
           /^(?:https?:|mailto:|tel:|javascript:|data:|\/\/)/i.test(value)) continue;
       const target = value.split(/[?#]/, 1)[0];
       if (!target) continue;
+      const siteTarget = target === "/" ? "index.html" : target;
       // A leading slash is site-root-relative, not an external URL.
       const localTarget = target.startsWith("/")
         ? target.slice(1)
@@ -193,8 +194,8 @@ test("all HTML pages have resolvable local href and src targets", () => {
       if (!target) continue;
       const pageDirectory = page.includes("/") ? page.slice(0, page.lastIndexOf("/")) : ".";
       const absoluteTarget = target.startsWith("/")
-        ? resolve(root, target.replace(/^\/+/, ""))
-        : resolve(root, pageDirectory, target);
+        ? resolve(root, siteTarget.replace(/^\/+/, ""))
+        : resolve(root, pageDirectory, siteTarget);
       const clean = relative(root, absoluteTarget).replaceAll("\\", "/");
       if (!available.has(clean)) missing.push(page + " -> " + value);
     }
