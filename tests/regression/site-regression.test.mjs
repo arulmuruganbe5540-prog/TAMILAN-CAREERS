@@ -178,6 +178,20 @@ test("Super Admin documents declare English and the shared language helper defau
   }
 });
 
+
+test("private and international Apply actions lead only to employer application destinations", () => {
+  for (const [file, internalRoute] of [
+    ["private-job-details.html", /apply-private-job\\.html\\?id=/i],
+    ["international-job-details.html", /apply-international-job\\.html\\?id=/i]
+  ]) {
+    const html = read(file);
+    assert.doesNotMatch(html, internalRoute, file + " must not offer an unapproved TAMILAN CAREERS application form");
+    includes(html, /const apply\\s*=\\s*url\\(j\\.application_url\\)/, file + " must use the employer application URL from the job record");
+    includes(html, /Continue to the employer application page/, file + " must identify the employer application destination");
+    includes(html, /target="_blank" rel="noopener noreferrer"/, file + " must open the employer destination safely");
+  }
+});
+
 test("all HTML pages have resolvable local href and src targets", () => {
   const htmlFiles = readdirSync(root, { recursive: true })
     .filter((file) => typeof file === "string" && file.endsWith(".html"));
