@@ -9,8 +9,9 @@ This is a planning/audit document only. It does not change production, publish j
 Status legend: `DONE` = verified complete; `IN PROGRESS` = partly inspected/implemented but not fully verified; `NOT STARTED` = still requires implementation or verification; `BLOCKED` = depends on an earlier step.
 
 ### Phase 1 — Public website foundation
-- [x] DONE — Initial 36-page public/admin route inventory and static local-link target check completed; full 89-page audit remains.
-- [x] DONE — Mobile browser smoke checks passed on review branch (run `46932862889`; 10 page loads at 390×844, auth guards/forms, market labels, language behavior).
+- [x] DONE — Static local-link target check completed across all 89 HTML pages (run `46933144104`; 12 regression tests passed).
+- [x] DONE — Mobile browser smoke checks passed on 10 core pages (run `46932862889`; 390×844, auth guards/forms, market labels, language behavior).
+- [ ] IN PROGRESS — Expanded mobile title/viewport smoke check across all 89 HTML pages (run `46933176002` currently installing Chromium).
 - [x] DONE — Static regression checks passed on review branch (run `46932942221`; 11 tests passed, 0 failed).
 - [ ] NOT STARTED — Test homepage sections, pagination, filters, qualification cards, and state navigation.
 - [ ] NOT STARTED — Review Government / Private / International separation and official/employer Apply destinations.
@@ -69,7 +70,7 @@ Confirmed files on main include `super-admin.html`, `super-admin-login.html`, `m
 
 ## Initial audit notes (2026-12-02)
 - Phase 1 audit report: `docs/phase1-public-website-audit.md` on `platform-completion-tracker`.
-- Static local-link check passed for 36 selected core pages; no missing local targets were found in that sample.
+- Static local-link check passed across all 89 HTML pages; all local href/src targets resolved (run `46933144104`).
 - Review branch `platform-phase1-english-admin` passed Browser Smoke run `46932862889` and Static Regression run `46932942221`; PR #34 is open and unmerged.
 - English-default Admin language fix includes migration away from the legacy saved-language key so old Tamil preference does not override English default.
 - Three Super Admin pages previously declared `lang=ta`; the review branch updates them to `lang=en` and the shared helper defaults to English. PR #34 remains unmerged.
