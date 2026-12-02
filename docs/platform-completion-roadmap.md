@@ -31,7 +31,9 @@ Initial confirmed files on main: `index.html`, `government-jobs.html`, `private-
 - [x] DONE — English-default Super Admin language fix implemented on review branch and covered by passing tests; PR #34 remains unmerged.
 - [ ] NOT STARTED — Simplify the Admin navigation and ensure consistent English-language premium UI.
 - [x] DONE — Preliminary read-only Supabase security/RLS audit completed; 95/95 public tables have RLS, 192 public policies, no UPDATE policies missing WITH CHECK, no user_metadata-based policy checks; see `docs/phase2-supabase-security-audit.md`.
+- [!] BLOCKER — Super Admin MFA is not enforced end-to-end: login checks role but does not challenge TOTP; dashboard requires AAL2 only if a verified factor already exists; several direct-write admin pages and RLS policies check Super Admin role without AAL2. See `docs/phase2-supabase-security-audit.md`. Production policy changes require reviewed migration and explicit approval.
 - [ ] IN PROGRESS — Complete line-by-line review of 31 authenticated-callable SECURITY DEFINER RPCs, confirm private schema exposure, and verify Super Admin role/MFA/AAL2 gates end-to-end.
+- [ ] NOT STARTED — Repair login TOTP challenge/enrollment routing and add AAL2 gates to every Super Admin direct-write policy after approval.
 - [ ] NOT STARTED — Verify session expiry and audit logging end-to-end.
 - [ ] NOT STARTED — Verify all control actions have safe preview/confirmation and clear failure messages.
 - [ ] NOT STARTED — Review Supabase Auth leaked-password protection setting; Advisor recommends enabling it, but no setting was changed.
