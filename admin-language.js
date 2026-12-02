@@ -8,7 +8,7 @@
  const enEntries=[...enToTa.entries()].sort((a,b)=>b[0].length-a[0].length);
  const originals=new WeakMap();
  const excluded=new Set(['SCRIPT','STYLE','NOSCRIPT']);
- let language='ta';
+ let language='en';
  function translateText(original){
   const map=language==='en'?taToEn:enToTa,key=original.trim(),exact=map.get(key);
   if(exact!==undefined)return original.replace(key,exact);
@@ -53,6 +53,6 @@
  if(header){header.appendChild(control)}else{control.style.position='fixed';control.style.top='8px';control.style.right='8px';document.body.appendChild(control)}
  const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)translate(node);else if(node.nodeType===3&&node.parentElement&&!excluded.has(node.parentElement.tagName)){if(!originals.has(node))originals.set(node,node.nodeValue);node.nodeValue=translateText(originals.get(node))}})));
  observer.observe(document.body,{childList:true,subtree:true});
- let preferred='ta';try{const saved=localStorage.getItem('tc_admin_language');if(saved==='ta'||saved==='en')preferred=saved}catch(e){}
+ let preferred='en';try{const saved=localStorage.getItem('tc_admin_language');if(saved==='ta'||saved==='en')preferred=saved}catch(e){}
  setLanguage(preferred);
 })();
