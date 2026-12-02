@@ -166,3 +166,13 @@ test("static local links in core workflows resolve to repository files", () => {
   }
   assert.deepEqual(missing, [], `Broken local links: ${missing.join("; ")}`);
 });
+
+test("Super Admin documents declare English and the shared language helper defaults to English", () => {
+  const language = read("admin-language.js");
+  includes(language, /let\\s+language\\s*=\\s*['"]en['"]/, "Super Admin language helper must default to English");
+  includes(language, /let\\s+preferred\\s*=\\s*['"]en['"]/, "New Super Admin language preference must default to English");
+  includes(language, /tc_admin_language_v2/, "Legacy Tamil preference must not override the new English default");
+  for (const file of ["super-admin-control-center.html", "super-admin-notifications.html", "super-admin-review-center.html"]) {
+    includes(read(file), /<html[^>]*lang=["']en["']/i, file + " must declare English as its document language");
+  }
+});
