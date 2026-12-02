@@ -82,6 +82,17 @@ Related implementation: `supabase/migrations/20261128120000_plan6_translation_re
 46. A private job with `country_name = USA` and a location ending in “Tamil Nadu, India” is rejected by both the application eligibility helper and the database trigger; a conflicting country field must take precedence over the location suffix.
 47. A private job with `country_name = India` and a location ending in a foreign country (for example, “Chennai, Tamil Nadu, USA”) is rejected by both the application eligibility helper and the database trigger.
 
+## H. Automatic queue for future regional jobs
+
+48. In staging, inserting a new Tamil Nadu State Government job creates exactly one linked Government Tamil translation row with status `draft`, empty translated content, and the complete original source snapshot.
+49. Inserting a new Tamil Nadu-located Indian Private job creates exactly one linked Private Tamil translation row with status `draft` and the complete source snapshot.
+50. Inserting Central Government, another-state Government, non-Tamil-Nadu Private, or International jobs creates no Tamil translation row.
+51. Re-inserting / retrying the same job does not create duplicate translation rows.
+52. Applying the migration does not backfill, translate, update, or otherwise modify any pre-existing job or translation row.
+53. A newly queued draft is never publicly readable as approved Tamil content and must pass the existing Super Admin review workflow before publication.
+
+Important limitation: this migration only creates a draft queue entry and preserves the source snapshot. It does not perform machine translation. Automatic Tamil text generation requires a separately selected translation engine/provider and must not be represented as complete until that is implemented and tested.
+
 ## Execution record
 
 No tests in this document have been executed yet. The plan now contains 47 test cases. The delete guard uses source-job existence rather than trigger nesting depth; cascade behavior must be confirmed on staging. Fill in the staging project reference, migration run identifier, test date, tester, evidence links, and pass/fail results only after a separate staging environment is confirmed. Production migration, PR merge, and deployment require separate explicit approval.
