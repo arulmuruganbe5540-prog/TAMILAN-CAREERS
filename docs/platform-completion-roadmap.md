@@ -11,11 +11,12 @@ Status legend: `DONE` = verified complete; `IN PROGRESS` = partly inspected/impl
 ### Phase 1 — Public website foundation
 - [x] DONE — Static local-link target check completed across all 89 HTML pages (run `46933144104`; 12 regression tests passed).
 - [x] DONE — Mobile browser smoke checks passed on 10 core pages (run `46932862889`; 390×844, auth guards/forms, market labels, language behavior).
-- [ ] IN PROGRESS — Expanded mobile title/viewport smoke check across all 89 HTML pages (run `46933176002` currently installing Chromium).
+- [x] DONE — Expanded mobile Chromium smoke check passed across all 89 HTML pages at 390×844; every page returned HTTP 200 and had a title and viewport metadata (run `46933176002`).
 - [x] DONE — Static regression checks passed on review branch (run `46932942221`; 11 tests passed, 0 failed).
 - [ ] NOT STARTED — Test homepage sections, pagination, filters, qualification cards, and state navigation.
 - [ ] NOT STARTED — Review Government / Private / International separation and official/employer Apply destinations.
-- [ ] NOT STARTED — Check responsive layouts at mobile, tablet, and desktop sizes (viewport metadata/CSS exists; no fresh browser run yet).
+- [x] DONE — All 89 HTML pages loaded in Chromium at a 390×844 mobile viewport and passed title/viewport checks (run `46933176002`).
+- [ ] NOT STARTED — Review responsive visual quality at tablet and desktop sizes.
 - [ ] NOT STARTED — Check accessibility basics, empty/error/loading states, broken links, and console errors.
 - [ ] NOT STARTED — Verify SEO metadata, canonical URLs, structured data, sitemap coverage, and AdSense-safe ad slots.
 
