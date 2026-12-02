@@ -18,15 +18,18 @@ A source-level route/link inventory was performed on 36 high-priority pages cove
 ## Verified results
 
 - All 36 selected files were retrievable from the `main` branch.
-- All 36 declared `<html lang="en">` except three admin pages: `super-admin-control-center.html`, `super-admin-notifications.html`, and `super-admin-review-center.html` declare `lang="ta"`.
+- At the initial baseline, three admin pages declared `lang="ta"`; a separate review branch now changes those documents to `lang="en"` and changes the shared Admin language helper default to English.
 - Static relative `href` / `src` references in the 36 selected pages were checked against the repository tree. No missing local target was found in this sample.
 - Core public pages inspected include mobile viewport metadata and separate Private / International entry pages.
 - Existing regression and browser smoke test files are present: `tests/regression/site-regression.test.mjs` and `tests/browser/site-smoke.mjs`.
 - Existing workflow files are present for static regression and browser smoke checks.
+- On `platform-phase1-english-admin`, the mobile Browser Smoke workflow completed successfully (run `46932862889`): 10 page loads at a 390×844 mobile viewport, auth form validation/visibility, guarded routes, market labels, and English-default/Tamil-opt-in language behavior.
+- The Static Regression workflow completed successfully after correcting a test assertion (run `46932942221`): 11 tests passed, 0 failed.
+- The English-admin implementation remains in open PR #34 and has not been merged or deployed.
 
 ## Issues / work still required
 
-1. **Admin language consistency:** The three pages above declare Tamil as their document language and contain Tamil UI text. User requirement is English Super Admin UI. Inspect `admin-language.js` and verify the initial rendered language and accessibility language metadata before changing them.
+1. **Admin language consistency:** The review branch changes the three affected documents to `lang="en"`, sets the shared language helper to English by default, and uses a new preference key so an old saved Tamil preference does not silently override the new default. Tamil remains an optional user-selected language. PR #34 is awaiting review/merge; production is unchanged.
 2. **Live Website Editor:** `super-admin-control-center.html` shows a “Live Visual Website Builder” roadmap card marked as needing integration. A complete edit → preview → compare → approve → publish → rollback workflow has not been verified.
 3. **Public notification bell:** Admin notification management exists, but this source audit did not establish that a persistent public bell is implemented consistently across all public pages.
 4. **Runtime behavior:** Static link checks do not prove that Supabase queries, authentication, RLS, filters, pagination, Apply routing, or forms work at runtime.
@@ -38,10 +41,11 @@ A source-level route/link inventory was performed on 36 high-priority pages cove
 - [x] Initial public/admin route inventory for the 36-page core sample
 - [x] Static local-link target check for those 36 pages
 - [ ] Full 89-page HTML inventory and link audit
-- [ ] Run the current static regression test suite against this exact baseline
-- [ ] Run browser smoke tests against this exact baseline
+- [x] Run static regression tests on the review branch (11 passed, 0 failed; run `46932942221`)
+- [x] Run mobile browser smoke tests on the review branch (success; run `46932862889`)
 - [ ] Verify live mobile layout and runtime data flows
-- [ ] Fix confirmed Phase 1 defects in a review branch and re-run tests
+- [x] Fix confirmed Super Admin language-default defect in a review branch and re-run tests
+- [ ] Complete full 89-page HTML inventory and link audit
 
 ## Safety
 
