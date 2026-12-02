@@ -1,0 +1,76 @@
+# TAMILAN CAREERS — Platform Completion Roadmap
+
+Baseline: GitHub `main` branch, inspected 2026-12-02.
+Tracking branch: `platform-completion-tracker`.
+This is a planning/audit document only. It does not change production, publish jobs, deploy code, or modify database records.
+
+## Working order
+
+Status legend: `DONE` = verified complete; `IN PROGRESS` = partly inspected/implemented but not fully verified; `NOT STARTED` = still requires implementation or verification; `BLOCKED` = depends on an earlier step.
+
+### Phase 1 — Public website foundation
+- [ ] IN PROGRESS — Inventory all public routes and confirm every navigation link resolves.
+- [ ] NOT STARTED — Test homepage sections, pagination, filters, qualification cards, and state navigation.
+- [ ] NOT STARTED — Review Government / Private / International separation and official/employer Apply destinations.
+- [ ] NOT STARTED — Check responsive layouts at mobile, tablet, and desktop sizes.
+- [ ] NOT STARTED — Check accessibility basics, empty/error/loading states, broken links, and console errors.
+- [ ] NOT STARTED — Verify SEO metadata, canonical URLs, structured data, sitemap coverage, and AdSense-safe ad slots.
+
+Initial confirmed files on main: `index.html`, `government-jobs.html`, `private-jobs.html`, `international-jobs.html`, `state-jobs.html`, `manifest.json`, `service-worker.js`, `sitemap.xml`, `robots.txt`.
+
+### Phase 2 — Mangaiyarkarasi Super Admin foundation
+- [ ] IN PROGRESS — Dashboard and Mangai Control Center files exist; verify all links, access gates, and real data.
+- [ ] NOT STARTED — Simplify the Admin navigation and ensure consistent English-language premium UI.
+- [ ] NOT STARTED — Verify Super Admin role checks, MFA/AAL2 gates, session expiry, and audit logging.
+- [ ] NOT STARTED — Verify all control actions have safe preview/confirmation and clear failure messages.
+
+Confirmed files on main include `super-admin.html`, `super-admin-login.html`, `mangai-control-center.html`, `super-admin-control-center.html`, `super-admin-security.html`, and `super-admin-system-health.html`.
+
+### Phase 3 — Live Website Editor / Digital Twin
+- [ ] NOT STARTED — Locate and verify the current editor implementation (if any).
+- [ ] NOT STARTED — Implement page selection, visual editing, responsive preview, and before/after comparison.
+- [ ] NOT STARTED — Add draft, version history, rollback, and explicit publish confirmation.
+- [ ] NOT STARTED — Ensure editor controls are never visible to public visitors.
+
+### Phase 4 — Independent job systems
+- [ ] NOT STARTED — Verify Government job schema, listing, details, and official Apply routing.
+- [ ] NOT STARTED — Verify Indian Private job schema, listing, details, employer Apply routing.
+- [ ] NOT STARTED — Verify International job schema, listing, details, employer Apply routing.
+- [ ] NOT STARTED — Verify independent permissions, templates, filters, and data boundaries.
+- [ ] BLOCKED — Job discovery/scanning/auto-publishing stays out of scope until the platform foundation is complete.
+
+### Phase 5 — Tamil language rules
+- [ ] NOT STARTED — Future Tamil Nadu Government jobs: Tamil public-facing content.
+- [ ] NOT STARTED — Tamil Nadu-located Indian Private jobs: Tamil public-facing content.
+- [ ] NOT STARTED — Central, other-state, and International jobs: English.
+- [ ] NOT STARTED — Super Admin interface remains English.
+- [ ] DONE — Requirement confirmed: do not bulk-translate or alter already-published legacy Tamil Nadu posts.
+
+### Phase 6 — Notification system
+- [ ] IN PROGRESS — Admin notification-management page exists; public notification bell and delivery behavior need end-to-end verification.
+- [ ] NOT STARTED — Verify bell size/state before and after login, unread count, job-specific alerts, and mobile behavior.
+- [ ] NOT STARTED — Verify push/email permissions, opt-in/out, deduplication, and delivery logs.
+
+### Phase 7 — Security, reliability, and mobile
+- [ ] IN PROGRESS — Security and system-health pages exist; complete end-to-end checks.
+- [ ] DONE — Encrypted database backup workflow has a successful run recorded (run 46924250094); restore drill remains pending.
+- [ ] NOT STARTED — Perform restore test and document recovery steps.
+- [ ] NOT STARTED — Test PWA install/offline/update behavior.
+- [ ] NOT STARTED — Confirm Android packaging path and ensure ads never obscure job details or Apply actions.
+
+### Phase 8 — Final launch readiness
+- [ ] NOT STARTED — Run full regression tests on the final integrated branch.
+- [ ] NOT STARTED — Confirm sitemap, Search Console, analytics, and AdSense presentation.
+- [ ] NOT STARTED — Review all open PRs/branch divergence and resolve safely.
+- [ ] BLOCKED — Production deployment only after checks pass and explicit owner approval.
+
+## Initial audit notes (2026-12-02)
+- Public homepage and core job category pages are present on `main`.
+- Super Admin dashboard and multiple control pages are present on `main`; presence does not prove all actions are functional.
+- The notification-management page exists. Public bell behavior has not yet been confirmed on every page.
+- A live editor page/flow has not yet been confirmed.
+- Open PR #24 (`plan6-tamil-experience`) is unmerged and reported non-mergeable; do not merge as part of this roadmap.
+- No production database changes or job publication actions are authorized by this roadmap.
+
+## Rule for updating this tracker
+Only mark an item DONE after its implementation and relevant tests are verified. Record the tested route/file and test result when changing status.
