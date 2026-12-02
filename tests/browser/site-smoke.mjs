@@ -94,7 +94,11 @@ try {
       const overflow = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
         document: document.documentElement.scrollWidth,
-        body: document.body.scrollWidth
+        body: document.body.scrollWidth,
+        offenders: Array.from(document.querySelectorAll("body *")).map((el) => {
+          const rect = el.getBoundingClientRect();
+          return { tag: el.tagName, id: el.id, className: typeof el.className === "string" ? el.className : "", left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth };
+        }).filter((item) => item.right > document.documentElement.clientWidth + 1 || item.left < -1).slice(-20)
       }));
       assert.ok(
         overflow.document <= overflow.viewport + 1 && overflow.body <= overflow.viewport + 1,
