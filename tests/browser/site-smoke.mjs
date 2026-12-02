@@ -22,6 +22,18 @@ const server = createServer(async (req, res) => {
   }
 });
 
+const autoQueueMigration = await readFile(resolve(root, "supabase/migrations/20261202190000_plan6_auto_queue_new_tamil_jobs.sql"), "utf8");
+assert.match(autoQueueMigration, /after insert on public\\.government_jobs/i, "new Government jobs should be checked by an insert trigger");
+assert.match(autoQueueMigration, /after insert on public\\.private_jobs/i, "new Private jobs should be checked by an insert trigger");
+assert.match(autoQueueMigration, /government_scope[^\\n]*state/i, "Government queue must be limited to State Government scope");
+assert.match(autoQueueMigration, /tamil nadu|tamilnadu/i, "regional queue must explicitly identify Tamil Nadu");
+assert.match(autoQueueMigration, /translation_status[^\\n]*draft/i, "automatic queue entries must start as drafts");
+assert.match(autoQueueMigration, /'ta',[^\\n]*'\\{\\}'::jsonb/i, "automatic queue entries must not invent translated text");
+assert.match(autoQueueMigration, /to_jsonb\\(new\\)/i, "automatic queue entries must preserve the complete inserted source snapshot");
+assert.match(autoQueueMigration, /on conflict \\(job_id, language_code\\) do nothing/i, "retrying queue creation must not duplicate translations");
+assert.match(autoQueueMigration, /does NOT translate or publish content/i, "migration must clearly document that it does not translate or publish");
+assert.doesNotMatch(autoQueueMigration, /update public\\.(government_jobs|private_jobs)/i, "automatic queue migration must never rewrite original job rows");
+
 const adminPages = (await readdir(root)).filter((name) => name.startsWith("super-admin") && name.endsWith(".html"));
 assert.ok(adminPages.length >= 20, "Super Admin page inventory should be present");
 for (const name of adminPages) {
