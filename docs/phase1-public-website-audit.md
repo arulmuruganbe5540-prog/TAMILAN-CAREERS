@@ -46,3 +46,11 @@ A source-level route/link inventory was performed on 36 high-priority pages cove
 ## Safety
 
 Read-only source inspection only. No production files, database records, job listings, or live website deployment were changed.
+
+## Additional focused findings
+
+- Homepage and Government Jobs source contain notification-related text/hooks, but neither has a bell element or push subscription code in the inspected source.
+- Private Jobs and International Jobs have no notification implementation markers in their page source.
+- The inspected homepage, Government, Private, and International pages do not contain `PushManager` or `subscribe()` logic. The existing service worker is present, but push delivery is not established.
+- The Admin Control Center's “Live Visual Website Builder” is a roadmap card, not a working editor: the source describes it as needing integration. No verified editor page workflow or publish/rollback implementation was found in this inspection.
+- The notification Admin page exists, but an admin notification composer is not the same as a public notification bell or push subscription flow.
