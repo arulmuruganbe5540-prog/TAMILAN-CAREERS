@@ -79,11 +79,28 @@ try {
   };
 
   const allHtmlPages = (await readdir(root)).filter((name) => name.endsWith(".html"));
-  for (const htmlPath of allHtmlPages) {
-    await load(htmlPath);
-    assert.ok((await page.title()).trim().length > 0, htmlPath + " should have a non-empty page title");
-    const viewport = await page.locator('meta[name="viewport"]').getAttribute("content");
-    assert.match(viewport || "", /width=device-width/i, htmlPath + " should declare a mobile viewport");
+  const responsiveViewports = [
+    { name: "mobile", width: 390, height: 844 },
+    { name: "tablet", width: 768, height: 1024 },
+    { name: "desktop", width: 1366, height: 900 }
+  ];
+  for (const viewportSize of responsiveViewports) {
+    await page.setViewportSize({ width: viewportSize.width, height: viewportSize.height });
+    for (const htmlPath of allHtmlPages) {
+      await load(htmlPath);
+      assert.ok((await page.title()).trim().length > 0, htmlPath + " should have a non-empty page title");
+      const viewport = await page.locator('meta[name="viewport"]').getAttribute("content");
+      assert.match(viewport || "", /width=device-width/i, htmlPath + " should declare a mobile viewport");
+      const overflow = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth
+      }));
+      assert.ok(
+        overflow.document <= overflow.viewport + 1 && overflow.body <= overflow.viewport + 1,
+        htmlPath + " has horizontal page overflow at " + viewportSize.name + " (" + JSON.stringify(overflow) + ")"
+      );
+    }
   }
 
   for (const path of [
@@ -155,7 +172,7 @@ try {
   assert.equal(await page.locator("html").getAttribute("lang"), "en", "English preference should persist across page reloads");
 
   await context.close();
-  console.log("Browser smoke checks passed: 10 page loads, mobile viewport declarations, student/employer auth tabs, password mismatch validation, password visibility, protected account/application guards, market labels, and English-default / Tamil admin language switching with persistent preference across the Super Admin page inventory.");
+  console.log("Browser smoke checks passed: all HTML pages at mobile/tablet/desktop widths with no root horizontal overflow, student/employer auth tabs, password mismatch validation, password visibility, protected account/application guards, market labels, and English-default / Tamil admin language switching with persistent preference across the Super Admin page inventory.");
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
