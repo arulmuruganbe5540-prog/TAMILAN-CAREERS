@@ -27,7 +27,7 @@ assert.match(autoQueueMigration, /after insert on public\.government_jobs/i, "ne
 assert.match(autoQueueMigration, /after insert on public\.private_jobs/i, "new Private jobs should be checked by an insert trigger");
 assert.match(autoQueueMigration, /government_scope[^\n]*state/i, "Government queue must be limited to State Government scope");
 assert.match(autoQueueMigration, /tamil nadu|tamilnadu/i, "regional queue must explicitly identify Tamil Nadu");
-assert.match(autoQueueMigration, /translation_status[^\n]*draft/i, "automatic queue entries must start as drafts");
+assert.match(autoQueueMigration, /\x27draft\x27,\s*\x27automatic_new_job_queue\x27/i, "automatic queue entries must start as drafts");
 assert.match(autoQueueMigration, /\x27ta\x27,[^\n]*\x27\{\}\x27::jsonb/i, "automatic queue entries must not invent translated text");
 assert.match(autoQueueMigration, /to_jsonb\(new\)/i, "automatic queue entries must preserve the complete inserted source snapshot");
 assert.match(autoQueueMigration, /on conflict \(job_id, language_code\) do nothing/i, "retrying queue creation must not duplicate translations");
