@@ -41,7 +41,7 @@
   if(!document.body.dataset.tcOriginalTitle)document.body.dataset.tcOriginalTitle=title;
   const translated=(next==='en'?taToEn:enToTa).get(title);
   document.title=translated===undefined?title:translated;
-  try{localStorage.setItem('tc_admin_language',next)}catch(e){}
+  try{localStorage.setItem('tc_admin_language_v2',next)}catch(e){}
  }
  const style=document.createElement('style');
  style.textContent='.tc-admin-language{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid #42617e;border-radius:999px;background:#091a2c;margin:8px 0;z-index:20}.tc-admin-language button{border:0;border-radius:999px;padding:7px 12px;background:transparent;color:#d7e8f8;font-weight:800;font-size:12px;cursor:pointer}.tc-admin-language button.active{background:#38bdf8;color:#06182a}@media(max-width:600px){.tc-admin-language{margin:8px 0}.tc-admin-language button{padding:8px 11px}}';
@@ -53,6 +53,6 @@
  if(header){header.appendChild(control)}else{control.style.position='fixed';control.style.top='8px';control.style.right='8px';document.body.appendChild(control)}
  const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)translate(node);else if(node.nodeType===3&&node.parentElement&&!excluded.has(node.parentElement.tagName)){if(!originals.has(node))originals.set(node,node.nodeValue);node.nodeValue=translateText(originals.get(node))}})));
  observer.observe(document.body,{childList:true,subtree:true});
- let preferred='en';try{const saved=localStorage.getItem('tc_admin_language');if(saved==='ta'||saved==='en')preferred=saved}catch(e){}
+ let preferred='en';try{const saved=localStorage.getItem('tc_admin_language_v2');if(saved==='ta'||saved==='en')preferred=saved}catch(e){}
  setLanguage(preferred);
 })();
