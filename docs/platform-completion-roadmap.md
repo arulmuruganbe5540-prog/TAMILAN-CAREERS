@@ -30,8 +30,11 @@ Initial confirmed files on main: `index.html`, `government-jobs.html`, `private-
 - [ ] IN PROGRESS — Dashboard and Mangai Control Center files exist; verify all links, access gates, and real data.
 - [x] DONE — English-default Super Admin language fix implemented on review branch and covered by passing tests; PR #34 remains unmerged.
 - [ ] NOT STARTED — Simplify the Admin navigation and ensure consistent English-language premium UI.
-- [ ] NOT STARTED — Verify Super Admin role checks, MFA/AAL2 gates, session expiry, and audit logging.
+- [x] DONE — Preliminary read-only Supabase security/RLS audit completed; 95/95 public tables have RLS, 192 public policies, no UPDATE policies missing WITH CHECK, no user_metadata-based policy checks; see `docs/phase2-supabase-security-audit.md`.
+- [ ] IN PROGRESS — Complete line-by-line review of 31 authenticated-callable SECURITY DEFINER RPCs, confirm private schema exposure, and verify Super Admin role/MFA/AAL2 gates end-to-end.
+- [ ] NOT STARTED — Verify session expiry and audit logging end-to-end.
 - [ ] NOT STARTED — Verify all control actions have safe preview/confirmation and clear failure messages.
+- [ ] NOT STARTED — Review Supabase Auth leaked-password protection setting; Advisor recommends enabling it, but no setting was changed.
 
 Confirmed files on main include `super-admin.html`, `super-admin-login.html`, `mangai-control-center.html`, `super-admin-control-center.html`, `super-admin-security.html`, and `super-admin-system-health.html`.
 
