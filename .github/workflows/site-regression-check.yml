@@ -5,13 +5,20 @@ on:
     paths:
       - "*.html"
       - "tests/regression/**"
+      - "tests/browser/**"
+      - "supabase/migrations/**"
+      - "docs/plan6-**"
       - ".github/workflows/site-regression-check.yml"
   push:
     branches:
       - "mangaiyarkarasi/**"
+      - "plan6-tamil-experience"
     paths:
       - "*.html"
       - "tests/regression/**"
+      - "tests/browser/**"
+      - "supabase/migrations/**"
+      - "docs/plan6-**"
       - ".github/workflows/site-regression-check.yml"
 
 permissions:
