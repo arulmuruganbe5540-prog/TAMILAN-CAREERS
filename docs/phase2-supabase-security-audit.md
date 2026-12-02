@@ -20,6 +20,14 @@ Scope: Read-only metadata, policy, advisor, and selected function-definition rev
 - The Advisor also reports leaked-password protection should be enabled. This setting was not changed.
 - Performance Advisor findings include 2 unindexed foreign keys, 3 auth/RLS init-plan warnings, 107 unused-index notices, and 44 multiple-permissive-policy notices. These are review candidates, not automatic instructions to add/drop indexes or rewrite policies.
 
+## Important Super Admin MFA gap found
+
+- The current Super Admin login page checks the signed-in user and `super_admin` role, but does not perform a TOTP challenge itself.
+- The main dashboard checks AAL2 only when a verified TOTP factor already exists. If no verified factor exists, the dashboard does not require MFA before opening.
+- Several admin pages (including Government, Indian Private, and International job management, source directory, and notifications) check the Super Admin role but do not perform an AAL2 check in the page code.
+- Those pages contain direct table writes. Their corresponding RLS policies currently use `private.is_super_admin()` without an AAL2 condition. For example, the `government_jobs`, `private_jobs`, and `international_jobs` admin `ALL` policies check the Super Admin role but not JWT AAL. Therefore a Super Admin session at AAL1 may be able to perform direct table writes even though sensitive RPCs that call `private.require_super_admin_mfa()` are protected.
+- This is a genuine end-to-end MFA enforcement gap. The UI checks alone are insufficient; the database write policies and login challenge flow need to be aligned. No change has been applied because it affects production authorization and requires a reviewed migration plus explicit approval.
+
 ## Items requiring further verification
 
 1. Complete a line-by-line review of all 31 authenticated-callable SECURITY DEFINER RPCs, including exact ownership/role checks and input validation.
