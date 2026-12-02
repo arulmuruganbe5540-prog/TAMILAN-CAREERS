@@ -19,12 +19,12 @@ A source-level route/link inventory was performed on 36 high-priority pages cove
 
 - All 36 selected files were retrievable from the `main` branch.
 - At the initial baseline, three admin pages declared `lang="ta"`; a separate review branch now changes those documents to `lang="en"` and changes the shared Admin language helper default to English.
-- Static relative `href` / `src` references in the 36 selected pages were checked against the repository tree. No missing local target was found in this sample.
+- Static relative `href` / `src` references in the 36 selected pages were initially checked against the repository tree. The expanded CI audit then checked all 89 HTML pages; all local `href` / `src` targets resolved (site-root `/` correctly maps to `index.html`; regression run `46933144104`).
 - Core public pages inspected include mobile viewport metadata and separate Private / International entry pages.
 - Existing regression and browser smoke test files are present: `tests/regression/site-regression.test.mjs` and `tests/browser/site-smoke.mjs`.
 - Existing workflow files are present for static regression and browser smoke checks.
 - On `platform-phase1-english-admin`, the mobile Browser Smoke workflow completed successfully (run `46932862889`): 10 page loads at a 390×844 mobile viewport, auth form validation/visibility, guarded routes, market labels, and English-default/Tamil-opt-in language behavior.
-- The Static Regression workflow completed successfully after correcting a test assertion (run `46932942221`): 11 tests passed, 0 failed.
+- The Static Regression workflow completed successfully (run `46932942221`: 11 tests passed, 0 failed). An expanded run added the all-89-page link check and passed (run `46933144104`: 12 tests passed, 0 failed).
 - The English-admin implementation remains in open PR #34 and has not been merged or deployed.
 
 ## Issues / work still required
@@ -39,7 +39,7 @@ A source-level route/link inventory was performed on 36 high-priority pages cove
 ## Current Phase 1 status
 
 - [x] Initial public/admin route inventory for the 36-page core sample
-- [x] Static local-link target check for those 36 pages
+- [x] Static local-link target check for all 89 HTML pages
 - [ ] Full 89-page HTML inventory and link audit
 - [x] Run static regression tests on the review branch (11 passed, 0 failed; run `46932942221`)
 - [x] Run mobile browser smoke tests on the review branch (success; run `46932862889`)
