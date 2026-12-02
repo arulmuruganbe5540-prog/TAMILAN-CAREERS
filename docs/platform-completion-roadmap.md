@@ -13,12 +13,15 @@ Status legend: `DONE` = verified complete; `IN PROGRESS` = partly inspected/impl
 - [x] DONE — Mobile browser smoke checks passed on 10 core pages (run `46932862889`; 390×844, auth guards/forms, market labels, language behavior).
 - [x] DONE — All 89 HTML pages passed Chromium checks at mobile (390×844), tablet (768×1024), and desktop (1366×900) widths; all loaded, had title/viewport metadata, and showed no root horizontal overflow (run `46933532220`).
 - [x] DONE — Static regression checks passed on review branch (run `46932942221`; 11 tests passed, 0 failed).
-- [ ] NOT STARTED — Test homepage sections, pagination, filters, qualification cards, and state navigation.
-- [ ] NOT STARTED — Review Government / Private / International separation and official/employer Apply destinations.
+- [x] DONE — Fixture-based Chromium checks verify Government Jobs filters and 10-row pagination, plus independent Private and International pagination (run `46933710628`).
+- [ ] NOT STARTED — Verify homepage section pagination, qualification cards, and state navigation.
+- [x] DONE — Government, Private, and International listing tables are checked independently with isolated test fixtures.
+- [x] DONE — Private and International detail pages now expose only employer-provided application URLs; the internal TAMILAN CAREERS form CTA was removed (13 static regression tests passed, run `46933834878`).
 - [x] DONE — All 89 HTML pages loaded in Chromium at 390×844, 768×1024, and 1366×900 with no root horizontal overflow (run `46933532220`).
 - [x] DONE — Root horizontal-overflow checks at mobile/tablet/desktop passed after fixing two preview-page grid sizing issues (run `46933532220`).
 - [ ] NOT STARTED — Complete human visual design review at tablet and desktop sizes.
 - [ ] NOT STARTED — Check accessibility basics, empty/error/loading states, and console errors.
+- [ ] NOT STARTED — Verify real Supabase-backed listing/auth flows and RLS; current filter/pagination browser checks use isolated mock fixtures.
 - [ ] NOT STARTED — Verify SEO metadata, canonical URLs, structured data, sitemap coverage, and AdSense-safe ad slots.
 
 Initial confirmed files on main: `index.html`, `government-jobs.html`, `private-jobs.html`, `international-jobs.html`, `state-jobs.html`, `manifest.json`, `service-worker.js`, `sitemap.xml`, `robots.txt`.
@@ -73,8 +76,10 @@ Confirmed files on main include `super-admin.html`, `super-admin-login.html`, `m
 ## Initial audit notes (2026-12-02)
 - Phase 1 audit report: `docs/phase1-public-website-audit.md` on `platform-completion-tracker`.
 - Static local-link check passed across all 89 HTML pages; all local href/src targets resolved (run `46933144104`).
-- Review branch `platform-phase1-english-admin` passed Browser Smoke run `46933532220` (all 89 pages at mobile/tablet/desktop widths; no root horizontal overflow) and Static Regression run `46933469143` (12 tests passed); PR #34 is open and unmerged.
+- Review branch `platform-phase1-english-admin` passed Browser Smoke run `46933532220` (all 89 pages at mobile/tablet/desktop widths; no root horizontal overflow), fixture-based listing checks run `46933710628`, and Browser Smoke after employer Apply changes run `46933809283`.
+- Static Regression run `46933834878` passed 13 tests, including employer-only Private/International Apply routing; PR #34 is open and unmerged.
 - Responsive overflow defects found in `mangaiyarkarasi-master-control-preview.html` and `website-design-preview.html` were fixed on the review branch and verified by the passing three-viewport browser run.
+- Removed internal TAMILAN CAREERS application-form CTAs from Private and International detail pages; Apply now points to the employer-provided application URL, with an unavailable/fallback state if none is provided.
 - English-default Admin language fix includes migration away from the legacy saved-language key so old Tamil preference does not override English default.
 - Three Super Admin pages previously declared `lang=ta`; the review branch updates them to `lang=en` and the shared helper defaults to English. PR #34 remains unmerged.
 - Public homepage and core job category pages are present on `main`.
