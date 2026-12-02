@@ -180,22 +180,22 @@ test("Super Admin documents declare English and the shared language helper defau
 test("all HTML pages have resolvable local href and src targets", () => {
   const htmlFiles = readdirSync(root, { recursive: true })
     .filter((file) => typeof file === "string" && file.endsWith(".html"));
-  const available = new Set(readdirSync(root, { recursive: true }).map(String).map((file) => file.replaceAll("\\\\", "/")));
+  const available = new Set(readdirSync(root, { recursive: true }).map(String).map((file) => file.replaceAll("\\", "/")));
   const missing = [];
   for (const page of htmlFiles) {
     const html = read(page);
-    const attrs = /\\b(?:href|src)=["']([^"']+)["']/gi;
+    const attrs = /\b(?:href|src)=["']([^"']+)["']/gi;
     for (const match of html.matchAll(attrs)) {
       const value = match[1].trim();
       if (!value || value.startsWith("#") || value.startsWith("?") ||
-          /^(?:https?:|mailto:|tel:|javascript:|data:|\\/\\/)/i.test(value)) continue;
+          /^(?:https?:|mailto:|tel:|javascript:|data:|\/\/)/i.test(value)) continue;
       const target = value.split(/[?#]/, 1)[0];
       if (!target) continue;
       const normalized = target.startsWith("/")
-        ? target.replace(/^\\/+/, "")
+        ? target.replace(/^\/+/, "")
         : resolve(page.includes("/") ? page.slice(0, page.lastIndexOf("/")) : ".", target)
-            .replaceAll("\\\\", "/");
-      const clean = normalized.replace(/^\\.\\//, "");
+            .replaceAll("\\", "/");
+      const clean = normalized.replace(/^\.\//, "");
       if (!available.has(clean)) missing.push(page + " -> " + value);
     }
   }
