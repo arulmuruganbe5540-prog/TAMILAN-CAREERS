@@ -155,6 +155,31 @@ try {
     assert.match(viewport || "", /width=device-width/i, path + " should declare a mobile viewport");
   }
 
+  await load("government-jobs.html");
+  await page.locator("#jobsBody tr").first().waitFor();
+  assert.equal(await page.locator("#jobsBody tr").count(), 10, "Government listing should show 10 jobs per page");
+  assert.match(await page.locator("#pager").innerText(), /Page 1 of 2.*12 records/, "Government listing should show pagination for 12 fixture jobs");
+  await page.locator("#next").click();
+  assert.equal(await page.locator("#jobsBody tr").count(), 2, "Government page two should show the remaining two jobs");
+  await page.locator("#prev").click();
+  await page.locator("#governmentTypeFilter").selectOption("central");
+  assert.equal(await page.locator("#jobsBody tr").count(), 6, "Government type filter should isolate central-government jobs");
+  await page.locator("#qualificationFilter").selectOption("10th Pass");
+  assert.equal(await page.locator("#jobsBody tr").count(), 3, "Government qualification filter should narrow central jobs");
+
+  for (const [marketPath, rowSelector, pagerSelector, expectedTitle] of [
+    ["private-jobs.html", "#latestRows tr", "#latestPager", "Private Test Job"],
+    ["international-jobs.html", "#latestRows tr", "#latestPager", "International Test Job"]
+  ]) {
+    await load(marketPath);
+    await page.locator(rowSelector).first().waitFor();
+    assert.equal(await page.locator(rowSelector).count(), 10, marketPath + " should show 10 jobs per page");
+    assert.ok((await page.locator(rowSelector).first().innerText()).includes(expectedTitle), marketPath + " should render its own market fixture");
+    await page.locator(pagerSelector + " button").filter({ hasText: "Next" }).click();
+    assert.equal(await page.locator(rowSelector).count(), 2, marketPath + " page two should show the remaining two jobs");
+    assert.match(await page.locator(pagerSelector).innerText(), /Page 2 of 2/, marketPath + " should update its page indicator");
+  }
+
   for (const [path, portalName] of [
     ["job-seeker-auth.html", "Job Seeker"],
     ["employer-auth.html", "Employer"]
