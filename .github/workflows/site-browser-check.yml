@@ -6,15 +6,20 @@ on:
       - "*.html"
       - "admin-language.js"
       - "tests/browser/**"
+      - "supabase/migrations/**"
+      - "docs/plan6-**"
       - ".github/workflows/site-browser-check.yml"
   push:
     branches:
       - "mangaiyarkarasi/**"
       - "mangai-english-admin-ui"
+      - "plan6-tamil-experience"
     paths:
       - "*.html"
       - "admin-language.js"
       - "tests/browser/**"
+      - "supabase/migrations/**"
+      - "docs/plan6-**"
       - ".github/workflows/site-browser-check.yml"
 
 permissions:
