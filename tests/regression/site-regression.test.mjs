@@ -123,3 +123,17 @@ test("static local links in core workflows resolve to repository files", () => {
   }
   assert.deepEqual(missing, [], `Broken local links: ${missing.join("; ")}`);
 });
+
+test("Plan 6 future Tamil Nadu jobs are queued safely without translating or publishing", () => {
+  const migration = read("supabase/migrations/20261202190000_plan6_auto_queue_new_tamil_jobs.sql");
+  includes(migration, /after insert on public\\.government_jobs/i, "New Government jobs should enter the eligibility trigger");
+  includes(migration, /after insert on public\\.private_jobs/i, "New Private jobs should enter the eligibility trigger");
+  includes(migration, /government_scope[^\\n]*state/i, "Government queue must be limited to State Government scope");
+  includes(migration, /tamil nadu|tamilnadu/i, "Regional eligibility must identify Tamil Nadu");
+  includes(migration, /'draft',\\s*'automatic_new_job_queue'/i, "New queue records must remain drafts");
+  includes(migration, /'ta',[^\\n]*'\\{\\}'::jsonb/i, "No fabricated translated text may be inserted");
+  includes(migration, /to_jsonb\\(new\\)/i, "The original inserted job snapshot must be preserved");
+  includes(migration, /on conflict \\(job_id, language_code\\) do nothing/i, "Queue insertion must be idempotent");
+  includes(migration, /does NOT translate or publish content/i, "The migration must not claim machine translation or publication");
+  assert.doesNotMatch(migration, /update public\\.(government_jobs|private_jobs)/i, "Existing source job rows must never be rewritten");
+});
