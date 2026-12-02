@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
+import { relative, resolve } from "node:path";
 
 const root = process.cwd();
 const read = (file) => {
@@ -191,11 +191,11 @@ test("all HTML pages have resolvable local href and src targets", () => {
           /^(?:https?:|mailto:|tel:|javascript:|data:|\/\/)/i.test(value)) continue;
       const target = value.split(/[?#]/, 1)[0];
       if (!target) continue;
-      const normalized = target.startsWith("/")
-        ? target.replace(/^\/+/, "")
-        : resolve(page.includes("/") ? page.slice(0, page.lastIndexOf("/")) : ".", target)
-            .replaceAll("\\", "/");
-      const clean = normalized.replace(/^\.\//, "");
+      const pageDirectory = page.includes("/") ? page.slice(0, page.lastIndexOf("/")) : ".";
+      const absoluteTarget = target.startsWith("/")
+        ? resolve(root, target.replace(/^\/+/, ""))
+        : resolve(root, pageDirectory, target);
+      const clean = relative(root, absoluteTarget).replaceAll("\\", "/");
       if (!available.has(clean)) missing.push(page + " -> " + value);
     }
   }
