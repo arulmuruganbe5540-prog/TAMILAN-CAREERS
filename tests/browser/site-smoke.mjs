@@ -78,6 +78,14 @@ try {
     await page.locator("body").waitFor();
   };
 
+  const allHtmlPages = (await readdir(root)).filter((name) => name.endsWith(".html"));
+  for (const htmlPath of allHtmlPages) {
+    await load(htmlPath);
+    assert.ok((await page.title()).trim().length > 0, htmlPath + " should have a non-empty page title");
+    const viewport = await page.locator('meta[name="viewport"]').getAttribute("content");
+    assert.match(viewport || "", /width=device-width/i, htmlPath + " should declare a mobile viewport");
+  }
+
   for (const path of [
     "index.html", "government-jobs.html", "private-jobs.html", "international-jobs.html",
     "job-seeker-auth.html", "employer-auth.html", "company-job-portal.html",
