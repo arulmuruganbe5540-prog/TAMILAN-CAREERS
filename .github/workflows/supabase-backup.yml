@@ -82,9 +82,9 @@ jobs:
           cleanup() { status=$?; rm -rf secure-backup; if [ "$status" -ne 0 ]; then rm -f secure-backup.tar.gz; fi; exit "$status"; }
           trap cleanup EXIT
           mkdir -p secure-backup
-          supabase db dump --remote="$SUPABASE_DB_URL" -f secure-backup/roles.sql --role-only
-          supabase db dump --remote="$SUPABASE_DB_URL" -f secure-backup/schema.sql
-          supabase db dump --remote="$SUPABASE_DB_URL" -f secure-backup/data.sql --data-only --use-copy \
+          supabase db dump --db-url="$SUPABASE_DB_URL" -f secure-backup/roles.sql --role-only
+          supabase db dump --db-url="$SUPABASE_DB_URL" -f secure-backup/schema.sql
+          supabase db dump --db-url="$SUPABASE_DB_URL" -f secure-backup/data.sql --data-only --use-copy \
             -x "storage.buckets_vectors" -x "storage.vector_indexes"
           tar -czf secure-backup.tar.gz secure-backup
 
