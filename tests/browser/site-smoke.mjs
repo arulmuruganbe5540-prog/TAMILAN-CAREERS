@@ -58,6 +58,7 @@ try {
   await new Promise((resolve) => server.listen(4173, "127.0.0.1", resolve));
   browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 1 });
+  await context.addInitScript(() => localStorage.setItem("tc_admin_language", "ta")); // legacy default must not override the new English default
   await context.route("**/*", async (route) => {
     const url = route.request().url();
     if (url.startsWith("http://127.0.0.1:4173/")) return route.continue();
