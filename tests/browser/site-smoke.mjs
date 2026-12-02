@@ -30,26 +30,62 @@ for (const name of adminPages) {
 }
 
 const supabaseStub = `
+window.__TC_TEST_DATA = {
+  government_jobs: Array.from({ length: 12 }, (_, i) => ({
+    id: "gov-" + (i + 1),
+    job_title: "Government Test Job " + (i + 1),
+    government_scope: i < 6 ? "central" : "state",
+    government_category: i < 6 ? "Central Government" : "Tamil Nadu Government",
+    state_name: i < 6 ? "Central" : "Tamil Nadu",
+    education_level: i % 2 === 0 ? "10th Pass" : "Degree",
+    qualification_tags: [i % 2 === 0 ? "10th Pass" : "Degree"],
+    vacancies: 10,
+    application_deadline: null,
+    description: "Isolated browser test fixture"
+  })),
+  private_jobs: Array.from({ length: 12 }, (_, i) => ({
+    id: "private-" + (i + 1),
+    job_title: "Private Test Job " + (i + 1),
+    employer_name: "Test Employer",
+    location: "Salem",
+    education_level: "Degree",
+    qualification_tags: ["Degree"],
+    application_deadline: null,
+    application_url: "https://employer.example/careers"
+  })),
+  international_jobs: Array.from({ length: 12 }, (_, i) => ({
+    id: "international-" + (i + 1),
+    job_title: "International Test Job " + (i + 1),
+    employer_name: "Test Global Employer",
+    country_name: "Germany",
+    location: "Berlin",
+    education_level: "Degree",
+    qualification_tags: ["Degree"],
+    application_deadline: null,
+    application_url: "https://employer.example/careers"
+  }))
+};
 window.supabase = {
-  createClient: () => {
-    const query = new Proxy({}, {
-      get(_target, key) {
-        if (key === "then") return (resolve, reject) => Promise.resolve({ data: [], error: null }).then(resolve, reject);
-        if (key === "single" || key === "maybeSingle") return async () => ({ data: null, error: null });
-        return () => query;
-      }
-    });
-    return {
-      auth: {
-        getSession: async () => ({ data: { session: null }, error: null }),
-        getUser: async () => ({ data: { user: null }, error: null }),
-        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-        signOut: async () => ({ error: null })
-      },
-      from: () => query,
-      rpc: async () => ({ data: null, error: null })
-    };
-  }
+  createClient: () => ({
+    auth: {
+      getSession: async () => ({ data: { session: null }, error: null }),
+      getUser: async () => ({ data: { user: null }, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+      signOut: async () => ({ error: null })
+    },
+    from: (table) => {
+      const query = new Proxy({}, {
+        get(_target, key) {
+          if (key === "then") return (resolve, reject) =>
+            Promise.resolve({ data: window.__TC_TEST_DATA[table] || [], error: null }).then(resolve, reject);
+          if (key === "single" || key === "maybeSingle") return async () => ({ data: null, error: null });
+          return () => query;
+        }
+      });
+      return query;
+    },
+    rpc: async () => ({ data: null, error: null })
+  })
 };
 `;
 
