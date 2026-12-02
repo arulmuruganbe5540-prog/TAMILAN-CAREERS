@@ -10,6 +10,8 @@ Status legend: `DONE` = verified complete; `IN PROGRESS` = partly inspected/impl
 
 ### Phase 1 — Public website foundation
 - [x] DONE — Initial 36-page public/admin route inventory and static local-link target check completed; full 89-page audit remains.
+- [x] DONE — Mobile browser smoke checks passed on review branch (run `46932862889`; 10 page loads at 390×844, auth guards/forms, market labels, language behavior).
+- [x] DONE — Static regression checks passed on review branch (run `46932942221`; 11 tests passed, 0 failed).
 - [ ] NOT STARTED — Test homepage sections, pagination, filters, qualification cards, and state navigation.
 - [ ] NOT STARTED — Review Government / Private / International separation and official/employer Apply destinations.
 - [ ] NOT STARTED — Check responsive layouts at mobile, tablet, and desktop sizes (viewport metadata/CSS exists; no fresh browser run yet).
@@ -20,6 +22,7 @@ Initial confirmed files on main: `index.html`, `government-jobs.html`, `private-
 
 ### Phase 2 — Mangaiyarkarasi Super Admin foundation
 - [ ] IN PROGRESS — Dashboard and Mangai Control Center files exist; verify all links, access gates, and real data.
+- [x] DONE — English-default Super Admin language fix implemented on review branch and covered by passing tests; PR #34 remains unmerged.
 - [ ] NOT STARTED — Simplify the Admin navigation and ensure consistent English-language premium UI.
 - [ ] NOT STARTED — Verify Super Admin role checks, MFA/AAL2 gates, session expiry, and audit logging.
 - [ ] NOT STARTED — Verify all control actions have safe preview/confirmation and clear failure messages.
@@ -67,7 +70,9 @@ Confirmed files on main include `super-admin.html`, `super-admin-login.html`, `m
 ## Initial audit notes (2026-12-02)
 - Phase 1 audit report: `docs/phase1-public-website-audit.md` on `platform-completion-tracker`.
 - Static local-link check passed for 36 selected core pages; no missing local targets were found in that sample.
-- Three Super Admin pages declare `lang=ta` (`super-admin-control-center.html`, `super-admin-notifications.html`, `super-admin-review-center.html`); verify language initialization and accessibility metadata against the English-admin requirement.
+- Review branch `platform-phase1-english-admin` passed Browser Smoke run `46932862889` and Static Regression run `46932942221`; PR #34 is open and unmerged.
+- English-default Admin language fix includes migration away from the legacy saved-language key so old Tamil preference does not override English default.
+- Three Super Admin pages previously declared `lang=ta`; the review branch updates them to `lang=en` and the shared helper defaults to English. PR #34 remains unmerged.
 - Public homepage and core job category pages are present on `main`.
 - Super Admin dashboard and multiple control pages are present on `main`; presence does not prove all actions are functional.
 - The notification-management page exists. Public bell behavior has not yet been confirmed on every page.
