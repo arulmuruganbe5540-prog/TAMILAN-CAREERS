@@ -19,6 +19,8 @@ test("core public and account pages exist and use English mobile document settin
     "employer-auth.html",
     "private-jobs.html",
     "international-jobs.html",
+    "private-job-search-guide.html",
+    "international-job-safety-guide.html",
     "apply-private-job.html",
     "apply-international-job.html",
     "company-job-portal.html",
@@ -143,6 +145,7 @@ test("static local links in core workflows resolve to repository files", () => {
   const pages = [
     "index.html", "job-seeker-auth.html", "employer-auth.html",
     "private-jobs.html", "international-jobs.html",
+    "private-job-search-guide.html", "international-job-safety-guide.html",
     "apply-private-job.html", "apply-international-job.html",
     "company-job-portal.html", "mangai-control-center.html",
   ];
@@ -223,4 +226,49 @@ test("Super Admin language defaults to English while Tamil remains selectable", 
   for (const file of ["super-admin-control-center.html", "super-admin-notifications.html", "super-admin-review-center.html"]) {
     assert.match(read(file), /<html lang="en">/i, file + " should declare English");
   }
+});
+
+
+test("AdSense readiness guidance pages are original, indexable, linked and included in sitemap", () => {
+  const privateGuide = read("private-job-search-guide.html");
+  const internationalGuide = read("international-job-safety-guide.html");
+  const privateListing = read("private-jobs.html");
+  const internationalListing = read("international-jobs.html");
+  const sitemap = read("sitemap-static.xml");
+  const sitemapWorkflow = read(".github/workflows/refresh-job-sitemaps.yml");
+  for (const [name, html] of [["private", privateGuide], ["international", internationalGuide]]) {
+    includes(html, /<html[^>]*lang=["']en["']/i, name + " guide must use English");
+    includes(html, /<meta[^>]*name=["']description["']/i, name + " guide description missing");
+    includes(html, /<link[^>]*rel=["']canonical["']/i, name + " guide canonical missing");
+    includes(html, /<meta[^>]*name=["']robots["'][^>]*index,follow/i, name + " guide must be indexable");
+    includes(html, /<main[\s>]/i, name + " guide main content missing");
+    includes(html, /<footer[\s>]/i, name + " guide footer navigation missing");
+    assert.ok((html.match(/<h2\b/gi) || []).length >= 5, name + " guide should contain substantive section headings");
+  }
+  includes(privateListing, /private-job-search-guide\.html/, "Private listing must link to its job search guide");
+  includes(internationalListing, /international-job-safety-guide\.html/, "International listing must link to its safety guide");
+  includes(internationalGuide, /https:\/\/www\.mea\.gov\.in\/issues-of-intending-emigrants\.htm/, "International guide must link to MEA emigrant guidance");
+  includes(internationalGuide, /https:\/\/emigrate\.gov\.in\//, "International guide must link to the official eMigrate portal");
+  includes(sitemap, /https:\/\/tamilancareers\.in\/private-job-search-guide\.html/, "Private guide must be in static sitemap");
+  includes(sitemap, /https:\/\/tamilancareers\.in\/international-job-safety-guide\.html/, "International guide must be in static sitemap");
+  includes(sitemapWorkflow, /private-job-search-guide\.html/, "Scheduled sitemap refresh must preserve the private guide");
+  includes(sitemapWorkflow, /international-job-safety-guide\.html/, "Scheduled sitemap refresh must preserve the international guide");
+});
+
+
+test("Job listing pages distinguish empty results from data-service failures and bound loading time", () => {
+  const home = read("index.html");
+  const government = read("government-jobs.html");
+  const privateJobs = read("private-jobs.html");
+  const internationalJobs = read("international-jobs.html");
+  for (const [name, html] of [["home", home], ["government", government], ["private", privateJobs], ["international", internationalJobs]]) {
+    includes(html, /Request timed out/, name + " query must have a bounded wait");
+    includes(html, /location\.reload\(\)/, name + " error state must offer a retry");
+  }
+  includes(home, /window\.supabase&&window\.supabase\.createClient/, "Homepage must handle an unavailable Supabase client");
+  includes(home, /jobsLoadError/, "Homepage must distinguish government-job load failure from an empty published list");
+  includes(home, /resourcesLoadError/, "Homepage must distinguish exam-resource load failure from an empty list");
+  includes(privateJobs, /This is a data-loading issue, not an empty job list/, "Private page must explain data failures separately");
+  includes(internationalJobs, /This is a data-loading issue, not an empty job list/, "International page must explain data failures separately");
+  includes(government, /Published government job information is temporarily unavailable/, "Government listing must show a clear unavailable state");
 });
