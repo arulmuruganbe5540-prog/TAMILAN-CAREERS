@@ -337,6 +337,6 @@ test("government job form announces and focuses missing required title or descri
 
 test("native required-field and input validation is announced in the Super Admin live region", () => {
   const admin = read("super-admin-government-jobs.html");
-    includes(admin, "form.addEventListener('invalid',e=>{const field=e.target;if(field instanceof HTMLElement&&field.form===form){result.textContent=field.validationMessage||'Please check the highlighted field and try again.';}},true);", "Native browser validation errors must be announced in the live region");
+    assert.ok(admin.includes("form.addEventListener('invalid',e=>{const field=e.target;if(field instanceof HTMLElement&&field.form===form){result.textContent=field.validationMessage||'Please check the highlighted field and try again.';}},true);"), "Native browser validation errors must be announced in the live region");
   includes(admin, /id="postResult"[^>]*aria-live="polite"/, "Native validation announcements must use the accessible live region");
 });
