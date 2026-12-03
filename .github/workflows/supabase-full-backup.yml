@@ -66,7 +66,6 @@ jobs:
         run: |
           set -euo pipefail
           supabase login --token "$SUPABASE_ACCESS_TOKEN"
-          supabase link --project-ref "$SUPABASE_PROJECT_REF"
 
       - name: Dump application database roles, schema, and data
         shell: bash
@@ -122,7 +121,7 @@ jobs:
             mkdir -p "secure-backup/storage/$bucket"
             echo "Backing up Storage bucket: $bucket"
             supabase storage cp "ss:///$bucket" "secure-backup/storage/$bucket" \
-              --recursive --remote --experimental
+              --recursive --remote="$SUPABASE_PROJECT_REF" --experimental
           done < "$RUNNER_TEMP/storage-buckets.txt"
           cp "$RUNNER_TEMP/storage-buckets.txt" secure-backup/storage/buckets.txt
           (
