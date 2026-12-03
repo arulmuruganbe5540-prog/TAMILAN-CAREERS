@@ -242,6 +242,8 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fbff}
 .premium-tone-4{--card-a:#842e50;--card-b:#cb557c;--card-soft:#fff0f5;--card-line:#f0cbd8}
 .premium-empty{grid-column:1/-1;padding:25px 15px;border:1px dashed #b9c9dc;border-radius:12px;background:#f8fbff;text-align:center;color:#64748b;font-size:13px}
 @media(max-width:640px){.premium-jobs-grid{grid-template-columns:1fr;gap:12px}.premium-latest-heading h2{font-size:20px!important}.premium-job-card h3{font-size:15px}.premium-job-card-head{padding:13px}.premium-job-facts{padding:11px 12px 9px}.premium-job-card-foot{padding:0 12px 12px}}
+/* Keep unavailable private/international category cards hidden. */
+.featured-links[hidden]{display:none!important}
 /* AdSense review pause: keep all ad containers out of the public layout until approval. */
 .ad-placement,[data-ad-placement]{display:none!important;min-height:0!important;height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
 </style>
