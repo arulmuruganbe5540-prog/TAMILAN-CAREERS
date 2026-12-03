@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
   const cronTimestamp = req.headers.get("x-cron-timestamp") || "";
   const cronSignature = req.headers.get("x-cron-signature") || "";
   let cronAuthorized = false;
-  if (token && cronTimestamp && cronSignature && token === service) {
+  if (cronTimestamp && cronSignature) {
     const { data: valid, error } = await admin.rpc("tc_verify_job_source_scan_signature", {
       p_timestamp: cronTimestamp, p_signature: cronSignature,
     });
