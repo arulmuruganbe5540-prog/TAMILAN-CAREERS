@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = process.cwd();
@@ -271,4 +271,17 @@ test("Job listing pages distinguish empty results from data-service failures and
   includes(privateJobs, /This is a data-loading issue, not an empty job list/, "Private page must explain data failures separately");
   includes(internationalJobs, /This is a data-loading issue, not an empty job list/, "International page must explain data failures separately");
   includes(government, /Published government job information is temporarily unavailable/, "Government listing must show a clear unavailable state");
+});
+
+
+test("AdSense loader stays disabled across all public top-level pages until approval", () => {
+  const publicPages = readdirSync(root).filter((file) => file.endsWith(".html"));
+  assert.ok(publicPages.length >= 40, "Public page inventory should be scanned");
+  const loader = /https?:\\/\\/(?:pagead2\\.googlesyndication\\.com|www\\.googletagservices\\.com)\\/pagead\\/js\\/adsbygoogle\\.js/i;
+  const activeAds = [];
+  for (const file of publicPages) {
+    const html = read(file);
+    if (loader.test(html)) activeAds.push(file);
+  }
+  assert.deepEqual(activeAds, [], `AdSense loader must remain absent until approval: ${activeAds.join(", ")}`);
 });
