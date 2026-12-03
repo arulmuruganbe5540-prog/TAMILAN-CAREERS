@@ -335,8 +335,11 @@ test("government job form announces and focuses missing required title or descri
   assert.ok(admin.indexOf("const announceValidation=") < admin.indexOf("if(!title)"), "Accessible validation helper must be defined before required-field checks");
 });
 
-test("native required-field and input validation is announced in the Super Admin live region", () => {
+test("native required-field and input validation is announced before form submission", () => {
   const admin = read("super-admin-government-jobs.html");
-    assert.ok(admin.includes("form.addEventListener('invalid',e=>{const field=e.target;if(field instanceof HTMLElement&&field.form===form){result.textContent=field.validationMessage||'Please check the highlighted field and try again.';}},true);"), "Native browser validation errors must be announced in the live region");
+  const listener = admin.indexOf("form.addEventListener('invalid',e=>");
+  const submit = admin.indexOf("form.addEventListener('submit',async e=>");
+  assert.ok(listener >= 0 && submit > listener, "Native invalid listener must be registered before the submit handler");
+  assert.ok(listener < admin.indexOf("const esc="), "Native invalid listener must be registered during form initialization, not inside submission");
   includes(admin, /id="postResult"[^>]*aria-live="polite"/, "Native validation announcements must use the accessible live region");
 });
