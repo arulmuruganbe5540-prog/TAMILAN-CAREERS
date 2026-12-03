@@ -1,0 +1,171 @@
+name: Full Supabase Backup (Database + Auth + Storage)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tamilan-careers-full-supabase-backup
+  cancel-in-progress: false
+
+jobs:
+  full-backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+      SUPABASE_PROJECT_REF: qkmljuuusfjowexvybvy
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Validate required secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Missing SUPABASE_DB_URL repository secret"; exit 1; }
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::Missing SUPABASE_ACCESS_TOKEN repository secret"; exit 1; }
+          test -n "$BACKUP_ENCRYPTION_KEY" || { echo "::error::Missing BACKUP_ENCRYPTION_KEY repository secret"; exit 1; }
+          test "${#BACKUP_ENCRYPTION_KEY}" -ge 32 || { echo "::error::BACKUP_ENCRYPTION_KEY must be at least 32 characters"; exit 1; }
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: ^2
+
+      - name: Validate database URL without exposing credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlsplit
+          raw = os.environ["SUPABASE_DB_URL"]
+          try:
+              parsed = urlsplit(raw)
+              host = parsed.hostname or ""
+              port = parsed.port
+          except ValueError:
+              raise SystemExit("Database URL format is invalid.")
+          if parsed.scheme not in ("postgres", "postgresql"):
+              raise SystemExit("Database URL must use postgres:// or postgresql://.")
+          if not (host.endswith(".pooler.supabase.com") or host.endswith(".supabase.co")):
+              raise SystemExit("Database URL host is not a Supabase database host.")
+          if parsed.query or parsed.fragment or parsed.path != "/postgres":
+              raise SystemExit("Database URL path/query is invalid; check URL encoding.")
+          print("Database URL structure validated; credentials were not printed.")
+          PY
+
+      - name: Authenticate Supabase CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase login --token "$SUPABASE_ACCESS_TOKEN"
+          supabase link --project-ref "$SUPABASE_PROJECT_REF"
+
+      - name: Dump application database roles, schema, and data
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p secure-backup/application secure-backup/managed secure-backup/storage
+          supabase db dump --db-url="$SUPABASE_DB_URL" -f secure-backup/application/roles.sql --role-only
+          supabase db dump --db-url="$SUPABASE_DB_URL" -f secure-backup/application/schema.sql
+          supabase db dump --db-url="$SUPABASE_DB_URL" -f secure-backup/application/data.sql --data-only --use-copy \
+            -x "storage.buckets_vectors" -x "storage.vector_indexes"
+          test -s secure-backup/application/roles.sql
+          test -s secure-backup/application/schema.sql
+          test -s secure-backup/application/data.sql
+
+      - name: Export managed Auth and Storage database schemas
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Supabase CLI db dump intentionally excludes managed auth/storage schemas.
+          # Capture these separately with a matching PostgreSQL 17 client container.
+          docker run --rm \
+            -e DATABASE_URL="$SUPABASE_DB_URL" \
+            -v "$PWD/secure-backup/managed:/backup" \
+            postgres:17 \
+            pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl \
+              --schema=auth --schema=storage \
+              --exclude-table=auth.audit_log_entries \
+              --exclude-table='storage.s3_multipart_uploads*' \
+              --file=/backup/auth-storage.dump
+          test -s secure-backup/managed/auth-storage.dump
+          docker run --rm -v "$PWD/secure-backup/managed:/backup" postgres:17 \
+            pg_restore --list /backup/auth-storage.dump > secure-backup/managed/restore-list.txt
+          for required in "TABLE DATA auth users" "TABLE DATA auth identities" "TABLE DATA storage buckets" "TABLE DATA storage objects"; do
+            grep -F "$required" secure-backup/managed/restore-list.txt >/dev/null || {
+              echo "::error::Managed schema backup is missing expected entry: $required"
+              exit 1
+            }
+          done
+          echo "Auth users/identities and Storage buckets/objects are present in the managed-schema archive."
+
+      - name: Download every Storage bucket object
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -Atc "select name from storage.buckets order by name" > "$RUNNER_TEMP/storage-buckets.txt"
+          while IFS= read -r bucket; do
+            [ -n "$bucket" ] || continue
+            if [[ ! "$bucket" =~ ^[A-Za-z0-9._-]+$ ]]; then
+              echo "::error::Bucket name contains unsupported path characters; refusing an unsafe path."
+              exit 1
+            fi
+            mkdir -p "secure-backup/storage/$bucket"
+            echo "Backing up Storage bucket: $bucket"
+            supabase storage cp "ss:///$bucket" "secure-backup/storage/$bucket" \
+              --recursive --remote --experimental
+          done < "$RUNNER_TEMP/storage-buckets.txt"
+          cp "$RUNNER_TEMP/storage-buckets.txt" secure-backup/storage/buckets.txt
+          (
+            cd secure-backup/storage
+            find . -type f ! -name storage-objects.sha256 -print0 | sort -z | xargs -0 -r sha256sum > storage-objects.sha256
+          )
+          object_count=$(find secure-backup/storage -type f ! -name storage-objects.sha256 | wc -l)
+          echo "Storage object files downloaded: $object_count"
+
+      - name: Verify Storage files and assemble backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -s secure-backup/storage/storage-objects.sha256 ]; then
+            (cd secure-backup/storage && sha256sum --check storage-objects.sha256)
+          fi
+          tar -czf "$RUNNER_TEMP/tamilan-careers-full-backup.tar.gz" secure-backup
+          test -s "$RUNNER_TEMP/tamilan-careers-full-backup.tar.gz"
+
+      - name: Encrypt and verify full backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          passphrase_file="$RUNNER_TEMP/full-backup-passphrase"
+          trap 'rm -f "$passphrase_file" "$RUNNER_TEMP/tamilan-careers-full-backup.tar.gz" "$RUNNER_TEMP/full-backup-verify.tar.gz"; rm -rf secure-backup' EXIT
+          printf '%s' "$BACKUP_ENCRYPTION_KEY" > "$passphrase_file"
+          gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase_file" \
+            --symmetric --cipher-algo AES256 \
+            --output tamilan-careers-full-backup.tar.gz.gpg "$RUNNER_TEMP/tamilan-careers-full-backup.tar.gz"
+          gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase_file" \
+            --output "$RUNNER_TEMP/full-backup-verify.tar.gz" \
+            --decrypt tamilan-careers-full-backup.tar.gz.gpg
+          tar -tzf "$RUNNER_TEMP/full-backup-verify.tar.gz" >/dev/null
+          sha256sum tamilan-careers-full-backup.tar.gz.gpg > tamilan-careers-full-backup.sha256
+          echo "Encrypted full-backup archive decrypted and its tar structure verified."
+
+      - name: Upload encrypted full backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: tamilan-careers-encrypted-full-backup
+          path: |
+            tamilan-careers-full-backup.tar.gz.gpg
+            tamilan-careers-full-backup.sha256
+          retention-days: 7
+          if-no-files-found: error
