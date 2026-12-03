@@ -50,3 +50,11 @@ These were standalone demo/preview pages, not production navigation targets in t
 
 ## Change discipline
 This audit is a snapshot, not permission to delete production data or reset the Supabase project. Keep the production main branch and live website unchanged until the rebuild passes all release acceptance gates and the user approves publication.
+
+
+## Existing CI evidence observed (main / prior review branches)
+- 2026-12-03 10:59 UTC: 24x7 Website Monitor completed successfully on main.
+- 2026-12-03 08:55 UTC: Refresh job sitemaps completed successfully on main.
+- 2026-12-03 08:01 UTC: GitHub Pages build/deployment completed successfully on main.
+- 2026-12-03 08:00 UTC: Browser Smoke Checks and Website Regression Checks completed successfully on branch adsense-content-quality-review.
+- These are prior-branch/main results, not a test run of this cleanup branch. The cleanup branch still needs its own browser and regression verification before release.
