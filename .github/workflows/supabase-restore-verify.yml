@@ -29,6 +29,7 @@ jobs:
       postgres:
         image: public.ecr.aws/supabase/postgres:17.11.0.006
         env:
+          POSTGRES_USER: supabase_admin
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: postgres
         ports:
@@ -103,7 +104,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          db_url="postgresql://postgres:postgres@127.0.0.1:5432/postgres"
+          db_url="postgresql://supabase_admin:postgres@127.0.0.1:5432/postgres"
           backup_dir="$RUNNER_TEMP/backup-unpacked/secure-backup"
           # Supabase's managed realtime-admin role is not modifiable in the local image.
           # Filter only that platform-managed role statement; restore all remaining roles strictly.
@@ -124,7 +125,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          db_url="postgresql://postgres:postgres@127.0.0.1:5432/postgres"
+          db_url="postgresql://supabase_admin:postgres@127.0.0.1:5432/postgres"
           psql "$db_url" -v ON_ERROR_STOP=1 <<'SQL'
           DO $$
           DECLARE
