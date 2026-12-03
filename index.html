@@ -393,7 +393,7 @@ pager.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{page
 function renderHomeStateJobs(){
 const select=$('home-state-select');
 if(!select)return;
-select.addEventListener('change',()=>{if(select.value)location.href='state-jobs.html?state='+encodeURIComponent(select.value)});
+select.onchange=()=>{if(select.value)location.href='state-jobs.html?state='+encodeURIComponent(select.value)};
 }
 function renderAll(){
 jobRows('latest',jobs);
@@ -416,7 +416,7 @@ if(jr.error)console.error('Government jobs could not be loaded:',jr.error.messag
 if(rr.error)console.error('Exam updates could not be loaded:',rr.error.message);else{const jobMap=new Map(jobs.map(j=>[j.id,j]));resources=(rr.data||[]).filter(r=>jobMap.has(r.government_job_id)).map(r=>{const j=jobMap.get(r.government_job_id);return {...r,department_name:j.department_name||j.employer_name||'—',job_title:j.job_title,exam_date:j.exam_date};});}
 renderAll();$('latest-updated').textContent='Last refreshed: '+new Date().toLocaleTimeString('en-IN')+' · Automatic refresh every 5 minutes';
 }
-const homeStateSelect=$('home-state-select');if(homeStateSelect)homeStateSelect.addEventListener('change',renderHomeStateJobs);
+
 refresh();setInterval(refresh,300000);
 })();
 </script>
