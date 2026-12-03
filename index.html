@@ -242,10 +242,12 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fbff}
 .premium-tone-4{--card-a:#842e50;--card-b:#cb557c;--card-soft:#fff0f5;--card-line:#f0cbd8}
 .premium-empty{grid-column:1/-1;padding:25px 15px;border:1px dashed #b9c9dc;border-radius:12px;background:#f8fbff;text-align:center;color:#64748b;font-size:13px}
 @media(max-width:640px){.premium-jobs-grid{grid-template-columns:1fr;gap:12px}.premium-latest-heading h2{font-size:20px!important}.premium-job-card h3{font-size:15px}.premium-job-card-head{padding:13px}.premium-job-facts{padding:11px 12px 9px}.premium-job-card-foot{padding:0 12px 12px}}
+/* Keep unavailable private/international category cards hidden. */
+.featured-links[hidden]{display:none!important}
+/* AdSense review pause: keep all ad containers out of the public layout until approval. */
+.ad-placement,[data-ad-placement]{display:none!important;min-height:0!important;height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
 </style>
 
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5514219463771418"
-     crossorigin="anonymous"></script>
 <link rel="stylesheet" href="site-theme.css?v=1">
 
 <style id="tc-alert-styles">
@@ -264,10 +266,32 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fbff}
 <a href="admissions.html">Admissions</a>
 </nav></div>
 <div class="announcement" aria-label="Announcements"><div class="announcement-track">TAMILAN CAREERS — Government Job Notifications and Exam Updates · Check official notifications before applying · New published updates appear automatically every 5 minutes ·</div></div>
-<div class="featured-links" aria-label="Featured job categories">
+<div class="featured-links" aria-label="Featured job categories" hidden>
 <a class="featured-private" href="private-jobs.html" data-featured-choice="private"><span class="featured-kicker">CAREER OPPORTUNITIES</span><span class="featured-label">PRIVATE JOBS</span><span class="featured-arrow" aria-hidden="true">↗</span></a>
 <a class="featured-international" href="international-jobs.html" data-featured-choice="international"><span class="featured-kicker">GLOBAL OPPORTUNITIES</span><span class="featured-label">INTERNATIONAL JOBS</span><span class="featured-arrow" aria-hidden="true">↗</span></a>
 </div>
+<script>
+(async function(){
+  const root=document.querySelector('.featured-links');
+  if(!root||!window.supabase||!window.supabase.createClient)return;
+  const privateLink=root.querySelector('[data-featured-choice="private"]');
+  const internationalLink=root.querySelector('[data-featured-choice="international"]');
+  try{
+    const db=window.supabase.createClient('https://qkmljuuusfjowexvybvy.supabase.co','sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2');
+    const activeFilter='application_deadline.is.null,application_deadline.gte.'+new Date().toISOString();
+    const hasPublished=async table=>{
+      const {count,error}=await db.from(table).select('id',{count:'exact',head:true}).eq('status','published').or(activeFilter);
+      return !error&&Number(count)>0;
+    };
+    const [hasPrivate,hasInternational]=await Promise.all([hasPublished('private_jobs'),hasPublished('international_jobs')]);
+    if(!hasPrivate)privateLink?.remove();
+    if(!hasInternational)internationalLink?.remove();
+    root.hidden=!(hasPrivate||hasInternational);
+  }catch(error){
+    root.hidden=true;
+  }
+})();
+</script>
 <script>
 (function(){
 document.querySelectorAll('[data-featured-choice]').forEach(function(link){

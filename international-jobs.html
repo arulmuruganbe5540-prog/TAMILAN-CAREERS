@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102944"><meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#102944"><meta name="robots" content="noindex,nofollow">
 <title>International Jobs | TAMILAN CAREERS</title><meta name="description" content="Overseas employment opportunities by qualification, country and job role.">
 <link rel="canonical" href="https://tamilancareers.in/international-jobs.html">
 <meta property="og:title" content="International Jobs | TAMILAN CAREERS"><meta property="og:url" content="https://tamilancareers.in/international-jobs.html">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5514219463771418" crossorigin="anonymous"></script>
+
 <link rel="stylesheet" href="site-theme.css?v=1"><link rel="stylesheet" href="ads-layout.css?v=1">
 <style>
 :root{--accent:#8050a8;--soft:#f1eaff;--ink:#142b46;--muted:#64748b}
@@ -37,7 +37,6 @@ footer{background:#102944;padding:18px;display:flex;justify-content:center;gap:1
 <main><div class="crumb"><a href="index.html">Home</a> / International Jobs</div>
 <section class="portal-banner"><small>GLOBAL CAREER DIRECTORY</small><h2>International Jobs</h2><p>Overseas employment opportunities by qualification, country and job role.</p></section>
 <section class="info-grid" aria-label="International job safety guidance"><div class="info-box"><b>International Job Safety Guide</b><span>Check overseas employers, recruiters, visas and work permits before applying.</span><p><a href="international-job-safety-guide.html">Read the international job safety guide</a></p></div></section>
-<section class="info-grid" aria-label="International job safety guidance"><div class="info-box"><b>Overseas Application Safety</b><span>Check employers, recruiters, visa rules, contracts and payment requests before travelling.</span><p><a href="international-job-safety-guide.html">Read the international job safety guide</a></p></div></section>
 <div id="pageContent"><div class="notice" id="status">Loading published international jobs…</div>
 <section><div class="section-title">Qualifications</div><div class="box-grid qual-grid" id="qualificationBoxes"></div></section>
 <section><div class="section-title">Job Categories</div><div class="box-grid" id="categoryBoxes"><a class="tile" style="--tile:#16816d" href="?view=category&category=Software%20%26%20IT">Software & IT</a><a class="tile" style="--tile:#315b9b" href="?view=category&category=Healthcare">Healthcare</a><a class="tile" style="--tile:#b66a35" href="?view=category&category=Engineering">Engineering</a><a class="tile" style="--tile:#7950a8" href="?view=category&category=Construction">Construction</a><a class="tile" style="--tile:#2879a8" href="?view=category&category=Hospitality%20%26%20Tourism">Hospitality & Tourism</a><a class="tile" style="--tile:#16816d" href="?view=category&category=Accounting%20%26%20Finance">Accounting & Finance</a><a class="tile" style="--tile:#315b9b" href="?view=category&category=Manufacturing">Manufacturing</a><a class="tile" style="--tile:#b66a35" href="?view=category&category=Logistics">Logistics</a><a class="tile" style="--tile:#7950a8" href="?view=category&category=Sales%20%26%20Business">Sales & Business</a><a class="tile" style="--tile:#2879a8" href="?view=category&category=Other%20Roles">Other Roles</a></div></section>
@@ -71,6 +70,7 @@ const result=await Promise.race([db.from(intl?'international_jobs':'private_jobs
  const {data,error}=result;
 if(error){status.textContent='Published job information is temporarily unavailable. This is a data-loading issue, not an empty job list.';rowsRoot.innerHTML='<tr><td colspan="4">Jobs could not be loaded. <a href="javascript:location.reload()">Try again</a>.</td></tr>';return}
 jobs=data||[];
+if(!jobs.length){document.querySelector('main').innerHTML='<div class="crumb"><a href="index.html">Home</a></div><section class="empty-state"><h2>International Jobs are not currently available</h2><p>There are no published vacancies in this section at the moment. Please check the Government Jobs section for current updates.</p><a class="back-link" href="index.html">Return to Home</a></section>';return;}
 function qualificationMatches(j,q){const values=Array.isArray(j.qualification_tags)?j.qualification_tags:[];return String(j.education_level||'').toLowerCase().includes(q.toLowerCase())||values.some(x=>String(x).toLowerCase().includes(q.toLowerCase()))}
 function jobRow(j){
 const quals=(Array.isArray(j.qualification_tags)?j.qualification_tags.join(', '):j.education_level)||'Not specified';

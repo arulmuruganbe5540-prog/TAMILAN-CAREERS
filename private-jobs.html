@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102944"><meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#102944"><meta name="robots" content="noindex,nofollow">
 <title>Private Jobs | TAMILAN CAREERS</title><meta name="description" content="Indian private-sector careers by qualification, category and job role.">
 <link rel="canonical" href="https://tamilancareers.in/private-jobs.html">
 <meta property="og:title" content="Private Jobs | TAMILAN CAREERS"><meta property="og:url" content="https://tamilancareers.in/private-jobs.html">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5514219463771418" crossorigin="anonymous"></script>
+
 <link rel="stylesheet" href="site-theme.css?v=1"><link rel="stylesheet" href="ads-layout.css?v=1">
 <style>
 :root{--accent:#16816d;--soft:#e4f8ef;--ink:#142b46;--muted:#64748b}
@@ -69,6 +69,7 @@ const result=await Promise.race([db.from(intl?'international_jobs':'private_jobs
  const {data,error}=result;
 if(error){status.textContent='Published job information is temporarily unavailable. This is a data-loading issue, not an empty job list.';rowsRoot.innerHTML='<tr><td colspan="3">Jobs could not be loaded. <a href="javascript:location.reload()">Try again</a>.</td></tr>';return}
 jobs=data||[];
+if(!jobs.length){document.querySelector('main').innerHTML='<div class="crumb"><a href="index.html">Home</a></div><section class="empty-state"><h2>Private Jobs are not currently available</h2><p>There are no published vacancies in this section at the moment. Please check the Government Jobs section for current updates.</p><a class="back-link" href="index.html">Return to Home</a></section>';return;}
 function qualificationMatches(j,q){const values=Array.isArray(j.qualification_tags)?j.qualification_tags:[];return String(j.education_level||'').toLowerCase().includes(q.toLowerCase())||values.some(x=>String(x).toLowerCase().includes(q.toLowerCase()))}
 function jobRow(j){
 const quals=(Array.isArray(j.qualification_tags)?j.qualification_tags.join(', '):j.education_level)||'Not specified';
