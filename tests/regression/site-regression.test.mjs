@@ -320,3 +320,10 @@ test("invalid government recruitment URLs focus the exact field that needs corre
   includes(admin, /\[\[application,'application_url'\],\[website,'official_website_url'\],\[notice,'official_notification_url'\]\]/, "Each official URL must be validated with its own field name");
   includes(admin, /if\(u&&!urlOk\(u\)\)\{announceValidation\('Only valid HTTP or HTTPS links are accepted\.',field\);return\}/, "Invalid URLs must announce the error and focus the invalid field");
 });
+
+test("government job form rejects inconsistent application dates, salary and experience ranges", () => {
+  const admin = read("super-admin-government-jobs.html");
+  includes(admin, /if\(startDate&&deadline&&startDate>deadline\)\{announceValidation\('Application start date must be on or before the application deadline\.' ,'application_deadline'\)/, "Application start date must not be after its deadline");
+  includes(admin, /if\(salaryMin!==null&&salaryMax!==null&&salaryMin>salaryMax\)\{announceValidation\('Minimum salary cannot be greater than maximum salary\.' ,'salary_max'\)/, "Minimum salary must not exceed maximum salary");
+  includes(admin, /if\(experienceMin!==null&&experienceMax!==null&&experienceMin>experienceMax\)\{announceValidation\('Minimum experience cannot be greater than maximum experience\.' ,'experience_max'\)/, "Minimum experience must not exceed maximum experience");
+});
