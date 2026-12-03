@@ -205,12 +205,12 @@ test("private and international job guidance pages are indexable, linked and inc
 
 test("private and international Apply actions use employer-provided destinations only", () => {
   for (const [file, internalRoute] of [
-    ["private-job-details.html", /apply-private-job\\.html\\?id=/i],
-    ["international-job-details.html", /apply-international-job\\.html\\?id=/i]
+    ["private-job-details.html", /apply-private-job\.html\?id=/i],
+    ["international-job-details.html", /apply-international-job\.html\?id=/i]
   ]) {
     const html = read(file);
     assert.doesNotMatch(html, internalRoute, file + " must not offer an internal application form");
-    assert.match(html, /const apply\\s*=\\s*url\\(j\\.application_url\\)/, file + " must use the employer application URL");
+    assert.match(html, /const apply\s*=\s*url\(j\.application_url\)/, file + " must use the employer application URL");
     assert.match(html, /Continue to the employer application page/, file + " must label the employer destination");
   }
 });
