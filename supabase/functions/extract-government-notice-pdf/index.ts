@@ -123,7 +123,15 @@ Deno.serve(async (req) => {
   if (!source || !safeSameHost(review.official_url, source.base_url)) return reply({ error: "Official source domain does not match" }, 403);
 
   const docUrl = review.official_url;
-  if (!/\.pdf(?:$|[?#])/i.test(docUrl)) return reply({ error: "This link is not a PDF file. Locate the official PDF link first." }, 415);
+  const isPdfUrl = (() => {
+    try {
+      const parsed = new URL(docUrl);
+      return /\.pdf$/i.test(parsed.pathname) || [...parsed.searchParams.values()].some((value) => /\.pdf$/i.test(value));
+    } catch {
+      return /\.pdf(?:$|[?#&])/i.test(docUrl);
+    }
+  })();
+  if (!isPdfUrl) return reply({ error: "This link is not a PDF file. Locate the official PDF link first." }, 415);
   const robotsUrl = new URL("/robots.txt", source.base_url).toString();
   let robotsResponse: Response;
   try { robotsResponse = await fetch(robotsUrl, { redirect: "error", signal: AbortSignal.timeout(8000) }); }
