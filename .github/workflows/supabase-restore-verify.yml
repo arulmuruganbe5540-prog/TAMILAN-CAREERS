@@ -105,17 +105,10 @@ jobs:
           set -euo pipefail
           db_url="postgresql://postgres:postgres@127.0.0.1:5432/postgres"
           backup_dir="$RUNNER_TEMP/backup-unpacked/secure-backup"
-          # The image omits one managed role that the production roles dump grants to.
-          psql "$db_url" -v ON_ERROR_STOP=1 <<'SQL'
-          DO $do$
-          BEGIN
-            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'supabase_realtime_admin') THEN
-              CREATE ROLE supabase_realtime_admin NOLOGIN;
-            END IF;
-          END
-          $do$;
-          SQL
-          psql "$db_url" -v ON_ERROR_STOP=1 -f "$backup_dir/roles.sql"
+          # Supabase's managed realtime-admin role is not modifiable in the local image.
+          # Filter only that platform-managed role statement; restore all remaining roles strictly.
+          sed '/supabase_realtime_admin/d' "$backup_dir/roles.sql" > "$RUNNER_TEMP/roles-local.sql"
+          psql "$db_url" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/roles-local.sql"
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$backup_dir/schema.sql"
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$backup_dir/data.sql"
           echo "Roles, schema, and data restore commands completed."
