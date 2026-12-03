@@ -306,3 +306,11 @@ test("government job publishing requires qualification and an official source wh
   includes(admin, /Drafts can still be saved without this information/, "Drafts must remain saveable when qualification or source details are incomplete");
   includes(admin, /Only valid HTTP or HTTPS links are accepted/, "Government job URLs must remain restricted to HTTP or HTTPS");
 });
+
+test("government publishing form explains conditional requirements accessibly and focuses missing fields", () => {
+  const admin = read("super-admin-government-jobs.html");
+  includes(admin, /id="publishGuidance"[^>]*role="note"/, "Publishing requirements must be explained in an accessible guidance note");
+  assert.ok((admin.match(/aria-describedby="publishGuidance"/g) || []).length >= 5, "Qualification and official source fields must reference the publishing guidance");
+  includes(admin, /id="postResult"[^>]*aria-live="polite"/, "Validation feedback must be announced to assistive technology");
+  includes(admin, /const announceValidation=\(message,field\)=>\{result\.textContent=message;if\(field\)form\.elements\.namedItem\(field\)\?\.focus\(\);\}/, "Conditional validation must focus the field needing attention");
+});
