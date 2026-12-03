@@ -77,8 +77,8 @@ jobs:
           trap 'rm -f "$passphrase_file" "$RUNNER_TEMP/backup.tar.gz"' EXIT
           printf '%s' "$BACKUP_ENCRYPTION_KEY" > "$passphrase_file"
           gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase_file" \
-            --decrypt "$RUNNER_TEMP/backup-input/tamilan-careers-db-backup.tar.gz.gpg" \
-            --output "$RUNNER_TEMP/backup.tar.gz"
+            --output "$RUNNER_TEMP/backup.tar.gz" \
+            --decrypt "$RUNNER_TEMP/backup-input/tamilan-careers-db-backup.tar.gz.gpg"
           mkdir -p "$RUNNER_TEMP/backup-unpacked"
           tar -xzf "$RUNNER_TEMP/backup.tar.gz" -C "$RUNNER_TEMP/backup-unpacked"
           for dump in roles.sql schema.sql data.sql; do
