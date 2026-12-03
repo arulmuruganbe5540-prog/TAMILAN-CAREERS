@@ -297,3 +297,12 @@ test("homepage central and state sections classify jobs by normalized scope and 
   includes(home, /jobRows\('central',jobs\.filter\(j=>governmentType\(j\)==='central'\)\)/, "Central homepage section must use normalized classification");
   includes(home, /jobRows\('tn',jobs\.filter\(j=>governmentType\(j\)==='state'\)\)/, "All-State homepage section must use normalized classification");
 });
+
+
+test("government job publishing requires qualification and an official source while drafts remain allowed", () => {
+  const admin = read("super-admin-government-jobs.html");
+  includes(admin, /status==='published'&&!\(education\|\|qualification\)/, "Published government jobs must include education level or subject qualification");
+  includes(admin, /status==='published'&&!\(application\|\|website\|\|notice\)/, "Published government jobs must include at least one official source URL");
+  includes(admin, /Drafts can still be saved without this information/, "Drafts must remain saveable when qualification or source details are incomplete");
+  includes(admin, /Only valid HTTP or HTTPS links are accepted/, "Government job URLs must remain restricted to HTTP or HTTPS");
+});
