@@ -323,7 +323,7 @@ test("invalid government recruitment URLs focus the exact field that needs corre
 
 test("government job form rejects inconsistent application dates, salary and experience ranges", () => {
   const admin = read("super-admin-government-jobs.html");
-  includes(admin, /startDate&&deadline&&startDate>deadline[\\s\\S]{0,400}application_deadline/, "Application start date must not be after its deadline");
-  includes(admin, /salaryMin!==null&&salaryMax!==null&&salaryMin>salaryMax[\\s\\S]{0,250}salary_max/, "Minimum salary must not exceed maximum salary");
-  includes(admin, /experienceMin!==null&&experienceMax!==null&&experienceMin>experienceMax[\\s\\S]{0,250}experience_max/, "Minimum experience must not exceed maximum experience");
+  assert.ok(admin.includes("if(startDate&&deadline&&startDate>deadline){announceValidation('Application start date must be on or before the application deadline.','application_deadline');return}"), "Application start date must not be after its deadline");
+  assert.ok(admin.includes("if(salaryMin!==null&&salaryMax!==null&&salaryMin>salaryMax){announceValidation('Minimum salary cannot be greater than maximum salary.','salary_max');return}"), "Minimum salary must not exceed maximum salary");
+  assert.ok(admin.includes("if(experienceMin!==null&&experienceMax!==null&&experienceMin>experienceMax){announceValidation('Minimum experience cannot be greater than maximum experience.','experience_max');return}"), "Minimum experience must not exceed maximum experience");
 });
