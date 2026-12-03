@@ -340,6 +340,6 @@ test("native required-field and input validation is announced before form submis
   const listener = admin.indexOf("form.addEventListener('invalid',e=>");
   const submit = admin.indexOf("form.addEventListener('submit',async e=>");
   assert.ok(listener >= 0 && submit > listener, "Native invalid listener must be registered before the submit handler");
-  assert.ok(listener < admin.indexOf("const esc="), "Native invalid listener must be registered during form initialization, not inside submission");
+  assert.ok(listener < admin.indexOf("const esc=s=>String(s||'')"), "Native invalid listener must be registered during form initialization, not inside submission");
   includes(admin, /id="postResult"[^>]*aria-live="polite"/, "Native validation announcements must use the accessible live region");
 });
