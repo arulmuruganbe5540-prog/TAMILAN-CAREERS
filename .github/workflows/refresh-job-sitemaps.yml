@@ -76,7 +76,8 @@ jobs:
               'postgraduate-government-jobs.html', 'admissions.html',
               'admission-open.html', 'entrance-exam.html', 'exam-date.html',
               'admit-card.html', 'results.html', 'about-us.html', 'contact-us.html',
-              'privacy-policy.html', 'terms-and-conditions.html', 'disclaimer.html'
+              'privacy-policy.html', 'terms-and-conditions.html', 'disclaimer.html',
+              'private-job-search-guide.html', 'international-job-safety-guide.html'
             ];
 
             // Keep query-driven category/state pages out of the sitemap because their templates
