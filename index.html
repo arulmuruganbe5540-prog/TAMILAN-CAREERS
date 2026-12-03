@@ -419,10 +419,19 @@ const select=$('home-state-select');
 if(!select)return;
 select.onchange=()=>{if(select.value)location.href='state-jobs.html?state='+encodeURIComponent(select.value)};
 }
+function governmentType(j){
+const scope=String(j.government_scope||'').trim().toLowerCase().replace(/[ _-]+/g,' ');
+if(scope==='central'||scope==='central government')return 'central';
+if(scope==='state'||scope==='state government')return 'state';
+const category=String(j.government_category||'').trim().toLowerCase().replace(/[ _-]+/g,' ');
+if(category.includes('central'))return 'central';
+if(category.includes('state')||category.includes('tamil nadu'))return 'state';
+return '';
+}
 function renderAll(){
 jobRows('latest',jobs);
-jobRows('central',jobs.filter(j=>String(j.government_category||j.government_scope||'').toLowerCase()==='central government'));
-jobRows('tn',jobs.filter(j=>{const c=String(j.government_category||'').toLowerCase();return c==='state government'||c==='tamil nadu government';}));
+jobRows('central',jobs.filter(j=>governmentType(j)==='central'));
+jobRows('tn',jobs.filter(j=>governmentType(j)==='state'));
 renderHomeStateJobs();
 const byType=t=>resources.filter(r=>r.resource_type===t);
 resourceRows('answer',byType('answer_key'),false);
