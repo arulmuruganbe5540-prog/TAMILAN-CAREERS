@@ -1,11 +1,6 @@
 name: Supabase Backup Restore Verification
 
 on:
-  push:
-    branches:
-      - work/backup-restore-verification
-    paths:
-      - .github/workflows/supabase-restore-verify.yml
   pull_request:
     branches:
       - main
@@ -23,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: tamilan-careers-backup-restore-verification
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.run_id }}
   cancel-in-progress: false
 
 jobs:
