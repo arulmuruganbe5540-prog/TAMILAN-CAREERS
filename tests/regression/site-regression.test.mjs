@@ -327,3 +327,10 @@ test("government job form rejects inconsistent application dates, salary and exp
   assert.ok(admin.includes("if(salaryMin!==null&&salaryMax!==null&&salaryMin>salaryMax){announceValidation('Minimum salary cannot be greater than maximum salary.','salary_max');return}"), "Minimum salary must not exceed maximum salary");
   assert.ok(admin.includes("if(experienceMin!==null&&experienceMax!==null&&experienceMin>experienceMax){announceValidation('Minimum experience cannot be greater than maximum experience.','experience_max');return}"), "Minimum experience must not exceed maximum experience");
 });
+
+test("government job form announces and focuses missing required title or description", () => {
+  const admin = read("super-admin-government-jobs.html");
+  includes(admin, /if\(!title\)\{announceValidation\('Job title is required\.',\s*'job_title'\);return\}/, "Missing job title must announce the error and focus its field");
+  includes(admin, /if\(!description\)\{announceValidation\('Job description is required\.',\s*'description'\);return\}/, "Missing description must announce the error and focus its field");
+  assert.ok(admin.indexOf("const announceValidation=") < admin.indexOf("if(!title)"), "Accessible validation helper must be defined before required-field checks");
+});
