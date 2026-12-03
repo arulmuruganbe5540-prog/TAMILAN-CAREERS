@@ -109,6 +109,11 @@ jobs:
           # Filter only that platform-managed role statement; restore all remaining roles strictly.
           sed '/supabase_realtime_admin/d' "$backup_dir/roles.sql" > "$RUNNER_TEMP/roles-local.sql"
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/roles-local.sql"
+          psql "$db_url" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE OR REPLACE FUNCTION auth.jwt() RETURNS jsonb
+          LANGUAGE sql STABLE
+          AS $func$ SELECT coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $func$;
+          SQL
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$backup_dir/schema.sql"
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$backup_dir/data.sql"
           echo "Roles, schema, and data restore commands completed."
