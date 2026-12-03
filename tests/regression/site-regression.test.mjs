@@ -285,3 +285,15 @@ test("AdSense loader stays disabled across all public top-level pages until appr
   }
   assert.deepEqual(activeAds, [], `AdSense loader must remain absent until approval: ${activeAds.join(", ")}`);
 });
+
+
+test("homepage central and state sections classify jobs by normalized scope and category", () => {
+  const home = read("index.html");
+  includes(home, /function governmentType\(j\)/, "Homepage must normalize government scope and category before section filtering");
+  includes(home, /scope==='central'\|\|scope==='central government'/, "Central scope values must be recognized");
+  includes(home, /scope==='state'\|\|scope==='state government'/, "State scope values must be recognized");
+  includes(home, /category\.includes\('central'\)/, "Central category variants must be recognized");
+  includes(home, /category\.includes\('state'\)\|\|category\.includes\('tamil nadu'\)/, "State and Tamil Nadu category variants must be recognized");
+  includes(home, /jobRows\('central',jobs\.filter\(j=>governmentType\(j\)==='central'\)\)/, "Central homepage section must use normalized classification");
+  includes(home, /jobRows\('tn',jobs\.filter\(j=>governmentType\(j\)==='state'\)\)/, "All-State homepage section must use normalized classification");
+});
