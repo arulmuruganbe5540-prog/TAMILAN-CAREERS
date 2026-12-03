@@ -166,3 +166,11 @@ test("static local links in core workflows resolve to repository files", () => {
   }
   assert.deepEqual(missing, [], `Broken local links: ${missing.join("; ")}`);
 });
+
+
+test("homepage state selector binds one change handler without accumulating listeners", () => {
+  const home = read("index.html");
+  includes(home, /select\.onchange\s*=\s*\(\)\s*=>/, "State selector should use a single replaceable change handler");
+  assert.doesNotMatch(home, /homeStateSelect[^\n]*addEventListener\(['"]change['"]/, "Homepage must not attach a second selector listener");
+  assert.doesNotMatch(home, /select\.addEventListener\(['"]change['"]/, "Refresh must not accumulate state selector listeners");
+});
