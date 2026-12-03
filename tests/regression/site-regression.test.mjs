@@ -314,3 +314,9 @@ test("government publishing form explains conditional requirements accessibly an
   includes(admin, /id="postResult"[^>]*aria-live="polite"/, "Validation feedback must be announced to assistive technology");
   includes(admin, /const announceValidation=\(message,field\)=>\{result\.textContent=message;if\(field\)form\.elements\.namedItem\(field\)\?\.focus\(\);\}/, "Conditional validation must focus the field needing attention");
 });
+
+test("invalid government recruitment URLs focus the exact field that needs correction", () => {
+  const admin = read("super-admin-government-jobs.html");
+  includes(admin, /\[\[application,'application_url'\],\[website,'official_website_url'\],\[notice,'official_notification_url'\]\]/, "Each official URL must be validated with its own field name");
+  includes(admin, /if\(u&&!urlOk\(u\)\)\{announceValidation\('Only valid HTTP or HTTPS links are accepted\.',field\);return\}/, "Invalid URLs must announce the error and focus the invalid field");
+});
