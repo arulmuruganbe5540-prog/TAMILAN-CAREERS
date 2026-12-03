@@ -30,6 +30,19 @@ jobs:
   restore-test:
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    services:
+      postgres:
+        image: public.ecr.aws/supabase/postgres:17.11.0.006
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
     env:
       GH_TOKEN: ${{ github.token }}
       BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
@@ -46,11 +59,6 @@ jobs:
           test -n "$BACKUP_ENCRYPTION_KEY" || { echo "::error::Missing BACKUP_ENCRYPTION_KEY repository secret"; exit 1; }
           test "${#BACKUP_ENCRYPTION_KEY}" -ge 32 || { echo "::error::BACKUP_ENCRYPTION_KEY must be at least 32 characters"; exit 1; }
           [[ "$BACKUP_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::Backup run ID must be numeric"; exit 1; }
-
-      - name: Install Supabase CLI
-        uses: supabase/setup-cli@v3
-        with:
-          version: ^2
 
       - name: Download the selected encrypted backup artifact
         shell: bash
@@ -89,20 +97,23 @@ jobs:
           done
           echo "Encrypted backup checksum, decryption, and SQL archive structure verified."
 
-      - name: Start isolated local Supabase database
+      - name: Install PostgreSQL client
         shell: bash
         run: |
           set -euo pipefail
-          supabase start -x studio,edge-runtime,logflare,vector,imgproxy
-          supabase status
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
 
       - name: Restore roles, schema, and data into isolated local database
         shell: bash
         run: |
           set -euo pipefail
-          db_url="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
-          test -n "$db_url" || { echo "::error::Could not determine isolated local database URL"; exit 1; }
+          db_url="postgresql://postgres:postgres@127.0.0.1:5432/postgres"
           backup_dir="$RUNNER_TEMP/backup-unpacked/secure-backup"
+          # The Supabase Postgres image supplies Supabase roles/extensions without applying
+          # repository migrations, keeping this restore test independent of migration order.
+          psql "$db_url" -v ON_ERROR_STOP=1 -c "CREATE SCHEMA IF NOT EXISTS auth"
+          psql "$db_url" -v ON_ERROR_STOP=1 -c "CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS \\$\\$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid \\$\\$"
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$backup_dir/roles.sql"
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$backup_dir/schema.sql"
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$backup_dir/data.sql"
@@ -112,7 +123,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          db_url="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          db_url="postgresql://postgres:postgres@127.0.0.1:5432/postgres"
           psql "$db_url" -v ON_ERROR_STOP=1 <<'SQL'
           DO $$
           DECLARE
@@ -137,7 +148,3 @@ jobs:
           SQL
           echo "Restore verification passed on the isolated local database. Production was not modified."
 
-      - name: Stop isolated local Supabase services
-        if: always()
-        shell: bash
-        run: supabase stop --no-backup || true
