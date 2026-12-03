@@ -277,11 +277,11 @@ test("Job listing pages distinguish empty results from data-service failures and
 test("AdSense loader stays disabled across all public top-level pages until approval", () => {
   const publicPages = readdirSync(root).filter((file) => file.endsWith(".html"));
   assert.ok(publicPages.length >= 40, "Public page inventory should be scanned");
-  const loader = /https?:\\/\\/(?:pagead2\\.googlesyndication\\.com|www\\.googletagservices\\.com)\\/pagead\\/js\\/adsbygoogle\\.js/i;
+  const loaderUrls = ["pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", "www.googletagservices.com/pagead/js/adsbygoogle.js"];
   const activeAds = [];
   for (const file of publicPages) {
     const html = read(file);
-    if (loader.test(html)) activeAds.push(file);
+    if (loaderUrls.some((url) => html.includes(url))) activeAds.push(file);
   }
   assert.deepEqual(activeAds, [], `AdSense loader must remain absent until approval: ${activeAds.join(", ")}`);
 });
