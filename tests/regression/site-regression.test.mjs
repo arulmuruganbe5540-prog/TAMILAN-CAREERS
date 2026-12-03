@@ -174,3 +174,30 @@ test("homepage state selector binds one change handler without accumulating list
   assert.doesNotMatch(home, /homeStateSelect[^\n]*addEventListener\(['"]change['"]/, "Homepage must not attach a second selector listener");
   assert.doesNotMatch(home, /select\.addEventListener\(['"]change['"]/, "Refresh must not accumulate state selector listeners");
 });
+
+
+test("private and international job guidance pages are indexable, linked and included in both sitemaps", () => {
+  const privateGuide = read("private-job-search-guide.html");
+  const internationalGuide = read("international-job-safety-guide.html");
+  const privateListing = read("private-jobs.html");
+  const internationalListing = read("international-jobs.html");
+  const sitemap = read("sitemap-static.xml");
+  const sitemapWorkflow = read(".github/workflows/refresh-job-sitemaps.yml");
+  for (const [name, html] of [["private", privateGuide], ["international", internationalGuide]]) {
+    includes(html, /<html[^>]*lang=["']en["']/i, name + " guide must use English");
+    includes(html, /<meta[^>]*name=["']description["']/i, name + " guide description missing");
+    includes(html, /<link[^>]*rel=["']canonical["']/i, name + " guide canonical missing");
+    includes(html, /<meta[^>]*name=["']robots["'][^>]*index,follow/i, name + " guide must be indexable");
+    includes(html, /<main[\s>]/i, name + " guide main content missing");
+    includes(html, /<footer[\s>]/i, name + " guide footer navigation missing");
+    assert.ok((html.match(/<h2\b/gi) || []).length >= 5, name + " guide should contain substantive sections");
+  }
+  includes(privateListing, /private-job-search-guide\.html/, "Private listing must link to its guide");
+  includes(internationalListing, /international-job-safety-guide\.html/, "International listing must link to its guide");
+  includes(internationalGuide, /https:\/\/www\.mea\.gov\.in\/issues-of-intending-emigrants\.htm/, "International guide must link to MEA guidance");
+  includes(internationalGuide, /https:\/\/emigrate\.gov\.in\//, "International guide must link to eMigrate");
+  includes(sitemap, /https:\/\/tamilancareers\.in\/private-job-search-guide\.html/, "Private guide missing from static sitemap");
+  includes(sitemap, /https:\/\/tamilancareers\.in\/international-job-safety-guide\.html/, "International guide missing from static sitemap");
+  includes(sitemapWorkflow, /private-job-search-guide\.html/, "Scheduled sitemap must retain private guide");
+  includes(sitemapWorkflow, /international-job-safety-guide\.html/, "Scheduled sitemap must retain international guide");
+});
