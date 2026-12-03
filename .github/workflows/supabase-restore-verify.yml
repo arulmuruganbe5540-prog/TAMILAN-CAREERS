@@ -121,7 +121,9 @@ jobs:
           # Auth and Storage are platform-managed schemas with versioned layouts.
           # Their data is intentionally excluded from this application-database restore test.
           awk '
-            /^COPY (auth|storage)[.]/ { skip = 1; next }
+            /^COPY .*audit_log_entries/ { skip = 1; next }
+            /^COPY .*auth.*[.]/ { skip = 1; next }
+            /^COPY .*storage.*[.]/ { skip = 1; next }
             skip && $0 == sprintf("%c.", 92) { skip = 0; next }
             !skip && $0 !~ /^SELECT pg_catalog[.]setval[(].*(auth|storage)[.]/ { print }
           ' "$backup_dir/data.sql" > "$RUNNER_TEMP/data-local.sql"
