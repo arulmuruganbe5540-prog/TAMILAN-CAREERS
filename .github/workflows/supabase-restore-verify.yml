@@ -118,8 +118,15 @@ jobs:
           RESET ROLE;
           SQL
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$backup_dir/schema.sql"
-          psql "$db_url" -v ON_ERROR_STOP=1 -f "$backup_dir/data.sql"
-          echo "Roles, schema, and data restore commands completed."
+          # Auth and Storage are platform-managed schemas with versioned layouts.
+          # Their data is intentionally excluded from this application-database restore test.
+          awk '
+            /^COPY (auth|storage)\\./ { skip = 1; next }
+            skip && /^\\\\\.$/ { skip = 0; next }
+            !skip && !/^SELECT pg_catalog\\.setval\\('\''(auth|storage)\\./ { print }
+          ' "$backup_dir/data.sql" > "$RUNNER_TEMP/data-local.sql"
+          psql "$db_url" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/data-local.sql"
+          echo "Application roles, schema, and data restore commands completed; Auth/Storage data excluded by design."
 
       - name: Verify restored database objects and application data
         shell: bash
