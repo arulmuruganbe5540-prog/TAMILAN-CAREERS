@@ -37,3 +37,5 @@
   .ad-placement:not(:empty){min-height:100px}
   .ad-placement ins.adsbygoogle{min-height:90px}
 }
+/* AdSense review pause: placements remain disabled until the publisher account is approved. */
+.ad-placement,[data-ad-placement]{display:none!important;min-height:0!important;height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
