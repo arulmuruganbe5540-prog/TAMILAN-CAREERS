@@ -1,6 +1,11 @@
 name: Full Supabase Backup (Database + Auth + Storage)
 
 on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/supabase-full-backup.yml
   workflow_dispatch:
 
 permissions:
@@ -11,7 +16,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-workflow:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - name: Validate workflow YAML syntax
+        shell: bash
+        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/supabase-full-backup.yml"); puts "Workflow YAML parsed successfully."'
+
   full-backup:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
