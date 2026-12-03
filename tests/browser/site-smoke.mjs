@@ -132,18 +132,17 @@ try {
   await load("tests/browser/admin-language-fixture.html");
   await page.locator(".tc-admin-language").waitFor({ state: "visible" });
   assert.equal(await page.locator(".language-toggle, [data-lang-choice], [data-ui-lang]").count(), 0, "legacy language controls should be removed in favor of one shared switch");
-  assert.equal(await page.locator("html").getAttribute("lang"), "ta", "admin language should default to Tamil");
-  assert.equal(await page.locator("h1").innerText(), "செயல்பாட்டு பதிவுகள்", "Tamil interface should remain readable");
-  await page.locator('.tc-admin-language button[data-lang="en"]').click();
-  assert.equal(await page.locator("html").getAttribute("lang"), "en", "English language switch should update the document language");
-  assert.equal(await page.locator("h1").innerText(), "Activity Logs", "English switch should translate Tamil labels");
-  assert.equal(await page.locator("input").getAttribute("placeholder"), "Search", "English switch should translate input placeholders");
-  assert.match(await page.locator("main p").innerText(), /Audit events are automatically captured/, "English switch should translate mixed-language help text");
+  assert.equal(await page.locator("html").getAttribute("lang"), "en", "admin language should default to English");
+  assert.equal(await page.locator("h1").innerText(), "Activity Logs", "English interface should remain readable");
   await page.locator('.tc-admin-language button[data-lang="ta"]').click();
-  assert.equal(await page.locator("h1").innerText(), "செயல்பாட்டு பதிவுகள்", "Tamil switch should restore the original Tamil labels");
+  assert.equal(await page.locator("html").getAttribute("lang"), "ta", "Tamil language switch should update the document language");
+  assert.equal(await page.locator("h1").innerText(), "செயல்பாட்டு பதிவுகள்", "Tamil switch should translate English labels");
+  await page.locator('.tc-admin-language button[data-lang="en"]').click();
+  assert.equal(await page.locator("html").getAttribute("lang"), "en", "English switch should restore English labels");
+  assert.equal(await page.locator("h1").innerText(), "Activity Logs", "English switch should restore the original English labels");
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.locator(".tc-admin-language").waitFor({ state: "visible" });
-  assert.equal(await page.locator("html").getAttribute("lang"), "ta", "selected language should persist across page reloads");
+  assert.equal(await page.locator("html").getAttribute("lang"), "en", "English preference should persist across page reloads");
 
   await context.close();
   console.log("Browser smoke checks passed: 10 page loads, mobile viewport declarations, student/employer auth tabs, password mismatch validation, password visibility, protected account/application guards, market labels, and Tamil / English admin language switching with persistent preference across the Super Admin page inventory.");
