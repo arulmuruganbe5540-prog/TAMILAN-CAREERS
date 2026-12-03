@@ -201,3 +201,26 @@ test("private and international job guidance pages are indexable, linked and inc
   includes(sitemapWorkflow, /private-job-search-guide\.html/, "Scheduled sitemap must retain private guide");
   includes(sitemapWorkflow, /international-job-safety-guide\.html/, "Scheduled sitemap must retain international guide");
 });
+
+
+test("private and international Apply actions use employer-provided destinations only", () => {
+  for (const [file, internalRoute] of [
+    ["private-job-details.html", /apply-private-job\\.html\\?id=/i],
+    ["international-job-details.html", /apply-international-job\\.html\\?id=/i]
+  ]) {
+    const html = read(file);
+    assert.doesNotMatch(html, internalRoute, file + " must not offer an internal application form");
+    assert.match(html, /const apply\\s*=\\s*url\\(j\\.application_url\\)/, file + " must use the employer application URL");
+    assert.match(html, /Continue to the employer application page/, file + " must label the employer destination");
+  }
+});
+
+test("Super Admin language defaults to English while Tamil remains selectable", () => {
+  const language = read("admin-language.js");
+  assert.match(language, /let language='en'/);
+  assert.match(language, /let preferred='en'/);
+  assert.match(language, /tc_admin_language_v2/);
+  for (const file of ["super-admin-control-center.html", "super-admin-notifications.html", "super-admin-review-center.html"]) {
+    assert.match(read(file), /<html lang="en">/i, file + " should declare English");
+  }
+});
