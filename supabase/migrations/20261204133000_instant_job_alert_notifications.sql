@@ -76,7 +76,7 @@ begin
 
     if nullif(btrim(coalesce(alert.search_keywords,'')), '') is not null then
       matched := exists (
-        select 1 from regexp_split_to_table(lower(alert.search_keywords), E'[,;\\n]+') keyword
+        select 1 from regexp_split_to_table(lower(alert.search_keywords), E'[,;\n]+') keyword
         where length(btrim(keyword)) > 0 and job_search like '%' || btrim(keyword) || '%'
       );
     end if;
@@ -107,9 +107,9 @@ begin
 
     if matched then
       alert_text := 'A new job matching your saved alert has been published.';
-      if job_location <> '' then alert_text := alert_text || E'\\nLocation: ' || left(job_location,240); end if;
-      if job_description <> '' then alert_text := alert_text || E'\\n' || left(job_description,1200); end if;
-      alert_text := alert_text || E'\\nOpen TAMILAN CAREERS to view the job details.';
+      if job_location <> '' then alert_text := alert_text || E'\nLocation: ' || left(job_location,240); end if;
+      if job_description <> '' then alert_text := alert_text || E'\n' || left(job_description,1200); end if;
+      alert_text := alert_text || E'\nOpen TAMILAN CAREERS to view the job details.';
 
       insert into public.tc_notifications
         (user_id, notification_type, title, body, related_job_id, related_job_table)
