@@ -406,3 +406,17 @@ test("government Job Directory distinguishes empty results from load failures an
   includes(loader, /\$\('prev'\)\.disabled=true;\$\('next'\)\.disabled=true;/, "Pagination must be disabled while the directory is unavailable");
   includes(admin, /No பதிவுகள் match this search\./, "A successful empty query must retain the genuine no-results message in render()");
 });
+
+
+test("government Job Directory ignores stale search responses and locks pagination while loading", () => {
+  const admin = read("super-admin-government-jobs.html");
+  includes(admin, /directoryRequest=0/, "Directory requests must have a monotonic request identity");
+  const start = admin.indexOf("async function loadRows(){");
+  const end = admin.indexOf("$('searchBtn').addEventListener", start);
+  const loader = admin.slice(start, end);
+  includes(loader, /const requestId=\+\+directoryRequest;/, "Each directory load must get a new request identity");
+  assert.ok((loader.match(/if\(requestId!==directoryRequest\)return;/g)||[]).length >= 2, "Stale data and count responses must be ignored");
+  includes(loader, /\$\('prev'\)\.disabled=true;\$\('next'\)\.disabled=true;/, "Pagination must be locked while loading");
+  includes(admin, /if\(!\$\('next'\)\.disabled\)\{page\+\+;loadRows\(\);\}/, "Next handler must reject clicks while disabled");
+  includes(admin, /if\(!\$\('prev'\)\.disabled&&page>0\)\{page--;loadRows\(\);\}/, "Previous handler must reject clicks while disabled");
+});

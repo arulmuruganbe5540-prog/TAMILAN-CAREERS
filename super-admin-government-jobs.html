@@ -135,7 +135,7 @@
 (()=>{
 const URL='https://qkmljuuusfjowexvybvy.supabase.co',KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const sb=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
-const PAGE_SIZE=10;let page=0,searchTerm='',statusFilter='',currentRows=[];
+const PAGE_SIZE=10;let page=0,searchTerm='',statusFilter='',currentRows=[],directoryRequest=0;
 const statuses=[['draft','வரைவு'],['pending_review','நிலுவையில் Review'],['published','வெளியிடுed'],['paused','Paused'],['closed','Closed'],['rejected','நிராகரிக்கப்பட்டது'],['expired','Expired']];
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function note(msg,error=false){$('notice').textContent=msg;$('notice').className='status'+(error?' error':'');}
@@ -180,12 +180,15 @@ async function saveநிலை(id,button){
  finally{button.disabled=false;}
 }
 async function loadRows(){
+ const requestId=++directoryRequest;
  const showLoadError=message=>{
+  if(requestId!==directoryRequest)return;
   $('rows').innerHTML='<tr><td colspan="6" class="empty">Unable to load Job Directory records. Please try again.</td></tr>';
   $('pageInfo').textContent='Job Directory unavailable';
   $('prev').disabled=true;$('next').disabled=true;
   note('Unable to load records: '+message,true);
  };
+ $('prev').disabled=true;$('next').disabled=true;
  $('rows').innerHTML='<tr><td colspan="6" class="empty">ஏற்றப்படுகிறது...</td></tr>';
  try{
   let q=sb.from('government_jobs').select('id,job_title,employer_name,recruitment_authority,department_name,education_level,qualification_tags,location,state_name,application_deadline,status,notification_number,government_scope,age_limit,age_relaxation,vacancies,application_start_date,exam_date,application_fee,selection_process,official_website_url,official_notification_url,application_url,description,how_to_apply,additional_info').order('created_at',{ascending:false}).range(page*PAGE_SIZE,(page+1)*PAGE_SIZE-1);
@@ -193,12 +196,14 @@ async function loadRows(){
   if(statusFilter)q=q.eq('status',statusFilter);
   const {data,error}=await q;
   if(error)throw new Error(error.message);
+  if(requestId!==directoryRequest)return;
   render(data||[]);
   const pattern=searchTerm?'%'+searchTerm.replace(/[,%()]/g,' ')+'%':'%';
   let totalQ=sb.from('government_jobs').select('id',{count:'exact',head:true}).ilike('job_title',pattern);
   if(statusFilter)totalQ=totalQ.eq('status',statusFilter);
   const totalResult=await totalQ;
   if(totalResult.error)throw new Error(totalResult.error.message);
+  if(requestId!==directoryRequest)return;
   const total=totalResult.count??0;
   $('pageInfo').textContent='பக்கம் '+(page+1)+' · Total '+total+' பதிவுகள்';
   $('prev').disabled=page===0;$('next').disabled=(page+1)*PAGE_SIZE>=total;
@@ -208,8 +213,8 @@ $('searchBtn').addEventListener('click',()=>{searchTerm=$('search').value.trim()
 $('search').addEventListener('keydown',e=>{if(e.key==='Enter')$('searchBtn').click();});
 $('clearBtn').addEventListener('click',()=>{$('search').value='';$('statusFilter').value='';searchTerm='';statusFilter='';page=0;loadRows();});
 $('statusFilter').addEventListener('change',()=>{$('searchBtn').click();});
-$('prev').addEventListener('click',()=>{if(page>0){page--;loadRows();}});
-$('next').addEventListener('click',()=>{page++;loadRows();});
+$('prev').addEventListener('click',()=>{if(!$('prev').disabled&&page>0){page--;loadRows();}});
+$('next').addEventListener('click',()=>{if(!$('next').disabled){page++;loadRows();}});
 $('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('super-admin-login.html');});
 $('closeDetail').addEventListener('click',()=>$('detailDialog').close());
 (async()=>{if(await authorize()){await loadStats();await loadRows();}})();
