@@ -363,7 +363,7 @@ test("successful government job save resets filters and opens the refreshed dire
   const admin = read("super-admin-government-jobs.html");
   const save = admin.indexOf("result.textContent='Job post saved successfully in government_jobs.");
   const reset = admin.indexOf("page=0;searchTerm='';statusFilter='';", save);
-  const refresh = admin.indexOf("if(typeof loadRows==='function')await loadRows();", save);
+  const refresh = admin.indexOf("if(typeof window.refreshGovernmentJobDirectory==='function')await window.refreshGovernmentJobDirectory();", save);
   const directory = admin.indexOf("document.querySelector('[data-om-view=\"records\"]')?.click();", save);
   const notice = admin.indexOf("note('Job post saved successfully. Job Directory refreshed and filters cleared.');", save);
   assert.ok(save >= 0 && reset > save && refresh > reset && directory > refresh && notice > directory, "After a successful save, reset filters/page, refresh records, open the directory and announce success");
