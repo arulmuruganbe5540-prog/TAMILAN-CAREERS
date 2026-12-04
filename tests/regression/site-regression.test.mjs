@@ -335,6 +335,20 @@ test("government job form announces and focuses missing required title or descri
   assert.ok(admin.indexOf("const announceValidation=") < admin.indexOf("if(!title)"), "Accessible validation helper must be defined before required-field checks");
 });
 
+test("government job form prevents concurrent submissions and always unlocks the submit button", () => {
+  const admin = read("super-admin-government-jobs.html");
+  const guard = admin.indexOf("let submissionInProgress=false;form.addEventListener('submit'");
+  const submit = admin.indexOf("form.addEventListener('submit',async e=>", guard);
+  const auth = admin.indexOf("await db.auth.getUser()", submit);
+  const duplicate = admin.indexOf("await findExistingJobs(row)", submit);
+  const unlock = admin.indexOf("finally{submissionInProgress=false;if(submitButton)submitButton.disabled=false;}", submit);
+  assert.ok(guard >= 0 && submit > guard, "Submission lock must be initialized immediately before the form handler");
+  assert.ok(submit < auth && auth < duplicate, "Submission lock must be active before asynchronous authentication and duplicate checks");
+  assert.ok(admin.indexOf("if(submissionInProgress)return;", submit) < auth, "Concurrent submissions must return before starting another request");
+  assert.ok(admin.indexOf("if(submitButton)submitButton.disabled=true;", submit) < auth, "Submit button must disable before asynchronous work begins");
+  assert.ok(unlock > duplicate, "Submission lock and button must be restored in finally after all early returns");
+});
+
 test("native required-field and input validation is announced before form submission", () => {
   const admin = read("super-admin-government-jobs.html");
   const listener = admin.indexOf("form.addEventListener('invalid',e=>");
