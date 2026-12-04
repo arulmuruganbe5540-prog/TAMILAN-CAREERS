@@ -394,7 +394,7 @@ test("government Job Directory distinguishes empty results from load failures an
   const statusStart = admin.indexOf("async function saveநிலை(id,button){");
   const statusEnd = admin.indexOf("async function loadRows(){", statusStart);
   const status = admin.slice(statusStart, statusEnd);
-  includes(status, /try\{[\s\S]*?await loadStats\(\);await loadRows\(\);[\s\S]*?catch\(err\)\{note\('Unable to update status:/, "Status update exceptions must be shown to the admin");
+  includes(status, /try\{[\s\S]*?await loadStats\(\);await loadRows\(\);[\s\S]*?catch\(err\)\{[\s\S]*?note\('Unable to update status:/, "Status update exceptions must be shown to the admin");
   includes(status, /finally\{button\.disabled=false;\}/, "Status control must always be re-enabled after success or failure");
 
   const loadStart = statusEnd;
