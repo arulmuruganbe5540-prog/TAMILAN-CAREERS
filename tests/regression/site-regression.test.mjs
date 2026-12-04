@@ -387,3 +387,22 @@ test("native required-field and input validation is announced before form submis
   assert.ok(listener < admin.indexOf("const esc=s=>String(s||'')"), "Native invalid listener must be registered during form initialization, not inside submission");
   includes(admin, /id="postResult"[^>]*aria-live="polite"/, "Native validation announcements must use the accessible live region");
 });
+
+
+test("government Job Directory distinguishes empty results from load failures and keeps status controls recoverable", () => {
+  const admin = read("super-admin-government-jobs.html");
+  const statusStart = admin.indexOf("async function saveநிலை(id,button){");
+  const statusEnd = admin.indexOf("async function loadRows(){", statusStart);
+  const status = admin.slice(statusStart, statusEnd);
+  includes(status, /try\{[\s\S]*?await loadStats\(\);await loadRows\(\);[\s\S]*?catch\(err\)\{note\('Unable to update status:/, "Status update exceptions must be shown to the admin");
+  includes(status, /finally\{button\.disabled=false;\}/, "Status control must always be re-enabled after success or failure");
+
+  const loadStart = statusEnd;
+  const loadEnd = admin.indexOf("$('searchBtn').addEventListener", loadStart);
+  const loader = admin.slice(loadStart, loadEnd);
+  includes(loader, /Unable to load Job Directory records\. Please try again\./, "Database failures must not be rendered as an empty result set");
+  includes(loader, /if\(error\)throw new Error\(error\.message\)/, "Primary Job Directory query errors must enter the error state");
+  includes(loader, /if\(totalResult\.error\)throw new Error\(totalResult\.error\.message\)/, "Count query errors must not silently report zero records");
+  includes(loader, /\$\('prev'\)\.disabled=true;\$\('next'\)\.disabled=true;/, "Pagination must be disabled while the directory is unavailable");
+  includes(admin, /No பதிவுகள் match this search\./, "A successful empty query must retain the genuine no-results message in render()");
+});
