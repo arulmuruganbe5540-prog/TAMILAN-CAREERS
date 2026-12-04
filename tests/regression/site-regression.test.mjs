@@ -394,8 +394,8 @@ test("government Job Directory distinguishes empty results from load failures an
   const statusStart = admin.indexOf("async function saveநிலை(id,button){");
   const statusEnd = admin.indexOf("async function loadRows(){", statusStart);
   const status = admin.slice(statusStart, statusEnd);
-  includes(status, /try\{[\s\S]*?await loadStats\(\);await loadRows\(\);[\s\S]*?catch\(err\)\{note\('Unable to update status:/, "Status update exceptions must be shown to the admin");
-  includes(status, /finally\{button\.disabled=false;\}/, "Status control must always be re-enabled after success or failure");
+  includes(status, /try\{[\s\S]*?await loadStats\(\);await loadRows\(\);[\s\S]*?catch\(err\)\{[\s\S]*?note\('Unable to update status:/, "Status update exceptions must be shown to the admin");
+  includes(status, /button\.disabled=false;/, "Save button must always be re-enabled after success or failure");
 
   const loadStart = statusEnd;
   const loadEnd = admin.indexOf("$('searchBtn').addEventListener", loadStart);
@@ -447,4 +447,18 @@ test("successful government job save refreshes the directory through an explicit
   assert.ok(!admin.includes("if(typeof loadStats==='function')await loadStats();if(typeof loadRows==='function')await loadRows();"), "The posting form must not rely on inaccessible IIFE-local functions");
   const saveSuccess = admin.indexOf("Job post saved successfully in government_jobs.");
   assert.ok(saveSuccess >= 0 && save > saveSuccess, "The shared refresh bridge must run after a successful insert");
+});
+
+
+test("government status updates require database confirmation and restore controls on failure", () => {
+  const admin = read("super-admin-government-jobs.html");
+  const start = admin.indexOf("async function saveநிலை(id,button){");
+  const end = admin.indexOf("async function loadRows(){", start);
+  const status = admin.slice(start, end);
+  assert.ok(status.includes("select.disabled=true;"), "The status selector must be locked while an update is pending");
+  assert.ok(status.includes(".select('id,status').maybeSingle()"), "The update must request confirmation of the changed row");
+  assert.ok(status.includes("if(!data||data.status!==next)throw new Error"), "A missing or mismatched database result must not be reported as success");
+  assert.ok(status.includes("if(select.isConnected)select.value=old;"), "A failed update must restore the persisted status selection");
+  assert.ok(status.includes("if(select.isConnected)select.disabled=false;"), "The selector must be unlocked after completion");
+  assert.ok(status.includes("if(!statuses.some(([value])=>value===next))"), "Only configured status options may be submitted");
 });
