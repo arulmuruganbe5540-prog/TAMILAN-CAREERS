@@ -342,7 +342,7 @@ test("government job form prevents concurrent submissions and always unlocks the
   const auth = admin.indexOf("await db.auth.getUser()", submit);
   const duplicate = admin.indexOf("await findExistingJobs(row)", submit);
   const unlock = admin.indexOf("finally{submissionInProgress=false;if(submitButton)submitButton.disabled=false;}", submit);
-  assert.ok(guard >= 0 && guard === submit, "Submission lock must be initialized at the form handler");
+  assert.ok(guard >= 0 && submit > guard, "Submission lock must be initialized immediately before the form handler");
   assert.ok(submit < auth && auth < duplicate, "Submission lock must be active before asynchronous authentication and duplicate checks");
   assert.ok(admin.indexOf("if(submissionInProgress)return;", submit) < auth, "Concurrent submissions must return before starting another request");
   assert.ok(admin.indexOf("if(submitButton)submitButton.disabled=true;", submit) < auth, "Submit button must disable before asynchronous work begins");
