@@ -338,7 +338,7 @@ test("government job form announces and focuses missing required title or descri
 test("government job form prevents concurrent submissions and always unlocks the submit button", () => {
   const admin = read("super-admin-government-jobs.html");
   const guard = admin.indexOf("let submissionInProgress=false;form.addEventListener('submit'");
-  const submit = admin.indexOf("form.addEventListener('submit',async e=>");
+  const submit = admin.indexOf("form.addEventListener('submit',async e=>", guard);
   const auth = admin.indexOf("await db.auth.getUser()", submit);
   const duplicate = admin.indexOf("await findExistingJobs(row)", submit);
   const unlock = admin.indexOf("finally{submissionInProgress=false;if(submitButton)submitButton.disabled=false;}", submit);
