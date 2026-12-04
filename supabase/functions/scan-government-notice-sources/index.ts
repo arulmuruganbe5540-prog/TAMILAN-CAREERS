@@ -171,65 +171,61 @@ Deno.serve(async (req) => {
     insertedRows.push(...(data||[]));
     inserted=data?.length||0;
   }
-  // The scheduled scanner may automatically extract a small batch of newly discovered PDFs.
-  // The extractor independently validates the cron signature, Super Admin MFA path,
-  // registered source domain and robots.txt before it reads any document.
+  // Drain the existing pending review queue as well as newly discovered rows.
+  // Earlier scans extracted only rows inserted in that scan, leaving older pending
+  // notices without extracted text indefinitely.
+  const { data: backlogRows, error: backlogError } = await admin.from("government_notice_reviews")
+    .select("id,official_url")
+    .eq("status", "pending")
+    .eq("ai_extraction_status", "pending")
+    .order("created_at", { ascending: true })
+    .limit(20);
+  if (backlogError) return reply({ error: "Unable to load pending notices for extraction", detail: backlogError.message }, 500);
+  const extractionById = new Map<string, { id: string; official_url: string }>();
+  for (const row of [...(backlogRows || []), ...insertedRows]) extractionById.set(row.id, row);
+  const extractionRows = [...extractionById.values()];
+
+  // Each scheduled run handles at most five PDFs and five HTML notices.
+  // Extracted text is evidence only; no facts are verified and nothing is published.
   let pdfExtractionAttempted=0, pdfExtractionSucceeded=0;
-  if (cronAuthorized && insertedRows.length) {
-    const pdfRows=insertedRows.filter(row=>/\.pdf(?:$|[?#])/i.test(row.official_url)).slice(0,5);
+  if (cronAuthorized && extractionRows.length) {
+    const pdfRows=extractionRows.filter(row=>/\\.pdf(?:$|[?#])/i.test(row.official_url)).slice(0,5);
     for (const row of pdfRows) {
       pdfExtractionAttempted++;
       try {
         const response=await fetch(url+"/functions/v1/extract-government-notice-pdf",{
-          method:"POST",
-          headers:{
-            "Authorization":"Bearer "+service,
-            "apikey":service,
-            "Content-Type":"application/json",
-            "x-cron-timestamp":timestamp,
-            "x-cron-signature":signature,
-          },
-          body:JSON.stringify({review_id:row.id}),
-          signal:AbortSignal.timeout(30000),
+          method:"POST",headers:{"Authorization":"Bearer "+service,"apikey":service,"Content-Type":"application/json","x-cron-timestamp":timestamp,"x-cron-signature":signature},
+          body:JSON.stringify({review_id:row.id}),signal:AbortSignal.timeout(30000),
         });
-        if(response.ok){
-          const result=await response.json();
-          if(result?.ok===true) pdfExtractionSucceeded++;
-        } else {
-          console.error("Government PDF extraction failed",row.id,response.status);
-        }
+        if(response.ok){const result=await response.json();if(result?.ok===true){pdfExtractionSucceeded++;continue;}}
+        const message="PDF extraction HTTP "+response.status;
+        await admin.from("government_notice_reviews").update({ai_extraction_status:"failed",ai_extraction_error:message,ai_extracted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",row.id).eq("ai_extraction_status","pending");
+        console.error("Government PDF extraction failed",row.id,response.status);
       } catch(error) {
-        console.error("Government PDF extraction request failed",row.id,String(error).slice(0,160));
+        const message=String(error).slice(0,300);
+        await admin.from("government_notice_reviews").update({ai_extraction_status:"failed",ai_extraction_error:message,ai_extracted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",row.id).eq("ai_extraction_status","pending");
+        console.error("Government PDF extraction request failed",row.id,message);
       }
     }
   }
-  // Extract readable HTML notices as well as PDFs, but never treat extracted text as verified facts.
   let htmlExtractionAttempted=0, htmlExtractionSucceeded=0;
-  if (cronAuthorized && insertedRows.length) {
-    const htmlRows=insertedRows.filter(row=>!/\.pdf(?:$|[?#])/i.test(row.official_url)).slice(0,5);
+  if (cronAuthorized && extractionRows.length) {
+    const htmlRows=extractionRows.filter(row=>!(/\\.pdf(?:$|[?#])/i.test(row.official_url))).slice(0,5);
     for (const row of htmlRows) {
       htmlExtractionAttempted++;
       try {
         const response=await fetch(url+"/functions/v1/extract-government-notice-html",{
-          method:"POST",
-          headers:{
-            "Authorization":"Bearer "+service,
-            "apikey":service,
-            "Content-Type":"application/json",
-            "x-cron-timestamp":timestamp,
-            "x-cron-signature":signature,
-          },
-          body:JSON.stringify({review_id:row.id}),
-          signal:AbortSignal.timeout(25000),
+          method:"POST",headers:{"Authorization":"Bearer "+service,"apikey":service,"Content-Type":"application/json","x-cron-timestamp":timestamp,"x-cron-signature":signature},
+          body:JSON.stringify({review_id:row.id}),signal:AbortSignal.timeout(25000),
         });
-        if(response.ok){
-          const result=await response.json();
-          if(result?.ok===true) htmlExtractionSucceeded++;
-        } else {
-          console.error("Government HTML extraction failed",row.id,response.status);
-        }
+        if(response.ok){const result=await response.json();if(result?.ok===true){htmlExtractionSucceeded++;continue;}}
+        const message="HTML extraction HTTP "+response.status;
+        await admin.from("government_notice_reviews").update({ai_extraction_status:"failed",ai_extraction_error:message,ai_extracted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",row.id).eq("ai_extraction_status","pending");
+        console.error("Government HTML extraction failed",row.id,response.status);
       } catch(error) {
-        console.error("Government HTML extraction request failed",row.id,String(error).slice(0,160));
+        const message=String(error).slice(0,300);
+        await admin.from("government_notice_reviews").update({ai_extraction_status:"failed",ai_extraction_error:message,ai_extracted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",row.id).eq("ai_extraction_status","pending");
+        console.error("Government HTML extraction request failed",row.id,message);
       }
     }
   }
