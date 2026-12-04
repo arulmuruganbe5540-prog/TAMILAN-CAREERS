@@ -171,24 +171,38 @@ async function saveநிலை(id,button){
  if(next===old)return note('No status change required.');
  if(!confirm('Change this job status to "'+next+'"?'))return;
  button.disabled=true;
- const {error}=await sb.from('government_jobs').update({status:next,updated_at:new Date().toISOString()}).eq('id',id);
- button.disabled=false;
- if(error){note('Unable to update status: '+error.message,true);return;}
- note('Job status updated successfully.');// Facebook integration is paused by project direction. Website publishing remains independent.await loadStats();await loadRows();
+ try{
+  const {error}=await sb.from('government_jobs').update({status:next,updated_at:new Date().toISOString()}).eq('id',id);
+  if(error)throw new Error(error.message);
+  note('Job status updated successfully.');
+  await loadStats();await loadRows();
+ }catch(err){note('Unable to update status: '+String(err?.message||err||'Please try again.'),true);}
+ finally{button.disabled=false;}
 }
 async function loadRows(){
+ const showLoadError=message=>{
+  $('rows').innerHTML='<tr><td colspan="6" class="empty">Unable to load Job Directory records. Please try again.</td></tr>';
+  $('pageInfo').textContent='Job Directory unavailable';
+  $('prev').disabled=true;$('next').disabled=true;
+  note('Unable to load records: '+message,true);
+ };
  $('rows').innerHTML='<tr><td colspan="6" class="empty">ஏற்றப்படுகிறது...</td></tr>';
- let q=sb.from('government_jobs').select('id,job_title,employer_name,recruitment_authority,department_name,education_level,qualification_tags,location,state_name,application_deadline,status,notification_number,government_scope,age_limit,age_relaxation,vacancies,application_start_date,exam_date,application_fee,selection_process,official_website_url,official_notification_url,application_url,description,how_to_apply,additional_info').order('created_at',{ascending:false}).range(page*PAGE_SIZE,(page+1)*PAGE_SIZE-1);
- if(searchTerm)q=q.ilike('job_title','%'+searchTerm.replace(/[,%()]/g,' ')+'%');
- if(statusFilter)q=q.eq('status',statusFilter);
- const {data,error,count}=await q;
- if(error){note('Unable to load பதிவுகள்: '+error.message,true);render([]);return;}
- render(data||[]);
- const totalQ=await sb.from('government_jobs').select('id',{count:'exact',head:true}).ilike('job_title',searchTerm?'%'+searchTerm.replace(/[,%()]/g,' ')+'%':'%');
- let total=totalQ.count??0;
- if(statusFilter){const c=await sb.from('government_jobs').select('id',{count:'exact',head:true}).eq('status',statusFilter).ilike('job_title',searchTerm?'%'+searchTerm.replace(/[,%()]/g,' ')+'%':'%');total=c.count??0;}
- $('pageInfo').textContent='பக்கம் '+(page+1)+' · Total '+total+' பதிவுகள்';
- $('prev').disabled=page===0;$('next').disabled=(page+1)*PAGE_SIZE>=total;
+ try{
+  let q=sb.from('government_jobs').select('id,job_title,employer_name,recruitment_authority,department_name,education_level,qualification_tags,location,state_name,application_deadline,status,notification_number,government_scope,age_limit,age_relaxation,vacancies,application_start_date,exam_date,application_fee,selection_process,official_website_url,official_notification_url,application_url,description,how_to_apply,additional_info').order('created_at',{ascending:false}).range(page*PAGE_SIZE,(page+1)*PAGE_SIZE-1);
+  if(searchTerm)q=q.ilike('job_title','%'+searchTerm.replace(/[,%()]/g,' ')+'%');
+  if(statusFilter)q=q.eq('status',statusFilter);
+  const {data,error}=await q;
+  if(error)throw new Error(error.message);
+  render(data||[]);
+  const pattern=searchTerm?'%'+searchTerm.replace(/[,%()]/g,' ')+'%':'%';
+  let totalQ=sb.from('government_jobs').select('id',{count:'exact',head:true}).ilike('job_title',pattern);
+  if(statusFilter)totalQ=totalQ.eq('status',statusFilter);
+  const totalResult=await totalQ;
+  if(totalResult.error)throw new Error(totalResult.error.message);
+  const total=totalResult.count??0;
+  $('pageInfo').textContent='பக்கம் '+(page+1)+' · Total '+total+' பதிவுகள்';
+  $('prev').disabled=page===0;$('next').disabled=(page+1)*PAGE_SIZE>=total;
+ }catch(err){showLoadError(String(err?.message||err||'Please try again.'));}
 }
 $('searchBtn').addEventListener('click',()=>{searchTerm=$('search').value.trim();statusFilter=$('statusFilter').value;page=0;loadRows();});
 $('search').addEventListener('keydown',e=>{if(e.key==='Enter')$('searchBtn').click();});
