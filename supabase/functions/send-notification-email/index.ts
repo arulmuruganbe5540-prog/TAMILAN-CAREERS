@@ -79,9 +79,10 @@ Deno.serve(async (req: Request) => {
     let deliveryId = claim?.id;
     if (claimError?.code === "23505") {
       const { data: existing, error: existingError } = await admin.from("tc_notification_email_deliveries")
-        .select("id,delivery_status").eq("notification_id", notification.id).maybeSingle();
+        .select("id,delivery_status,updated_at").eq("notification_id", notification.id).maybeSingle();
       if (existingError || !existing) return "failed";
       if (existing.delivery_status === "sent" || existing.delivery_status === "sending") return "skipped";
+      if (existing.delivery_status === "failed" && existing.updated_at && Date.now() - Date.parse(existing.updated_at) < 60 * 60 * 1000) return "skipped";
       const { data: retry, error: retryError } = await admin.from("tc_notification_email_deliveries")
         .update({ delivery_status: "sending", error_message: null, updated_at: new Date().toISOString() })
         .eq("id", existing.id).eq("delivery_status", "failed").select("id").maybeSingle();
@@ -143,10 +144,9 @@ Deno.serve(async (req: Request) => {
     if (notificationError) continue;
     for (const notification of notifications ?? []) {
       if (processed >= 100) break;
-      processed++;
       const status = await sendOne(notification, preference.user_id, authData.user.email);
-      if (status === "sent") sent++;
-      else if (status === "failed") failed++;
+      if (status === "sent") { sent++; processed++; }
+      else if (status === "failed") { failed++; processed++; }
       else skipped++;
     }
   }
