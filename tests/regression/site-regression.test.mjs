@@ -359,6 +359,15 @@ test("government job form prevents concurrent submissions and always unlocks the
   assert.ok(unlock > duplicate, "Submission lock and button must be restored in finally after all early returns");
 });
 
+test("government job submission reports unexpected async failures and always releases its lock", () => {
+  const admin = read("super-admin-government-jobs.html");
+  const submit = admin.indexOf("form.addEventListener('submit',async e=>");
+  const catchAt = admin.indexOf("}catch(err){result.textContent='Unable to complete job post: '", submit);
+  const unlock = admin.indexOf("finally{submissionInProgress=false;if(submitButton)submitButton.disabled=false;}", submit);
+  assert.ok(submit >= 0 && catchAt > submit && unlock > catchAt, "Unexpected async failures must be announced before the submission lock is released");
+  includes(admin, /catch\(err\)\{result\.textContent='Unable to complete job post: '\+String\(err\?\.message\|\|err\|\|'Unexpected error\. Please try again\.'\)/, "Unexpected authentication, duplicate-check or save exceptions must produce visible feedback");
+});
+
 test("native required-field and input validation is announced before form submission", () => {
   const admin = read("super-admin-government-jobs.html");
   const listener = admin.indexOf("form.addEventListener('invalid',e=>");
