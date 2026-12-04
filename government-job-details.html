@@ -80,12 +80,12 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const host=document.getElementById('content');
 const setMeta=(name,value,attr='name')=>{let el=document.querySelector('meta['+attr+'=\"'+name+'\"]');if(!el){el=document.createElement('meta');el.setAttribute(attr,name);document.head.appendChild(el)}el.setAttribute('content',value)};
 function setJobSeo(j){
- const title=(j.job_title||'Government Job').replace(/\s+/g,' ').trim();
+ const title=(j.seo_title||j.job_title||'Government Job').replace(/\s+/g,' ').trim();
  const employer=j.department_name||j.employer_name||j.recruitment_authority||'Government Recruitment';
  const plain=String(j.description||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
- const desc=(plain||title+' – official vacancy details, eligibility, application dates and apply link on TAMILAN CAREERS.').slice(0,160);
+ const desc=String(j.meta_description||plain||title+' – official vacancy details, eligibility, application dates and apply link on TAMILAN CAREERS.').slice(0,160);
  const canonical='https://tamilancareers.in/government-job-details.html?id='+encodeURIComponent(j.id);
- document.title=title+' | TAMILAN CAREERS';setMeta('description',desc);setMeta('og:title',document.title,'property');setMeta('og:description',desc,'property');setMeta('og:url',canonical,'property');setMeta('twitter:card','summary','name');setMeta('twitter:title',document.title,'name');setMeta('twitter:description',desc,'name');
+ document.title=title+' | TAMILAN CAREERS';setMeta('description',desc);if(Array.isArray(j.seo_keywords)&&j.seo_keywords.length)setMeta('keywords',j.seo_keywords.join(', '));setMeta('og:title',document.title,'property');setMeta('og:description',desc,'property');setMeta('og:url',canonical,'property');setMeta('twitter:card','summary','name');setMeta('twitter:title',document.title,'name');setMeta('twitter:description',desc,'name');
  let link=document.querySelector('link[rel=canonical]');if(!link){link=document.createElement('link');link.rel='canonical';document.head.appendChild(link)}link.href=canonical;
  // Emit JobPosting only when required fields are present and match visible content.
  const datePosted=j.notification_date?new Date(j.notification_date):null;

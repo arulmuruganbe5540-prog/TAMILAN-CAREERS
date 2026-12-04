@@ -47,10 +47,10 @@ async function loadMessages(table,jobId){
 if(!id){status.textContent='A valid international job was not selected.';return}
 const {data:j,error}=await db.from('international_jobs').select('*').eq('id',id).eq('status','published').or('application_deadline.is.null,application_deadline.gte.'+new Date().toISOString()).maybeSingle();
 if(error||!j){status.textContent='This international job is unavailable or no longer published.';return}
-document.title=j.job_title+' | International Jobs | TAMILAN CAREERS';
+document.title=(j.seo_title||j.job_title)+' | International Jobs | TAMILAN CAREERS';
 document.querySelector('meta[name="robots"]').content='index,follow,max-image-preview:large';
 const canonical='https://tamilancareers.in/international-job-details.html?id='+encodeURIComponent(j.id);let c=document.querySelector('link[rel="canonical"]');if(!c){c=document.createElement('link');c.rel='canonical';document.head.append(c)}c.href=canonical;
-const desc=String(j.description||'').replace(/\s+/g,' ').slice(0,300);document.querySelector('meta[name="description"]').content=desc||'International job details and official application information.';
+const desc=String(j.meta_description||j.description||'').replace(/\s+/g,' ').slice(0,160);document.querySelector('meta[name="description"]').content=desc||'International job details and official application information.';if(Array.isArray(j.seo_keywords)&&j.seo_keywords.length){let km=document.querySelector('meta[name="keywords"]');if(!km){km=document.createElement('meta');km.name='keywords';document.head.append(km)}km.content=j.seo_keywords.join(', ');}
 const apply=url(j.application_url),site=url(j.official_website_url),notice=url(j.official_notification_url),jobImage=url(j.job_image_url);
 const fact=(label,value)=>'<div class="fact"><b>'+label+'</b><span>'+esc(value??'Not specified')+'</span></div>';
 const detailSection=(label,value)=>value==null||String(value).trim()===''?'':'<section class="detail-section"><h3>'+esc(label)+'</h3><p>'+esc(value)+'</p></section>';
