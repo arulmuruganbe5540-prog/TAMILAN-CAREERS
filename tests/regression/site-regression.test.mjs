@@ -404,5 +404,5 @@ test("government Job Directory distinguishes empty results from load failures an
   includes(loader, /if\(error\)throw new Error\(error\.message\)/, "Primary Job Directory query errors must enter the error state");
   includes(loader, /if\(totalResult\.error\)throw new Error\(totalResult\.error\.message\)/, "Count query errors must not silently report zero records");
   includes(loader, /\$\('prev'\)\.disabled=true;\$\('next'\)\.disabled=true;/, "Pagination must be disabled while the directory is unavailable");
-  includes(loader, /No பதிவுகள் match this search\./, "A successful empty query must retain the genuine no-results message in render()");
+  includes(admin, /No பதிவுகள் match this search\./, "A successful empty query must retain the genuine no-results message in render()");
 });
