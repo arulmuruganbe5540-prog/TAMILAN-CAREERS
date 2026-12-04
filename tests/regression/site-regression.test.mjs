@@ -335,6 +335,15 @@ test("government job form announces and focuses missing required title or descri
   assert.ok(admin.indexOf("const announceValidation=") < admin.indexOf("if(!title)"), "Accessible validation helper must be defined before required-field checks");
 });
 
+test("government job publishing rejects expired deadlines, invalid vacancy counts and malformed contact email", () => {
+  const admin = read("super-admin-government-jobs.html");
+  includes(admin, /status==='published'&&deadline\)\{const now=new Date\(\),todayLocal=/, "Published jobs must compare the application deadline with the current local date");
+  includes(admin, /if\(deadline<todayLocal\)\{announceValidation\('Application deadline has already passed\./, "Expired application deadlines must be rejected for publishing");
+  includes(admin, /if\(vacancies!==null&&\(!Number\.isInteger\(vacancies\)\|\|vacancies<=0\)\)/, "Vacancies, when supplied, must be a positive whole number");
+  includes(admin, /if\(contactEmail&&!\/\^\[\^\\s@\]\+@\[\^\\s@\]\+\\\.\[\^\\s@\]\+\$\//, "A supplied contact email must have a valid email shape");
+  includes(admin, /vacancies:vacancies,/, "The validated vacancy count must be the value saved");
+});
+
 test("government job form prevents concurrent submissions and always unlocks the submit button", () => {
   const admin = read("super-admin-government-jobs.html");
   const guard = admin.indexOf("let submissionInProgress=false;form.addEventListener('submit'");
