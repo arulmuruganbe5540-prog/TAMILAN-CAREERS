@@ -47,7 +47,7 @@ async function loadMessages(table,jobId){
 if(!id){status.textContent='A valid private job was not selected.';return}
 const {data:j,error}=await db.from('private_jobs').select('*').eq('id',id).eq('status','published').or('application_deadline.is.null,application_deadline.gte.'+new Date().toISOString()).maybeSingle();
 if(error||!j){status.textContent='This private job is unavailable or no longer published.';return}
-document.title=j.job_title+' | Private Jobs | TAMILAN CAREERS';
+document.title=(j.seo_title||j.job_title)+' | Private Jobs | TAMILAN CAREERS';
 document.querySelector('meta[name="robots"]').content='index,follow,max-image-preview:large';
 const canonical='https://tamilancareers.in/private-job-details.html?id='+encodeURIComponent(j.id);let c=document.querySelector('link[rel="canonical"]');if(!c){c=document.createElement('link');c.rel='canonical';document.head.append(c)}c.href=canonical;
 const desc=String(j.description||'').replace(/\s+/g,' ').slice(0,300);document.querySelector('meta[name="description"]').content=desc||'Private-sector job details and official application information.';
