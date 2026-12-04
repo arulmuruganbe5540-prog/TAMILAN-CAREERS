@@ -340,8 +340,8 @@ test("government job publishing rejects expired deadlines, invalid vacancy count
   includes(admin, /status==='published'&&deadline\)\{const now=new Date\(\),todayLocal=/, "Published jobs must compare the application deadline with the current local date");
   includes(admin, /if\(deadline<todayLocal\)\{announceValidation\('Application deadline has already passed\./, "Expired application deadlines must be rejected for publishing");
   includes(admin, /if\(vacancies!==null&&\(!Number\.isInteger\(vacancies\)\|\|vacancies<=0\)\)/, "Vacancies, when supplied, must be a positive whole number");
-  includes(admin, "if(contactEmail&&!/", "A supplied contact email must be validated");
-  includes(admin, ".test(contactEmail))", "Contact email validation must complete before saving");
+  assert.ok(admin.includes("if(contactEmail&&!/"), "A supplied contact email must be validated");
+  assert.ok(admin.includes(".test(contactEmail))"), "Contact email validation must complete before saving");
   includes(admin, /vacancies:vacancies,/, "The validated vacancy count must be the value saved");
 });
 
