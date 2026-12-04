@@ -363,7 +363,7 @@ test("successful government job save resets filters and opens the refreshed dire
   const admin = read("super-admin-government-jobs.html");
   const save = admin.indexOf("result.textContent='Job post saved successfully in government_jobs.");
   const reset = admin.indexOf("page=0;searchTerm='';statusFilter='';", save);
-  const refresh = admin.indexOf("if(typeof loadRows==='function')await loadRows();", save);
+  const refresh = admin.indexOf("if(typeof window.refreshGovernmentJobDirectory==='function')await window.refreshGovernmentJobDirectory();", save);
   const directory = admin.indexOf("document.querySelector('[data-om-view=\"records\"]')?.click();", save);
   const notice = admin.indexOf("note('Job post saved successfully. Job Directory refreshed and filters cleared.');", save);
   assert.ok(save >= 0 && reset > save && refresh > reset && directory > refresh && notice > directory, "After a successful save, reset filters/page, refresh records, open the directory and announce success");
@@ -434,4 +434,17 @@ test("government Job Directory statistics load independently, preserve errors an
   includes(loader, /if\(requestId!==statsRequest\)return;/, "Stale statistics responses must not overwrite newer counts");
   includes(loader, /el\.textContent=item\.value;if\(item\.error\)\{el\.title='Count unavailable: '\+item\.error;/, "Failed counts must display unavailable rather than a misleading zero");
   includes(loader, /el\.removeAttribute\('title'\);el\.removeAttribute\('aria-label'\);/, "Successful later refreshes must clear stale error accessibility metadata");
+});
+
+
+test("successful government job save refreshes the directory through an explicit cross-script bridge", () => {
+  const admin = read("super-admin-government-jobs.html");
+  const bridge = admin.indexOf("window.refreshGovernmentJobDirectory=async()=>{await loadStats();await loadRows();};");
+  const save = admin.indexOf("if(typeof window.refreshGovernmentJobDirectory==='function')await window.refreshGovernmentJobDirectory();");
+  const iifeEnd = admin.indexOf("})();", admin.indexOf("const PAGE_SIZE=10;"));
+  assert.ok(bridge >= 0 && iifeEnd > bridge, "The directory IIFE must expose a refresh function before it closes");
+  assert.ok(save > iifeEnd, "The separate posting-form script must invoke the exposed refresh bridge");
+  assert.ok(!admin.includes("if(typeof loadStats==='function')await loadStats();if(typeof loadRows==='function')await loadRows();"), "The posting form must not rely on inaccessible IIFE-local functions");
+  const saveSuccess = admin.indexOf("Job post saved successfully in government_jobs.");
+  assert.ok(saveSuccess >= 0 && save > saveSuccess, "The shared refresh bridge must run after a successful insert");
 });
