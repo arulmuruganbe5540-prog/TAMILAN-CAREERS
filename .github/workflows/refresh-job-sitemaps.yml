@@ -141,7 +141,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sitemap.xml sitemap-static.xml job-sitemap-*.xml
+          # Include deletions too; quote the glob so Git expands it as a pathspec.
+          git add -A -- sitemap.xml sitemap-static.xml 'job-sitemap-*.xml'
           if git diff --cached --quiet; then
             echo "Sitemaps are already up to date."
           else
