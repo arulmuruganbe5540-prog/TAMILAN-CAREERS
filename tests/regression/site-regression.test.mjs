@@ -448,3 +448,17 @@ test("successful government job save refreshes the directory through an explicit
   const saveSuccess = admin.indexOf("Job post saved successfully in government_jobs.");
   assert.ok(saveSuccess >= 0 && save > saveSuccess, "The shared refresh bridge must run after a successful insert");
 });
+
+
+test("government status updates require database confirmation and restore controls on failure", () => {
+  const admin = read("super-admin-government-jobs.html");
+  const start = admin.indexOf("async function saveநிலை(id,button){");
+  const end = admin.indexOf("async function loadRows(){", start);
+  const status = admin.slice(start, end);
+  includes(status, /select\\.disabled=true;/, "The status selector must be locked while an update is pending");
+  includes(status, /\\.select\\('id,status'\\)\\.maybeSingle\\(\\)/, "The update must request confirmation of the changed row");
+  includes(status, /if\\(!data\\|\\|data\\.status!==next\\)throw new Error/, "A missing or mismatched database result must not be reported as success");
+  includes(status, /if\\(select\\.isConnected\\)select\\.value=old;/, "A failed update must restore the persisted status selection");
+  includes(status, /if\\(select\\.isConnected\\)select\\.disabled=false;/, "The selector must be unlocked after completion");
+  includes(status, /if\\(!statuses\\.some\\(\\(\\[value\\]\\)=>value===next\\)\\)/, "Only the configured status options may be submitted");
+});
