@@ -135,7 +135,7 @@
 (()=>{
 const URL='https://qkmljuuusfjowexvybvy.supabase.co',KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const sb=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
-const PAGE_SIZE=10;let page=0,searchTerm='',statusFilter='',currentRows=[],directoryRequest=0;
+const PAGE_SIZE=10;let page=0,searchTerm='',statusFilter='',currentRows=[],directoryRequest=0,statsRequest=0;
 const statuses=[['draft','வரைவு'],['pending_review','நிலுவையில் Review'],['published','வெளியிடுed'],['paused','Paused'],['closed','Closed'],['rejected','நிராகரிக்கப்பட்டது'],['expired','Expired']];
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function note(msg,error=false){$('notice').textContent=msg;$('notice').className='status'+(error?' error':'');}
@@ -147,8 +147,14 @@ async function authorize(){
  if(roleError||!data||data.length!==1){await sb.auth.signOut();location.replace('super-admin-login.html');return false;}note('Super Admin access verified.');return true;
 }
 async function loadStats(){
+ const requestId=++statsRequest;
  const specs=[['totalCount',null],['publishedCount','published'],['pendingCount','pending_review'],['draftCount','draft']];
- for(const [id,status] of specs){let q=sb.from('government_jobs').select('id',{count:'exact',head:true});if(status)q=q.eq('status',status);const {count,error}=await q;$(id).textContent=error?'—':String(count??0);}
+ const results=await Promise.all(specs.map(async([id,status])=>{
+  try{let q=sb.from('government_jobs').select('id',{count:'exact',head:true});if(status)q=q.eq('status',status);const {count,error}=await q;if(error)throw new Error(error.message);return {id,value:String(count??0),error:''};}
+  catch(err){return {id,value:'—',error:String(err?.message||err||'Unable to load count.')};}
+ }));
+ if(requestId!==statsRequest)return;
+ for(const item of results){const el=$(item.id);el.textContent=item.value;if(item.error){el.title='Count unavailable: '+item.error;el.setAttribute('aria-label','Count unavailable');}else{el.removeAttribute('title');el.removeAttribute('aria-label');}}
 }
 function render(rows){
  currentRows=rows;
