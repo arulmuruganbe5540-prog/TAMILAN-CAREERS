@@ -138,7 +138,7 @@ Deno.serve(async (req: Request) => {
     if (authError || !authData.user?.email) continue;
     const { data: notifications, error: notificationError } = await admin.from("tc_notifications")
       .select("id,title,body").eq("user_id", preference.user_id)
-      .gte("created_at", new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
+      .gte("created_at", new Date(Date.now() - 15 * 60 * 1000).toISOString())
       .order("created_at", { ascending: true }).limit(50);
     if (notificationError) continue;
     for (const notification of notifications ?? []) {
