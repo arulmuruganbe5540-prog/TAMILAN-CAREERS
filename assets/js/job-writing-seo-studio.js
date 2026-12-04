@@ -33,11 +33,11 @@
    <div class="tc-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Full job article"></div>
    <div class="tc-studio-tabs"><button type="button" data-tab="seo" aria-pressed="true">SEO Settings</button><button type="button" data-tab="preview" aria-pressed="false">Google & Website Preview</button></div>
    <div data-pane="seo" class="tc-studio-grid">
-    <label>SEO Title<input data-seo="title" maxlength="70"></label>
-    <label>URL Slug<input data-seo="slug" maxlength="120"></label>
-    <label class="tc-wide">Meta Description<textarea data-seo="description" rows="2" maxlength="160"></textarea></label>
-    <label class="tc-wide">Google Search Keywords<input data-seo="keywords"></label>
-    <label class="tc-wide">Tags<input data-seo="tags" placeholder="Comma-separated tags"></label>
+    <label>SEO Title<input data-seo="title" name="seo_title" maxlength="70"></label>
+    <label>URL Slug<input data-seo="slug" name="seo_slug" maxlength="120"></label>
+    <label class="tc-wide">Meta Description<textarea data-seo="description" name="meta_description" rows="2" maxlength="160"></textarea></label>
+    <label class="tc-wide">Google Search Keywords<input data-seo="keywords" name="seo_keywords"></label>
+    <label class="tc-wide">Tags<input data-seo="tags" name="seo_tags" placeholder="Comma-separated tags"></label>
     <div class="tc-wide"><button type="button" data-generate>Generate SEO Suggestions</button> <button type="button" data-save-local>Save Writing Draft on This Device</button><span class="muted" data-message></span></div>
    </div>
    <div data-pane="preview" hidden>
