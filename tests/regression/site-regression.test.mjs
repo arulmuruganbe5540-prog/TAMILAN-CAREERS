@@ -420,3 +420,18 @@ test("government Job Directory ignores stale search responses and locks paginati
   includes(admin, /if\(!\$\('next'\)\.disabled\)\{page\+\+;loadRows\(\);\}/, "Next handler must reject clicks while disabled");
   includes(admin, /if\(!\$\('prev'\)\.disabled&&page>0\)\{page--;loadRows\(\);\}/, "Previous handler must reject clicks while disabled");
 });
+
+
+test("government Job Directory statistics load independently, preserve errors and ignore stale responses", () => {
+  const admin = read("super-admin-government-jobs.html");
+  includes(admin, /directoryRequest=0,statsRequest=0/, "Statistics requests must have their own sequence token");
+  const start = admin.indexOf("async function loadStats(){");
+  const end = admin.indexOf("function render(rows){", start);
+  const loader = admin.slice(start, end);
+  includes(loader, /const requestId=\+\+statsRequest;/, "Each statistics refresh must get a new request identity");
+  includes(loader, /Promise\.all\(specs\.map\(async\(\[id,status\]\)=>\{/, "Independent counts must load concurrently");
+  includes(loader, /catch\(err\)\{return \{id,value:'—',error:/, "Thrown query failures must be converted into unavailable counts");
+  includes(loader, /if\(requestId!==statsRequest\)return;/, "Stale statistics responses must not overwrite newer counts");
+  includes(loader, /el\.textContent=item\.value;if\(item\.error\)\{el\.title='Count unavailable: '\+item\.error;/, "Failed counts must display unavailable rather than a misleading zero");
+  includes(loader, /el\.removeAttribute\('title'\);el\.removeAttribute\('aria-label'\);/, "Successful later refreshes must clear stale error accessibility metadata");
+});
