@@ -1,0 +1,37 @@
+/* Mangaiyarkarasi Premium Dashboard — restrained, readable, responsive */
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--line:#263750;--blue:#4b9cff;--cyan:#8bc5ff;--muted:#a8b6c9;--gold:#e0c27b}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 90% 0,rgba(75,156,255,.09),transparent 32%),var(--bg)!important;color:#edf3fb!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
+.top,.top:before,.top:after{background:none!important}
+.top{isolation:auto!important;overflow:visible!important;display:flex!important;align-items:center!important;gap:18px!important;padding:18px clamp(16px,3vw,34px)!important;background:#101a2b!important;border-bottom:1px solid #2b3c56!important;box-shadow:0 8px 24px #0003!important}
+.top:before,.top:after{display:none!important;content:none!important}
+.brand{font-size:11px!important;letter-spacing:1.7px!important;color:#9fc9ff!important;text-shadow:none!important}
+.admin-name{font-size:clamp(21px,3vw,28px)!important;color:#f5f7fb!important;text-shadow:none!important;letter-spacing:0!important}
+.admin-email{font-size:11px!important;color:#a8b6c9!important;text-shadow:none!important}
+.wrap{max-width:1360px!important;padding:clamp(16px,2.5vw,30px)!important}
+.wrap>section:first-child h1{font-size:clamp(23px,3vw,30px)!important;color:#f2d99d!important;margin:4px 0 8px!important}
+.muted{color:#a8b6c9!important;line-height:1.55!important}
+.status{background:#13243a!important;border:1px solid #2c4564!important;border-radius:10px!important;color:#dcecff!important}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))!important;gap:12px!important;margin:18px 0 22px!important}
+.card,.workspace{background:#111c2e!important;border:1px solid #263750!important;box-shadow:0 8px 22px #0002!important}
+.card{padding:16px!important;border-radius:12px!important}
+.card h3{font-size:14px!important;color:#e8edf5!important;font-weight:650!important}
+.number{font-size:25px!important;color:#f0d28d!important}
+.workspace{margin-top:18px!important;padding:18px!important;border-radius:14px!important;scroll-margin-top:72px!important}
+.workspace-head{align-items:flex-start!important}
+.workspace-head h2{font-size:18px!important;color:#f0d28d!important}
+.workspace-head p{font-size:13px!important;color:#a8b6c9!important}
+.eyebrow{color:#8dbdff!important;font-size:10px!important;letter-spacing:1.4px!important}
+.workspace-nav{top:0!important;gap:7px!important;padding:9px 0!important;margin:12px 0 2px!important;background:rgba(11,18,32,.96)!important;border-bottom:1px solid #263750!important}
+.workspace-nav a{background:#142238!important;border:1px solid #2b405e!important;color:#dce8f8!important;padding:8px 12px!important;font-size:12px!important}
+.workspace-nav a:hover{border-color:#70b3ff!important;color:#9bcaff!important}
+.workspace .links{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;gap:10px!important}
+.workspace .link,.link{min-height:94px!important;padding:15px!important;background:#142238!important;border:1px solid #2b405e!important;border-radius:11px!important;color:#edf3fb!important;transition:border-color .15s,background .15s!important}
+.link b{color:#f0d28d!important;font-size:14px!important;margin-bottom:7px!important}
+.link:hover,.workspace .link:hover{transform:none!important;border-color:#70b3ff!important;background:#192b44!important;box-shadow:0 5px 16px #0003!important}
+button{background:#d8bd7b!important;color:#121a27!important;border:1px solid #ead59f!important;border-radius:8px!important;padding:10px 15px!important}
+button:hover{filter:brightness(1.07)}
+.tag{border-color:#344a68!important;color:#b9c8dc!important}
+.foot{color:#8393a9!important}
+@media(max-width:640px){.top{padding:15px!important;align-items:flex-start!important}.top>div:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.wrap{padding:14px!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.card{padding:12px!important}.card h3{font-size:12px!important}.number{font-size:22px!important}.workspace{padding:13px!important}.workspace-head h2{font-size:16px!important}.workspace-nav{margin-left:-1px!important;margin-right:-1px!important}.workspace .links{grid-template-columns:1fr!important}.workspace .link{min-height:0!important}.admin-name{font-size:22px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.link,.workspace .link{transition:none!important}}
