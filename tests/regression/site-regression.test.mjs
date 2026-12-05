@@ -651,6 +651,21 @@ test("Blogger Email settings display live dispatcher and provider readiness with
 });
 
 
+test("Government non-job notices use a dedicated public detail layout and never emit JobPosting schema", () => {
+  const details = read("government-job-details.html");
+  includes(details, /function renderGovernmentUpdate\(/, "Government update types must have their own public renderer");
+  includes(details, /governmentPostType!=='Government Job'/, "Non-job notices must branch away from the job detail layout");
+  includes(details, /TAMILAN_CAREERS_POST_FIELDS/, "Public details must read the persisted type-specific fields");
+  includes(details, /Hall Ticket Download/, "Admit card download links must have a readable public label");
+  includes(details, /Result \/ Rank List/, "Result links must have a readable public label");
+  includes(details, /Answer Key PDF/, "Answer key links must have a readable public label");
+  includes(details, /Syllabus PDF/, "Syllabus links must have a readable public label");
+  includes(details, /Timetable PDF/, "Timetable links must have a readable public label");
+  includes(details, /Non-job government updates must never emit JobPosting structured data/, "Non-job notices must not be marked as JobPosting");
+  const renderer = details.slice(details.indexOf("function renderGovernmentUpdate("), details.indexOf("if(governmentPostType!=='Government Job')"));
+  assert.ok(!renderer.includes("<table"), "Non-job public detail renderer must not use tables");
+});
+
 test("Government post type selector shows type-specific fields and prevents non-job JobPosting publication", () => {
   const admin = read("super-admin-government-jobs.html");
   for (const type of ["Government Job", "Exam Notification", "Admit Card/Hall Ticket", "Result", "Answer Key", "Syllabus", "Exam Timetable", "Counselling/Certificate Verification", "Other Government Update"]) {
