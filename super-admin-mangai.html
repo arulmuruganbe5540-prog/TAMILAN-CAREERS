@@ -3,55 +3,66 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="googlebot" content="noindex,nofollow,noarchive">
-<title>TAMILAN CAREERS - Blogger-style Admin</title>
+<title>TAMILAN CAREERS - Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f8f9fa;--panel:#fff;--ink:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8;--hover:#f1f3f4}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial, sans-serif}
-.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px;position:sticky;top:0;z-index:5}
-.brand{font-size:20px;font-weight:600;color:#5f6368;white-space:nowrap}.brand b{color:#1a73e8;font-weight:600}
-.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}.user{font-size:12px;color:var(--muted)}button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:9px 12px;border-radius:20px;cursor:pointer}button:hover{background:var(--hover)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}
+.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;position:sticky;top:0;z-index:5}
+.brand{font-size:20px;font-weight:600;color:#5f6368;white-space:nowrap}.brand b{color:var(--blue);font-weight:600}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}.user{font-size:12px;color:var(--muted)}
+button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:9px 12px;border-radius:20px;cursor:pointer}button:hover{background:var(--hover)}
 .layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 64px)}
-aside{background:#fff;border-right:1px solid var(--line);padding:18px 12px}
-.blog-label{padding:8px 15px 17px;color:var(--muted);font-size:12px;font-weight:600}
+aside{background:#fff;border-right:1px solid var(--line);padding:18px 12px}.blog-label{padding:8px 15px 17px;color:var(--muted);font-size:12px;font-weight:600}
 .nav a,.nav summary{display:flex;align-items:center;gap:16px;padding:11px 15px;margin:2px 0;border-radius:0 24px 24px 0;color:#3c4043;text-decoration:none;font-size:14px;cursor:pointer;list-style:none}
-.nav summary::-webkit-details-marker{display:none}.nav a:hover,.nav summary:hover{background:var(--hover)}
-.nav a.active{background:#e8f0fe;color:#174ea6;font-weight:600}
+.nav summary::-webkit-details-marker{display:none}.nav a:hover,.nav summary:hover{background:var(--hover)}.nav a.active,.nav details[open]>summary{background:#e8f0fe;color:#174ea6;font-weight:600}
 .ico{width:19px;text-align:center;color:#5f6368;font-size:16px}.subnav{padding:0 0 5px 34px}.subnav a{font-size:13px;padding:9px 13px}
-.nav details[open]>summary{color:#174ea6;font-weight:600}
-main{padding:34px clamp(20px,4vw,52px);max-width:1180px;width:100%}
-h1{font-size:22px;font-weight:400;margin:0 0 8px}.muted{color:var(--muted);line-height:1.6}
-.welcome{background:#fff;border:1px solid var(--line);border-radius:8px;padding:24px;max-width:760px;margin-top:25px}
+main{padding:34px clamp(20px,4vw,52px);max-width:1180px;width:100%}h1{font-size:22px;font-weight:400;margin:0 0 8px}.muted{color:var(--muted);line-height:1.6}
+.content{display:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px;margin-top:20px;max-width:760px}.content.active{display:block}
+.choice{display:block;padding:14px 16px;margin:10px 0;border:1px solid var(--line);border-radius:8px;color:#202124;text-decoration:none}.choice:hover{background:#f8f9fa;border-color:#a8c7fa}
 .status{margin-top:18px;font-size:12px;color:var(--muted)}.status.error{color:#b3261e}
-.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px;margin-top:18px;max-width:760px}.panel:target{display:block}
-@media(max-width:700px){.top{height:58px;padding:0 13px;gap:10px}.brand{font-size:17px}.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:8px 7px}.blog-label{padding:5px 12px 8px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.nav a,.nav summary{font-size:13px;padding:10px 11px;gap:9px;border-radius:20px}.subnav{grid-column:1/-1;padding-left:15px}.top-right{gap:2px}.user{display:none}main{padding:22px 14px}}
+@media(max-width:700px){.top{height:58px;padding:0 13px}.brand{font-size:17px}.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:8px 7px}.blog-label{padding:5px 12px 8px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.nav a,.nav summary{font-size:13px;padding:10px 11px;gap:9px;border-radius:20px}.subnav{grid-column:1/-1;padding-left:15px}main{padding:22px 14px}.user{display:none}}
 </style>
 </head>
 <body>
 <header class="top"><div class="brand">TAMILAN <b>CAREERS</b></div><div class="top-right"><span id="adminEmail" class="user"></span><button id="logout" type="button">Sign out</button></div></header>
 <div class="layout">
 <aside><div class="blog-label">TAMILAN CAREERS</div>
-<nav class="nav" aria-label="Blogger-style navigation">
+<nav class="nav" aria-label="Blogger navigation">
+<a href="#new-post" data-page="new-post"><span class="ico">＋</span>New Post</a>
 <details open><summary><span class="ico">▤</span>Posts</summary><div class="subnav">
-<a href="super-admin-government-jobs.html">Government Jobs</a>
-<a href="super-admin-private-jobs.html">Private Jobs</a>
-<a href="super-admin-international-jobs.html">International Jobs</a>
+<a href="super-admin-government-jobs.html#post">Government Jobs</a>
+<a href="super-admin-private-jobs.html#post">Private Jobs</a>
+<a href="super-admin-international-jobs.html#post">International Jobs</a>
 </div></details>
 <a href="super-admin-reports.html"><span class="ico">▥</span>Stats</a>
-<a href="super-admin-government-update-review.html"><span class="ico">▤</span>Comments</a>
+<a href="#comments" data-page="comments"><span class="ico">▤</span>Comments</a>
 <a href="https://www.google.com/adsense/" target="_blank" rel="noopener"><span class="ico">＄</span>Earnings</a>
-<a href="#pages"><span class="ico">▧</span>Pages</a>
+<a href="#pages" data-page="pages"><span class="ico">▧</span>Pages</a>
 <a href="ab-homepage-preview.html"><span class="ico">▦</span>Layout</a>
 <a href="super-admin-table-styles.html"><span class="ico">◈</span>Theme</a>
 <a href="super-admin-site-settings.html"><span class="ico">⚙</span>Settings</a>
+<a href="#reading-list" data-page="reading-list"><span class="ico">▣</span>Reading List</a>
+<a href="super-admin-support.html"><span class="ico">?</span>Help &amp; Feedback</a>
+<a href="https://tamilancareers.in/" target="_blank" rel="noopener"><span class="ico">↗</span>View Blog</a>
 </nav></aside>
 <main>
-<h1>Dashboard</h1><p class="muted">TAMILAN CAREERS administration</p>
-<div class="welcome"><strong>Welcome</strong><p class="muted">Choose an item from the left menu. Each section opens separately, just like the Blogger dashboard.</p><div id="status" class="status">Verifying administrator access…</div></div>
-<section id="pages" class="panel"><h2>Pages</h2><p class="muted">The Pages manager is not connected yet. Existing website pages and settings have not been changed.</p></section>
+<h1 id="pageTitle">Dashboard</h1>
+<p class="muted" id="pageDescription">TAMILAN CAREERS administration</p>
+<div id="welcome" class="content active"><strong>Welcome</strong><p class="muted">Choose an item from the left menu.</p><div id="status" class="status">Verifying administrator access…</div></div>
+<section id="new-post" class="content"><h2>New Post</h2><p class="muted">Choose the job category. Each category opens its own separate posting form.</p>
+<a class="choice" href="super-admin-government-jobs.html#post">Government Job Posting →</a>
+<a class="choice" href="super-admin-private-jobs.html#post">Private Job Posting →</a>
+<a class="choice" href="super-admin-international-jobs.html#post">International Job Posting →</a></section>
+<section id="comments" class="content"><h2>Comments</h2><p class="muted">The current website does not have a separate public comments manager connected. No existing job review or moderation tools have been changed.</p></section>
+<section id="pages" class="content"><h2>Pages</h2><p class="muted">Existing website pages remain unchanged. Page management is not connected to this dashboard yet.</p></section>
+<section id="reading-list" class="content"><h2>Reading List</h2><p class="muted">Blogger-style reading list section.</p></section>
 </main></div>
 <script>
 (()=>{const SB_URL='https://qkmljuuusfjowexvybvy.supabase.co';const SB_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';const sb=window.supabase.createClient(SB_URL,SB_KEY);const $=id=>document.getElementById(id);async function init(){try{const {data:{user},error:userError}=await sb.auth.getUser();if(userError||!user){location.replace('super-admin-login.html');return}const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);if(roleError||!roles?.length){await sb.auth.signOut();location.replace('super-admin-login.html');return}const {data:factors,error:factorError}=await sb.auth.mfa.listFactors();if(factorError){$('status').textContent='MFA status could not be verified. Please sign in again.';$('status').className='status error';return}const verified=(factors?.totp||[]).some(f=>f.status==='verified');if(verified){const {data:aal,error:aalError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError||aal?.currentLevel!=='aal2'){location.replace('super-admin-login.html');return}}$('adminEmail').textContent=user.email||'Super Admin';$('status').textContent=verified?'Secure admin session verified · MFA AAL2':'Secure admin session verified.'}catch(e){$('status').textContent='Unable to verify administrator access.';$('status').className='status error'}}$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('super-admin-login.html')});init()})();
+</script
+<script>
+(()=>{const title=document.getElementById('pageTitle'),desc=document.getElementById('pageDescription'),panels=[...document.querySelectorAll('.content')];function show(id){const p=document.getElementById(id);if(!p)return;panels.forEach(x=>x.classList.toggle('active',x===p));title.textContent=id==='new-post'?'New Post':id==='welcome'?'Dashboard':id[0].toUpperCase()+id.slice(1).replace('-',' ');desc.textContent=id==='welcome'?'TAMILAN CAREERS administration':'Choose an item from the Blogger-style menu.';document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===id));}document.querySelectorAll('[data-page]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();show(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page)}));if(['new-post','comments','pages','reading-list'].includes(location.hash.slice(1)))show(location.hash.slice(1));})();
 </script>
 <script src="admin-language.js" defer></script>
 </body></html>
