@@ -679,6 +679,7 @@ test("Government post type selector shows type-specific fields and prevents non-
   includes(admin, /data-types="Exam Timetable"/, "Timetable fields must be type-specific");
   includes(admin, /function syncPostType\(\)/, "Changing post type must update visible form fields");
   includes(admin, /TAMILAN_CAREERS_POST_FIELDS/, "Type-specific values must be persisted for edit mode");
+  includes(admin, /#nonJobPostFields \\[data-types\\]:not\\(\\[hidden\\]\\) input\\[name\\^="type_"\\]/, "Only the currently selected post type fields must be serialized");
   includes(admin, /selectedPostType!=='Government Job'&&status==='published'/, "Non-job notifications must not be published as JobPosting until their public schema is ready");
 });
 
