@@ -517,7 +517,7 @@ test("Blogger-style Super Admin Layout and Reading List are connected to secured
   assert.match(admin, /data-view="layout"/);
   assert.match(admin, /id="view-layout"/);
   assert.match(admin, /async function loadLayout\(\)/);
-  assert.match(admin, /layout_config:\{hidden_sections:hidden\}/);
+  assert.match(admin, /layoutConfig=\{hidden_sections:\[\],gadgets:\[\],gadget_columns:2,gadget_width:50/);\n  assert.match(admin, /layout_config:layoutConfig/);\n  assert.match(admin, /draggable="true"/);\n  assert.match(admin, /function openGadgetEditor/);\n  assert.match(admin, /function deleteGadget/);\n  assert.match(admin, /saveFullLayout/);
   assert.match(admin, /data-view="reading-list"/);
   assert.match(admin, /id="view-reading-list"/);
   assert.match(admin, /blogger_reading_list_sources/);
