@@ -8,6 +8,7 @@ on:
       - ".github/workflows/site-regression-check.yml"
   push:
     branches:
+      - "main"
       - "mangaiyarkarasi/**"
       - "job-automation-rollout"
     paths:
