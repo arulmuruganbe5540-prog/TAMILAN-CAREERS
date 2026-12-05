@@ -1,6 +1,6 @@
 # TAMILAN CAREERS — AB Redesign Preparation Plan
 
-Status: PREVIEW ONLY. No production files, database rows, schedules, credentials, Google verification, or backups have been deleted or changed.
+Status: PREVIEW ONLY. Production frontend files remain unchanged. A separate approved Supabase cleanup permanently deleted 147 government_jobs rows; dependent 67 government_job_translations rows and 1 government_job_post_messages row were removed by existing ON DELETE CASCADE constraints. Private and International job tables were already empty. Scanner/source/review queues and schedules were preserved.
 
 ## Preserve without alteration
 - Google AdSense ownership meta tag and publisher account reference.
@@ -44,4 +44,10 @@ Remove from the Super Admin navigation only after verifying each module has no l
 - Run preview tests on this branch first. Production cleanup requires a separate explicit approval.
 
 ## Preview files
-- ab-government-job-details-preview.html — AB card-based job detail preview, noindex/nofollow, reads only a real published government_jobs record by UUID.
+- ab-homepage-preview.html — AB home preview with links to the three separate listing previews; noindex/nofollow.
+- ab-government-jobs-preview.html — Government Jobs AB cards, search, deadline sort, 10-item pagination; reads published government_jobs only.
+- ab-private-jobs-preview.html — Indian Private Jobs AB cards, search, deadline sort, 10-item pagination; reads published private_jobs only.
+- ab-international-jobs-preview.html — International Jobs AB cards, search, deadline sort, 10-item pagination; reads published international_jobs only.
+- ab-job-details-preview.html — Universal AB detail preview for Government / Private / International, source/Apply links only when present, expired label, JobPosting JSON-LD; noindex/nofollow.
+- ab-super-admin-preview.html — Proposed compact Blogger-style operations navigation; noindex/nofollow.
+- ab-government-job-details-preview.html — Earlier Government-only AB details draft.
