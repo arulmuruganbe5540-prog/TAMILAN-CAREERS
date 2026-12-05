@@ -1,38 +1,36 @@
-/* TAMILAN CAREERS — Orbit table visual enhancer
-   Adds a consistent orbital header and responsive table skin without changing table data or handlers. */
+/* TAMILAN CAREERS — Responsive job-card presentation
+   Converts data tables into stacked cards without changing data or handlers. */
 (function(){
-  if (window.__tcOrbitTablesLoaded) return;
-  window.__tcOrbitTablesLoaded = true;
-  const path = location.pathname.toLowerCase();
-  let accent = '#087bc1', soft = '#e7f5ff', label = 'CAREER INFORMATION GRID', symbol = 'TC';
-  if (path.includes('international')) { accent = '#8652c8'; soft = '#f1eaff'; label = 'GLOBAL CAREER ORBIT'; symbol = 'GLB'; }
-  else if (path.includes('private') || path.includes('company')) { accent = '#07966c'; soft = '#e4f8ef'; label = 'CORPORATE CAREER GRID'; symbol = 'IN'; }
-  else if (path.includes('super-admin')) { accent = '#6d5bd0'; soft = '#f0edff'; label = 'ADMIN DATA COMMAND'; symbol = 'ADM'; }
-  const css = `
-    .tc-orbit-heading{--tc-orbit-accent:${accent};--tc-orbit-soft:${soft};position:relative;min-height:108px;margin:16px 0 12px;padding:15px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #203b59;border-radius:13px;background:radial-gradient(ellipse at 50% 130%,color-mix(in srgb,var(--tc-orbit-accent),transparent 78%),transparent 60%),linear-gradient(112deg,#0b1b30,#132e4b 60%,#0a1b30)}
-    .tc-orbit-heading:before,.tc-orbit-heading:after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;width:300px;height:95px;border:1px solid color-mix(in srgb,var(--tc-orbit-accent),transparent 45%);border-radius:50%;transform:rotate(-12deg);box-shadow:0 0 22px color-mix(in srgb,var(--tc-orbit-accent),transparent 80%)}
-    .tc-orbit-heading:after{width:410px;height:130px;transform:rotate(13deg);opacity:.5}
-    .tc-orbit-core{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 16px;border:1px solid color-mix(in srgb,var(--tc-orbit-accent),white 35%);border-radius:11px;background:rgba(5,18,33,.9);max-width:100%;box-shadow:0 0 24px color-mix(in srgb,var(--tc-orbit-accent),transparent 78%)}
-    .tc-orbit-symbol{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;background:var(--tc-orbit-accent);color:#fff;font-weight:900;font-size:12px;flex:0 0 40px}
-    .tc-orbit-copy{min-width:0}.tc-orbit-copy b{display:block;color:#fff;font-size:13px}.tc-orbit-copy small{display:block;color:#b8c8da;font-size:10px;margin-top:3px}
-    .tc-orbit-wrap{max-width:100%;overflow-x:auto;border:1px solid #dce5ef;border-radius:11px;background:#fff;box-shadow:0 6px 18px rgba(15,35,60,.06);-webkit-overflow-scrolling:touch}
-    .tc-orbit-wrap:before{content:"";display:block;height:4px;background:linear-gradient(90deg,${accent},color-mix(in srgb,${accent},white 58%),${accent})}
-    .tc-orbit-wrap table{width:100%;border-collapse:collapse;background:#fff}
-    .tc-orbit-wrap th{background:#f4f7fc!important;color:#243b57!important;border-bottom:1px solid #dce5ef!important}
-    .tc-orbit-wrap td{border-bottom:1px solid #edf1f6!important}
-    .tc-orbit-wrap tbody tr:hover{background:var(--tc-orbit-soft)!important}
-    @media(max-width:600px){.tc-orbit-heading{min-height:96px;padding:10px}.tc-orbit-heading:before{width:245px}.tc-orbit-heading:after{width:330px}.tc-orbit-core{padding:9px 11px;gap:9px}.tc-orbit-symbol{width:35px;height:35px;flex-basis:35px}}
-  `;
-  const style = document.createElement('style'); style.id='tc-orbit-table-style'; style.textContent=css; document.head.appendChild(style);
-  document.querySelectorAll('table').forEach((table,index)=>{
-    if(table.classList.contains('orbit-table') || table.closest('.orbit-table-wrap') || table.dataset.tcOrbitEnhanced==='1') return;
-    const parent=table.parentElement;
-    if(!parent) return;
-    const heading=document.createElement('div');
-    heading.className='tc-orbit-heading';
-    heading.innerHTML='<div class="tc-orbit-core"><span class="tc-orbit-symbol">'+symbol+'</span><span class="tc-orbit-copy"><b>'+label+'</b><small>Structured records · Responsive data view · TAMILAN CAREERS</small></span></div>';
-    parent.parentNode.insertBefore(heading,parent);
-    parent.classList.add('tc-orbit-wrap');
-    table.dataset.tcOrbitEnhanced='1';
-  });
+ if(window.__tcCardPresentationLoaded)return;window.__tcCardPresentationLoaded=true;
+ const p=location.pathname.toLowerCase(),type=p.includes('international')?'international':p.includes('private')?'private':(p.includes('government')||p.includes('central-')||p.includes('state-')?'government':'generic');
+ const css=`
+ table.tc-card-view{display:block!important;width:100%!important;min-width:0!important;border:0!important;border-collapse:separate!important;border-spacing:0!important;background:transparent!important;table-layout:auto!important}
+ table.tc-card-view thead{display:none!important}
+ table.tc-card-view tbody{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:13px!important;width:100%!important}
+ table.tc-card-view tbody tr{display:flex!important;flex-direction:column!important;min-width:0!important;margin:0!important;padding:0!important;border:1px solid #dce5ef!important;border-radius:14px!important;background:#fff!important;overflow:hidden!important;box-shadow:0 5px 16px rgba(16,29,58,.07)!important}
+ table.tc-card-view tbody td,table.tc-card-view tbody th{display:block!important;width:auto!important;min-width:0!important;padding:10px 14px!important;border:0!important;border-bottom:1px solid #edf1f6!important;background:transparent!important;color:#24364d!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.55!important}
+ table.tc-card-view tbody tr>td:last-child,table.tc-card-view tbody tr>th:last-child{border-bottom:0!important}
+ table.tc-card-view tbody td[data-label]:before{content:attr(data-label);display:block;margin:0 0 3px;color:#718096;font-size:10px;font-weight:800;letter-spacing:.45px;text-transform:uppercase}
+ table.tc-card-view tbody td:first-child{font-weight:700;color:#142f4b}
+ table.tc-card-view tbody td:first-child a{font-weight:800}
+ table.tc-card-view tbody tr:has(>th){display:grid!important;grid-template-columns:minmax(105px,.72fr) minmax(0,1.28fr)!important;align-items:start}
+ table.tc-card-view tbody tr:has(>th)>th{background:#f5f8fc!important;color:#51647b!important;font-size:11px!important;font-weight:800!important}
+ table.tc-card-view tbody tr:has(>th)>td{font-weight:600!important}
+ table.tc-card-view.tc-card-private tbody td:nth-child(2):before{content:"Qualification"}
+ table.tc-card-view.tc-card-private tbody td:nth-child(3):before{content:"Location"}
+ table.tc-card-view.tc-card-international tbody td:nth-child(2):before{content:"Qualification"}
+ table.tc-card-view.tc-card-international tbody td:nth-child(3):before{content:"Country"}
+ table.tc-card-view.tc-card-international tbody td:nth-child(4):before{content:"Salary"}
+ table.tc-card-view.tc-card-government tbody td:nth-child(2):before{content:"State"}
+ table.tc-card-view.tc-card-government tbody td:nth-child(3):before{content:"Qualification"}
+ table.tc-card-view.tc-card-government tbody td:nth-child(4):before{content:"Vacancies"}
+ table.tc-card-view.tc-card-government tbody td:nth-child(5):before{content:"Last date"}
+ table.tc-card-view.tc-card-government tbody td:nth-child(6):before{content:"Details"}
+ table.tc-card-view tbody td[colspan]{text-align:center!important;padding:20px!important;color:#64748b!important}
+ table.tc-card-view tbody td[colspan]:before{display:none!important}
+ @media(max-width:640px){table.tc-card-view tbody{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}table.tc-card-view tbody td,table.tc-card-view tbody th{padding:10px 12px!important}table.tc-card-view tbody tr:has(>th){grid-template-columns:minmax(95px,.75fr) minmax(0,1.25fr)!important}}
+ `;
+ const style=document.createElement('style');style.id='tc-card-presentation-style';style.textContent=css;document.head.appendChild(style);
+ function enhance(){document.querySelectorAll('table').forEach(t=>{if(t.dataset.tcCardView==='1')return;t.dataset.tcCardView='1';t.classList.add('tc-card-view','tc-card-'+type);const h=Array.from(t.querySelectorAll('thead th')).map(x=>(x.textContent||'').trim());t.querySelectorAll('tbody tr').forEach(tr=>Array.from(tr.children).forEach((c,i)=>{if(c.tagName==='TD'&&h[i]&&!c.hasAttribute('data-label'))c.setAttribute('data-label',h[i]);}));});}
+ enhance();new MutationObserver(enhance).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',enhance);
 })();
