@@ -3,46 +3,54 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="googlebot" content="noindex,nofollow,noarchive">
-<title>Mangaiyarkarasi Admin | TAMILAN CAREERS</title>
+<title>TAMILAN CAREERS - Blogger-style Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#f5f7fb;--surface:#fff;--ink:#202b3c;--muted:#68778b;--line:#e3e8f0;--nav:#172b4d;--nav2:#25456f;--blue:#1769c2;--gold:#d7bd78}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}.top{height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:3}.brand{font-weight:900;letter-spacing:.5px;color:#19375e}.brand span{color:var(--blue)}.top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.top a,.top button{font:700 12px Arial;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:#fff;color:#31415b;text-decoration:none;cursor:pointer}.top button{background:#17365d;color:#fff;border-color:#17365d}.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 62px)}aside{background:var(--nav);padding:17px 11px;color:#fff}.nav-title{padding:8px 12px 14px;color:#9db3d1;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.group{margin-bottom:13px}.group-title{padding:7px 12px;color:#9db3d1;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}.nav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:8px;margin:2px 0;color:#e8f0fb;text-decoration:none;font-weight:600;font-size:13px}.nav a:hover,.nav a.active{background:var(--nav2);color:#fff}.ico{width:18px;text-align:center}.main{max-width:1450px;width:100%;padding:25px clamp(14px,3vw,36px);margin:auto}.crumb{font-size:12px;color:var(--muted);margin-bottom:14px}h1{font-size:25px;margin:0 0 7px}.sub{margin:0;color:var(--muted);line-height:1.5}.status{margin:17px 0;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted)}.status.error{background:#fff0f0;color:#a52626;border-color:#f1caca}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:18px}.card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:16px;text-decoration:none;color:inherit;min-width:0}.card:hover{border-color:#a9c7ed;box-shadow:0 5px 15px #1a4d8b12}.card h2{font-size:14px;margin:0 0 7px}.card p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}.card .open{display:block;margin-top:12px;color:var(--blue);font-size:12px;font-weight:700}.section{margin-top:24px}.section h2{font-size:16px;margin:0}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:13px}.metric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}.metric span{display:block;color:var(--muted);font-size:12px}.metric b{display:block;font-size:23px;margin-top:6px;color:#1c4d82}.foot{font-size:11px;color:#8792a2;margin-top:25px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.shell{grid-template-columns:1fr}aside{padding:9px}.nav-title{padding:5px 9px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.group{margin-bottom:7px}.group-title{padding:5px 9px}.nav a{font-size:12px;padding:9px}.top{height:auto;min-height:58px;padding:10px 12px}.main{padding:18px 12px}.grid{grid-template-columns:1fr}.top-actions{gap:5px}}
+:root{--bg:#f8f9fa;--panel:#fff;--ink:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8;--hover:#f1f3f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial, sans-serif}
+.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px;position:sticky;top:0;z-index:5}
+.brand{font-size:20px;font-weight:600;color:#5f6368;white-space:nowrap}.brand b{color:#1a73e8;font-weight:600}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}.user{font-size:12px;color:var(--muted)}button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:9px 12px;border-radius:20px;cursor:pointer}button:hover{background:var(--hover)}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 64px)}
+aside{background:#fff;border-right:1px solid var(--line);padding:18px 12px}
+.blog-label{padding:8px 15px 17px;color:var(--muted);font-size:12px;font-weight:600}
+.nav a,.nav summary{display:flex;align-items:center;gap:16px;padding:11px 15px;margin:2px 0;border-radius:0 24px 24px 0;color:#3c4043;text-decoration:none;font-size:14px;cursor:pointer;list-style:none}
+.nav summary::-webkit-details-marker{display:none}.nav a:hover,.nav summary:hover{background:var(--hover)}
+.nav a.active{background:#e8f0fe;color:#174ea6;font-weight:600}
+.ico{width:19px;text-align:center;color:#5f6368;font-size:16px}.subnav{padding:0 0 5px 34px}.subnav a{font-size:13px;padding:9px 13px}
+.nav details[open]>summary{color:#174ea6;font-weight:600}
+main{padding:34px clamp(20px,4vw,52px);max-width:1180px;width:100%}
+h1{font-size:22px;font-weight:400;margin:0 0 8px}.muted{color:var(--muted);line-height:1.6}
+.welcome{background:#fff;border:1px solid var(--line);border-radius:8px;padding:24px;max-width:760px;margin-top:25px}
+.status{margin-top:18px;font-size:12px;color:var(--muted)}.status.error{color:#b3261e}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px;margin-top:18px;max-width:760px}.panel:target{display:block}
+@media(max-width:700px){.top{height:58px;padding:0 13px;gap:10px}.brand{font-size:17px}.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:8px 7px}.blog-label{padding:5px 12px 8px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.nav a,.nav summary{font-size:13px;padding:10px 11px;gap:9px;border-radius:20px}.subnav{grid-column:1/-1;padding-left:15px}.top-right{gap:2px}.user{display:none}main{padding:22px 14px}}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">TAMILAN <span>CAREERS</span> / Mangaiyarkarasi</div><div class="top-actions"><a href="ab-super-admin-preview.html">View demo</a><span id="adminEmail" style="font-size:12px;color:#68778b"></span><button id="logout" type="button">Sign out</button></div></header>
-<div class="shell">
-<aside><div class="nav-title">Blogger-style Control Panel</div><nav class="nav" aria-label="Super Admin menu">
-<div class="group"><div class="group-title">Dashboard</div><a class="active" href="super-admin-mangai.html"><span class="ico">▦</span>Overview</a><a href="super-admin-system-health.html"><span class="ico">◉</span>System Health</a></div>
-<div class="group"><div class="group-title">Job Management</div><a href="super-admin-government-jobs.html"><span class="ico">🏛</span>Government Jobs</a><a href="super-admin-private-jobs.html"><span class="ico">▤</span>Private Jobs</a><a href="super-admin-international-jobs.html"><span class="ico">🌐</span>International Jobs</a></div>
-<div class="group"><div class="group-title">Discovery & Verification</div><a href="super-admin-government-source-monitor.html"><span class="ico">⌕</span>AI Job Scanner</a><a href="super-admin-government-update-review.html"><span class="ico">✓</span>Review Queue</a><a href="super-admin-source-directory.html"><span class="ico">▧</span>Source Directory</a><a href="super-admin-companies.html"><span class="ico">▣</span>Companies</a></div>
-<div class="group"><div class="group-title">Website & Growth</div><a href="super-admin-seo-intelligence.html"><span class="ico">⌁</span>SEO & Indexing</a><a href="super-admin-notifications.html"><span class="ico">♧</span>Notifications</a></div>
-<div class="group"><div class="group-title">Security</div><a href="super-admin-security.html"><span class="ico">▣</span>Users & Permissions</a><a href="super-admin-activity-logs.html"><span class="ico">≡</span>Activity Log</a></div>
+<header class="top"><div class="brand">TAMILAN <b>CAREERS</b></div><div class="top-right"><span id="adminEmail" class="user"></span><button id="logout" type="button">Sign out</button></div></header>
+<div class="layout">
+<aside><div class="blog-label">TAMILAN CAREERS</div>
+<nav class="nav" aria-label="Blogger-style navigation">
+<details open><summary><span class="ico">▤</span>Posts</summary><div class="subnav">
+<a href="super-admin-government-jobs.html">Government Jobs</a>
+<a href="super-admin-private-jobs.html">Private Jobs</a>
+<a href="super-admin-international-jobs.html">International Jobs</a>
+</div></details>
+<a href="super-admin-reports.html"><span class="ico">▥</span>Stats</a>
+<a href="super-admin-government-update-review.html"><span class="ico">▤</span>Comments</a>
+<a href="https://www.google.com/adsense/" target="_blank" rel="noopener"><span class="ico">＄</span>Earnings</a>
+<a href="#pages"><span class="ico">▧</span>Pages</a>
+<a href="ab-homepage-preview.html"><span class="ico">▦</span>Layout</a>
+<a href="super-admin-table-styles.html"><span class="ico">◈</span>Theme</a>
+<a href="super-admin-site-settings.html"><span class="ico">⚙</span>Settings</a>
 </nav></aside>
-<main class="main"><div class="crumb">Dashboard / Overview</div><h1>Welcome to Mangaiyarkarasi</h1><p class="sub">Your secure, Blogger-inspired TAMILAN CAREERS administration workspace.</p>
-<div id="status" class="status" role="status">Verifying Super Admin access and session security…</div>
-<section class="section"><h2>Workspace overview</h2><div class="metrics">
-<div class="metric"><span>Government jobs</span><b id="govCount">—</b></div><div class="metric"><span>Indian private jobs</span><b id="privateCount">—</b></div><div class="metric"><span>International jobs</span><b id="intlCount">—</b></div><div class="metric"><span>Registered profiles</span><b id="profileCount">—</b></div>
-</div></section>
-<section class="section"><h2>Manage your website</h2><div class="grid">
-<a class="card" href="super-admin-government-jobs.html"><h2>🏛 Government Jobs</h2><p>Manage Central and State government vacancies and publication status.</p><span class="open">Open Government Jobs →</span></a>
-<a class="card" href="super-admin-private-jobs.html"><h2>▤ Indian Private Jobs</h2><p>Manage employer-backed private vacancies in the separate admin workflow.</p><span class="open">Open Private Jobs →</span></a>
-<a class="card" href="super-admin-international-jobs.html"><h2>🌐 International Jobs</h2><p>Manage verified global employers and application routes.</p><span class="open">Open International Jobs →</span></a>
-<a class="card" href="super-admin-government-source-monitor.html"><h2>⌕ AI Job Scanner</h2><p>Monitor registered official sources and recent discovery runs.</p><span class="open">Open Scanner →</span></a>
-<a class="card" href="super-admin-government-update-review.html"><h2>✓ Review & Verification</h2><p>Review notice evidence and approve verified updates.</p><span class="open">Open Review Queue →</span></a>
-<a class="card" href="super-admin-source-directory.html"><h2>▧ Source Directory</h2><p>Maintain trusted government and employer source records.</p><span class="open">Open Sources →</span></a>
-<a class="card" href="super-admin-companies.html"><h2>▣ Companies</h2><p>Review employer records and verification requests.</p><span class="open">Open Companies →</span></a>
-<a class="card" href="super-admin-seo-intelligence.html"><h2>⌁ SEO & Google</h2><p>Inspect generated SEO profiles and indexing-related data.</p><span class="open">Open SEO →</span></a>
-<a class="card" href="super-admin-notifications.html"><h2>♧ Notifications</h2><p>Manage existing in-app notification administration.</p><span class="open">Open Notifications →</span></a>
-<a class="card" href="super-admin-system-health.html"><h2>◉ System Health</h2><p>Review data API checks and automation health information.</p><span class="open">Open Health →</span></a>
-<a class="card" href="super-admin-security.html"><h2>▣ Security & Permissions</h2><p>Review administrator access and multi-factor authentication.</p><span class="open">Open Security →</span></a>
-<a class="card" href="super-admin-activity-logs.html"><h2>≡ Activity Log</h2><p>Review recorded administrative actions and audit events.</p><span class="open">Open Activity Log →</span></a>
-</div></section><p class="foot">TAMILAN CAREERS · Mangaiyarkarasi · Protected Super Admin workspace</p></main></div>
+<main>
+<h1>Dashboard</h1><p class="muted">TAMILAN CAREERS administration</p>
+<div class="welcome"><strong>Welcome</strong><p class="muted">Choose an item from the left menu. Each section opens separately, just like the Blogger dashboard.</p><div id="status" class="status">Verifying administrator access…</div></div>
+<section id="pages" class="panel"><h2>Pages</h2><p class="muted">The Pages manager is not connected yet. Existing website pages and settings have not been changed.</p></section>
+</main></div>
 <script>
-(()=>{const SB_URL='https://qkmljuuusfjowexvybvy.supabase.co';const SB_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';const sb=window.supabase.createClient(SB_URL,SB_KEY);const $=id=>document.getElementById(id);function fail(message){$('status').textContent=message;$('status').className='status error'}async function init(){try{const {data:{user},error:userError}=await sb.auth.getUser();if(userError||!user){location.replace('super-admin-login.html');return}const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);if(roleError||!roles?.length){await sb.auth.signOut();location.replace('super-admin-login.html');return}const {data:factors,error:factorError}=await sb.auth.mfa.listFactors();if(factorError){fail('MFA status could not be verified. Please sign in again.');return}const verified=(factors?.totp||[]).some(f=>f.status==='verified');if(verified){const {data:aal,error:aalError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError||aal?.currentLevel!=='aal2'){location.replace('super-admin-login.html');return}}$('adminEmail').textContent=user.email||'Super Admin';$('status').textContent=verified?'Super Admin access verified · MFA AAL2 confirmed.':'Super Admin access verified.';const stats=[['government_jobs','govCount'],['private_jobs','privateCount'],['international_jobs','intlCount'],['profiles','profileCount']];for(const [table,id] of stats){try{const {count,error}=await sb.from(table).select('*',{count:'exact',head:true});$(id).textContent=error?'—':String(count??0)}catch(e){$(id).textContent='—'}}}catch(e){fail('Unable to verify administrator access: '+(e?.message||String(e)))}}$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('super-admin-login.html')});init()})();
+(()=>{const SB_URL='https://qkmljuuusfjowexvybvy.supabase.co';const SB_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';const sb=window.supabase.createClient(SB_URL,SB_KEY);const $=id=>document.getElementById(id);async function init(){try{const {data:{user},error:userError}=await sb.auth.getUser();if(userError||!user){location.replace('super-admin-login.html');return}const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);if(roleError||!roles?.length){await sb.auth.signOut();location.replace('super-admin-login.html');return}const {data:factors,error:factorError}=await sb.auth.mfa.listFactors();if(factorError){$('status').textContent='MFA status could not be verified. Please sign in again.';$('status').className='status error';return}const verified=(factors?.totp||[]).some(f=>f.status==='verified');if(verified){const {data:aal,error:aalError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError||aal?.currentLevel!=='aal2'){location.replace('super-admin-login.html');return}}$('adminEmail').textContent=user.email||'Super Admin';$('status').textContent=verified?'Secure admin session verified · MFA AAL2':'Secure admin session verified.'}catch(e){$('status').textContent='Unable to verify administrator access.';$('status').className='status error'}}$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('super-admin-login.html')});init()})();
 </script>
-<script src="admin-language.js" defer></script>
 </body></html>
