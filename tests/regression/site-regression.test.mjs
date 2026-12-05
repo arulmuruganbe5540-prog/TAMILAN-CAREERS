@@ -507,3 +507,34 @@ test("Plan 6 Tamil Nadu content stays separate, Super Admin gated, and approved-
   assert.match(queueMigration, /government_jobs_enqueue_tamil_translation/);
   assert.match(queueMigration, /private_jobs_enqueue_tamil_translation/);
 });
+
+
+test("Blogger-style Super Admin Layout and Reading List are connected to secured persistent settings", () => {
+  const admin = read("super-admin-mangai.html");
+  for (const label of ["New Post","Posts","Stats","Comments","Earnings","Pages","Layout","Theme","Settings","Reading List","Help &amp; Feedback","View Blog"]) {
+    assert.ok(admin.includes(label), "Blogger dashboard menu should retain " + label);
+  }
+  assert.match(admin, /data-view="layout"/);
+  assert.match(admin, /id="view-layout"/);
+  assert.match(admin, /async function loadLayout\(\)/);
+  assert.match(admin, /layout_config:\{hidden_sections:hidden\}/);
+  assert.match(admin, /data-view="reading-list"/);
+  assert.match(admin, /id="view-reading-list"/);
+  assert.match(admin, /blogger_reading_list_sources/);
+  assert.match(admin, /async function loadReadingList\(\)/);
+  assert.match(admin, /async function removeReadingSource\(id\)/);
+  assert.match(admin, /activeView==='reading-list'\)await loadReadingList\(\)/);
+
+  const homepage = read("index.html");
+  assert.match(homepage, /select\('site_name,headline,subtitle,primary_color,layout_config'\)/);
+  for (const id of ["latest-jobs","central-jobs","tn-jobs","qualification-jobs","answer-keys","results","exam-dates","admit-cards","government-directory"]) {
+    assert.ok(homepage.includes("'" + id + "'"), "Public homepage should allow Layout settings for " + id);
+  }
+
+  const layoutMigration = read("supabase/migrations/20261205131500_add_blogger_homepage_layout_config.sql");
+  assert.match(layoutMigration, /add column if not exists layout_config jsonb/i);
+  const readingMigration = read("supabase/migrations/20261205132000_create_blogger_reading_list_sources.sql");
+  assert.match(readingMigration, /enable row level security/i);
+  assert.match(readingMigration, /private\.is_super_admin\(\)/);
+  assert.match(readingMigration, /grant select, insert, update, delete.*authenticated/i);
+});
