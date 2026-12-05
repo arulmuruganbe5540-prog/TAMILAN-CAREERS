@@ -553,7 +553,7 @@ test("Blogger-style Settings console covers the settings groups and uses Super A
   assert.match(settings, /from\('blogger_site_settings'\)/);
   assert.match(settings, /upsert\(\{singleton:true,settings:cfg/);
   assert.match(settings, /Remove your blog/);
-  assert.match(settings, /disabled\. This page cannot delete/);
+  assert.match(settings, /Disabled\. This page cannot delete/i);
   assert.match(settings, /Google Search Console/);
   assert.match(settings, /Manage AdSense/);
 
