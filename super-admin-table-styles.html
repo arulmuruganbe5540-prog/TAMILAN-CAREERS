@@ -32,6 +32,7 @@ tbody tr:hover td{background:var(--table-hover,#263d59)}
 .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 @media(max-width:600px){.wrap{padding:12px}.panel{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.style{min-height:72px}}
 </style>
+<script src="admin-mfa-guard.js"></script>
 </head>
 <body>
 <header class="top"><div><div class="brand">TAMILAN CAREERS · MANGAIYARKARASI</div><div class="muted">Table & Header Style Studio · 100 presets</div></div><div class="toolbar"><span id="email" class="muted"></span><button id="lang">தமிழ்</button><button id="logout">Logout</button></div></header>
@@ -94,6 +95,7 @@ tbody tr:hover td{background:var(--table-hover,#263d59)}
  async function init(){const {data:{user},error}=await sb.auth.getUser();if(error||!user){location.replace('super-admin-login.html');return}
  const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);
  if(roleError||!roles?.length){await sb.auth.signOut();location.replace('super-admin-login.html');return}
+ if(!(await window.tcRequireAdminMfa(sb)))return;
  const cloudStyle=Number(user.user_metadata?.mangai_table_style);
  if(Number.isInteger(cloudStyle)&&cloudStyle>=0&&cloudStyle<100){selected=cloudStyle;try{localStorage.setItem('mangai_table_style',String(cloudStyle));}catch(_){}}
  else {const localStyle=Number(localStorage.getItem('mangai_table_style'));if(Number.isInteger(localStyle)&&localStyle>=0&&localStyle<100)selected=localStyle;}
