@@ -66,10 +66,11 @@ jobs:
           }
 
           (async () => {
-            const [government, privateJobs, international] = await Promise.all([
+            const [government, privateJobs, international, cmsPages] = await Promise.all([
               fetchPublished('government_jobs'),
               fetchPublished('private_jobs'),
-              fetchPublished('international_jobs')
+              fetchPublished('international_jobs'),
+              fetchPublishedPages()
             ]);
             // Only include job detail templates that are indexable. Private and international
             // detail templates intentionally carry noindex, so their URLs must not enter sitemaps.
