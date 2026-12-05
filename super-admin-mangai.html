@@ -43,6 +43,7 @@ h1{font-size:22px;font-weight:400;margin:0 0 8px}h2{font-size:18px;font-weight:5
 .choice:hover{border-color:#a8c7fa;background:#fbfdff}.choice b{display:block;font-size:15px;margin-bottom:9px;color:#202124}.choice span{color:var(--muted);font-size:13px;line-height:1.45}
 .page-list{background:#fff;border:1px solid var(--line);border-radius:7px;overflow:hidden}.page-link{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #eceff1;color:#3c4043;text-decoration:none}.page-link:last-child{border-bottom:0}.page-link:hover{background:#f8fafd}
 .note{background:#fff;border:1px solid var(--line);padding:18px;border-radius:7px;color:var(--muted);line-height:1.55;margin-top:16px}
+.layout-option{display:flex;align-items:center;gap:12px;padding:15px 4px;border-bottom:1px solid var(--line);cursor:pointer;color:#3c4043}.layout-option:last-child{border-bottom:0}.layout-option input{width:18px;height:18px;accent-color:var(--blue)}
 body.nav-collapsed .shell{grid-template-columns:0 minmax(0,1fr)}body.nav-collapsed aside{display:none}
 @media(max-width:760px){.top{height:58px;padding:0 10px;gap:8px}.brand{font-size:17px}.blog-switch{display:none}.admin{display:none}.shell{grid-template-columns:1fr}aside{min-height:auto;padding:8px 7px;border-right:0;border-bottom:1px solid var(--line)}.blog-name{padding:4px 12px 7px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.nav a,.nav button{border-radius:20px;padding:10px 11px;gap:9px;font-size:13px}.subnav{grid-column:1/-1;margin-left:12px;display:flex;flex-wrap:wrap}.subnav a{width:auto}main{padding:22px 13px}body.nav-collapsed .shell{grid-template-columns:1fr}body.nav-collapsed aside{display:block}}
 </style>
@@ -72,7 +73,7 @@ body.nav-collapsed .shell{grid-template-columns:0 minmax(0,1fr)}body.nav-collaps
 <a href="super-admin-support.html#comments"><span class="ico">▤</span>Comments</a>
 <a href="https://www.google.com/adsense/" target="_blank" rel="noopener"><span class="ico">＄</span>Earnings</a>
 <a href="#pages" data-view="pages"><span class="ico">▧</span>Pages</a>
-<a href="ab-homepage-preview.html"><span class="ico">▦</span>Layout</a>
+<a href="#layout" data-view="layout"><span class="ico">▦</span>Layout</a>
 <a href="super-admin-table-styles.html"><span class="ico">◈</span>Theme</a>
 <a href="super-admin-site-settings.html"><span class="ico">⚙</span>Settings</a>
 <a href="#reading-list" data-view="reading-list"><span class="ico">▣</span>Reading List</a>
@@ -106,14 +107,30 @@ body.nav-collapsed .shell{grid-template-columns:0 minmax(0,1fr)}body.nav-collaps
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="outline" id="savePageDraft" type="button">Save draft</button><button class="primary" id="publishPage" type="button">Publish</button><button class="outline" id="previewPage" type="button">Preview</button></div><div class="status" id="pageEditorStatus">Changes are saved to the Pages database.</div>
 </div></div>
 </section>
+<section class="view" id="view-layout">
+<h1>Layout</h1><p class="subhead">Choose which existing sections appear on the public Government Jobs homepage. Hidden sections remain saved in the database and can be restored at any time.</p>
+<div class="panel"><div class="panel-head"><strong>Homepage sections</strong><span class="pill">Public homepage</span></div>
+<div id="layoutOptions" style="padding:8px 18px">
+<label class="layout-option"><input type="checkbox" data-layout-section="latest-jobs"> Latest Government Jobs</label>
+<label class="layout-option"><input type="checkbox" data-layout-section="central-jobs"> Central Government Jobs</label>
+<label class="layout-option"><input type="checkbox" data-layout-section="tn-jobs"> All State Government Jobs</label>
+<label class="layout-option"><input type="checkbox" data-layout-section="qualification-jobs"> Government Jobs by Qualification</label>
+<label class="layout-option"><input type="checkbox" data-layout-section="answer-keys"> Answer Key</label>
+<label class="layout-option"><input type="checkbox" data-layout-section="results"> Results</label>
+<label class="layout-option"><input type="checkbox" data-layout-section="exam-dates"> Exam Dates</label>
+<label class="layout-option"><input type="checkbox" data-layout-section="admit-cards"> Admit Cards</label>
+<label class="layout-option"><input type="checkbox" data-layout-section="government-directory"> Explore Government Jobs</label>
+</div>
+<div class="panel-head"><span class="status" id="layoutStatus">Loading layout settings…</span><div style="display:flex;gap:8px"><button class="outline" id="resetLayout" type="button">Show all sections</button><button class="primary" id="saveLayout" type="button">Save Layout</button></div></div>
+</div></section>
 <section class="view" id="view-reading-list"><h1>Reading List</h1><p class="subhead">Reading List</p><div class="panel"><div class="empty"><strong>No blogs in the reading list</strong>There are no followed blog feeds connected to this website.</div></div></section>
 </main>
 </div>
 <script>
-(()=>{const SB_URL='https://qkmljuuusfjowexvybvy.supabase.co';const SB_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';const sb=window.supabase.createClient(SB_URL,SB_KEY);const $=id=>document.getElementById(id);let category='government',records=[];
+(()=>{const SB_URL='https://qkmljuuusfjowexvybvy.supabase.co';const SB_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';const sb=window.supabase.createClient(SB_URL,SB_KEY);const $=id=>document.getElementById(id);let category='government',records=[],adminUser=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cfg={government:{table:'government_jobs',title:'Government Jobs',url:'super-admin-government-jobs.html'},private:{table:'private_jobs',title:'Private Jobs',url:'super-admin-private-jobs.html'},international:{table:'international_jobs',title:'International Jobs',url:'super-admin-international-jobs.html'}};
-function setView(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+id));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===id));if(id==='posts')loadPosts();if(id==='pages')loadPages();history.replaceState(null,'','#'+id)}
+function setView(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+id));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===id));if(id==='posts')loadPosts();if(id==='pages')loadPages();if(id==='layout')loadLayout();history.replaceState(null,'','#'+id)}
 document.querySelectorAll('[data-view]').forEach(x=>x.addEventListener('click',e=>{e.preventDefault();setView(x.dataset.view)}));
 document.querySelectorAll('[data-open]').forEach(x=>x.addEventListener('click',()=>setView(x.dataset.open)));
 $('menuToggle').onclick=()=>document.body.classList.toggle('nav-collapsed');
@@ -139,6 +156,10 @@ function renderPages(vm=new Map()){
  document.querySelectorAll('.page-edit').forEach(b=>b.onclick=()=>openPageEditor(b.dataset.id));
  document.querySelectorAll('.page-delete').forEach(b=>b.onclick=()=>deletePage(b.dataset.id));
 }
+const layoutSectionIds=['latest-jobs','central-jobs','tn-jobs','qualification-jobs','answer-keys','results','exam-dates','admit-cards','government-directory'];
+async function loadLayout(){const {data,error}=await sb.from('site_settings').select('layout_config').eq('setting_key','homepage').maybeSingle();if(error){$('layoutStatus').textContent='Unable to load layout settings: '+error.message;return}const hidden=Array.isArray(data?.layout_config?.hidden_sections)?data.layout_config.hidden_sections:[];document.querySelectorAll('[data-layout-section]').forEach(input=>{input.checked=!hidden.includes(input.dataset.layoutSection)});$('layoutStatus').textContent='Layout settings loaded. All sections are visible unless unchecked.';}
+$('resetLayout').onclick=()=>{document.querySelectorAll('[data-layout-section]').forEach(input=>input.checked=true);$('layoutStatus').textContent='All existing homepage sections selected. Save to apply.'};
+$('saveLayout').onclick=async()=>{const hidden=[...document.querySelectorAll('[data-layout-section]:not(:checked)')].map(input=>input.dataset.layoutSection).filter(id=>layoutSectionIds.includes(id));$('saveLayout').disabled=true;const {error}=await sb.from('site_settings').update({layout_config:{hidden_sections:hidden},updated_by:adminUser.id,updated_at:new Date().toISOString()}).eq('setting_key','homepage');$('saveLayout').disabled=false;if(error){$('layoutStatus').textContent='Save failed: '+error.message;return}$('layoutStatus').textContent='Layout saved. The public homepage will apply these settings on its next load.'};
 function openPageEditor(id=null){editingPageId=id;const p=id?pageRecords.find(x=>x.id===id):null;$('pageEditorHeading').textContent=p?'Edit Page':'New Page';$('pageTitleInput').value=p?.title||'';$('pageSlugInput').value=p?.slug||'';$('pageSlugInput').dataset.manual=p?'1':'';$('pageMetaInput').value=p?.meta_description||'';$('pageContentEditor').innerHTML=p?.content_html||'';$('pageEditorStatus').textContent=p?'Editing saved page.':'Create a new page. Save as draft or publish when ready.';$('pageEditor').style.display='block';$('pageEditor').scrollIntoView({behavior:'smooth',block:'start'});}
 function makeSlug(v){return v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,180);}
 $('newPageBtn').onclick=()=>openPageEditor();$('closePageEditor').onclick=()=>$('pageEditor').style.display='none';$('pageSearch').oninput=()=>renderPages();$('pageStatusFilter').onchange=()=>renderPages();
@@ -151,8 +172,8 @@ $('previewPage').onclick=()=>{const html=window.DOMPurify?window.DOMPurify.sanit
 async function deletePage(id){const p=pageRecords.find(x=>x.id===id);if(!p||!confirm('Delete “'+p.title+'”? This cannot be undone.'))return;const {error}=await sb.from('site_pages').delete().eq('id',id);if(error){$('pageStatus').textContent='Delete failed: '+error.message;return}await loadPages();}
 
 $('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('super-admin-login.html')});
-async function init(){try{const {data:{user},error:userError}=await sb.auth.getUser();if(userError||!user){location.replace('super-admin-login.html');return}const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);if(roleError||!roles?.length){await sb.auth.signOut();location.replace('super-admin-login.html');return}const {data:factors,error:factorError}=await sb.auth.mfa.listFactors();if(factorError){$('postStatus').textContent='MFA status could not be verified. Please sign in again.';return}const verified=(factors?.totp||[]).some(f=>f.status==='verified');if(verified){const {data:aal,error:aalError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError||aal?.currentLevel!=='aal2'){location.replace('super-admin-login.html');return}}$('adminEmail').textContent=user.email||'Super Admin';if(location.hash==='#pages')await loadPages();else await loadPosts()}catch(e){$('postStatus').textContent='Unable to verify administrator access.'}}
-const initial=location.hash.slice(1);if(['new-post','posts','pages','reading-list'].includes(initial))setView(initial);init();
+async function init(){try{const {data:{user},error:userError}=await sb.auth.getUser();if(userError||!user){location.replace('super-admin-login.html');return}adminUser=user;const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);if(roleError||!roles?.length){await sb.auth.signOut();location.replace('super-admin-login.html');return}const {data:factors,error:factorError}=await sb.auth.mfa.listFactors();if(factorError){$('postStatus').textContent='MFA status could not be verified. Please sign in again.';return}const verified=(factors?.totp||[]).some(f=>f.status==='verified');if(verified){const {data:aal,error:aalError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError||aal?.currentLevel!=='aal2'){location.replace('super-admin-login.html');return}}$('adminEmail').textContent=user.email||'Super Admin';if(location.hash==='#pages')await loadPages();else await loadPosts()}catch(e){$('postStatus').textContent='Unable to verify administrator access.'}}
+const initial=location.hash.slice(1);if(['new-post','posts','pages','layout','reading-list'].includes(initial))setView(initial);init();
 })();
 </script>
 <script src="admin-language.js" defer></script>
