@@ -462,3 +462,48 @@ test("government status updates require database confirmation and restore contro
   assert.ok(status.includes("if(select.isConnected)select.disabled=false;"), "The selector must be unlocked after completion");
   assert.ok(status.includes("if(!statuses.some(([value])=>value===next))"), "Only configured status options may be submitted");
 });
+
+
+test("Plan 6 Tamil Nadu content stays separate, Super Admin gated, and approved-only in public pages", () => {
+  const helper = read("tamil-regional-content.js");
+  assert.match(helper, /translation_status/);
+  assert.match(helper, /isTamilNaduGovernment/);
+  assert.match(helper, /isTamilNaduPrivate/);
+  assert.match(helper, /async function loadApprovedTranslations/);
+  assert.match(helper, /eq\('translation_status','approved'\)/);
+
+  const admin = read("super-admin-tamil-translations.html");
+  assert.match(admin, /user_roles/);
+  assert.match(admin, /super_admin/);
+  assert.match(admin, /PLAN6_QUEUE_START/);
+  assert.match(admin, /official_source_check/);
+  assert.match(admin, /tc_admin_list_translation_audit/);
+
+  for (const file of [
+    "government-jobs.html",
+    "state-jobs.html",
+    "government-job-details.html",
+    "private-jobs.html",
+    "private-job-details.html",
+    "apply-private-job.html",
+    "8th-pass-government-jobs.html",
+    "10th-pass-government-jobs.html",
+    "12th-pass-government-jobs.html",
+    "iti-government-jobs.html",
+    "diploma-government-jobs.html",
+    "degree-government-jobs.html",
+    "state-department.html",
+    "state-category-jobs.html"
+  ]) {
+    const html = read(file);
+    assert.match(html, /tamil-regional-content\.js/, file + " must load the regional translation helper");
+  }
+
+  const reviewMigration = read("supabase/migrations/20261205091816_plan6_translation_review_guards.sql");
+  const queueMigration = read("supabase/migrations/20261205091820_plan6_auto_queue_new_tamil_jobs.sql");
+  assert.match(reviewMigration, /government_translation_review_guard/);
+  assert.match(reviewMigration, /private_translation_review_guard/);
+  assert.match(reviewMigration, /translation_review_audit/);
+  assert.match(queueMigration, /government_jobs_enqueue_tamil_translation/);
+  assert.match(queueMigration, /private_jobs_enqueue_tamil_translation/);
+});
