@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d3a">
+<title>TAMILAN CAREERS | 365 Daily Themes Demo</title>
+<style>
+:root{--navy:#101d3a;--blue:#176b9e;--accent:#54c8ff;--page:#f3f6fb;--surface:#fff;--ink:#14213d;--muted:#65738b;--line:#dce4ef;--soft:#eaf0f8;--button:#176b9e}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px Arial,Helvetica,sans-serif;transition:background .25s,color .25s}
+header{background:var(--navy);color:#fff;padding:18px max(16px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}header h1{font-size:22px;margin:0}header p{margin:5px 0 0;color:#d7e7f7;font-size:12px}
+.wrap{width:min(1180px,100%);margin:auto;padding:18px 14px 40px}.notice{padding:12px 14px;background:#fff7df;border:1px solid #efd58a;border-radius:10px;color:#684b00;line-height:1.5;margin-bottom:16px}
+.toolbar,.panel,.preview{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:15px;box-shadow:0 4px 14px #15294b0b}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.toolbar strong{font-size:15px}.muted{color:var(--muted);font-size:12px}
+button,input{font:inherit}button{border:0;border-radius:8px;padding:10px 13px;background:var(--button);color:white;font-weight:700;cursor:pointer}button.secondary{background:var(--soft);color:var(--ink);border:1px solid var(--line)}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input{max-width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.status{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pill{border-radius:99px;padding:6px 10px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:700}
+.preview-head{background:var(--navy);color:white;padding:18px;border-radius:10px}.preview-head h2{margin:0;font-size:22px}.preview-head p{margin:5px 0 0;color:#e0edfa}
+.preview-links{display:flex;gap:8px;margin:10px 0}.preview-links span{flex:1;padding:10px;text-align:center;border-radius:8px;background:var(--accent);color:#10233f;font-size:12px;font-weight:800}.preview-nav{background:var(--blue);color:white;padding:10px;border-radius:8px;font-size:12px;font-weight:700}
+.preview-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.job{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:13px}.job b{display:block;color:var(--navy);margin-bottom:5px}.job small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:14px}.theme{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px;text-align:left;color:var(--ink);min-width:0}.theme.active{outline:3px solid var(--accent);border-color:var(--blue)}.swatches{height:35px;border-radius:6px;margin-bottom:7px;display:flex;overflow:hidden}.swatches i{flex:1}.theme small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:14px}
+@media(max-width:720px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.preview-body{grid-template-columns:1fr}}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header h1{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div><h1>WWW.TAMILANCAREERS.IN</h1><p>365 Daily Themes · Preview Studio</p></div><span class="pill">DEMO ONLY</span></header>
+<main class="wrap">
+<div class="notice"><b>Preview only:</b> This page is a separate demo. It does not change the live website, job content, Supabase data, or admin settings. Daily rotation uses India Standard Time (Asia/Kolkata).</div>
+<section class="toolbar">
+<div><strong id="todayTitle">Today's Theme</strong><div class="muted" id="todayDate">Calculating India date…</div></div>
+<div class="status"><span class="pill" id="themeNumber">Theme 001 / 365</span><span class="pill" id="autoStatus">Daily rotation: ON</span><button id="pauseBtn" class="secondary" type="button">Pause rotation</button></div>
+</section>
+<section class="preview" aria-label="Website preview">
+<div class="status" style="justify-content:space-between;margin-bottom:10px"><b>Live preview</b><span class="muted">Layout and job details stay unchanged</span></div>
+<div class="preview-head"><h2>Government Jobs &amp; Exam Updates</h2><p>Find the latest Central and State Government opportunities</p></div>
+<div class="preview-links"><span>PRIVATE JOBS</span><span>INTERNATIONAL JOBS</span></div>
+<div class="preview-nav">HOME　 GOVERNMENT JOBS　 EXAM UPDATES　 ADMIT CARD　 RESULTS</div>
+<div class="preview-body"><article class="job"><b>Latest Government Job Notifications</b><small>Qualification-wise opportunities · Verified updates</small></article><article class="job"><b>Exam &amp; Admit Card Updates</b><small>Important dates · Results · Answer keys</small></article></div>
+</section>
+<section class="panel">
+<div class="toolbar" style="padding:0;border:0;box-shadow:none">
+<div><strong>Browse all 365 themes</strong><div class="muted">Choose any theme to preview it manually.</div></div>
+<input id="search" type="search" placeholder="Search theme number…" aria-label="Search themes">
+</div>
+<div class="grid" id="themeGrid"></div>
+<div class="status" style="justify-content:space-between;margin-top:14px"><span class="muted" id="showing">Showing 365 themes</span><button id="todayBtn" class="secondary" type="button">Return to today's theme</button></div>
+</section>
+<footer>365 distinct colour palettes · one stable theme per India calendar day · leap day reuses Theme 001</footer>
+</main>
+<script>
+(function(){
+'use strict';
+function hsl(h,s,l){return 'hsl('+((h%360)+360)%360+' '+s+'% '+l+'%)';}
+const themes=Array.from({length:365},(_,i)=>{
+ const hue=(i*137.508)%360;
+ const sat=48+(i%5)*5,light=18+(i%4)*2;
+ return {id:i+1,name:'Daily Spectrum '+String(i+1).padStart(3,'0'),navy:hsl(hue,sat,light),blue:hsl(hue+22,66,38+(i%5)*2),accent:hsl(hue+48,82,67),page:hsl(hue+8,24,97),soft:hsl(hue+12,30,91)};
+});
+let selected=0,paused=false;
+const $=id=>document.getElementById(id);
+function indiaDate(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const o={};parts.forEach(x=>o[x.type]=x.value);return {year:+o.year,month:+o.month,day:+o.day,iso:o.year+'-'+o.month+'-'+o.day};}
+function dailyIndex(){const d=indiaDate();const start=Date.UTC(d.year,0,1);const now=Date.UTC(d.year,d.month-1,d.day);const day=Math.floor((now-start)/86400000)+1;return day===366?0:day-1;}
+function applyTheme(index){selected=index;const t=themes[index];const root=document.documentElement;root.style.setProperty('--navy',t.navy);root.style.setProperty('--blue',t.blue);root.style.setProperty('--accent',t.accent);root.style.setProperty('--page',t.page);root.style.setProperty('--soft',t.soft);root.style.setProperty('--button',t.blue);root.style.setProperty('--line',t.soft);$('themeNumber').textContent='Theme '+String(t.id).padStart(3,'0')+' / 365';$('todayTitle').textContent=t.name;$('todayDate').textContent='India date: '+indiaDate().iso+' · '+(index===dailyIndex()?'Scheduled daily theme':'Manual preview');renderGrid();}
+function renderGrid(){const q=$('search').value.trim().toLowerCase();const list=themes.filter(t=>!q||String(t.id).includes(q)||t.name.toLowerCase().includes(q));$('themeGrid').innerHTML=list.map(t=>'<button type="button" class="theme '+(t.id-1===selected?'active':'')+'" data-id="'+(t.id-1)+'" aria-label="Preview Theme '+t.id+'"><span class="swatches"><i style="background:'+t.navy+'"></i><i style="background:'+t.blue+'"></i><i style="background:'+t.accent+'"></i><i style="background:'+t.page+'"></i></span><b>Theme '+String(t.id).padStart(3,'0')+'</b><small>'+t.name+'</small></button>').join('');$('showing').textContent='Showing '+list.length+' of 365 themes';}
+$('themeGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)applyTheme(Number(b.dataset.id));});
+$('search').addEventListener('input',renderGrid);
+$('todayBtn').addEventListener('click',()=>applyTheme(dailyIndex()));
+$('pauseBtn').addEventListener('click',()=>{paused=!paused;$('pauseBtn').textContent=paused?'Resume rotation':'Pause rotation';$('autoStatus').textContent='Daily rotation: '+(paused?'PAUSED':'ON');if(!paused)applyTheme(dailyIndex());});
+function tick(){if(!paused&&selected===dailyIndex())return; if(!paused)applyTheme(dailyIndex());}
+const initial=dailyIndex();applyTheme(initial);$('autoStatus').textContent='Daily rotation: ON';setInterval(tick,60000);
+})();
+</script>
+</body>
+</html>
