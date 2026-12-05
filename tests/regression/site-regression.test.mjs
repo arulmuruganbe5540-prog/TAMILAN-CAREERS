@@ -562,4 +562,16 @@ test("Blogger-style Settings console covers the settings groups and uses Super A
   assert.match(migration, /enable row level security/i);
   assert.match(migration, /private\.is_super_admin\(\)/);
   assert.match(migration, /grant select, insert, update, delete on public\.blogger_site_settings to authenticated/i);
+  const publicSettingsMigration = read("supabase/migrations/20261205150000_connect_public_blogger_settings_runtime.sql");
+  assert.match(publicSettingsMigration, /create or replace function public\\.get_public_blogger_settings/i);
+  assert.match(publicSettingsMigration, /grant execute on function public\\.get_public_blogger_settings\\(\\) to anon, authenticated/i);
+  const extendedSettingsMigration = read("supabase/migrations/20261205153000_extend_public_settings_404_redirects.sql");
+  assert.match(extendedSettingsMigration, /custom_404/);
+  assert.match(extendedSettingsMigration, /custom_redirects/);
+  const homepage = read("index.html");
+  assert.match(homepage, /rpc\\('get_public_blogger_settings'\\)/);
+  assert.match(homepage, /LATEST_PAGE_SIZE/);
+  const notFound = read("404.html");
+  assert.match(notFound, /rpc\\('get_public_blogger_settings'\\)/);
+  assert.match(notFound, /location\\.replace/);
 });
