@@ -47,14 +47,19 @@ async function loadMessages(table,jobId){
 if(!id){status.textContent='A valid private job was not selected.';return}
 const {data:j,error}=await db.from('private_jobs').select('*').eq('id',id).eq('status','published').or('application_deadline.is.null,application_deadline.gte.'+new Date().toISOString()).maybeSingle();
 if(error||!j){status.textContent='This private job is unavailable or no longer published.';return}
-const tamilMode=!!(window.TCTamil&&window.TCTamil.isTamilNaduPrivate(j));
-if(tamilMode){
+const isTamilNaduPrivate=!!(window.TCTamil&&window.TCTamil.isTamilNaduPrivate(j));
+let tamilMode=false;
+if(isTamilNaduPrivate){
  const trs=await window.TCTamil.loadApprovedTranslations(db,'private_job_translations',[j.id]);
- const t=trs[j.id]||{},missing='தமிழ் மொழிபெயர்ப்பு மதிப்பாய்வில் உள்ளது';
+ const t=trs[j.id]||{};
+ tamilMode=Object.keys(t).length>0;
+ if(tamilMode){
+ const missing='தமிழ் மொழிபெயர்ப்பு மதிப்பாய்வில் உள்ளது';
  ['job_title','employer_name','location','education_level','qualification_tags','description','age_limit','age_relaxation','experience_requirement','required_skills','how_to_apply','additional_info','employment_type','workplace_type'].forEach(k=>{const v=t[k];if(Array.isArray(v)&&v.length)j[k]=v;else if(typeof v==='string'&&v.trim())j[k]=v;else if(j[k]!=null&&j[k]!=='')j[k]=k==='qualification_tags'?[missing]:missing;});
  document.documentElement.lang='ta';
  const head=document.querySelector('header p');if(head)head.textContent='சரிபார்க்கப்பட்ட தனியார் வேலைவாய்ப்பு விவரங்கள்';
  const crumb=document.querySelector('.crumb');if(crumb)crumb.innerHTML='<a href="index.html">முகப்பு</a> / <a href="private-jobs.html">தனியார் வேலைவாய்ப்புகள்</a> / வேலை விவரங்கள்';
+ }
 }
 document.title=(j.seo_title||j.job_title)+' | Private Jobs | TAMILAN CAREERS';
 if(tamilMode)document.title=(j.job_title||'தமிழ்நாடு தனியார் வேலைவாய்ப்பு')+' | தமிழ்நாடு தனியார் வேலைவாய்ப்புகள் | TAMILAN CAREERS';
