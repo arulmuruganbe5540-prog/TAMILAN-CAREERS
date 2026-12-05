@@ -170,14 +170,19 @@ if(!id){document.querySelector('meta[name="robots"]')?.setAttribute('content','n
 const {data,error}=await sb.from('government_jobs').select('*').eq('id',id).eq('status','published').or('application_deadline.is.null,application_deadline.gte.'+new Date().toISOString()).maybeSingle();
 if(error||!data){document.querySelector('meta[name="robots"]')?.setAttribute('content','noindex,follow');host.innerHTML='<h2 class="title">Job details unavailable</h2><p class="muted">This notification may no longer be published, or the link may be invalid.</p>';return;}
 let j=data;
-const tamilMode=!!(window.TCTamil&&window.TCTamil.isTamilNaduGovernment(j));
-if(tamilMode){
+const isTamilNaduGovernment=!!(window.TCTamil&&window.TCTamil.isTamilNaduGovernment(j));
+let tamilMode=false;
+if(isTamilNaduGovernment){
  const trs=await window.TCTamil.loadApprovedTranslations(sb,'government_job_translations',[j.id]);
- const t=trs[j.id]||{}, missing='தமிழ் மொழிபெயர்ப்பு மதிப்பாய்வில் உள்ளது';
+ const t=trs[j.id]||{};
+ tamilMode=Object.keys(t).length>0;
+ if(tamilMode){
+ const missing='தமிழ் மொழிபெயர்ப்பு மதிப்பாய்வில் உள்ளது';
  const keys=['job_title','department_name','employer_name','location','job_category','education_level','qualification_tags','description','age_limit','age_relaxation','application_fee','notification_number','selection_process','how_to_apply','additional_info','experience_requirement','recruitment_authority','government_category','job_type_label'];
  keys.forEach(k=>{const v=t[k];if(Array.isArray(v)&&v.length)j[k]=v;else if(typeof v==='string'&&v.trim())j[k]=v;else if(j[k]!=null&&j[k]!=='')j[k]=k==='qualification_tags'?[missing]:missing;});
  if(String(j.government_category||'').trim().toLowerCase()==='state government')j.government_category='தமிழ்நாடு அரசு';
  document.documentElement.lang='ta';
+ }
 }
 setJobSeo(j);
 if(tamilMode){document.title=(j.job_title||'தமிழ்நாடு அரசு வேலைவாய்ப்பு')+' | தமிழ்நாடு அரசு வேலைவாய்ப்புகள் | TAMILAN CAREERS';document.querySelector('meta[name="description"]')?.setAttribute('content',String(j.description||'தமிழ்நாடு அரசு வேலைவாய்ப்பு விவரங்கள்').slice(0,160));}
