@@ -575,3 +575,18 @@ test("Blogger-style Settings console covers the settings groups and uses Super A
   assert.match(notFound, /rpc\('get_public_blogger_settings'\)/);
   assert.match(notFound, /location\.replace/);
 });
+
+test("Blogger-style crawler, ads and RSS settings have a scheduled live synchronizer", () => {
+  const workflow = read(".github/workflows/sync-blogger-live-settings.yml");
+  const settings = read("super-admin-site-settings.html");
+  const home = read("index.html");
+  includes(workflow, /get_public_blogger_settings/, "Settings RPC must be used by the sync workflow");
+  includes(workflow, /custom_robots_txt_enabled/, "Custom robots.txt must be synchronized");
+  includes(workflow, /custom_ads_txt_enabled/, "Custom ads.txt must be synchronized");
+  includes(workflow, /feed\.xml/, "Public RSS feed must be generated");
+  includes(workflow, /government_jobs/, "Government jobs must be included in the RSS feed");
+  includes(workflow, /private_jobs/, "Private jobs must be included in the RSS feed");
+  includes(workflow, /international_jobs/, "International jobs must be included in the RSS feed");
+  includes(settings, /\/feed\.xml/, "Settings must disclose the live RSS feed endpoint");
+  includes(home, /href=["']\/feed\.xml["']/, "Public homepage must link to the RSS feed");
+});
