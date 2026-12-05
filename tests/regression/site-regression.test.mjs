@@ -635,3 +635,17 @@ test("Blogger admin invitations are Super Admin MFA protected and cannot grant S
   includes(migration, /revoke all on table public\.blogger_admin_invitations from public,anon,authenticated/i, "Invitation records must not be directly exposed to browser roles");
   includes(migration, /grant all on table public\.blogger_admin_invitations to service_role/i, "Only the server-side service role may manage invitation records");
 });
+
+test("Blogger Email settings display live dispatcher and provider readiness without exposing secrets", () => {
+  const settings = read("super-admin-site-settings.html");
+  const migration = read("supabase/migrations/20261205170000_blogger_email_delivery_health_status.sql");
+  includes(settings, /rpc\('get_blogger_email_delivery_status'\)/, "Email settings must read live delivery health");
+  includes(settings, /emailWorkerStatus/, "Email settings must show scheduled worker status");
+  includes(settings, /emailProviderStatus/, "Email settings must show provider readiness");
+  includes(settings, /emailDispatchSchedule/, "Email settings must show dispatch cadence");
+  includes(settings, /emailLastCheck/, "Email settings must show the latest check time");
+  includes(migration, /tc-notification-email-dispatch/, "Health RPC must inspect the existing email dispatch job");
+  includes(migration, /provider_not_configured/, "Health RPC must distinguish a missing provider configuration");
+  includes(migration, /private\.is_super_admin\(\)/, "Health RPC must require Super Admin access");
+  includes(migration, /revoke all on function public\.get_blogger_email_delivery_status\(\) from public, anon/i, "Anonymous users must not execute the health RPC");
+});
