@@ -47,8 +47,19 @@ function show(which){['loginPanel','mfaPanel','recoverPanel'].forEach(id=>$(id).
 let mfaFactorId='',mfaChallengeId='';
 const requestedReturn=new URLSearchParams(location.search).get('returnTo')||'';
 function adminDestination(){
- const target=requestedReturn.split(/[?#]/)[0];
- return /^super-admin-[a-z0-9-]+\.html$/.test(target)&&target!=='super-admin-login.html'?requestedReturn:'super-admin-mangai.html';
+ const valid=value=>{
+  const target=String(value||'').split(/[?#]/)[0];
+  return /^super-admin-[a-z0-9-]+\.html$/.test(target)&&target!=='super-admin-login.html';
+ };
+ if(valid(requestedReturn))return requestedReturn;
+ // Recover the intended admin page when an older cached page sent the user
+ // to login without a returnTo parameter.
+ try{
+  const previous=new URL(document.referrer);
+  if(previous.origin===location.origin&&valid(previous.pathname.split('/').pop()))
+   return previous.pathname.split('/').pop()+previous.search+previous.hash;
+ }catch(_){}
+ return 'super-admin-mangai.html';
 }
 
 function busy(id,on){$(id).disabled=on;}
