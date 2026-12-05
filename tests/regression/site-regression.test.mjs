@@ -651,6 +651,16 @@ test("Blogger Email settings display live dispatcher and provider readiness with
 });
 
 
+test("Government Job directory can load an existing record into edit mode and update it in place", () => {
+  const admin = read("super-admin-government-jobs.html");
+  includes(admin, /data-edit=/, "Each job record must expose an Edit action");
+  includes(admin, /function editGovernmentJob\(r\)/, "Edit action must load the selected record into the existing form");
+  includes(admin, /editingGovernmentJobId/, "Edit mode must retain the selected existing record ID");
+  includes(admin, /db\.from\('government_jobs'\)\.update\(row\)\.eq\('id',editingGovernmentJobId\)/, "Saving edits must update the selected row rather than insert a duplicate");
+  includes(admin, /root\.dataset\.options=options/, "Qualification options must be preserved while rebuilding qualification rows for editing");
+  includes(admin, /editingGovernmentJobId=null/, "Reset or successful save must clear edit mode");
+});
+
 test("Government Job Post form provides a safe non-publishing preview", () => {
   const admin = read("super-admin-government-jobs.html");
   includes(admin, /id="previewJobPost"/, "Posting form must provide a Preview action");
