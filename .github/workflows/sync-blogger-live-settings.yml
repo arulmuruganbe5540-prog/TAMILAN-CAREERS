@@ -1,0 +1,90 @@
+name: Sync Blogger-style crawler and monetization settings
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blogger-live-settings-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Apply approved public settings to crawler and ads files
+        env:
+          SUPABASE_URL: https://qkmljuuusfjowexvybvy.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const base = process.env.SUPABASE_URL;
+          const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+          const publisherLine = 'google.com, pub-5514219463771418, DIRECT, f08c47fec0942fa0';
+          const site = 'https://tamilancareers.in';
+
+          (async () => {
+            const response = await fetch(base + '/rest/v1/rpc/get_public_blogger_settings', {
+              method: 'POST',
+              headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+              body: '{}'
+            });
+            if (!response.ok) throw new Error('Public settings RPC failed: ' + response.status + ' ' + await response.text());
+            const settings = await response.json();
+            const crawler = settings.crawlers || {};
+            const monetization = settings.monetization || {};
+
+            let robots;
+            if (crawler.custom_robots_txt_enabled && String(crawler.custom_robots_txt || '').trim()) {
+              robots = String(crawler.custom_robots_txt).trim() + '\n';
+              robots = robots.split(/\r?\n/).filter(line => !/^\s*Sitemap\s*:/i.test(line)).join('\n').trim() + '\n';
+            } else {
+              robots = 'User-agent: *\nAllow: /\n';
+            }
+            robots += '\nSitemap: ' + site + '/sitemap.xml\n';
+
+            let ads;
+            if (monetization.custom_ads_txt_enabled && String(monetization.custom_ads_txt || '').trim()) {
+              ads = String(monetization.custom_ads_txt).trim();
+              if (!ads.split(/\r?\n/).some(line => line.replace(/\s/g, '') === publisherLine.replace(/\s/g, ''))) {
+                ads += '\n' + publisherLine;
+              }
+              ads = ads.trim() + '\n';
+            } else {
+              ads = fs.readFileSync('ads.txt', 'utf8');
+              if (!ads.split(/\r?\n/).some(line => line.replace(/\s/g, '') === publisherLine.replace(/\s/g, ''))) {
+                ads = ads.trim() + '\n' + publisherLine + '\n';
+              }
+            }
+
+            for (const [file, value] of [['robots.txt', robots], ['ads.txt', ads]]) {
+              const old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+              if (old !== value) {
+                fs.writeFileSync(file, value);
+                console.log('Updated ' + file + ' from the protected Blogger settings record.');
+              } else {
+                console.log(file + ' already matches the saved settings.');
+              }
+            }
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+
+      - name: Commit synchronized files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add robots.txt ads.txt
+          if git diff --cached --quiet; then
+            echo "No crawler or ads.txt changes to publish."
+          else
+            git commit -m "Sync live Blogger crawler and ads settings"
+            git push
+          fi
