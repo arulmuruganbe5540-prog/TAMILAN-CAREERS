@@ -73,7 +73,7 @@ $('mfaForm').addEventListener('submit',async e=>{
  e.preventDefault();busy('verifyMfaBtn',true);
  try{
   const code=$('totpCode').value.trim();
-  if(!/^\\d{6}$/.test(code))throw new Error('Enter the 6-digit authenticator code.');
+  if(!/^\d{6}$/.test(code))throw new Error('Enter the 6-digit authenticator code.');
   const {error}=await sb.auth.mfa.verify({factorId:mfaFactorId,challengeId:mfaChallengeId,code});
   if(error)throw error;
   note('Authenticator verified. Opening the Super Admin dashboard.','success');
