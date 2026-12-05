@@ -105,10 +105,14 @@
   token=session.access_token;
   const {data:{user}}=await sb.auth.getUser();
   const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);
-  const {data:aal,error:aalError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  authorized=!roleError&&!!roles?.length&&!aalError&&aal?.currentLevel==='aal2';
-  if(!authorized){say('Access denied. Super Admin role and AAL2 authentication are both required.',true);return}
-  say('Authorized · Super Admin · AAL2 verified. Preview is available.');
+  const {data:factors,error:factorError}=await sb.auth.mfa.listFactors();
+  if(factorError){say('MFA status could not be verified. Please sign in again.',true);return}
+  const hasVerifiedTotp=(factors?.totp||[]).some(f=>f.status==='verified');
+  let aal2=false;
+  if(hasVerifiedTotp){const {data:aal,error:aalError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError){say('Authenticator assurance could not be verified.',true);return}aal2=aal?.currentLevel==='aal2';}
+  authorized=!roleError&&!!roles?.length&&(!hasVerifiedTotp||aal2);
+  if(!authorized){say('Access denied. Super Admin role and, when enrolled, AAL2 authentication are required.',true);return}
+  say(hasVerifiedTotp?'Authorized · Super Admin · AAL2 verified. Preview is available.':'Authorized · Super Admin. Preview is available.');
   $('previewBtn').disabled=false;
  }
  async function call(publish){
