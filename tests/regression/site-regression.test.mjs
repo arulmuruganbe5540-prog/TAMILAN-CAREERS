@@ -649,3 +649,17 @@ test("Blogger Email settings display live dispatcher and provider readiness with
   includes(migration, /private\.is_super_admin\(\)/, "Health RPC must require Super Admin access");
   includes(migration, /revoke all on function public\.get_blogger_email_delivery_status\(\) from public, anon/i, "Anonymous users must not execute the health RPC");
 });
+
+
+test("Government Job Post supports repeatable vacancy, location, date, link, document and FAQ details", () => {
+  const admin = read("super-admin-government-jobs.html");
+  for (const id of ["vacancyBreakdown","jobLocations","importantDates","officialLinks","documents","jobFaqs"]) {
+    includes(admin, new RegExp('data-repeat-group="'+id+'"'), id + " must have its own repeatable detail group");
+  }
+  includes(admin, /add-extra-row/, "Each detail group must provide an Add More control");
+  includes(admin, /remove-extra-row/, "Additional detail rows must be removable");
+  includes(admin, /collectRepeatableDetails\(\)/, "Additional details must be collected before saving");
+  includes(admin, /combinedAdditionalInfo/, "Repeatable detail content must be preserved in the existing additional_info field");
+  includes(admin, /allLocations/, "Additional locations must be preserved in the existing location field");
+  includes(admin, /form\.addEventListener\('reset'/, "Reset must clear dynamically added rows");
+});
