@@ -651,6 +651,16 @@ test("Blogger Email settings display live dispatcher and provider readiness with
 });
 
 
+test("Government Job Post form provides a safe non-publishing preview", () => {
+  const admin = read("super-admin-government-jobs.html");
+  includes(admin, /id="previewJobPost"/, "Posting form must provide a Preview action");
+  includes(admin, /id="jobPostPreviewDialog"/, "Preview must open in a dedicated dialog");
+  includes(admin, /id="jobPostPreviewBody"/, "Preview must render the entered job details");
+  includes(admin, /This preview does not save or publish the job/, "Preview must clearly state that it does not save or publish");
+  includes(admin, /previewDialog\.showModal\(\)/, "Preview action must open the dialog");
+  includes(admin, /content\.textContent=value/, "User-entered preview content must be rendered as text, not executable HTML");
+});
+
 test("Government Job Post supports repeatable vacancy, location, date, link, document and FAQ details", () => {
   const admin = read("super-admin-government-jobs.html");
   for (const id of ["vacancyBreakdown","jobLocations","importantDates","officialLinks","documents","jobFaqs"]) {
