@@ -51,3 +51,12 @@ Remove from the Super Admin navigation only after verifying each module has no l
 - ab-job-details-preview.html — Universal AB detail preview for Government / Private / International, source/Apply links only when present, expired label, JobPosting JSON-LD; noindex/nofollow.
 - ab-super-admin-preview.html — Proposed compact Blogger-style operations navigation; noindex/nofollow.
 - ab-government-job-details-preview.html — Earlier Government-only AB details draft.
+
+
+## Preview QA checkpoint (5 Dec 2026)
+- Confirmed the three AB listing pages contain `noindex,nofollow`, published-only table filters, search, 10-item pagination and links to the shared typed detail route.
+- Confirmed the shared detail page omits absent source fields, keeps the expired notice, and only emits JobPosting structured data when required title, description, posted date and hiring-organisation data exist.
+- Confirmed all 13 linked Super Admin route files exist in this preview branch. Source inspection found each operational route checks the Supabase session and the `user_roles.role = 'super_admin'` role before loading its protected workspace.
+- The Blogger-style navigation landing page is a static preview/navigation page; it does not itself expose live administrative data. Its linked operational pages retain their own authorization checks.
+- These are repository/source inspections only. A real signed-in / unauthorized browser test and a CI run for the current preview head have not yet been recorded. Do not treat source checks as runtime security or browser-test proof.
+- No files on production `main` were changed, and this preview has not been deployed or merged.
