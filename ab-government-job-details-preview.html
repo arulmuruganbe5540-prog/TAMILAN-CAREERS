@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101d3a">
+<title>AB Government Job Details Preview | TAMILAN CAREERS</title>
+<meta name="description" content="Preview of the TAMILAN CAREERS AB government job details layout.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#101d3a;--blue:#176b9e;--ink:#17243b;--muted:#63738a;--line:#dce4ef;--soft:#f3f7fb}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:var(--ink);font:16px/1.65 Arial,Helvetica,sans-serif}
+header{background:var(--navy);color:#fff;padding:18px max(16px,calc((100% - 1040px)/2))}
+header strong{font-size:21px;letter-spacing:.4px}header p{margin:4px 0 0;color:#d6e5f6;font-size:13px}
+main{width:min(1040px,100%);margin:22px auto;padding:0 16px 42px}
+.back{display:inline-block;margin:0 0 15px;color:#075e9b;font-weight:700;text-decoration:none}
+.preview-note{padding:11px 14px;border:1px solid #e6c979;background:#fff9e8;border-radius:9px;color:#76520b;font-size:13px;margin-bottom:15px}
+.hero{background:linear-gradient(120deg,#102849,#176b9e);border-radius:16px;padding:24px;color:#fff}
+.kicker{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+h1{font-size:clamp(23px,4vw,32px);line-height:1.25;margin:9px 0}
+.hero p{margin:5px 0;color:#e1effb}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.tags span{background:#ffffff20;border:1px solid #ffffff40;border-radius:30px;padding:5px 10px;font-size:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 17px;border-radius:8px;background:#087443;color:#fff;text-decoration:none;font-weight:800}
+.btn.secondary{background:#e7f1fa;color:#17466c;border:1px solid #cbddeb}
+.btn.disabled{background:#e8edf3;color:#64748b;pointer-events:none}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.fact,.section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px}
+.fact small{display:block;color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase}
+.fact strong{display:block;margin-top:4px;overflow-wrap:anywhere}
+.section{margin:13px 0}.section h2{font-size:18px;color:var(--navy);margin:0 0 8px}
+.section p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#304158}
+.section ul{margin:6px 0 0;padding-left:21px}.section li{margin:5px 0}
+.source-links{display:flex;gap:10px;flex-wrap:wrap}.source-links a{color:#075e9b;font-weight:700}
+.status{padding:15px;background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--muted)}
+footer{background:var(--navy);color:#d6e5f6;text-align:center;padding:18px;font-size:12px}
+@media(max-width:700px){main{padding:0 12px 30px}.hero{padding:19px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.fact{padding:12px}.section{padding:14px}}
+@media(max-width:380px){.facts{grid-template-columns:1fr 1fr}.btn{width:100%}}
+</style>
+</head>
+<body>
+<header><strong>WWW.TAMILANCAREERS.IN</strong><p>Government Jobs &amp; Exam Updates</p></header>
+<main>
+<a class="back" href="index.html">← Back to Home</a>
+<div class="preview-note"><strong>AB DESIGN PREVIEW</strong> · This is a private preview page. It is not indexed and does not change the live website. Add a real published Government Job ID to the URL as <code>?id=UUID</code> to load its actual database information.</div>
+<div id="content" class="status">Enter a valid published Government Job ID in the URL to preview the AB layout. No sample vacancy information is fabricated.</div>
+</main>
+<footer>TAMILAN CAREERS · Official notification details should always be verified with the recruiting authority.</footer>
+<script>
+(function(){
+ const URL='https://qkmljuuusfjowexvybvy.supabase.co';
+ const KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
+ const root=document.getElementById('content');
+ const params=new URLSearchParams(location.search),id=params.get('id');
+ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const safe=v=>{try{const u=new URL(v);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
+ const date=v=>{if(!v)return 'Not specified in notification';const d=new Date(v);return Number.isNaN(d.getTime())?'Not specified in notification':d.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})};
+ const val=v=>v==null||v===''?'Not specified in notification':String(v);
+ function section(title,value){if(!value)return '';return '<section class="section"><h2>'+esc(title)+'</h2><p>'+esc(value)+'</p></section>'}
+ function link(label,url){const href=safe(url);return href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>':''}
+ function render(j){
+  const org=j.recruitment_authority||j.department_name||j.employer_name;
+  const title=j.job_title||'Government Job Notification';
+  const desc=j.description||'';
+  const datePosted=j.notification_date||j.published_at;
+  const deadline=j.application_deadline;
+  const apply=safe(j.application_url),pdf=safe(j.official_notification_url),website=safe(j.official_website_url);
+  root.className='';
+  root.innerHTML='<article class="hero"><div class="kicker">Official Government Recruitment</div><h1>'+esc(title)+'</h1><p>'+esc(org||'Recruiting authority not specified in source')+'</p><div class="tags"><span>'+esc(j.government_scope||j.government_category||'Government Jobs')+'</span><span>'+esc(j.state_name||j.location||'Location not specified')+'</span><span>'+esc(j.status==='published'?'Published':'Status: '+val(j.status))+'</span></div></article>'+
+   '<div class="actions"><a class="btn '+(apply?'':'disabled')+'" '+(apply?'href="'+esc(apply)+'" target="_blank" rel="noopener noreferrer"':'aria-disabled="true"')+'>Apply on Official Website</a><a class="btn secondary '+(pdf?'':'disabled')+'" '+(pdf?'href="'+esc(pdf)+'" target="_blank" rel="noopener noreferrer"':'aria-disabled="true"')+'>Official Notification PDF</a></div>'+
+   '<div class="facts">'+[['Vacancies',val(j.vacancies)],['Qualification',val(j.education_level)],['Salary',j.salary_min||j.salary_max?(val(j.salary_min)+' – '+val(j.salary_max)+' '+val(j.salary_currency)+' / '+val(j.salary_period)): 'Not specified in notification'],['Last Date',date(deadline)],['Age Limit',val(j.age_limit)],['Application Fee',val(j.application_fee)],['Notification Date',date(datePosted)],['Job Location',val(j.state_name||j.location) ]].map(x=>'<div class="fact"><small>'+esc(x[0])+'</small><strong>'+esc(x[1])+'</strong></div>').join('')+'</div>'+
+   section('Job Description',desc)+section('Eligibility & Qualification',j.education_level)+section('Age Limit & Relaxation',[j.age_limit,j.age_relaxation].filter(Boolean).join('\n'))+
+   section('Selection Process',j.selection_process)+section('How to Apply',j.how_to_apply)+section('Additional Official Information',j.additional_info)+
+   '<section class="section"><h2>Official Sources & Verification</h2><div class="source-links">'+link('Recruitment Authority Website',website)+' '+link('Original Notification',pdf)+' '+link('Official Application Page',apply)+'</div><p style="margin-top:10px">Always confirm the latest dates, eligibility and instructions on the recruiting authority website before applying.</p></section>';
+  if(deadline&&new Date(deadline)<new Date())root.insertAdjacentHTML('afterbegin','<div class="preview-note"><strong>EXPIRED</strong> · The application deadline has passed. This job must not be presented as currently open.</div>');
+  const jsonld={'@context':'https://schema.org','@type':'JobPosting','title':title,'description':desc,'datePosted':datePosted?new Date(datePosted).toISOString().slice(0,10):undefined,'validThrough':deadline?new Date(deadline).toISOString():undefined,'employmentType':j.employment_type||undefined,'hiringOrganization':org?{'@type':'Organization','name':org,'sameAs':website||undefined}:undefined,'identifier':j.job_code?{'@type':'PropertyValue','name':org||'Recruiting authority','value':j.job_code}:undefined,'jobLocation':j.location?{'@type':'Place','address':{'@type':'PostalAddress','addressLocality':j.location,'addressRegion':j.state_name||undefined,'addressCountry':'IN'}}:undefined,'directApply':!!apply};
+  Object.keys(jsonld).forEach(k=>jsonld[k]===undefined&&delete jsonld[k]);
+  const script=document.createElement('script');script.type='application/ld+json';script.textContent=JSON.stringify(jsonld);document.head.appendChild(script);
+  document.title=title+' | TAMILAN CAREERS';
+  const descTag=document.querySelector('meta[name="description"]');if(descTag&&desc)descTag.content=desc.slice(0,155);
+  const canonical=document.createElement('link');canonical.rel='canonical';canonical.href='https://tamilancareers.in/government-job-details.html?id='+encodeURIComponent(j.id);document.head.appendChild(canonical);
+ }
+ if(!id){return}
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)){root.textContent='The Job ID in this preview URL is not valid.';return}
+ const client=window.supabase.createClient(URL,KEY);
+ let timer=setTimeout(()=>{root.textContent='The job details request timed out. Please reload and try again.'},10000);
+ client.from('government_jobs').select('*').eq('id',id).eq('status','published').maybeSingle().then(({data,error})=>{
+  clearTimeout(timer);
+  if(error){root.textContent='Could not load this job record. Please check the database connection and permissions.';return}
+  if(!data){root.textContent='No published Government Job was found for this ID.';return}
+  render(data);
+ }).catch(()=>{clearTimeout(timer);root.textContent='Could not load job details. Please try again.'});
+})();
+</script>
+</body></html>
