@@ -36,7 +36,7 @@
 <script>
 (()=> {
 const SB_URL='https://qkmljuuusfjowexvybvy.supabase.co';
-const SB_KEY='sb_publishable_Wi6gM_xFm1m4Dlgq727Q_83Rn58y2';
+const SB_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const sb=window.supabase.createClient(SB_URL,SB_KEY),$=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'Not available';
