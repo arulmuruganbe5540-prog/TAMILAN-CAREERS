@@ -24,6 +24,12 @@ main{width:min(100%,440px);background:rgba(16,36,61,.97);border:1px solid var(--
 <button id="resetBtn" class="secondary" type="button">Forgot Password? Reset</button>
 </section>
 
+<section id="mfaPanel" class="panel">
+<h2>Authenticator Verification</h2>
+<p>Enter the 6-digit code from your registered authenticator app to finish signing in.</p>
+<form id="mfaForm"><div class="field"><label for="totpCode">6-digit authenticator code</label><input id="totpCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div><button id="verifyMfaBtn">Verify and Continue</button></form>
+<button id="cancelMfaBtn" class="secondary" type="button">Sign out</button>
+</section>
 
 <section id="recoverPanel" class="panel">
 <h2>Set a New கடவுச்சொல்</h2><p>Open the password reset link sent to your email, then set a new password here.</p>
@@ -37,7 +43,8 @@ const SB_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 function note(msg,type=''){ $('notice').textContent=msg;$('notice').className='notice show '+type; }
-function show(which){['loginPanel','recoverPanel'].forEach(id=>$(id).classList.toggle('show',id===which));}
+function show(which){['loginPanel','mfaPanel','recoverPanel'].forEach(id=>$(id).classList.toggle('show',id===which));}
+let mfaFactorId='',mfaChallengeId='';
 
 function busy(id,on){$(id).disabled=on;}
 async function checkAdmin(){
@@ -46,9 +53,35 @@ async function checkAdmin(){
  const {data,error}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);
  if(error)throw error;
  if(!data||data.length!==1)throw new Error('This email account does not have Super Admin permission.');
-
+ const {data:factors,error:factorError}=await sb.auth.mfa.listFactors();
+ if(factorError)throw new Error('MFA status could not be verified. Please try signing in again.');
+ const verified=(factors?.totp||[]).filter(f=>f.status==='verified');
+ if(verified.length){
+  const {data:aal,error:aalError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(aalError)throw new Error('Authenticator assurance could not be checked.');
+  if(aal?.currentLevel!=='aal2'){
+   mfaFactorId=verified[0].id;
+   const {data:challenge,error:challengeError}=await sb.auth.mfa.challenge({factorId:mfaFactorId});
+   if(challengeError)throw challengeError;
+   mfaChallengeId=challenge.id;
+   show('mfaPanel');$('totpCode').value='';note('Password accepted. Complete authenticator verification to continue.','success');return;
+  }
+ }
  note('Sign-in successful. Opening the Super Admin dashboard.','success');location.href='super-admin-mangai.html';
 }
+$('mfaForm').addEventListener('submit',async e=>{
+ e.preventDefault();busy('verifyMfaBtn',true);
+ try{
+  const code=$('totpCode').value.trim();
+  if(!/^\\d{6}$/.test(code))throw new Error('Enter the 6-digit authenticator code.');
+  const {error}=await sb.auth.mfa.verify({factorId:mfaFactorId,challengeId:mfaChallengeId,code});
+  if(error)throw error;
+  note('Authenticator verified. Opening the Super Admin dashboard.','success');
+  location.href='super-admin-mangai.html';
+ }catch(err){note(err.message||'Authenticator verification failed.','error');}
+ finally{busy('verifyMfaBtn',false);}
+});
+$('cancelMfaBtn').addEventListener('click',async()=>{await sb.auth.signOut();mfaFactorId='';mfaChallengeId='';show('loginPanel');note('Signed out. Sign in again to continue.');});
 $('resetBtn').addEventListener('click',async()=>{
  try{
   const email=$('email').value.trim();
