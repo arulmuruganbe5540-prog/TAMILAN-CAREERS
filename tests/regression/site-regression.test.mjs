@@ -616,3 +616,22 @@ test("Blogger email and permissions sections show protected live summaries", () 
   includes(migration, /revoke all on function public\.get_blogger_admin_summary\(\) from public, anon/i, "Anonymous users must not execute the admin summary RPC");
   includes(migration, /grant execute on function public\.get_blogger_admin_summary\(\) to authenticated/i, "Authenticated role may call the RPC subject to its Super Admin guard");
 });
+
+test("Blogger admin invitations are Super Admin MFA protected and cannot grant Super Admin", () => {
+  const settings = read("super-admin-site-settings.html");
+  const edge = read("supabase/functions/manage-blogger-admin-invitations/index.ts");
+  const migration = read("supabase/migrations/20261205161000_blogger_admin_invitation_management.sql");
+  includes(settings, /manage-blogger-admin-invitations/, "Permissions UI must call the live invitation Edge Function");
+  includes(settings, /adminInviteEmail/, "Permissions UI must collect an invitee email");
+  includes(settings, /adminInviteRole/, "Permissions UI must select an existing assignable role");
+  includes(settings, /Revoke/, "Permissions UI must provide role revocation");
+  includes(edge, /currentLevel!=="aal2"/, "Invitation service must require verified MFA assurance level 2");
+  includes(edge, /role==="admin"\|\|role==="moderator"/, "Only Admin and Moderator roles can be assigned");
+  includes(edge, /inviteUserByEmail/, "New account invitations must use Supabase Auth email invitations");
+  includes(edge, /user_roles/, "Role grants must use the existing user_roles table");
+  includes(edge, /consume_edge_function_rate_limit/, "Invitation service must enforce request rate limits");
+  includes(edge, /The user account itself was not deleted/, "Revoking access must not delete the account");
+  includes(migration, /enable row level security/i, "Invitation records must have RLS enabled");
+  includes(migration, /revoke all on table public\.blogger_admin_invitations from public,anon,authenticated/i, "Invitation records must not be directly exposed to browser roles");
+  includes(migration, /grant all on table public\.blogger_admin_invitations to service_role/i, "Only the server-side service role may manage invitation records");
+});
