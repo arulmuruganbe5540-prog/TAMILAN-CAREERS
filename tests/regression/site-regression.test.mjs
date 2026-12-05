@@ -651,6 +651,22 @@ test("Blogger Email settings display live dispatcher and provider readiness with
 });
 
 
+test("Government post type selector shows type-specific fields and prevents non-job JobPosting publication", () => {
+  const admin = read("super-admin-government-jobs.html");
+  for (const type of ["Government Job", "Exam Notification", "Admit Card/Hall Ticket", "Result", "Answer Key", "Syllabus", "Exam Timetable", "Counselling/Certificate Verification", "Other Government Update"]) {
+    assert.ok(admin.includes('value="' + type + '"'), "Post type option must exist: " + type);
+  }
+  includes(admin, /id="nonJobPostFields"/, "Non-job post types must have a dedicated dynamic fields area");
+  includes(admin, /data-types="Admit Card\/Hall Ticket"/, "Admit card fields must be type-specific");
+  includes(admin, /data-types="Result"/, "Result fields must be type-specific");
+  includes(admin, /data-types="Answer Key"/, "Answer key fields must be type-specific");
+  includes(admin, /data-types="Syllabus"/, "Syllabus fields must be type-specific");
+  includes(admin, /data-types="Exam Timetable"/, "Timetable fields must be type-specific");
+  includes(admin, /function syncPostType\(\)/, "Changing post type must update visible form fields");
+  includes(admin, /TAMILAN_CAREERS_POST_FIELDS/, "Type-specific values must be persisted for edit mode");
+  includes(admin, /selectedPostType!=='Government Job'&&status==='published'/, "Non-job notifications must not be published as JobPosting until their public schema is ready");
+});
+
 test("Government Job directory can load an existing record into edit mode and update it in place", () => {
   const admin = read("super-admin-government-jobs.html");
   includes(admin, /data-edit=/, "Each job record must expose an Edit action");
