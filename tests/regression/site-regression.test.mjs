@@ -581,7 +581,7 @@ test("Blogger-style crawler, ads and RSS settings have a scheduled live synchron
   const settings = read("super-admin-site-settings.html");
   const home = read("index.html");
   const feedFile = read("feed.xml");
-  includes(feedFile, /<rss version="2\\.0"/, "RSS endpoint must contain a valid RSS 2.0 document");
+  includes(feedFile, /<rss version="2\.0"/, "RSS endpoint must contain a valid RSS 2.0 document");
   includes(workflow, /get_public_blogger_settings/, "Settings RPC must be used by the sync workflow");
   includes(workflow, /custom_robots_txt_enabled/, "Custom robots.txt must be synchronized");
   includes(workflow, /custom_ads_txt_enabled/, "Custom ads.txt must be synchronized");
@@ -590,7 +590,7 @@ test("Blogger-style crawler, ads and RSS settings have a scheduled live synchron
   includes(workflow, /private_jobs/, "Private jobs must be included in the RSS feed");
   includes(workflow, /international_jobs/, "International jobs must be included in the RSS feed");
   includes(settings, /\/feed\.xml/, "Settings must disclose the live RSS feed endpoint");
-  includes(home, /href=["']\/feed\.xml["']/, "Public homepage must link to the RSS feed");
+  includes(home, /href=["\x27]feed\.xml["\x27]/, "Public homepage must link to the RSS feed");
 });
 
 test("Blogger comment location setting controls existing community comment availability", () => {
