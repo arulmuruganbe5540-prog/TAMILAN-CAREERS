@@ -132,7 +132,8 @@ function renderPages(vm=new Map()){
   const publicUrl=legacy?p.slug+'.html':'page.html?slug='+encodeURIComponent(p.slug);
   const shownUrl=legacy?'/'+p.slug+'.html':'/page.html?slug='+p.slug;
   const view=p.status==='published'?'<a href="'+pageEsc(publicUrl)+'" target="_blank" rel="noopener">View</a>':'<span class="pill">Not published</span>';
-  return '<tr><td><strong>'+pageEsc(p.title)+'</strong><div style="color:var(--muted);font-size:12px">'+pageEsc(shownUrl)+'</div></td><td>'+pageEsc(p.updated_at?new Date(p.updated_at).toLocaleDateString():'—')+'</td><td>'+pageEsc(vm.get(p.id)??'0')+'</td><td>—</td><td><span class="pill">'+pageEsc(p.status)+'</span></td><td><button class="outline page-edit" data-id="'+p.id+'" type="button">Edit</button> '+view+' <button class="outline page-delete" data-id="'+p.id+'" type="button">Delete</button></td></tr>';
+  const remove=legacy?'<span title="Core information page is protected">Protected</span>':'<button class="outline page-delete" data-id="'+p.id+'" type="button">Delete</button>';
+  return '<tr><td><strong>'+pageEsc(p.title)+'</strong><div style="color:var(--muted);font-size:12px">'+pageEsc(shownUrl)+'</div></td><td>'+pageEsc(p.updated_at?new Date(p.updated_at).toLocaleDateString():'—')+'</td><td>'+pageEsc(vm.get(p.id)??'0')+'</td><td>—</td><td><span class="pill">'+pageEsc(p.status)+'</span></td><td><button class="outline page-edit" data-id="'+p.id+'" type="button">Edit</button> '+view+' '+remove+'</td></tr>';
  }).join(''):'<tr><td colspan="6"><div class="empty"><strong>There are no pages</strong>Select New Page to create your first page.</div></td></tr>';
  $('pageCount').textContent=rows.length+' pages';$('pageStatus').textContent=rows.length+' pages';
  document.querySelectorAll('.page-edit').forEach(b=>b.onclick=()=>openPageEditor(b.dataset.id));
