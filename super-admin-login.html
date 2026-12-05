@@ -45,6 +45,11 @@ const $=id=>document.getElementById(id);
 function note(msg,type=''){ $('notice').textContent=msg;$('notice').className='notice show '+type; }
 function show(which){['loginPanel','mfaPanel','recoverPanel'].forEach(id=>$(id).classList.toggle('show',id===which));}
 let mfaFactorId='',mfaChallengeId='';
+const requestedReturn=new URLSearchParams(location.search).get('returnTo')||'';
+function adminDestination(){
+ const target=requestedReturn.split(/[?#]/)[0];
+ return /^super-admin-[a-z0-9-]+\.html$/.test(target)&&target!=='super-admin-login.html'?requestedReturn:'super-admin-mangai.html';
+}
 
 function busy(id,on){$(id).disabled=on;}
 async function checkAdmin(){
@@ -67,7 +72,7 @@ async function checkAdmin(){
    show('mfaPanel');$('totpCode').value='';note('Password accepted. Complete authenticator verification to continue.','success');return;
   }
  }
- note('Sign-in successful. Opening the Super Admin dashboard.','success');location.href='super-admin-mangai.html';
+ note('Sign-in successful. Opening the Super Admin dashboard.','success');location.replace(adminDestination());
 }
 $('mfaForm').addEventListener('submit',async e=>{
  e.preventDefault();busy('verifyMfaBtn',true);
@@ -77,7 +82,7 @@ $('mfaForm').addEventListener('submit',async e=>{
   const {error}=await sb.auth.mfa.verify({factorId:mfaFactorId,challengeId:mfaChallengeId,code});
   if(error)throw error;
   note('Authenticator verified. Opening the Super Admin dashboard.','success');
-  location.href='super-admin-mangai.html';
+  location.replace(adminDestination());
  }catch(err){note(err.message||'Authenticator verification failed.','error');}
  finally{busy('verifyMfaBtn',false);}
 });
