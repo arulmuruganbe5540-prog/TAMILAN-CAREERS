@@ -357,9 +357,9 @@ if(sb)sb.from('site_settings').select('site_name,headline,subtitle,primary_color
   if(data.primary_color&&/^#[0-9a-f]{6}$/i.test(data.primary_color)){const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',data.primary_color);}
   const allowed=['latest-jobs','central-jobs','tn-jobs','qualification-jobs','answer-keys','results','exam-dates','admit-cards','government-directory'];
   const hidden=Array.isArray(data.layout_config?.hidden_sections)?data.layout_config.hidden_sections.filter(id=>allowed.includes(id)):[];
-  hidden.forEach(id=>{const block=document.getElementById(id);if(block)block.hidden=true;const nav=document.querySelector('.section-nav a[href="#'+id+'"]');if(nav)nav.hidden=true;});
+  hidden.forEach(id=>{const block=document.getElementById(id);if(block){block.hidden=true;block.style.display='none'}const nav=document.querySelector('.section-nav a[href="#'+id+'"]');if(nav){nav.hidden=true;nav.style.display='none'}});
   const linkedAds={'latest-jobs':'ad-home-after-latest-jobs','qualification-jobs':'ad-home-after-qualification','admit-cards':'ad-home-after-admit-cards'};
-  hidden.forEach(id=>{const ad=document.getElementById(linkedAds[id]||'');if(ad)ad.hidden=true;});
+  hidden.forEach(id=>{const ad=document.getElementById(linkedAds[id]||'');if(ad){ad.hidden=true;ad.style.display='none'}});
  }
 });
 const PAGE_SIZE=10,LATEST_PAGE_SIZE=5;let jobs=[],resources=[],pages={},jobsLoadError=false,resourcesLoadError=false;
