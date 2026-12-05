@@ -600,3 +600,19 @@ test("Blogger comment location setting controls existing community comment avail
   includes(settings, /community_settings/, "Settings must use the existing community settings table");
   includes(settings, /tcRequireAdminMfa/, "Comment settings remain MFA protected");
 });
+
+test("Blogger email and permissions sections show protected live summaries", () => {
+  const settings = read("super-admin-site-settings.html");
+  const migration = read("supabase/migrations/20261205160000_blogger_email_permissions_admin_summary.sql");
+  includes(settings, /rpc\('get_blogger_admin_summary'\)/, "Admin summary must be loaded through the protected RPC");
+  includes(settings, /emailOptInCount/, "Email opt-in total must be displayed");
+  includes(settings, /emailSentCount/, "Sent email delivery total must be displayed");
+  includes(settings, /emailFailedCount/, "Failed email delivery total must be displayed");
+  includes(settings, /roleSuperAdmin/, "Super Admin role total must be displayed");
+  includes(settings, /roleModerator/, "Moderator role total must be displayed");
+  includes(settings, /RESEND_API_KEY/, "The page must explain that email provider secrets remain server-side");
+  includes(migration, /security definer/i, "Summary RPC must run with protected server privileges");
+  includes(migration, /private\.is_super_admin\(\)/, "Only Super Admin may read aggregate admin metrics");
+  includes(migration, /revoke all on function public\.get_blogger_admin_summary\(\) from public, anon/i, "Anonymous users must not execute the admin summary RPC");
+  includes(migration, /grant execute on function public\.get_blogger_admin_summary\(\) to authenticated/i, "Authenticated role may call the RPC subject to its Super Admin guard");
+});
