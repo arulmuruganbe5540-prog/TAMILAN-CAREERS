@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="googlebot" content="noindex,nofollow,noarchive">
+<title>Website Monitor - TAMILAN CAREERS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin-mfa-guard.js"></script>
+<style>
+:root{--bg:#f6f8fc;--paper:#fff;--ink:#202124;--muted:#5f6368;--line:#e0e3e7;--blue:#1a73e8;--green:#188038;--red:#d93025}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,Helvetica,sans-serif}
+.top{height:64px;position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:16px}
+.brand{font-size:20px;color:#5f6368;font-weight:500}.brand b{color:var(--blue)}.spacer{flex:1}.top a{color:var(--muted);text-decoration:none}.admin{font-size:12px;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logout,.refresh{background:#fff;border:1px solid var(--line);border-radius:5px;padding:8px 12px;cursor:pointer;color:#3c4043}
+.wrap{max-width:1180px;margin:0 auto;padding:30px 24px 60px}h1{font-size:23px;font-weight:400;margin:0 0 7px}.sub{color:var(--muted);margin:0 0 22px;line-height:1.5}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 24px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:8px;padding:17px 19px;min-height:94px}.label{font-size:13px;color:var(--muted)}.number{font-size:27px;font-weight:500;margin-top:8px}.hint{font-size:11px;color:#80868b;margin-top:4px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:18px}.panel-head{padding:15px 18px;border-bottom:1px solid #eceff1;display:flex;justify-content:space-between;gap:12px;align-items:center}.panel-head strong{font-weight:500}.rows{list-style:none;margin:0;padding:0}.rows li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px;border-bottom:1px solid #f0f1f2}.rows li:last-child{border-bottom:0}.muted{color:var(--muted);font-size:12px}.pill{font-size:12px;border-radius:14px;padding:4px 9px;background:#e6f4ea;color:var(--green);white-space:nowrap}.pill.bad{background:#fce8e6;color:var(--red)}.empty{padding:30px 18px;text-align:center;color:var(--muted);line-height:1.6}.note{font-size:12px;color:var(--muted);line-height:1.55;margin:18px 2px}.status{display:inline-flex;align-items:center;gap:7px}.dot{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}.dot.bad{background:var(--red)}
+@media(max-width:700px){.top{height:58px;padding:0 12px;gap:9px}.brand{font-size:17px}.admin{display:none}.wrap{padding:22px 13px 40px}.summary{grid-template-columns:1fr 1fr;gap:8px}.metric{padding:13px 11px;min-height:82px}.number{font-size:23px}.head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">TAMILAN <b>CAREERS</b></div><div class="spacer"></div><a href="super-admin-mangai.html">Dashboard</a><span class="admin" id="admin"></span><button class="logout" id="logout">Sign out</button></header>
+<main class="wrap">
+<div class="head"><div><h1>Website Monitor</h1><p class="sub">Check whether TAMILAN CAREERS is responding. This page shows real GitHub Actions monitor runs.</p></div><button class="refresh" id="refresh">Refresh</button></div>
+<div class="summary">
+<div class="metric"><div class="label">Latest monitor result</div><div class="number" id="latest">—</div><div class="hint" id="latestTime">Loading latest check…</div></div>
+<div class="metric"><div class="label">Successful checks (last 7 days)</div><div class="number" id="success">—</div><div class="hint">Completed successful monitor runs</div></div>
+<div class="metric"><div class="label">Failed checks (last 7 days)</div><div class="number" id="failed">—</div><div class="hint">Completed failed monitor runs</div></div>
+</div>
+<section class="panel"><div class="panel-head"><strong>Website status</strong><span class="status" id="health"><span class="dot"></span>Checking…</span></div><ul class="rows"><li><span>Website</span><a href="https://tamilancareers.in/" target="_blank" rel="noopener">tamilancareers.in ↗</a></li><li><span>Monitor schedule</span><strong>Every 30 minutes, 24×7</strong></li><li><span>Monitor type</span><strong>Automated public-page health check</strong></li></ul></section>
+<section class="panel"><div class="panel-head"><strong>Recent monitor checks</strong><span class="muted">Latest 10 runs</span></div><div id="runs"><div class="empty">Loading monitor history…</div></div></section>
+<p class="note" id="status" role="status">Checking Super Admin access…</p>
+<p class="note">Note: This page reports the GitHub Actions monitor workflow history. It does not claim a measured 99.9% uptime. Checks are scheduled every 30 minutes; a successful run confirms the monitored pages responded at that check time.</p>
+</main>
+<script>
+(()=> {
+const SB_URL='https://qkmljuuusfjowexvybvy.supabase.co';
+const SB_KEY='sb_publishable_Wi6gM_xFm1m4Dlgq727Q_83Rn58y2';
+const sb=window.supabase.createClient(SB_URL,SB_KEY),$=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=v=>v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'Not available';
+function status(s,bad=false){$('status').textContent=s;$('status').style.color=bad?'#b3261e':'#5f6368'}
+async function load(){
+$('runs').innerHTML='<div class="empty">Loading monitor history…</div>';
+const response=await fetch('https://api.github.com/repos/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/workflows/site-operations-monitor.yml/runs?per_page=100',{headers:{Accept:'application/vnd.github+json'}});
+if(!response.ok)throw new Error('GitHub monitor history is unavailable (HTTP '+response.status+').');
+const payload=await response.json(),runs=payload.workflow_runs||[];
+const cutoff=Date.now()-7*24*60*60*1000;
+const week=runs.filter(r=>new Date(r.created_at).getTime()>=cutoff);
+const done=week.filter(r=>r.status==='completed');
+const good=done.filter(r=>r.conclusion==='success').length;
+const bad=done.filter(r=>r.conclusion==='failure').length;
+const latest=runs[0];
+$('latest').textContent=latest?(latest.status==='completed'?(latest.conclusion==='success'?'Success':latest.conclusion||'Completed'):'Running'):'No runs';
+$('latestTime').textContent=latest?'Last check: '+date(latest.updated_at||latest.created_at):'No monitor runs found';
+$('success').textContent=String(good);$('failed').textContent=String(bad);
+$('health').innerHTML=latest&&latest.status==='completed'&&latest.conclusion==='success'?'<span class="dot"></span>Latest check passed':'<span class="dot bad"></span>Latest check needs attention';
+$('runs').innerHTML=runs.length?'<ul class="rows">'+runs.slice(0,10).map(r=>{const ok=r.status==='completed'&&r.conclusion==='success';const label=r.status==='completed'?(r.conclusion||'Completed'):'In progress';return '<li><span><strong>'+esc(date(r.created_at))+'</strong><br><span class="muted">'+esc(r.event||'scheduled')+' · Run #'+esc(r.run_number)+'</span></span><span class="pill '+(ok?'':'bad')+'">'+esc(label)+'</span></li>'}).join('')+'</ul>':'<div class="empty">No monitor runs are available yet.</div>';
+status('Monitor history updated from GitHub Actions.');
+}
+$('refresh').onclick=()=>load().catch(e=>status(e.message,true));
+$('logout').onclick=async()=>{await sb.auth.signOut();location.replace('super-admin-login.html')};
+async function init(){try{const {data:{user},error}=await sb.auth.getUser();if(error||!user){location.replace('super-admin-login.html');return}
+const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);if(roleError||!roles?.length){await sb.auth.signOut();location.replace('super-admin-login.html');return}
+if(!(await window.tcRequireAdminMfa(sb)))return;$('admin').textContent=user.email||'Super Admin';await load();
+}catch(e){console.error(e);status('Unable to load monitor: '+(e.message||'Unknown error'),true)}}
+init();
+})();
+</script>
+<script src="admin-language.js" defer></script>
+</body></html>
