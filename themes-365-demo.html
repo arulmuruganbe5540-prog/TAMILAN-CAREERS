@@ -52,25 +52,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px}
 <script>
 (function(){
 'use strict';
-const palettes=[
-['Midnight Blue','#101d3a','#176b9e','#54c8ff','#f3f6fb','#eaf0f8'],
-['Ocean Teal','#103b46','#087e83','#5eead4','#effaf8','#d8f3ef'],
-['Royal Purple','#2d1b4e','#7045a6','#c4a7ff','#f7f3fc','#eee5fb'],
-['Forest Green','#173b2d','#24734b','#83d6a7','#f1f8f3','#e1f0e5'],
-['Sunset Coral','#542b32','#c05252','#ffb08d','#fff5f1','#ffe6dc'],
-['Indigo Sky','#202b59','#425ecb','#9eb8ff','#f2f5ff','#e3eaff'],
-['Graphite Gold','#292b31','#8c6a22','#e9c76a','#f8f7f2','#eee9da'],
-['Berry Rose','#51233f','#a83d76','#f39ac8','#fff3f8','#f8e1ed'],
-['Arctic Blue','#16324a','#287ca5','#8ddcff','#f1f9fd','#dff1fa'],
-['Clay Earth','#49352b','#98613f','#e5b27b','#fbf6ef','#f0e5d7'],
-['Emerald Mint','#123c36','#16836b','#7de2c2','#effaf6','#d9f3e9'],
-['Steel Silver','#293746','#526d86','#a9c4dc','#f4f7fa','#e4ebf1']
-];
+function hsl(h,s,l){return 'hsl('+((h%360)+360)%360+' '+s+'% '+l+'%)';}
 const themes=Array.from({length:365},(_,i)=>{
- const p=palettes[i%palettes.length],h=Math.floor(i/palettes.length);
- const rotate=(s,n)=>{const v=parseInt(s.slice(1),16),r=(v>>16)&255,g=(v>>8)&255,b=v&255;const f=x=>Math.max(0,Math.min(255,x+n)).toString(16).padStart(2,'0');return '#'+f(r)+f(g)+f(b)};
- const shift=(h%7)*3;
- return {id:i+1,name:p[0]+' '+String(h+1).padStart(2,'0'),navy:rotate(p[1],shift),blue:rotate(p[2],shift),accent:p[3],page:p[4],soft:p[5]};
+ const hue=(i*137.508)%360;
+ const sat=48+(i%5)*5,light=18+(i%4)*2;
+ return {id:i+1,name:'Daily Spectrum '+String(i+1).padStart(3,'0'),navy:hsl(hue,sat,light),blue:hsl(hue+22,66,38+(i%5)*2),accent:hsl(hue+48,82,67),page:hsl(hue+8,24,97),soft:hsl(hue+12,30,91)};
 });
 let selected=0,paused=false;
 const $=id=>document.getElementById(id);
