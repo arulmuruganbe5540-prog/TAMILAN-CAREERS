@@ -10,6 +10,7 @@ on:
       - ".github/workflows/site-browser-check.yml"
   push:
     branches:
+      - "main"
       - "mangaiyarkarasi/**"
       - "mangai-english-admin-ui"
       - "job-automation-rollout"
