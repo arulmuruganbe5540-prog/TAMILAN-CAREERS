@@ -23,7 +23,8 @@ textarea{width:100%;min-height:340px;resize:vertical;font:13px/1.55 ui-monospace
 button{background:#087fbd;color:white;border:0;border-radius:7px;padding:10px 14px;font-weight:700;cursor:pointer}button.secondary{background:#244362}button.approve{background:var(--green)}button:disabled{opacity:.45;cursor:not-allowed}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hint{color:var(--muted);font-size:12px}.badge{display:inline-block;border-radius:20px;background:#244362;padding:3px 8px;font-size:11px;margin-left:5px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.records{max-height:320px}main{padding:14px}textarea{min-height:260px}}
-</style></head>
+</style><script src="admin-mfa-guard.js"></script>
+</head>
 <body>
 <header><a href="super-admin-mangai.html">← Super Admin</a>　<span style="color:var(--cyan);font-weight:800">TAMILAN CAREERS · TAMIL CONTENT REVIEW</span></header>
 <main>
@@ -66,6 +67,7 @@ const {data:auth,error:authError}=await db.auth.getUser();user=auth?.user;
 if(authError||!user){setStatus('Please sign in with your Super Admin account, then reopen this page.',true);return}
 const {data:roleRows,error:roleError}=await db.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);
 if(roleError||!roleRows?.length){setStatus('Access denied. Super Admin permission is required.',true);return}
+if(!(await window.tcRequireAdminMfa(db)))return;
 setStatus('Access verified. Loading Tamil Nadu job records…');
 async function load(){
  kind=$('kind').value;
