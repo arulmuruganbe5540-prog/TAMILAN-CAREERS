@@ -12,3 +12,13 @@ tbody tr:hover{background:color-mix(in srgb,var(--tc-theme-blue,#f8fbff) 5%,whit
 .fresh-jobs,.directory-panel,.fresh-card{border-color:var(--tc-theme-line,#d8e1eb)}
 footer{background:var(--tc-theme-navy,#101d3a)}
 .table-section,.government-directory{border-bottom-color:var(--tc-theme-line,#dce4ef)}
+
+/* Shared theme coverage for the site's varied public page templates */
+header,.top,.topbar,.top-header,.portal-header,.site-header{background:var(--tc-theme-navy,#101d3a)!important;color:#fff}
+header p,.top p,.topbar p,.top-header p,.portal-header p{color:#e7f0fb}
+nav,.nav-wrap,.site-nav{background:var(--tc-theme-blue,#176b9e)}
+footer{background:var(--tc-theme-navy,#101d3a)!important}
+h1,h2,h3,.page-title,.section-title,.directory-heading h2{color:var(--tc-theme-navy,#101d3a)}
+.panel,.card,article,.job-card,.job-detail-card,.fresh-jobs,.directory-panel,.fresh-card{border-color:var(--tc-theme-line,#dce4ef)}
+.portal-banner{background:linear-gradient(115deg,var(--tc-theme-navy,#101d3a),var(--tc-theme-blue,#176b9e))}
+a:not(header a):not(footer a){text-decoration-color:var(--tc-theme-cyan,#54c8ff)}
