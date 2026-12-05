@@ -1,4 +1,4 @@
-name: Sync Blogger-style crawler and monetization settings
+name: Sync Blogger-style crawler, ads and site feed settings
 
 on:
   workflow_dispatch:
@@ -65,6 +65,63 @@ jobs:
               }
             }
 
+
+            const feed = settings.feed || {};
+            const feedMode = feed.allow_feed === 'none' ? 'none' : (feed.post_feed || feed.allow_feed || 'full');
+            const xml = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+            let feedItems = [];
+            if (feedMode !== 'none') {
+              const tables = [
+                ['government_jobs', 'government-job-details.html', 'Government Job'],
+                ['private_jobs', 'private-job-details.html', 'Private Job'],
+                ['international_jobs', 'international-job-details.html', 'International Job']
+              ];
+              const results = await Promise.all(tables.map(async ([table, page, category]) => {
+                const url = new URL(base + '/rest/v1/' + table);
+                url.searchParams.set('select', 'id,job_title,description,employer_name,location,published_at,updated_at,job_slug,application_deadline');
+                url.searchParams.set('status', 'eq.published');
+                url.searchParams.set('order', 'published_at.desc');
+                url.searchParams.set('limit', '30');
+                const res = await fetch(url, { headers: { apikey: key, Authorization: 'Bearer ' + key } });
+                if (!res.ok) throw new Error('Unable to read published ' + table + ': ' + res.status + ' ' + await res.text());
+                const rows = await res.json();
+                return rows.map(row => ({
+                  title: row.job_title || category,
+                  description: row.description || '',
+                  employer: row.employer_name || '',
+                  location: row.location || '',
+                  date: row.published_at || row.updated_at || new Date().toISOString(),
+                  link: site + '/' + page + '?id=' + encodeURIComponent(row.id),
+                  category
+                }));
+              }));
+              feedItems = results.flat().sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 50);
+            }
+            const feedDescription = feedMode === 'none' ? 'The site feed is disabled.' : 'Latest published Government, Private and International job updates from TAMILAN CAREERS.';
+            const itemsXml = feedItems.map(item => {
+              const description = feedMode === 'short' ? (String(item.description).slice(0, 360)) : item.description;
+              const footer = feed.post_feed_footer ? '\\n\\n' + feed.post_feed_footer : '';
+              return '    <item>\\n' +
+                '      <title>' + xml(item.title) + '</title>\\n' +
+                '      <link>' + xml(item.link) + '</link>\\n' +
+                '      <guid isPermaLink="true">' + xml(item.link) + '</guid>\\n' +
+                '      <pubDate>' + new Date(item.date).toUTCString() + '</pubDate>\\n' +
+                '      <category>' + xml(item.category) + '</category>\\n' +
+                '      <description>' + xml([item.employer, item.location, description].filter(Boolean).join(' | ') + footer) + '</description>\\n' +
+                '    </item>';
+            }).join('\\n');
+            const rss = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
+              '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\\n' +
+              '  <title>' + xml(settings.basic?.title || 'TAMILAN CAREERS') + '</title>\\n' +
+              '  <link>' + site + '</link>\\n' +
+              '  <description>' + xml(feedDescription) + '</description>\\n' +
+              '  <language>en-in</language>\\n' +
+              '  <atom:link href="' + site + '/feed.xml" rel="self" type="application/rss+xml" />\\n' +
+              (itemsXml ? itemsXml + '\\n' : '') +
+              '</channel></rss>\\n';
+            fs.writeFileSync('feed.xml', rss);
+            console.log('Generated feed.xml with ' + feedItems.length + ' published job items (mode: ' + feedMode + ').');
+
             for (const [file, value] of [['robots.txt', robots], ['ads.txt', ads]]) {
               const old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
               if (old !== value) {
@@ -81,9 +138,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add robots.txt ads.txt
+          git add robots.txt ads.txt feed.xml
           if git diff --cached --quiet; then
-            echo "No crawler or ads.txt changes to publish."
+            echo "No crawler, ads.txt or feed changes to publish."
           else
             git commit -m "Sync live Blogger crawler and ads settings"
             git push
