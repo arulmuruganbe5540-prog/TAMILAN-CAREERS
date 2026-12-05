@@ -592,3 +592,11 @@ test("Blogger-style crawler, ads and RSS settings have a scheduled live synchron
   includes(settings, /\/feed\.xml/, "Settings must disclose the live RSS feed endpoint");
   includes(home, /href=["']\/feed\.xml["']/, "Public homepage must link to the RSS feed");
 });
+
+test("Blogger comment location setting controls existing community comment availability", () => {
+  const settings = read("super-admin-site-settings.html");
+  includes(settings, /comments_enabled:enabled/, "Saving comment location must update the existing community comments switch");
+  includes(settings, /cfg\.comments\.location!=='hide'/, "Hide comment location must disable community comments");
+  includes(settings, /community_settings/, "Settings must use the existing community settings table");
+  includes(settings, /tcRequireAdminMfa/, "Comment settings remain MFA protected");
+});
