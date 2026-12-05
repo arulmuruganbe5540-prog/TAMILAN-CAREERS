@@ -56,9 +56,11 @@ $('latestTime').textContent=latest?'Last check: '+date(latest.updated_at||latest
 $('success').textContent=String(good);$('failed').textContent=String(bad);
 $('health').innerHTML=latest&&latest.status==='completed'&&latest.conclusion==='success'?'<span class="dot"></span>Latest check passed':'<span class="dot bad"></span>Latest check needs attention';
 $('runs').innerHTML=runs.length?'<ul class="rows">'+runs.slice(0,10).map(r=>{const ok=r.status==='completed'&&r.conclusion==='success';const label=r.status==='completed'?(r.conclusion||'Completed'):'In progress';return '<li><span><strong>'+esc(date(r.created_at))+'</strong><br><span class="muted">'+esc(r.event||'scheduled')+' · Run #'+esc(r.run_number)+'</span></span><span class="pill '+(ok?'':'bad')+'">'+esc(label)+'</span></li>'}).join('')+'</ul>':'<div class="empty">No monitor runs are available yet.</div>';
-status('Monitor history updated from GitHub Actions.');
+status('Monitor history updated from GitHub Actions · Dashboard refreshes every 5 minutes.');
 }
 $('refresh').onclick=()=>load().catch(e=>status(e.message,true));
+// Keep the dashboard view fresh without changing the scheduled health-check frequency.
+setInterval(()=>{if(document.visibilityState==='visible')load().catch(e=>status(e.message,true));},5*60*1000);
 $('logout').onclick=async()=>{await sb.auth.signOut();location.replace('super-admin-login.html')};
 async function init(){try{const {data:{user},error}=await sb.auth.getUser();if(error||!user){location.replace('super-admin-login.html');return}
 const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);if(roleError||!roles?.length){await sb.auth.signOut();location.replace('super-admin-login.html');return}
