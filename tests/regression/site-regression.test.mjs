@@ -543,3 +543,23 @@ test("Blogger-style Super Admin Layout and Reading List are connected to secured
   assert.match(readingMigration, /private\.is_super_admin\(\)/);
   assert.match(readingMigration, /grant select, insert, update, delete.*authenticated/i);
 });
+
+test("Blogger-style Settings console covers the settings groups and uses Super Admin-only storage", () => {
+  const settings = read("super-admin-site-settings.html");
+  for (const section of ["Basic","Privacy","Publishing","Permissions","Posts","Comments","Email","Formatting","Meta tags","Errors and redirects","Crawlers and indexing","Monetization","Manage Blog","Site feed","General"]) {
+    assert.ok(settings.includes("<h2>" + section + "</h2>"), "Settings page should include " + section);
+  }
+  assert.match(settings, /tcRequireAdminMfa/);
+  assert.match(settings, /from\('blogger_site_settings'\)/);
+  assert.match(settings, /upsert\(\{singleton:true,settings:cfg/);
+  assert.match(settings, /Remove your blog/);
+  assert.match(settings, /disabled\. This page cannot delete/);
+  assert.match(settings, /Google Search Console/);
+  assert.match(settings, /Manage AdSense/);
+
+  const migration = read("supabase/migrations/20261205143000_blogger_style_settings_console.sql");
+  assert.match(migration, /create table if not exists public\.blogger_site_settings/i);
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /private\.is_super_admin\(\)/);
+  assert.match(migration, /grant select, insert, update, delete on public\.blogger_site_settings to authenticated/i);
+});
