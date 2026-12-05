@@ -4,7 +4,7 @@
 <title>Private Jobs | TAMILAN CAREERS</title><meta name="description" content="Indian private-sector careers by qualification, category and job role.">
 <link rel="canonical" href="https://tamilancareers.in/private-jobs.html">
 <meta property="og:title" content="Private Jobs | TAMILAN CAREERS"><meta property="og:url" content="https://tamilancareers.in/private-jobs.html">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="tamil-regional-content.js?v=1"></script>
 
 <link rel="stylesheet" href="site-theme.css?v=1"><link rel="stylesheet" href="ads-layout.css?v=1">
 <style>
@@ -69,11 +69,19 @@ const result=await Promise.race([db.from(intl?'international_jobs':'private_jobs
  const {data,error}=result;
 if(error){status.textContent='Published job information is temporarily unavailable. This is a data-loading issue, not an empty job list.';rowsRoot.innerHTML='<tr><td colspan="3">Jobs could not be loaded. <a href="javascript:location.reload()">Try again</a>.</td></tr>';return}
 jobs=data||[];
+let tamilTranslations={};
+if(!intl&&window.TCTamil){
+ const tamilIds=jobs.filter(j=>window.TCTamil.isTamilNaduPrivate(j)).map(j=>j.id);
+ tamilTranslations=await window.TCTamil.loadApprovedTranslations(db,'private_job_translations',tamilIds);
+}
 if(!jobs.length){document.querySelector('main').innerHTML='<div class="crumb"><a href="index.html">Home</a></div><section class="empty-state"><h2>Private Jobs are not currently available</h2><p>There are no published vacancies in this section at the moment. Please check the Government Jobs section for current updates.</p><a class="back-link" href="index.html">Return to Home</a></section>';return;}
 function qualificationMatches(j,q){const values=Array.isArray(j.qualification_tags)?j.qualification_tags:[];return String(j.education_level||'').toLowerCase().includes(q.toLowerCase())||values.some(x=>String(x).toLowerCase().includes(q.toLowerCase()))}
 function jobRow(j){
-const quals=(Array.isArray(j.qualification_tags)?j.qualification_tags.join(', '):j.education_level)||'Not specified';
-return '<tr><td><a href="private-job-details.html?id='+encodeURIComponent(j.id)+'">'+esc(j.job_title)+'</a><div class="muted">'+esc(j.employer_name||'Employer')+'</div></td><td>'+esc(quals)+'</td><td>'+esc(j.location||'Not specified')+'</td></tr>';
+const tamilMode=!intl&&!!(window.TCTamil&&window.TCTamil.isTamilNaduPrivate(j));
+const t=tamilTranslations[j.id]||{},missing='தமிழ் மொழிபெயர்ப்பு மதிப்பாய்வில் உள்ளது';
+const translated=(key,fallback)=>{const v=t[key];if(Array.isArray(v)&&v.length)return v.join(', ');if(typeof v==='string'&&v.trim())return v;return tamilMode?missing:fallback;};
+const quals=translated('qualification_tags',j.education_level||'Not specified');
+return '<tr><td><a href="private-job-details.html?id='+encodeURIComponent(j.id)+'">'+esc(translated('job_title',j.job_title||'—'))+'</a><div class="muted">'+esc(translated('employer_name',j.employer_name||'Employer'))+'</div></td><td>'+esc(quals)+'</td><td>'+esc(translated('location',j.location||'Not specified'))+'</td></tr>';
 }
 function renderTable(list,tbody,pager){
 let page=1;
