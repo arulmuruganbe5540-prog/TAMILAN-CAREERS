@@ -132,7 +132,7 @@ const $=id=>document.getElementById(id),esc=v=>String(v==null?'':v).replace(/[&<
 const date=(v,tamil=false)=>{if(!v)return '—';const d=new Date(v);return isNaN(d)?'—':d.toLocaleDateString(tamil?'ta-IN':'en-IN',{day:'2-digit',month:'short',year:'numeric'});};
 let allRows=[],tamilTranslations={},page=1,selectedQ=new URLSearchParams(location.search).get('qualification')||'';
 if(selectedQ)$('qualificationFilter').value=selectedQ;
-function postType(j){const m=String(j.additional_info||'').match(/\\[TAMILAN_CAREERS_POST_TYPE: ([^\\]]+)\\]/);return m?.[1]||'Government Job';}
+function postType(j){const m=String(j.additional_info||'').match(/\[TAMILAN_CAREERS_POST_TYPE: ([^\]]+)\]/);return m?.[1]||'Government Job';}
 function postTypeLabel(j){const type=postType(j);return type==='Government Job'?'Government Job':type;}
 function hasQualification(j,q){if(!q||postType(j)!=='Government Job')return true;const tags=Array.isArray(j.qualification_tags)?j.qualification_tags:[];if(tags.length)return tags.some(t=>{const v=String(t||'').trim().toLowerCase(),g=v.includes('::')?v.split('::')[0].trim():v;return g===q.toLowerCase()||v===q.toLowerCase()});return String(j.education_level||'').toLowerCase().includes(q.toLowerCase())}
 function governmentType(j){const scope=String(j.government_scope||'').trim().toLowerCase().replace(/[ _-]+/g,' ');if(scope==='central'||scope==='central government')return 'central';if(scope==='state'||scope==='state government')return 'state';const category=String(j.government_category||'').trim().toLowerCase().replace(/[ _-]+/g,' ');if(category.includes('central'))return 'central';if(category.includes('state')||category.includes('tamil nadu'))return 'state';return '';}
