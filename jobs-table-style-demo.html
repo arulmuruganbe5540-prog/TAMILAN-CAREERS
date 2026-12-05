@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101d3a">
-<title>Jobs Table Design Preview | TAMILAN CAREERS</title>
+<title>Job Cards Design Preview | TAMILAN CAREERS</title>
 <style>
 :root{--navy:#101d3a;--ink:#17243b;--muted:#64748b;--line:#dce4ef;--blue:#176b9e;--cyan:#54c8ff}
 *{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:var(--ink);font:15px/1.5 Arial,sans-serif}
@@ -40,7 +40,7 @@ td{padding:11px 10px;vertical-align:top;border-bottom:1px solid #e7edf4}tbody tr
 <header><h1>TAMILAN CAREERS</h1><p>Jobs · Careers · Opportunities</p></header>
 <main>
 <a class="back" href="/">← Back to TAMILAN CAREERS Home</a>
-<div class="lead"><h2>Three Job Tables — Design Preview</h2><p>இது தனி Preview பக்கம். உங்கள் உண்மையான Government / Private / International Job பக்கங்களில் எந்த மாற்றமும் செய்யப்படவில்லை. ஒவ்வொரு பகுதியிலும் மேலே மொபைல்-ஸ்கிரீன் போல மிதக்கும் தனித்துவமான Header Card, கீழே Expand வசதியுள்ள Table இருக்கும்.</p></div>
+<div class="lead"><h2>Three Job Card Designs — Preview</h2><p>இது தனி Preview பக்கம். உங்கள் உண்மையான Government / Private / International Job பக்கங்களில் எந்த மாற்றமும் செய்யப்படவில்லை. ஒவ்வொரு பகுதியிலும் மேலே மொபைல்-ஸ்கிரீன் போல மிதக்கும் தனித்துவமான Header Card, கீழே விரிவாக்க வசதியுள்ள Card இருக்கும்.</p></div>
 
 <section class="category gov">
 <div class="category-head"><h2>Government Jobs Today</h2><span class="tag">GOVERNMENT</span></div>
@@ -49,7 +49,7 @@ td{padding:11px 10px;vertical-align:top;border-bottom:1px solid #e7edf4}tbody tr
 <div class="table-shell"><div class="table-scroll"><table><thead><tr><th>Job Name</th><th>Details</th><th>Link</th></tr></thead><tbody>
 <tr><td><span class="job-name">Junior Assistant</span><span class="job-sub">Tamil Nadu Government</span></td><td><span class="detail-line"><b>Vacancies:</b> 450</span><span class="detail-line"><b>Qualification:</b> 10th / 12th / Degree</span><span class="detail-line"><b>Last Date:</b> 30-12-2026</span><div class="full" id="gov1"><b>Full details:</b><br>Recruitment Authority: Tamil Nadu Government Department<br>Age Limit: As per official notification and applicable category relaxations.<br>Selection: Written examination and certificate verification.<br>Apply: Use the official recruitment portal and submit before the closing date.</div><button class="expand-btn" onclick="expandRow(this,'gov1')" aria-expanded="false">Expand</button></td><td><a class="view" href="#" onclick="return false">View</a></td></tr>
 <tr><td><span class="job-name">Technical Assistant</span><span class="job-sub">Central Government</span></td><td><span class="detail-line"><b>Vacancies:</b> 120</span><span class="detail-line"><b>Qualification:</b> Relevant Diploma</span><span class="detail-line"><b>Last Date:</b> 05-01-2027</span><div class="full" id="gov2"><b>Full details:</b><br>Recruitment Authority: Central Government Institution<br>Selection: Written / Skill Test as specified in notification.<br>Apply: Complete the official online application with required documents.</div><button class="expand-btn" onclick="expandRow(this,'gov2')" aria-expanded="false">Expand</button></td><td><a class="view" href="#" onclick="return false">View</a></td></tr>
-</tbody></table></div><div class="section-foot">Demo data only · Mobile-ல் table-ஐ தேவையானால் பக்கவாட்டில் நகர்த்திப் பார்க்கலாம்.</div></div>
+</tbody></table></div><div class="section-foot">Demo data only · Mobile-ல் ஒவ்வொரு பதிவும் தனித்த Card வடிவில் காட்டப்படும்.</div></div>
 </section>
 
 <section class="category private">
@@ -75,4 +75,4 @@ td{padding:11px 10px;vertical-align:top;border-bottom:1px solid #e7edf4}tbody tr
 </main>
 <script>
 function expandRow(btn,id){const box=document.getElementById(id);const open=box.classList.toggle('open');btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'Collapse':'Expand';}
-</script></body></html>
+</script><script src="orbit-table-enhancer.js?v=2" defer></script></body></html>
