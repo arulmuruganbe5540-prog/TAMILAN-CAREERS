@@ -680,7 +680,23 @@ test("Government post type selector shows type-specific fields and prevents non-
   includes(admin, /function syncPostType\(\)/, "Changing post type must update visible form fields");
   includes(admin, /TAMILAN_CAREERS_POST_FIELDS/, "Type-specific values must be persisted for edit mode");
   assert.ok(admin.includes('#nonJobPostFields [data-types]:not([hidden]) input[name^="type_"]'), "Only the currently selected post type fields must be serialized");
-  includes(admin, /selectedPostType!=='Government Job'&&status==='published'/, "Non-job notifications must not be published as JobPosting until their public schema is ready");
+  includes(admin, /selectedPostType==='Government Job'&&status==='published'&&!(education||qualification)/, "Only job opportunities must require an education qualification before publishing");
+});
+
+test("Government Jobs directory lists all published exam update types as cards", () => {
+  const listing = read("government-jobs.html");
+  includes(listing, /function postType\\(j\\)/, "Directory must identify non-job update types from saved metadata");
+  includes(listing, /TAMILAN_CAREERS_POST_TYPE/, "Directory must read the stored government post type");
+  includes(listing, /postType\\(j\\)!=='Government Job'/, "Qualification filters must not hide non-job government updates");
+  includes(listing, /typeBadge\\.toUpperCase\\(\\)/, "Each non-job update card must show its post type");
+  includes(listing, /government-job-details\\.html\\?id=/, "Every update card must open its individual public detail page");
+  includes(listing, /Published Government Jobs & Updates/, "Directory heading must include government updates");
+  assert.ok(!listing.includes("The table displays up to 10 records"), "Public listing must describe cards, not tables");
+});
+
+test("Government update type fields are not duplicated in Additional Information", () => {
+  const admin = read("super-admin-government-jobs.html");
+  includes(admin, /combinedAdditionalInfo=\\[typeMetadata,typeFieldsMetadata,existingAdditionalInfo,repeatableInfo\\]/, "Type-specific fields must be stored once in the structured metadata");
 });
 
 test("Government Job directory can load an existing record into edit mode and update it in place", () => {
