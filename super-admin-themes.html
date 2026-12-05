@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Theme Studio | Mangaiyarkarasi · TAMILAN CAREERS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>body{visibility:hidden}</style>
+<style>
+:root{--bg:#f6f8fc;--surface:#fff;--ink:#202735;--muted:#687386;--line:#e4e8ef;--blue:#1a73e8;--nav:#172b4d;--nav2:#203b65;--shadow:0 2px 9px #152b4810;--theme-navy:#17365d;--theme-blue:#2468a8;--theme-accent:#72c7e8;--theme-page:#f3f7fb;--theme-line:#dce5ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,Helvetica,sans-serif}
+.topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.brand{font-weight:800;color:#19375e;letter-spacing:.4px}.brand span{color:var(--blue)}.top-actions a{color:#31415b;text-decoration:none;font-weight:700;font-size:12px;border:1px solid var(--line);padding:9px 12px;border-radius:8px}
+.shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 64px)}.sidebar{background:var(--nav);color:white;padding:18px 12px}.admin-label{padding:7px 12px 16px;color:#9db3d1;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.group{margin-bottom:17px}.group-title{padding:7px 12px;color:#9db3d1;font-size:10px;font-weight:800;letter-spacing:.9px;text-transform:uppercase}.nav a{display:flex;gap:11px;padding:10px 12px;margin:2px 0;border-radius:8px;color:#e8f0fb;text-decoration:none;font-size:13px;font-weight:600}.nav a:hover,.nav a.active{background:var(--nav2);color:white}.ico{width:19px;text-align:center}
+.main{min-width:0;padding:25px clamp(14px,3vw,38px) 45px;max-width:1500px;width:100%;margin:auto}.crumb{font-size:12px;color:var(--muted);margin-bottom:15px}h1{font-size:25px;margin:0 0 7px;color:#1d2a3d}.sub{margin:0;color:var(--muted);line-height:1.5}.demo{margin:17px 0;padding:12px 14px;border:1px solid #f0d38c;background:#fff8e6;color:#775311;border-radius:9px;font-size:12px;line-height:1.5}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px;margin-top:16px;box-shadow:var(--shadow)}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.panel h2{font-size:16px;margin:0;color:#26364e}.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}button,input{font:inherit}button{border:1px solid #cbd5e1;background:#fff;color:#26364e;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}button:focus-visible,input:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}input{padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;max-width:100%}
+.status-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pill{background:#edf4ff;color:#245fa9;padding:6px 9px;border-radius:30px;font-size:11px;font-weight:800}.theme-preview{border:1px solid var(--theme-line);border-radius:12px;overflow:hidden;background:var(--theme-page)}.preview-header{background:var(--theme-navy);color:#fff;padding:18px}.preview-header strong{font-size:17px;letter-spacing:.4px}.preview-header p{margin:6px 0 0;color:#e3eef9;font-size:12px}.preview-links{display:flex;gap:8px;padding:10px;background:var(--theme-page)}.preview-links span{flex:1;text-align:center;border-radius:7px;padding:9px;background:var(--theme-accent);color:#142b46;font-size:11px;font-weight:800}.preview-nav{margin:0 10px 10px;background:var(--theme-blue);color:#fff;border-radius:7px;padding:10px;font-size:11px;font-weight:700}.preview-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 10px 10px}.preview-card{background:#fff;border:1px solid var(--theme-line);border-radius:8px;padding:12px;color:#25364a}.preview-card b{display:block;margin-bottom:5px}.preview-card small{color:#687386}
+.theme-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.theme-option{border:1px solid var(--line);border-radius:9px;padding:8px;text-align:left;background:#fff;color:var(--ink);min-width:0}.theme-option.selected{outline:3px solid #93c5fd;border-color:var(--blue)}.swatches{display:flex;height:28px;border-radius:5px;overflow:hidden;margin-bottom:7px}.swatches i{flex:1}.theme-option b{font-size:11px}.theme-option small{display:block;font-size:10px;color:var(--muted);margin-top:3px}.bottom-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px}
+@media(max-width:1000px){.theme-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.shell{grid-template-columns:1fr}.sidebar{padding:10px}.admin-label{padding:5px 9px 9px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.group{margin-bottom:8px}.group-title{padding:6px 9px}.nav a{padding:9px;font-size:12px}.topbar{height:58px;padding:0 13px}.main{padding:19px 13px 35px}.theme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.preview-cards{grid-template-columns:1fr}}
+</style>
+<script src="admin-language.js" defer></script>
+</head>
+<body>
+<header class="topbar"><div class="brand">TAMILAN <span>CAREERS</span> <small style="font-weight:500;color:#78869b">/ Mangaiyarkarasi</small></div><div class="top-actions"><a href="super-admin.html">← Super Admin dashboard</a></div></header>
+<div class="shell">
+<aside class="sidebar"><div class="admin-label">Blogger-style Control Panel</div><nav class="nav" aria-label="Super Admin menu">
+<div class="group"><div class="group-title">Dashboard</div><a href="ab-super-admin-preview.html"><span class="ico">▦</span>Overview</a><a href="super-admin-system-health.html"><span class="ico">◉</span>System health</a></div>
+<div class="group"><div class="group-title">Job Management</div><a href="super-admin-government-jobs.html"><span class="ico">🏛</span>Government Jobs</a><a href="super-admin-private-jobs.html"><span class="ico">▤</span>Private Jobs</a><a href="super-admin-international-jobs.html"><span class="ico">🌐</span>International Jobs</a></div>
+<div class="group"><div class="group-title">Website</div><a class="active" href="super-admin-themes-preview.html"><span class="ico">🎨</span>Themes</a><a href="super-admin-site-settings.html"><span class="ico">⚙</span>Settings</a><a href="super-admin-seo-intelligence.html"><span class="ico">⌁</span>SEO & Indexing</a><a href="super-admin-notifications.html"><span class="ico">♧</span>Notifications</a></div>
+<div class="group"><div class="group-title">Security</div><a href="super-admin-security.html"><span class="ico">▣</span>Users & Permissions</a><a href="super-admin-activity-logs.html"><span class="ico">≡</span>Activity log</a></div>
+</nav></aside>
+<main class="main">
+<div class="crumb">Dashboard / Website / Themes</div>
+<h1>Theme Studio</h1><p class="sub">Manage the 365-day colour theme calendar for TAMILAN CAREERS.</p>
+<div class="demo"><b>PROTECTED THEME STUDIO</b> — The public website automatically applies the daily theme using India time. This page is restricted to verified Super Admin sessions. Theme selection here is a preview; it does not change job content or database records.</div>
+<section class="panel">
+<div class="panel-head"><div><h2>Daily theme preview</h2><div class="muted">The public homepage follows the India calendar automatically. Preview another palette here without changing live content.</div></div><div class="status-row"><span class="pill" id="themeNumber">Theme 001 / 365</span><span class="pill" id="rotationState">AUTO ROTATION ON</span></div></div>
+<div class="controls"><button class="primary" id="todayBtn">Use today's theme</button><button id="nextBtn">Preview next theme</button><button id="pauseBtn">Pause auto preview</button></div>
+<p class="muted" id="dateText" style="margin:12px 0 0">India date: loading…</p>
+</section>
+<section class="panel">
+<div class="panel-head"><div><h2>Website appearance preview</h2><div class="muted">Only colours are previewed. Page layout and job information stay unchanged.</div></div><span class="pill" id="previewLabel">TODAY'S THEME</span></div>
+<div class="theme-preview"><div class="preview-header"><strong>WWW.TAMILANCAREERS.IN</strong><p>Government Jobs & Exam Updates</p></div><div class="preview-links"><span>PRIVATE JOBS</span><span>INTERNATIONAL JOBS</span></div><div class="preview-nav">HOME　 GOVERNMENT JOBS　 EXAM UPDATES　 ADMIT CARD　 RESULTS</div><div class="preview-cards"><article class="preview-card"><b>Latest Government Jobs</b><small>Verified notifications · Qualification-wise jobs</small></article><article class="preview-card"><b>Exam Updates</b><small>Exam dates · Results · Answer keys</small></article></div></div>
+</section>
+<section class="panel">
+<div class="panel-head"><div><h2>All 365 themes</h2><div class="muted">Select any theme number to preview its colour palette.</div></div><input id="search" type="search" placeholder="Search theme 001…" aria-label="Search themes"></div>
+<div class="theme-grid" id="themeGrid"></div>
+<div class="bottom-row"><span class="muted" id="countText">Showing 365 themes</span><button id="returnBtn">Return to today's theme</button></div>
+</section>
+<p class="muted" style="margin-top:18px">Theme calendar: 365 palettes · India Standard Time · leap day reuses Theme 001. Public daily colour rotation is active independently of this preview.</p>
+</main></div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+function hsl(h,s,l){return 'hsl('+((h%360)+360)%360+' '+s+'% '+l+'%)'}
+const themes=Array.from({length:365},(_,i)=>{const h=(i*137.508)%360;return{id:i+1,navy:hsl(h,48+(i%5)*5,18+(i%4)*2),blue:hsl(h+22,66,38+(i%5)*2),accent:hsl(h+48,82,67),page:hsl(h+8,24,97),line:hsl(h+12,30,91)}});
+function indiaDay(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const o={};p.forEach(x=>o[x.type]=x.value);const start=Date.UTC(+o.year,0,1),now=Date.UTC(+o.year,+o.month-1,+o.day);const day=Math.floor((now-start)/86400000)+1;return{iso:o.year+'-'+o.month+'-'+o.day,index:day===366?0:day-1}}
+let selected=indiaDay().index,paused=false,manualPreview=false;
+function apply(index,manual){selected=(index+365)%365;manualPreview=!!manual;const t=themes[selected],r=document.documentElement.style;r.setProperty('--theme-navy',t.navy);r.setProperty('--theme-blue',t.blue);r.setProperty('--theme-accent',t.accent);r.setProperty('--theme-page',t.page);r.setProperty('--theme-line',t.line);$('themeNumber').textContent='Theme '+String(t.id).padStart(3,'0')+' / 365';$('previewLabel').textContent=manual?'MANUAL PREVIEW':"TODAY'S THEME";$('dateText').textContent='India date: '+indiaDay().iso+' · '+(manual?'Manual theme preview':'Scheduled daily theme');render()}
+function render(){const q=$('search').value.trim().toLowerCase(),list=themes.filter(t=>!q||String(t.id).padStart(3,'0').includes(q));$('themeGrid').innerHTML=list.map(t=>'<button class="theme-option '+(t.id-1===selected?'selected':'')+'" data-theme="'+(t.id-1)+'" type="button"><span class="swatches"><i style="background:'+t.navy+'"></i><i style="background:'+t.blue+'"></i><i style="background:'+t.accent+'"></i><i style="background:'+t.page+'"></i></span><b>Theme '+String(t.id).padStart(3,'0')+'</b><small>Daily palette</small></button>').join('');$('countText').textContent='Showing '+list.length+' of 365 themes'}
+$('themeGrid').addEventListener('click',e=>{const b=e.target.closest('[data-theme]');if(b)apply(Number(b.dataset.theme),true)});
+$('search').addEventListener('input',render);
+$('todayBtn').addEventListener('click',()=>apply(indiaDay().index,false));
+$('returnBtn').addEventListener('click',()=>apply(indiaDay().index,false));
+$('nextBtn').addEventListener('click',()=>apply(selected+1,true));
+$('pauseBtn').addEventListener('click',()=>{paused=!paused;$('pauseBtn').textContent=paused?'Resume auto preview':'Pause auto preview';$('rotationState').textContent=paused?'PREVIEW PAUSED':'AUTO ROTATION ON';if(!paused)apply(indiaDay().index,false)});
+apply(selected,false);
+setInterval(()=>{if(!paused&&!manualPreview){const d=indiaDay();if(selected!==d.index)apply(d.index,false)}},60000);
+})();
+</script>
+<script>
+(async function(){
+ try{
+  const SUPABASE_URL="https://qkmljuuusfjowexvybvy.supabase.co";
+  const SUPABASE_KEY="sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2";
+  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data:{user},error}=await sb.auth.getUser();
+  if(error||!user){location.replace("super-admin-login.html");return;}
+  const {data:roles,error:roleError}=await sb.from("user_roles").select("role").eq("user_id",user.id).eq("role","super_admin").limit(1);
+  if(roleError||!roles||roles.length!==1){await sb.auth.signOut();location.replace("super-admin-login.html");return;}
+  const {data:factors,error:factorError}=await sb.auth.mfa.listFactors();
+  if(factorError){document.body.innerHTML="<main style=\"padding:24px;font:16px Arial\">MFA நிலையைச் சரிபார்க்க முடியவில்லை. மீண்டும் உள்நுழையவும்.</main>";document.body.style.visibility="visible";return;}
+  const hasVerifiedTotp=(factors.totp||[]).some(f=>f.status==="verified");
+  if(hasVerifiedTotp){const {data:aal,error:aalError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError||aal.currentLevel!=="aal2"){location.replace("super-admin-login.html");return;}}
+  document.body.style.visibility="visible";
+ }catch(e){location.replace("super-admin-login.html");}
+})();
+</script>
+</body></html>
