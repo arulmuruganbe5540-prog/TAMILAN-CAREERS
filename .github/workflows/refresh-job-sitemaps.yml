@@ -94,7 +94,9 @@ jobs:
 
             // Keep query-driven category/state pages out of the sitemap because their templates
           // are intentionally noindex. Indexable landing pages remain in staticPages.
-          const legacyPageSlugs = new Set(['about-us','contact-us','privacy-policy','terms-and-conditions','disclaimer']);\n          const customPageUrls = cmsPages.filter(p => !legacyPageSlugs.has(p.slug)).map(p => site + '/page.html?slug=' + encodeURIComponent(p.slug));\n          const allStaticUrls = [...staticPages.map(p => site + '/' + p), ...customPageUrls];
+          const legacyPageSlugs = new Set(['about-us','contact-us','privacy-policy','terms-and-conditions','disclaimer']);
+            const customPageUrls = cmsPages.filter(p => !legacyPageSlugs.has(p.slug)).map(p => site + '/page.html?slug=' + encodeURIComponent(p.slug));
+            const allStaticUrls = [...staticPages.map(p => site + '/' + p), ...customPageUrls];
 
             const xml = entries => '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
               entries.map(j => '<url><loc>' + esc(site + '/' + j.detailPage + '?id=' + encodeURIComponent(j.id)) + '</loc>' +
