@@ -54,6 +54,16 @@ jobs:
             }
             return rows;
           }
+          
+          async function fetchPublishedPages() {
+            const url = new URL('/rest/v1/site_pages', base);
+            url.searchParams.set('select', 'slug,updated_at');
+            url.searchParams.set('status', 'eq.published');
+            url.searchParams.set('order', 'updated_at.desc');
+            const res = await fetch(url, { headers: { apikey: key } });
+            if (!res.ok) throw new Error('site_pages REST failed: ' + res.status + ' ' + await res.text());
+            return await res.json();
+          }
 
           (async () => {
             const [government, privateJobs, international] = await Promise.all([
@@ -83,7 +93,7 @@ jobs:
 
             // Keep query-driven category/state pages out of the sitemap because their templates
           // are intentionally noindex. Indexable landing pages remain in staticPages.
-          const allStaticUrls = staticPages.map(p => site + '/' + p);
+          const legacyPageSlugs = new Set(['about-us','contact-us','privacy-policy','terms-and-conditions','disclaimer']);\n          const customPageUrls = cmsPages.filter(p => !legacyPageSlugs.has(p.slug)).map(p => site + '/page.html?slug=' + encodeURIComponent(p.slug));\n          const allStaticUrls = [...staticPages.map(p => site + '/' + p), ...customPageUrls];
 
             const xml = entries => '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
               entries.map(j => '<url><loc>' + esc(site + '/' + j.detailPage + '?id=' + encodeURIComponent(j.id)) + '</loc>' +
@@ -132,7 +142,7 @@ jobs:
             }
             const robots = fs.readFileSync('robots.txt', 'utf8');
             if (!robots.includes('Sitemap: ' + site + '/sitemap.xml')) throw new Error('robots.txt does not advertise sitemap.xml');
-            console.log('Validated ' + staticPages.length + ' indexable static pages and ' + jobs.length + ' indexable published government jobs.');
+            console.log('Validated ' + staticPages.length + ' static pages, ' + customPageUrls.length + ' CMS pages and ' + jobs.length + ' indexable published government jobs.');
             console.log('Government: ' + government.length + '; Private: ' + privateJobs.length +
               '; International: ' + international.length);
           })().catch(e => { console.error(e); process.exit(1); });
