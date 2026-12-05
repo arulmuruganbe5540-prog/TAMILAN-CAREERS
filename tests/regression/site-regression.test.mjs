@@ -689,7 +689,7 @@ test("Government Jobs directory lists all published exam update types as cards",
   includes(listing, /TAMILAN_CAREERS_POST_TYPE/, "Directory must read the stored government post type");
   includes(listing, /postType\(j\)!=='Government Job'/, "Qualification filters must not hide non-job government updates");
   includes(listing, /typeBadge\.toUpperCase\(\)/, "Each non-job update card must show its post type");
-  includes(listing, /government-job-details\.html\\?id=/, "Every update card must open its individual public detail page");
+  includes(listing, /government-job-details\.html\?id=/, "Every update card must open its individual public detail page");
   includes(listing, /Published Government Jobs & Updates/, "Directory heading must include government updates");
   assert.ok(!listing.includes("The table displays up to 10 records"), "Public listing must describe cards, not tables");
 });
