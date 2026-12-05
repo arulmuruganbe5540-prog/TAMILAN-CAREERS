@@ -57,8 +57,8 @@ const $=id=>document.getElementById(id);
 function hsl(h,s,l){return 'hsl('+((h%360)+360)%360+' '+s+'% '+l+'%)'}
 const themes=Array.from({length:365},(_,i)=>{const h=(i*137.508)%360;return{id:i+1,navy:hsl(h,48+(i%5)*5,18+(i%4)*2),blue:hsl(h+22,66,38+(i%5)*2),accent:hsl(h+48,82,67),page:hsl(h+8,24,97),line:hsl(h+12,30,91)}});
 function indiaDay(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const o={};p.forEach(x=>o[x.type]=x.value);const start=Date.UTC(+o.year,0,1),now=Date.UTC(+o.year,+o.month-1,+o.day);const day=Math.floor((now-start)/86400000)+1;return{iso:o.year+'-'+o.month+'-'+o.day,index:day===366?0:day-1}}
-let selected=indiaDay().index,paused=false;
-function apply(index,manual){selected=(index+365)%365;const t=themes[selected],r=document.documentElement.style;r.setProperty('--theme-navy',t.navy);r.setProperty('--theme-blue',t.blue);r.setProperty('--theme-accent',t.accent);r.setProperty('--theme-page',t.page);r.setProperty('--theme-line',t.line);$('themeNumber').textContent='Theme '+String(t.id).padStart(3,'0')+' / 365';$('previewLabel').textContent=manual?'MANUAL PREVIEW':"TODAY'S THEME";$('dateText').textContent='India date: '+indiaDay().iso+' · '+(manual?'Manual theme preview':'Scheduled daily theme');render()}
+let selected=indiaDay().index,paused=false,manualPreview=false;
+function apply(index,manual){selected=(index+365)%365;manualPreview=!!manual;const t=themes[selected],r=document.documentElement.style;r.setProperty('--theme-navy',t.navy);r.setProperty('--theme-blue',t.blue);r.setProperty('--theme-accent',t.accent);r.setProperty('--theme-page',t.page);r.setProperty('--theme-line',t.line);$('themeNumber').textContent='Theme '+String(t.id).padStart(3,'0')+' / 365';$('previewLabel').textContent=manual?'MANUAL PREVIEW':"TODAY'S THEME";$('dateText').textContent='India date: '+indiaDay().iso+' · '+(manual?'Manual theme preview':'Scheduled daily theme');render()}
 function render(){const q=$('search').value.trim().toLowerCase(),list=themes.filter(t=>!q||String(t.id).padStart(3,'0').includes(q));$('themeGrid').innerHTML=list.map(t=>'<button class="theme-option '+(t.id-1===selected?'selected':'')+'" data-theme="'+(t.id-1)+'" type="button"><span class="swatches"><i style="background:'+t.navy+'"></i><i style="background:'+t.blue+'"></i><i style="background:'+t.accent+'"></i><i style="background:'+t.page+'"></i></span><b>Theme '+String(t.id).padStart(3,'0')+'</b><small>Daily palette</small></button>').join('');$('countText').textContent='Showing '+list.length+' of 365 themes'}
 $('themeGrid').addEventListener('click',e=>{const b=e.target.closest('[data-theme]');if(b)apply(Number(b.dataset.theme),true)});
 $('search').addEventListener('input',render);
@@ -67,7 +67,7 @@ $('returnBtn').addEventListener('click',()=>apply(indiaDay().index,false));
 $('nextBtn').addEventListener('click',()=>apply(selected+1,true));
 $('pauseBtn').addEventListener('click',()=>{paused=!paused;$('pauseBtn').textContent=paused?'Resume auto preview':'Pause auto preview';$('rotationState').textContent=paused?'PREVIEW PAUSED':'AUTO ROTATION ON';if(!paused)apply(indiaDay().index,false)});
 apply(selected,false);
-setInterval(()=>{if(!paused){const d=indiaDay();if(selected!==d.index)apply(d.index,false)}},60000);
+setInterval(()=>{if(!paused&&!manualPreview){const d=indiaDay();if(selected!==d.index)apply(d.index,false)}},60000);
 })();
 </script>
 </body></html>
