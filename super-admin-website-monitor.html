@@ -63,8 +63,8 @@ $('refresh').onclick=()=>load().catch(e=>status(e.message,true));
 // Keep the dashboard view fresh without changing the scheduled health-check frequency.
 setInterval(()=>{if(document.visibilityState==='visible')load().catch(e=>status(e.message,true));},5*60*1000);
 $('logout').onclick=async()=>{await sb.auth.signOut();location.replace('super-admin-login.html')};
-async function init(){try{const {data:{user},error}=await sb.auth.getUser();if(error||!user){location.replace('super-admin-login.html');return}
-const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);if(roleError||!roles?.length){await sb.auth.signOut();location.replace('super-admin-login.html');return}
+async function init(){try{const {data:{user},error}=await sb.auth.getUser();if(error||!user){location.replace('super-admin-login.html?returnTo='+encodeURIComponent('super-admin-website-monitor.html'));return}
+const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);if(roleError||!roles?.length){await sb.auth.signOut();location.replace('super-admin-login.html?returnTo='+encodeURIComponent('super-admin-website-monitor.html'));return}
 if(!(await window.tcRequireAdminMfa(sb)))return;$('admin').textContent=user.email||'Super Admin';await load();
 }catch(e){console.error(e);status('Unable to load monitor: '+(e.message||'Unknown error'),true)}}
 init();
