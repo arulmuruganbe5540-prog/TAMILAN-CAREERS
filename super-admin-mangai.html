@@ -3,66 +3,125 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="googlebot" content="noindex,nofollow,noarchive">
-<title>TAMILAN CAREERS - Admin</title>
+<title>TAMILAN CAREERS - Blogger-style Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#f8f9fa;--panel:#fff;--ink:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8;--hover:#f1f3f4}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}
-.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;position:sticky;top:0;z-index:5}
-.brand{font-size:20px;font-weight:600;color:#5f6368;white-space:nowrap}.brand b{color:var(--blue);font-weight:600}
-.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}.user{font-size:12px;color:var(--muted)}
-button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:9px 12px;border-radius:20px;cursor:pointer}button:hover{background:var(--hover)}
-.layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 64px)}
-aside{background:#fff;border-right:1px solid var(--line);padding:18px 12px}.blog-label{padding:8px 15px 17px;color:var(--muted);font-size:12px;font-weight:600}
-.nav a,.nav summary{display:flex;align-items:center;gap:16px;padding:11px 15px;margin:2px 0;border-radius:0 24px 24px 0;color:#3c4043;text-decoration:none;font-size:14px;cursor:pointer;list-style:none}
-.nav summary::-webkit-details-marker{display:none}.nav a:hover,.nav summary:hover{background:var(--hover)}.nav a.active,.nav details[open]>summary{background:#e8f0fe;color:#174ea6;font-weight:600}
-.ico{width:19px;text-align:center;color:#5f6368;font-size:16px}.subnav{padding:0 0 5px 34px}.subnav a{font-size:13px;padding:9px 13px}
-main{padding:34px clamp(20px,4vw,52px);max-width:1180px;width:100%}h1{font-size:22px;font-weight:400;margin:0 0 8px}.muted{color:var(--muted);line-height:1.6}
-.content{display:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px;margin-top:20px;max-width:760px}.content.active{display:block}
-.choice{display:block;padding:14px 16px;margin:10px 0;border:1px solid var(--line);border-radius:8px;color:#202124;text-decoration:none}.choice:hover{background:#f8f9fa;border-color:#a8c7fa}
-.status{margin-top:18px;font-size:12px;color:var(--muted)}.status.error{color:#b3261e}
-@media(max-width:700px){.top{height:58px;padding:0 13px}.brand{font-size:17px}.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:8px 7px}.blog-label{padding:5px 12px 8px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.nav a,.nav summary{font-size:13px;padding:10px 11px;gap:9px;border-radius:20px}.subnav{grid-column:1/-1;padding-left:15px}main{padding:22px 14px}.user{display:none}}
+:root{--bg:#f6f8fc;--paper:#fff;--ink:#202124;--muted:#5f6368;--line:#e0e3e7;--blue:#1a73e8;--blue-soft:#e8f0fe;--hover:#f1f3f4;--green:#188038;--red:#d93025}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,Helvetica,sans-serif}
+.top{height:64px;position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:18px}
+.menu-toggle{font-size:22px;color:#5f6368;border:0;background:transparent;cursor:pointer;width:40px;height:40px;border-radius:50%}.menu-toggle:hover{background:var(--hover)}
+.brand{font-size:20px;color:#5f6368;white-space:nowrap;font-weight:500}.brand b{color:var(--blue);font-weight:600}
+.blog-switch{margin-left:14px;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:6px;color:#3c4043;font-size:13px}
+.top-spacer{flex:1}.top-action{color:#5f6368;text-decoration:none;padding:9px;border-radius:50%;font-size:17px}.top-action:hover{background:var(--hover)}
+.admin{color:var(--muted);font-size:12px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.signout{border:1px solid var(--line);background:#fff;border-radius:5px;padding:8px 12px;color:#3c4043;cursor:pointer}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 64px)}
+aside{background:#fff;padding:18px 12px;border-right:1px solid var(--line);min-height:calc(100vh - 64px)}
+.blog-name{font-size:12px;color:var(--muted);padding:8px 16px 15px;font-weight:600;letter-spacing:.2px}
+.nav a,.nav button{width:100%;display:flex;align-items:center;gap:17px;border:0;background:transparent;text-decoration:none;color:#3c4043;text-align:left;padding:11px 16px;margin:2px 0;border-radius:0 24px 24px 0;font-size:14px;cursor:pointer}
+.nav a:hover,.nav button:hover{background:var(--hover)}.nav a.active,.nav button.active{background:var(--blue-soft);color:#174ea6;font-weight:600}
+.ico{width:18px;display:inline-flex;justify-content:center;color:#5f6368;font-size:17px}.nav .active .ico{color:#174ea6}
+.subnav{margin:0 0 6px 34px;border-left:1px solid var(--line);padding-left:8px}.subnav a{font-size:13px;padding:9px 12px;border-radius:18px;margin:1px 0}
+main{padding:30px clamp(18px,4vw,48px);min-width:0;max-width:1440px;width:100%}
+.view{display:none}.view.active{display:block}
+h1{font-size:22px;font-weight:400;margin:0 0 8px}h2{font-size:18px;font-weight:500;margin:0 0 14px}
+.subhead{color:var(--muted);margin:0 0 22px;line-height:1.5}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.search{flex:1;min-width:210px;padding:11px 13px;border:1px solid var(--line);border-radius:5px;background:#fff;font-size:14px}
+.select{padding:10px 12px;border:1px solid var(--line);border-radius:5px;background:#fff;color:#3c4043}
+.primary{background:var(--blue);color:#fff;border:0;border-radius:4px;padding:10px 18px;font-weight:600;cursor:pointer}.primary:hover{background:#1765cc}
+.outline{background:#fff;color:#3c4043;border:1px solid var(--line);border-radius:4px;padding:9px 14px;cursor:pointer}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:18px 0 0}
+.tab{background:transparent;border:0;border-bottom:3px solid transparent;padding:12px 16px;color:#5f6368;cursor:pointer}.tab.active{border-bottom-color:var(--blue);color:var(--blue);font-weight:600}
+.panel{background:#fff;border:1px solid var(--line);border-radius:7px;margin-top:16px;overflow:hidden}
+.panel-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:13px 16px;border-bottom:1px solid #eceff1;vertical-align:middle}th{font-size:12px;color:var(--muted);font-weight:600;background:#fafbfc}td{font-size:13px}
+.empty{padding:52px 18px;text-align:center;color:var(--muted)}.empty strong{display:block;color:#3c4043;font-size:16px;font-weight:500;margin-bottom:8px}
+.status{font-size:12px;color:var(--muted);padding:14px 18px}.pill{display:inline-block;border-radius:12px;padding:4px 9px;background:#f1f3f4;color:#5f6368;font-size:11px}
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}
+.choice{display:block;background:#fff;border:1px solid var(--line);border-radius:7px;padding:20px;color:#202124;text-decoration:none;min-height:110px}
+.choice:hover{border-color:#a8c7fa;background:#fbfdff}.choice b{display:block;font-size:15px;margin-bottom:9px;color:#202124}.choice span{color:var(--muted);font-size:13px;line-height:1.45}
+.page-list{background:#fff;border:1px solid var(--line);border-radius:7px;overflow:hidden}.page-link{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #eceff1;color:#3c4043;text-decoration:none}.page-link:last-child{border-bottom:0}.page-link:hover{background:#f8fafd}
+.note{background:#fff;border:1px solid var(--line);padding:18px;border-radius:7px;color:var(--muted);line-height:1.55;margin-top:16px}
+body.nav-collapsed .shell{grid-template-columns:0 minmax(0,1fr)}body.nav-collapsed aside{display:none}
+@media(max-width:760px){.top{height:58px;padding:0 10px;gap:8px}.brand{font-size:17px}.blog-switch{display:none}.admin{display:none}.shell{grid-template-columns:1fr}aside{min-height:auto;padding:8px 7px;border-right:0;border-bottom:1px solid var(--line)}.blog-name{padding:4px 12px 7px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.nav a,.nav button{border-radius:20px;padding:10px 11px;gap:9px;font-size:13px}.subnav{grid-column:1/-1;margin-left:12px;display:flex;flex-wrap:wrap}.subnav a{width:auto}main{padding:22px 13px}body.nav-collapsed .shell{grid-template-columns:1fr}body.nav-collapsed aside{display:block}}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">TAMILAN <b>CAREERS</b></div><div class="top-right"><span id="adminEmail" class="user"></span><button id="logout" type="button">Sign out</button></div></header>
-<div class="layout">
-<aside><div class="blog-label">TAMILAN CAREERS</div>
-<nav class="nav" aria-label="Blogger navigation">
-<a href="#new-post" data-page="new-post"><span class="ico">＋</span>New Post</a>
-<details open><summary><span class="ico">▤</span>Posts</summary><div class="subnav">
-<a href="super-admin-government-jobs.html#post">Government Jobs</a>
-<a href="super-admin-private-jobs.html#post">Private Jobs</a>
-<a href="super-admin-international-jobs.html#post">International Jobs</a>
-</div></details>
+<header class="top">
+<button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+<div class="brand">TAMILAN <b>CAREERS</b></div>
+<button class="blog-switch" type="button" id="blogSwitch">TAMILAN CAREERS　⌄</button>
+<div class="top-spacer"></div>
+<a class="top-action" href="super-admin-support.html" title="Help">?</a>
+<span class="admin" id="adminEmail"></span>
+<button class="signout" id="logout" type="button">Sign out</button>
+</header>
+<div class="shell">
+<aside>
+<div class="blog-name">TAMILAN CAREERS</div>
+<nav class="nav" aria-label="Main menu">
+<a href="#new-post" data-view="new-post"><span class="ico">＋</span>New Post</a>
+<button type="button" data-view="posts" id="postsNav" class="active"><span class="ico">▤</span>Posts</button>
+<div class="subnav">
+<a href="super-admin-government-jobs.html">Government Jobs</a>
+<a href="super-admin-private-jobs.html">Private Jobs</a>
+<a href="super-admin-international-jobs.html">International Jobs</a>
+</div>
 <a href="super-admin-reports.html"><span class="ico">▥</span>Stats</a>
-<a href="#comments" data-page="comments"><span class="ico">▤</span>Comments</a>
+<a href="super-admin-support.html#comments"><span class="ico">▤</span>Comments</a>
 <a href="https://www.google.com/adsense/" target="_blank" rel="noopener"><span class="ico">＄</span>Earnings</a>
-<a href="#pages" data-page="pages"><span class="ico">▧</span>Pages</a>
+<a href="#pages" data-view="pages"><span class="ico">▧</span>Pages</a>
 <a href="ab-homepage-preview.html"><span class="ico">▦</span>Layout</a>
 <a href="super-admin-table-styles.html"><span class="ico">◈</span>Theme</a>
 <a href="super-admin-site-settings.html"><span class="ico">⚙</span>Settings</a>
-<a href="#reading-list" data-page="reading-list"><span class="ico">▣</span>Reading List</a>
+<a href="#reading-list" data-view="reading-list"><span class="ico">▣</span>Reading List</a>
 <a href="super-admin-support.html"><span class="ico">?</span>Help &amp; Feedback</a>
 <a href="https://tamilancareers.in/" target="_blank" rel="noopener"><span class="ico">↗</span>View Blog</a>
-</nav></aside>
+</nav>
+</aside>
 <main>
-<h1 id="pageTitle">Dashboard</h1>
-<p class="muted" id="pageDescription">TAMILAN CAREERS administration</p>
-<div id="welcome" class="content active"><strong>Welcome</strong><p class="muted">Choose an item from the left menu.</p><div id="status" class="status">Verifying administrator access…</div></div>
-<section id="new-post" class="content"><h2>New Post</h2><p class="muted">Choose the job category. Each category opens its own separate posting form.</p>
-<a class="choice" href="super-admin-government-jobs.html#post">Government Job Posting →</a>
-<a class="choice" href="super-admin-private-jobs.html#post">Private Job Posting →</a>
-<a class="choice" href="super-admin-international-jobs.html#post">International Job Posting →</a></section>
-<section id="comments" class="content"><h2>Comments</h2><p class="muted">The current website does not have a separate public comments manager connected. No existing job review or moderation tools have been changed.</p></section>
-<section id="pages" class="content"><h2>Pages</h2><p class="muted">Existing website pages remain unchanged. Page management is not connected to this dashboard yet.</p></section>
-<section id="reading-list" class="content"><h2>Reading List</h2><p class="muted">Blogger-style reading list section.</p></section>
-</main></div>
+<section class="view active" id="view-posts">
+<h1>Posts</h1><p class="subhead">Manage job posts by category.</p>
+<div class="toolbar"><input class="search" id="postSearch" placeholder="Search posts by title or location"><select class="select" id="statusFilter"><option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="pending_review">Pending review</option><option value="closed">Closed</option></select><button class="primary" data-open="new-post">＋ New Post</button></div>
+<div class="tabs"><button class="tab active" data-category="government">Government Jobs</button><button class="tab" data-category="private">Private Jobs</button><button class="tab" data-category="international">International Jobs</button></div>
+<div class="panel"><div class="panel-head"><strong id="listTitle">Government Jobs</strong><a id="manageLink" href="super-admin-government-jobs.html">Open posting manager →</a></div>
+<div class="table-wrap"><table><thead><tr><th>Job title</th><th>Location</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody id="postRows"><tr><td colspan="5">Loading posts…</td></tr></tbody></table></div><div class="status" id="postStatus">Loading…</div></div>
+</section>
+<section class="view" id="view-new-post"><h1>New Post</h1><p class="subhead">Choose the job type to open its separate posting editor.</p><div class="choice-grid">
+<a class="choice" href="super-admin-government-jobs.html#post"><b>Government Jobs　→</b><span>Open the Government Job posting editor.</span></a>
+<a class="choice" href="super-admin-private-jobs.html#post"><b>Private Jobs　→</b><span>Open the Indian Private Job posting editor.</span></a>
+<a class="choice" href="super-admin-international-jobs.html#post"><b>International Jobs　→</b><span>Open the International Job posting editor.</span></a>
+</div></section>
+<section class="view" id="view-pages"><h1>Pages</h1><p class="subhead">Existing public information pages on TAMILAN CAREERS.</p>
+<div class="page-list">
+<a class="page-link" href="about-us.html" target="_blank">About Us <span>View page ↗</span></a>
+<a class="page-link" href="contact-us.html" target="_blank">Contact Us <span>View page ↗</span></a>
+<a class="page-link" href="privacy-policy.html" target="_blank">Privacy Policy <span>View page ↗</span></a>
+<a class="page-link" href="terms-and-conditions.html" target="_blank">Terms and Conditions <span>View page ↗</span></a>
+<a class="page-link" href="disclaimer.html" target="_blank">Disclaimer <span>View page ↗</span></a>
+</div>
+<p class="note">These are the existing published HTML pages. This repository currently has no page-editor database or publishing workflow, so this list does not pretend to offer Blogger-style create/edit/delete actions. Existing pages are left unchanged.</p>
+</section>
+<section class="view" id="view-reading-list"><h1>Reading List</h1><p class="subhead">Reading List</p><div class="panel"><div class="empty"><strong>No blogs in the reading list</strong>There are no followed blog feeds connected to this website.</div></div></section>
+</main>
+</div>
 <script>
-(()=>{const SB_URL='https://qkmljuuusfjowexvybvy.supabase.co';const SB_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';const sb=window.supabase.createClient(SB_URL,SB_KEY);const $=id=>document.getElementById(id);async function init(){try{const {data:{user},error:userError}=await sb.auth.getUser();if(userError||!user){location.replace('super-admin-login.html');return}const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);if(roleError||!roles?.length){await sb.auth.signOut();location.replace('super-admin-login.html');return}const {data:factors,error:factorError}=await sb.auth.mfa.listFactors();if(factorError){$('status').textContent='MFA status could not be verified. Please sign in again.';$('status').className='status error';return}const verified=(factors?.totp||[]).some(f=>f.status==='verified');if(verified){const {data:aal,error:aalError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError||aal?.currentLevel!=='aal2'){location.replace('super-admin-login.html');return}}$('adminEmail').textContent=user.email||'Super Admin';$('status').textContent=verified?'Secure admin session verified · MFA AAL2':'Secure admin session verified.'}catch(e){$('status').textContent='Unable to verify administrator access.';$('status').className='status error'}}$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('super-admin-login.html')});init()})();
-</script>
-<script>
-(()=>{const title=document.getElementById('pageTitle'),desc=document.getElementById('pageDescription'),panels=[...document.querySelectorAll('.content')];function show(id){const p=document.getElementById(id);if(!p)return;panels.forEach(x=>x.classList.toggle('active',x===p));title.textContent=id==='new-post'?'New Post':id==='welcome'?'Dashboard':id[0].toUpperCase()+id.slice(1).replace('-',' ');desc.textContent=id==='welcome'?'TAMILAN CAREERS administration':'Choose an item from the Blogger-style menu.';document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===id));}document.querySelectorAll('[data-page]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();show(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page)}));if(['new-post','comments','pages','reading-list'].includes(location.hash.slice(1)))show(location.hash.slice(1));})();
+(()=>{const SB_URL='https://qkmljuuusfjowexvybvy.supabase.co';const SB_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';const sb=window.supabase.createClient(SB_URL,SB_KEY);const $=id=>document.getElementById(id);let category='government',records=[];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cfg={government:{table:'government_jobs',title:'Government Jobs',url:'super-admin-government-jobs.html'},private:{table:'private_jobs',title:'Private Jobs',url:'super-admin-private-jobs.html'},international:{table:'international_jobs',title:'International Jobs',url:'super-admin-international-jobs.html'}};
+function setView(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+id));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===id));if(id==='posts')loadPosts();history.replaceState(null,'','#'+id)}
+document.querySelectorAll('[data-view]').forEach(x=>x.addEventListener('click',e=>{e.preventDefault();setView(x.dataset.view)}));
+document.querySelectorAll('[data-open]').forEach(x=>x.addEventListener('click',()=>setView(x.dataset.open)));
+$('menuToggle').onclick=()=>document.body.classList.toggle('nav-collapsed');
+document.querySelectorAll('[data-category]').forEach(x=>x.onclick=()=>{category=x.dataset.category;document.querySelectorAll('[data-category]').forEach(y=>y.classList.toggle('active',y===x));loadPosts()});
+async function loadPosts(){const c=cfg[category];$('listTitle').textContent=c.title;$('manageLink').href=c.url;$('postRows').innerHTML='<tr><td colspan="5">Loading…</td></tr>';$('postStatus').textContent='Loading live records…';const {data,error}=await sb.from(c.table).select('id,job_title,status,created_at,location').order('created_at',{ascending:false}).limit(300);if(error){records=[];$('postRows').innerHTML='<tr><td colspan="5">Unable to load: '+esc(error.message)+'</td></tr>';$('postStatus').textContent='Database query failed.';return}records=data||[];renderPosts()}
+function renderPosts(){const q=$('postSearch').value.trim().toLowerCase(),s=$('statusFilter').value;const rows=records.filter(x=>(!q||[x.job_title,x.location].some(v=>String(v||'').toLowerCase().includes(q)))&&(!s||x.status===s));$('postRows').innerHTML=rows.length?rows.map(x=>'<tr><td><strong>'+esc(x.job_title)+'</strong></td><td>'+esc(x.location||'—')+'</td><td><span class="pill">'+esc(x.status||'—')+'</span></td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleDateString():'—')+'</td><td><a href="'+cfg[category].url+'">Manage →</a></td></tr>').join(''):'<tr><td colspan="5"><div class="empty"><strong>No posts yet</strong>There are no records in this category.</div></td></tr>';$('postStatus').textContent=rows.length+' posts';}
+$('postSearch').addEventListener('input',renderPosts);$('statusFilter').addEventListener('change',renderPosts);
+$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('super-admin-login.html')});
+async function init(){try{const {data:{user},error:userError}=await sb.auth.getUser();if(userError||!user){location.replace('super-admin-login.html');return}const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).eq('role','super_admin').limit(1);if(roleError||!roles?.length){await sb.auth.signOut();location.replace('super-admin-login.html');return}const {data:factors,error:factorError}=await sb.auth.mfa.listFactors();if(factorError){$('postStatus').textContent='MFA status could not be verified. Please sign in again.';return}const verified=(factors?.totp||[]).some(f=>f.status==='verified');if(verified){const {data:aal,error:aalError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError||aal?.currentLevel!=='aal2'){location.replace('super-admin-login.html');return}}$('adminEmail').textContent=user.email||'Super Admin';await loadPosts()}catch(e){$('postStatus').textContent='Unable to verify administrator access.'}}
+const initial=location.hash.slice(1);if(['new-post','posts','pages','reading-list'].includes(initial))setView(initial);init();
+})();
 </script>
 <script src="admin-language.js" defer></script>
 </body></html>
