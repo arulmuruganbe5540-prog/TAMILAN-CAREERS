@@ -89,7 +89,7 @@ function setJobSeo(j){
  document.title=title+' | TAMILAN CAREERS';setMeta('description',desc);if(Array.isArray(j.seo_keywords)&&j.seo_keywords.length)setMeta('keywords',j.seo_keywords.join(', '));setMeta('og:title',document.title,'property');setMeta('og:description',desc,'property');setMeta('og:url',canonical,'property');setMeta('twitter:card','summary','name');setMeta('twitter:title',document.title,'name');setMeta('twitter:description',desc,'name');
  let link=document.querySelector('link[rel=canonical]');if(!link){link=document.createElement('link');link.rel='canonical';document.head.appendChild(link)}link.href=canonical;
  // Non-job government updates must never emit JobPosting structured data.
- const postTypeMatch=String(j.additional_info||'').match(/\\[TAMILAN_CAREERS_POST_TYPE: ([^\\]]+)\\]/);
+ const postTypeMatch=String(j.additional_info||'').match(/\[TAMILAN_CAREERS_POST_TYPE: ([^\]]+)\]/);
  if(postTypeMatch&&postTypeMatch[1]!=='Government Job')return;
  // Emit JobPosting only when required fields are present and match visible content.
  const datePosted=j.notification_date?new Date(j.notification_date):null;
@@ -202,9 +202,9 @@ const fields=[
 ];
 const notification=url(j.official_notification_url),apply=url(j.application_url,true),official=url(j.official_website_url),jobImage=url(j.job_image_url);
 const prep=j.exam_preparation&&typeof j.exam_preparation==='object'?j.exam_preparation:{};
-const postTypeMatch=String(j.additional_info||'').match(/\\[TAMILAN_CAREERS_POST_TYPE: ([^\\]]+)\\]/);
+const postTypeMatch=String(j.additional_info||'').match(/\[TAMILAN_CAREERS_POST_TYPE: ([^\]]+)\]/);
 const governmentPostType=postTypeMatch?.[1]||'Government Job';
-const postFieldsMatch=String(j.additional_info||'').match(/\\[TAMILAN_CAREERS_POST_FIELDS: (\\{[^\\]]*\\})\\]/);
+const postFieldsMatch=String(j.additional_info||'').match(/\[TAMILAN_CAREERS_POST_FIELDS: (\{[^\]]*\})\]/);
 let governmentPostFields={};if(postFieldsMatch){try{governmentPostFields=JSON.parse(postFieldsMatch[1]);}catch(error){governmentPostFields={};}}
 function renderGovernmentUpdate(record,type,values){
  const labels={type_exam_name:'Exam Name',type_release_date:'Notification Release Date',type_exam_start:'Exam Start Date',type_exam_end:'Exam End Date',type_exam_fee:'Exam Fee / Instructions',type_admit_exam:'Exam Name',type_admit_release:'Admit Card Release Date',type_admit_exam_date:'Exam Date',type_admit_url:'Hall Ticket Download',type_result_exam:'Exam / Recruitment Name',type_result_date:'Result Published Date',type_result_url:'Result / Rank List',type_answer_exam:'Exam Name',type_answer_date:'Answer Key Release Date',type_objection_deadline:'Objection Last Date',type_answer_url:'Answer Key PDF',type_syllabus_exam:'Exam Name',type_syllabus_version:'Syllabus Version / Year',type_syllabus_url:'Syllabus PDF',type_timetable_exam:'Exam Name',type_timetable_start:'Exam Start Date',type_timetable_end:'Exam End Date',type_timetable_url:'Timetable PDF',type_counselling_exam:'Exam / Recruitment Name',type_counselling_date:'Counselling / Verification Date',type_counselling_venue:'Venue / Centre',type_counselling_url:'Schedule / Call Letter',type_other_category:'Update Category',type_other_url:'Official Update Link'};
@@ -213,7 +213,7 @@ function renderGovernmentUpdate(record,type,values){
  const items=Object.entries(values||{}).filter(([key,value])=>String(value||'').trim()).map(([key,value])=>{const label=labels[key]||key.replace(/^type_/,'').replace(/_/g,' ');if(linkKeys.has(key)){const href=url(value);return '<div class="update-detail"><b>'+esc(label)+'</b>'+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Open official link ↗</a>':'<span>'+esc(value)+'</span>')+'</div>';}return '<div class="update-detail"><b>'+esc(label)+'</b><span>'+esc(dateKeys.has(key)?fmt(value):value)+'</span></div>';}).join('');
  const notification=url(record.official_notification_url),official=url(record.official_website_url);
  const description=record.description?'<section class="update-section"><h2>Details & Instructions</h2><p>'+esc(record.description)+'</p></section>':'';
- const additional=String(record.additional_info||'').replace(/\\[TAMILAN_CAREERS_POST_TYPE: [^\\]]+\\]\\s*/g,'').replace(/\\[TAMILAN_CAREERS_POST_FIELDS: \\{[^\\]]*\\}\\]\\s*/g,'').trim();
+ const additional=String(record.additional_info||'').replace(/\[TAMILAN_CAREERS_POST_TYPE: [^\]]+\]\s*/g,'').replace(/\\[TAMILAN_CAREERS_POST_FIELDS: \\{[^\\]]*\\}\\]\\s*/g,'').trim();
  host.innerHTML='<div class="government-update-page"><a class="back" href="government-jobs.html">← Back to Government Updates</a><header class="update-hero"><span>Government Update</span><h2>'+esc(record.job_title)+'</h2><p>'+esc(record.department_name||record.employer_name||record.recruitment_authority||'Government Department')+'</p><small>'+esc(type)+'</small></header><section class="update-section"><h2>'+esc(type)+' Overview</h2><div class="update-grid">'+items+'</div></section>'+description+(additional?'<section class="update-section"><h2>Additional Information</h2><p>'+esc(additional)+'</p></section>':'')+'<div class="update-links">'+(notification?'<a href="'+esc(notification)+'" target="_blank" rel="noopener">Official Notification PDF ↗</a>':'')+(official?'<a href="'+esc(official)+'" target="_blank" rel="noopener">Official Website ↗</a>':'')+'</div><p class="update-note">Please verify the details and dates on the official government website before taking action.</p>'+sharePanel(record.job_title)+messagePanel()+'</div>';
  wireShare();
 }
