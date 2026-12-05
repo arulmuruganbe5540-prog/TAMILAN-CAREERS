@@ -580,6 +580,8 @@ test("Blogger-style crawler, ads and RSS settings have a scheduled live synchron
   const workflow = read(".github/workflows/sync-blogger-live-settings.yml");
   const settings = read("super-admin-site-settings.html");
   const home = read("index.html");
+  const feedFile = read("feed.xml");
+  includes(feedFile, /<rss version="2\\.0"/, "RSS endpoint must contain a valid RSS 2.0 document");
   includes(workflow, /get_public_blogger_settings/, "Settings RPC must be used by the sync workflow");
   includes(workflow, /custom_robots_txt_enabled/, "Custom robots.txt must be synchronized");
   includes(workflow, /custom_ads_txt_enabled/, "Custom ads.txt must be synchronized");
