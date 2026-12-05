@@ -60,6 +60,7 @@ button{background:#087fbd;color:white;border:0;border-radius:7px;padding:10px 14
 const db=window.supabase.createClient('https://qkmljuuusfjowexvybvy.supabase.co','sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2');
 const $=id=>document.getElementById(id), status=$('status');
 let kind='government', rows=[], translations=[], selected=null, user=null;
+const PLAN6_QUEUE_START='2026-12-05T09:18:20Z';
 const setStatus=(msg,error=false)=>{status.textContent=msg;status.className='status'+(error?' error':'')};
 const {data:auth,error:authError}=await db.auth.getUser();user=auth?.user;
 if(authError||!user){setStatus('Please sign in with your Super Admin account, then reopen this page.',true);return}
@@ -78,7 +79,7 @@ async function load(){
  const ids=rows.map(j=>j.id);
  if(ids.length){const {data:trs,error:trError}=await db.from(trTable).select('*').in('job_id',ids);if(trError){setStatus('Translation records could not be loaded: '+trError.message,true);return}translations=trs||[]}else translations=[];
  // Keep this workspace focused on future jobs automatically queued after Plan 6; legacy drafts remain untouched.
- rows=rows.filter(j=>currentTranslation(j)?.translation_method==='automatic_new_job_queue');
+ rows=rows.filter(j=>{const tr=currentTranslation(j);return !!tr?.created_at&&new Date(tr.created_at).getTime()>=Date.parse(PLAN6_QUEUE_START);});
  renderList();setStatus(rows.length+' Tamil Nadu '+(kind==='government'?'government':'private')+' job record(s) found. Existing English source data has not been changed.');
 }
 function currentTranslation(job){return translations.find(t=>t.job_id===job.id)||null}
