@@ -162,7 +162,7 @@ try {
   await page.getByText("Friend Member").waitFor();
   assert.equal(await page.locator("#chatList .chatrow").count(), 1, "Authenticated member should see only database-backed conversation threads");
   await page.locator(".tc-message-member").click();
-  await page.getByText("Private conversation · Messages expire after 1 hour").waitFor();
+  await page.getByText("Private conversation · Messages hidden after 1 hour").waitFor();
   assert.equal(await page.locator("#messageInput").isEnabled(), true, "A direct conversation should enable the message composer");
   assert.equal(await page.locator("#tcFriendRequests .accept").count(), 1, "Authenticated member should see an incoming friend request");
   assert.equal(await page.locator("#tcFriendRequests .decline").count(), 1, "Authenticated member should be able to decline a friend request");
