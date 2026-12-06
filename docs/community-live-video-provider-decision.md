@@ -48,9 +48,9 @@ Sources:
 - Host removal calls LiveKit's participant-removal API with an explicit token revocation cutoff, then marks the database participant as removed.
 - Host End Room removes every connected participant with an explicit token revocation cutoff, deletes the provider room, and closes the database room; pending/approved participant records are closed.
 - `messages.html` routes host removal through the server-side function; a database-only status update is not treated as a real disconnect.
-- Supabase JWT verification is enabled for this Edge Function in `supabase/config.toml`.
+- User JWT verification is performed by pinned `@supabase/server@1.10.0` JWKS middleware (`auth: user`). Supabase platform `verify_jwt = false` is intentional for compatibility with the new publishable/secret API-key model; the handler still requires a verified user claim.
 
-## Secrets required before deployment
+## Secrets required before enabling video tokens
 
 Set these only in Supabase Dashboard → Edge Functions → Secrets:
 
@@ -62,10 +62,10 @@ Never commit these values, put them in HTML/JavaScript, or paste them into chat.
 
 ## Not yet active
 
-- The Edge Function is source code only; it has not been deployed or configured with LiveKit credentials.
-- The Community UI now loads the pinned LiveKit browser SDK on demand, requests a server-issued token, and exposes camera/microphone/leave controls to the host and approved participants. This remains inactive until provider secrets and the Edge Function are deployed.
+- The Edge Function is deployed to Supabase as version 2. LiveKit credentials have not yet been configured.
+- The Community UI now loads the pinned LiveKit browser SDK on demand, requests a server-issued token, and exposes camera/microphone/leave controls to the host and approved participants. This remains inactive until provider secrets are configured.
 - No real camera/microphone session has been verified. Recording, replay and public broadcast remain disabled.
-- The host-removal UI depends on the Edge Function and therefore requires deployment and provider secrets before it can work end-to-end.
+- The host-removal UI uses the deployed Edge Function; provider-side disconnect/revocation becomes effective after LiveKit credentials are configured.
 - Before launch: test two real accounts, token expiry/revocation, participant removal, Android Chrome, network recovery, and the provider's monthly hard caps.
 
 
