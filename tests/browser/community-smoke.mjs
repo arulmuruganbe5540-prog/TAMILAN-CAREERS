@@ -109,14 +109,14 @@ try {
   assert.equal(await page.getByRole("link", { name: "Apply / Official Link ↗" }).getAttribute("href"), "https://official.example/apply", "Job card should preserve the official application link");
   await page.getByText("Public TNPSC Group").waitFor();
   await page.getByText("Public Member", { exact: true }).waitFor();
-  assert.equal(await page.locator(".tc-follow-toggle").count(), 1, "Guest should see Follow action for a public member profile");
-  assert.equal(await page.locator(".tc-friend-send").count(), 1, "Guest should see Add friend action behind the login gate");
+  assert.equal(await page.locator(".tc-follow-toggle").count(), 2, "Guest should see Follow action for each public member profile");
+  assert.equal(await page.locator(".tc-friend-send").count(), 2, "Guest should see Add friend action behind the login gate for public members");
   await page.locator(".tc-friend-send").click();
   await page.getByText("Friend request அனுப்ப Login செய்யவும்.").waitFor();
   await page.getByText("Sign in to view your private conversations.").waitFor();
   assert.equal(await page.getByText("Priya S").count(), 0, "Guest must not see fabricated sample conversations");
-  assert.equal(await page.locator(".tc-profile-open").count(), 1, "Guest should be able to open a public member profile");
-  await page.getByRole("button", { name: "View profile" }).click();
+  assert.equal(await page.locator(".tc-profile-open").count(), 2, "Guest should be able to open public member profiles");
+  await page.locator(".tc-profile-open").first().click();
   await page.locator("#tcProfileBio").getByText("Preparing for TNPSC exams").waitFor();
   assert.equal(await page.locator("#tcProfileModal").getAttribute("aria-hidden"), "false", "Public member profile dialog should open");
   await page.getByRole("button", { name: /Close/ }).click();
