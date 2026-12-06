@@ -25,7 +25,7 @@ window.supabase = {
   createClient: () => ({
     auth: {
       getSession: async () => ({ data: { session: (window.__communityAuthenticated || localStorage.getItem("community-auth-test") === "1") ? { user: { id: "member-1", user_metadata: { full_name: "Test Member" } } } : null }, error: null }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      onAuthStateChange: (callback) => { window.__communityAuthCallbacks = window.__communityAuthCallbacks || []; window.__communityAuthCallbacks.push(callback); return { data: { subscription: { unsubscribe() {} } } }; }
     },
     from: (table) => {
       const rows = table === "tc_social_posts"
@@ -158,6 +158,7 @@ try {
   await page.addInitScript(() => { window.__communityAuthenticated = true; });
   await load("messages.html?auth=1");
   assert.equal(await page.evaluate(() => window.__communityAuthenticated), true, "Authenticated fixture should persist through navigation");
+  await page.evaluate(() => (window.__communityAuthCallbacks || []).forEach(callback => callback("SIGNED_IN", { user: { id: "member-1", user_metadata: { full_name: "Test Member" } } })));
   await page.locator("#tcOwnProfileFields").waitFor({state:"visible"});
   await page.getByText("Incoming").waitFor();
   await page.getByText("Friend Member").waitFor();
