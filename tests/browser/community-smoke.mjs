@@ -49,6 +49,13 @@ window.supabase = {
 };
 `;
 
+for (const [file, jobType] of [["government-job-details.html", "government"], ["private-job-details.html", "private"], ["international-job-details.html", "international"]]) {
+  const source = await readFile(resolve(root, file), "utf8");
+  assert.ok(source.includes('class="tc-community-share"'), file + " should expose Share to Community");
+  assert.ok(source.includes("'" + jobType + "'"), file + " should use the correct server-validated job type");
+  assert.ok(source.includes("tc_social_share_job"), file + " should call the protected share RPC");
+}
+
 let browser;
 const serverErrors = [];
 try {
