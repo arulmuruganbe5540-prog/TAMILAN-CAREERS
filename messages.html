@@ -29,7 +29,7 @@
 .work-btn{border:0;border-radius:9px;padding:10px 13px;background:linear-gradient(120deg,#6147d6,#2784d6);color:#fff;font-weight:800;font-size:11px}
 .work-btn.secondary{background:#f0efff;color:#5944c4}.work-btn:disabled{opacity:.5;cursor:not-allowed}
 .image-preview{max-width:100%;max-height:190px;border-radius:12px;display:none;margin:8px 0;object-fit:cover}
-.post-feed{display:grid;gap:10px;margin-top:14px}.feed-item{border:1px solid var(--line);border-radius:12px;padding:13px}.feed-item .feed-meta{font-size:11px;color:var(--muted);margin-bottom:7px}.feed-item .feed-body{font-size:13px;line-height:1.55;white-space:pre-wrap}.feed-item img{max-width:100%;max-height:280px;object-fit:cover;border-radius:10px;margin-top:9px}
+.post-feed{display:grid;gap:10px;margin-top:14px}.tc-job-share-card{margin:10px 0;padding:13px;border:1px solid #dbe5f5;border-radius:12px;background:#f7faff}.tc-job-share-card>b{display:block;font-size:14px;color:#172d4d;margin:5px 0}.tc-job-share-label{font-size:9px;font-weight:900;letter-spacing:.08em;color:#6552b8}.tc-job-share-meta{font-size:11px;color:#5c6b82;margin-top:4px}.tc-job-share-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tc-job-share-actions a{font-size:11px;font-weight:800;color:#fff;background:#3b5ccc;text-decoration:none;padding:7px 10px;border-radius:7px}.tc-job-share-actions a+a{background:#12805c}.feed-item{border:1px solid var(--line);border-radius:12px;padding:13px}.feed-item .feed-meta{font-size:11px;color:var(--muted);margin-bottom:7px}.feed-item .feed-body{font-size:13px;line-height:1.55;white-space:pre-wrap}.feed-item img{max-width:100%;max-height:280px;object-fit:cover;border-radius:10px;margin-top:9px}
 .live-note{background:#fff4f3;border:1px solid #ffd8d4;border-radius:10px;padding:11px;color:#87443e;font-size:11px;line-height:1.55}
 @media(max-width:680px){.community-workspace{grid-template-columns:1fr}.workspace-card{padding:14px}}
 
@@ -173,6 +173,8 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
  const db=window.tcSupabaseClient||(window.tcSupabaseClient=window.supabase.createClient(supabaseUrl,supabaseKey));
  let session=null, selectedPhoto=null;
  const safe=(s)=>String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const safeJobUrl=(value)=>{try{const u=new URL(String(value||''),location.origin);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(e){return ''}};
+ const jobShareCard=(j)=>{if(!j)return '';const details=safeJobUrl(j.details_url),apply=safeJobUrl(j.apply_url),deadline=j.deadline?new Date(j.deadline).toLocaleDateString():'';return '<section class="tc-job-share-card"><div class="tc-job-share-label">'+safe(String(j.job_type||'').toUpperCase())+' JOB OPPORTUNITY</div><b>'+safe(j.title||'Job opportunity')+'</b><div class="tc-job-share-meta">'+safe(j.employer||'')+' · '+safe(j.location||'')+'</div>'+(j.qualification?'<div class="tc-job-share-meta">Qualification: '+safe(j.qualification)+'</div>':'')+(deadline?'<div class="tc-job-share-meta">Deadline: '+safe(deadline)+'</div>':'')+'<div class="tc-job-share-actions">'+(details?'<a href="'+safe(details)+'" target="_blank" rel="noopener noreferrer">View job details</a>':'')+(apply?'<a href="'+safe(apply)+'" target="_blank" rel="noopener noreferrer">Apply / Official Link ↗</a>':'')+'</div></section>'};
  const user=()=>session?.user||null;
  $('tcPostPhoto').addEventListener('change',e=>{
   const file=e.target.files?.[0];selectedPhoto=null;
@@ -193,7 +195,7 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
   return path;
  }
  async function loadFeed(){
-  const {data,error}=await db.from('tc_social_posts').select('id,author_id,body,media_url,created_at,post_visibility').is('group_id',null).order('created_at',{ascending:false}).limit(20);
+  const {data,error}=await db.from('tc_social_posts').select('id,author_id,body,media_url,created_at,post_visibility,job_share').is('group_id',null).order('created_at',{ascending:false}).limit(20);
   if(error){$('tcFeed').innerHTML='<div class="muted">Feed could not be loaded. Check sign-in and community permissions.</div>';return}
   if(!data?.length){$('tcFeed').innerHTML='<div class="muted">No posts yet. Be the first to share a useful career update.</div>';return}
   const ids=[...new Set(data.map(x=>x.author_id))];
@@ -203,7 +205,7 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
   for(const p of data){
    let photo='';
    if(p.media_url){const {data:signed}=await db.storage.from('tc-community-photos').createSignedUrl(p.media_url,1800);if(signed?.signedUrl)photo='<img loading="lazy" src="'+safe(signed.signedUrl)+'" alt="Community photo">'}
-   html.push('<article class="feed-item"><div class="feed-meta">'+safe(names.get(p.author_id)||'Community member')+' · '+new Date(p.created_at).toLocaleString()+'</div><div class="feed-body">'+safe(p.body)+'</div>'+photo+'<div class="work-actions" style="margin-top:9px"><button class="work-btn secondary tc-report-post" data-post-id="'+safe(p.id)+'" data-author-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report post</button><button class="work-btn secondary tc-report-member" data-user-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report member</button></div></article>');
+   html.push('<article class="feed-item"><div class="feed-meta">'+safe(names.get(p.author_id)||'Community member')+' · '+new Date(p.created_at).toLocaleString()+'</div><div class="feed-body">'+safe(p.body)+'</div>'+jobShareCard(p.job_share)+photo+'<div class="work-actions" style="margin-top:9px"><button class="work-btn secondary tc-report-post" data-post-id="'+safe(p.id)+'" data-author-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report post</button><button class="work-btn secondary tc-report-member" data-user-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report member</button></div></article>');
   }
   $('tcFeed').innerHTML=html.join('');
   $('tcFeed').querySelectorAll('.tc-report-post').forEach(btn=>btn.addEventListener('click',()=>reportPost(btn.dataset.postId,btn.dataset.authorId,btn)));
