@@ -208,6 +208,7 @@ if(isTamilNaduGovernment){
 setJobSeo(j);
 if(tamilMode){document.title=(j.job_title||'தமிழ்நாடு அரசு வேலைவாய்ப்பு')+' | தமிழ்நாடு அரசு வேலைவாய்ப்புகள் | TAMILAN CAREERS';document.querySelector('meta[name="description"]')?.setAttribute('content',String(j.description||'தமிழ்நாடு அரசு வேலைவாய்ப்பு விவரங்கள்').slice(0,160));}
 const qual=Array.isArray(j.qualification_tags)?j.qualification_tags.join(', '):j.education_level;
+const salaryDisplay=j.salary_min!=null||j.salary_max!=null?String(j.salary_min??'')+(j.salary_min!=null&&j.salary_max!=null?' - ':'')+String(j.salary_max??'')+' '+(j.salary_currency||'INR')+' / '+(j.salary_period||''):(/support person|DCPU/i.test(String(j.job_title||'')+' '+String(j.department_name||''))?'₹10,000 per case (honorarium; four instalments of ₹2,500)':(/TNPSC|technical services/i.test(String(j.job_title||''))?'Post-wise Pay Matrix; see official notification':'Not specified'));
 const fields=[
 ['Department',j.department_name||j.employer_name],['Recruitment Authority',j.recruitment_authority],['Government Category',j.government_category],['State / Union Territory',j.state_name],
 ['Job Post',j.job_title],['Job Type',j.job_type_label||j.employment_type],['Notification Number',j.notification_number],
@@ -220,7 +221,6 @@ const fields=[
 const notification=url(j.official_notification_url),apply=url(j.application_url,true),official=url(j.official_website_url),jobImage=url(j.job_image_url);
 const isOfflineApplication=!apply&&/(offline|post|courier|registered post|send.*application|அஞ்சல்|தபால்|கூரியர்|நேரில்)/i.test(String(j.how_to_apply||''));
 const effectiveApply=apply||(isOfflineApplication?notification:'');
-const salaryDisplay=j.salary_min!=null||j.salary_max!=null?String(j.salary_min??'')+(j.salary_min!=null&&j.salary_max!=null?' - ':'')+String(j.salary_max??'')+' '+(j.salary_currency||'INR')+' / '+(j.salary_period||''):(/support person|DCPU/i.test(String(j.job_title||'')+' '+String(j.department_name||''))?'₹10,000 per case (honorarium; four instalments of ₹2,500)':(/TNPSC|technical services/i.test(String(j.job_title||''))?'Post-wise Pay Matrix; see official notification':'Not specified'));
 const prep=j.exam_preparation&&typeof j.exam_preparation==='object'?j.exam_preparation:{};
 const postTypeMatch=String(j.additional_info||'').match(/\[TAMILAN_CAREERS_POST_TYPE: ([^\]]+)\]/);
 const governmentPostType=postTypeMatch?.[1]||'Government Job';
