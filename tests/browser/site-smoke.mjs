@@ -32,13 +32,70 @@ for (const name of adminPages) {
 const supabaseStub = `
 window.supabase = {
   createClient: () => {
-    const query = new Proxy({}, {
-      get(_target, key) {
-        if (key === "then") return (resolve, reject) => Promise.resolve({ data: [], error: null }).then(resolve, reject);
-        if (key === "single" || key === "maybeSingle") return async () => ({ data: null, error: null });
-        return () => query;
-      }
-    });
+    const governmentFixture = {
+      id: "11111111-1111-4111-8111-111111111111",
+      status: "published",
+      job_title: "திருவாரூர் DCPU ஆதரவு நபர் வேலைவாய்ப்பு 2026",
+      department_name: "மாவட்ட குழந்தைகள் பாதுகாப்பு அலகு",
+      government_category: "State Government",
+      state_name: "Tamil Nadu",
+      location: "திருவாரூர், தமிழ்நாடு",
+      vacancies: 20,
+      qualification_tags: ["குழந்தைகள் பாதுகாப்பு", "சமூகப் பணி"],
+      application_deadline: "2026-12-17T12:15:00.000Z",
+      how_to_apply: "Offline application by post / courier",
+      official_notification_url: "https://tiruvarur.nic.in/notice/applications-are-invited-for-support-person-dcpu/",
+      salary_min: null,
+      salary_max: null,
+      description: "Mock job fixture for browser regression testing only."
+    };
+    const privateFixture = {
+      id: "22222222-2222-4222-8222-222222222222",
+      status: "published",
+      job_title: "Software Engineer – Salem",
+      employer_name: "Example Technologies",
+      location: "Salem, Tamil Nadu",
+      workplace_type: "Hybrid",
+      employment_type: "Full-time",
+      vacancies: 5,
+      education_level: "B.E. / B.Tech / Any relevant degree",
+      qualification_tags: ["Computer Science", "Information Technology"],
+      salary_min: 30000,
+      salary_max: 45000,
+      salary_currency: "INR",
+      salary_period: "month",
+      application_deadline: "2027-01-15T18:30:00.000Z",
+      application_url: "https://careers.example.com/jobs/software-engineer",
+      official_website_url: "https://careers.example.com",
+      description: "Mock private job fixture for browser regression testing only.",
+      how_to_apply: "Apply through the employer's official careers page."
+    };
+    const internationalFixture = {
+      id: "33333333-3333-4333-8333-333333333333",
+      status: "published",
+      job_title: "Registered Nurse",
+      employer_name: "Example Health Group",
+      country_name: "United Arab Emirates",
+      location: "Dubai, UAE",
+      job_sector: "Healthcare",
+      workplace_type: "On-site",
+      employment_type: "Full-time",
+      vacancies: 12,
+      education_level: "B.Sc Nursing",
+      qualification_tags: ["Nursing", "Valid professional registration"],
+      salary_min: 5000,
+      salary_max: 7000,
+      salary_currency: "AED",
+      salary_period: "month",
+      application_deadline: "2027-02-15T18:30:00.000Z",
+      application_url: "https://careers.example.org/jobs/registered-nurse",
+      official_website_url: "https://careers.example.org",
+      visa_sponsorship_available: true,
+      visa_type: "Employment visa",
+      work_permit: "Employer-sponsored",
+      description: "Mock international job fixture for browser regression testing only.",
+      how_to_apply: "Apply through the employer's official careers page."
+    };
     return {
       auth: {
         getSession: async () => ({ data: { session: null }, error: null }),
@@ -46,7 +103,19 @@ window.supabase = {
         onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
         signOut: async () => ({ error: null })
       },
-      from: () => query,
+      from: (table) => {
+        const query = new Proxy({}, {
+          get(_target, key) {
+            if (key === "then") return (resolve, reject) => Promise.resolve({ data: [], error: null }).then(resolve, reject);
+            if (key === "single" || key === "maybeSingle") return async () => ({
+              data: table === "government_jobs" ? governmentFixture : table === "private_jobs" ? privateFixture : table === "international_jobs" ? internationalFixture : null,
+              error: null
+            });
+            return () => query;
+          }
+        });
+        return query;
+      },
       rpc: async () => ({ data: null, error: null })
     };
   }
@@ -60,6 +129,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 1 });
   await context.route("**/*", async (route) => {
     const url = route.request().url();
+    if (url.includes("tamil-regional-content.js")) return route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
     if (url.startsWith("http://127.0.0.1:4173/")) return route.continue();
     if (url.includes("@supabase/supabase-js")) {
       return route.fulfill({ status: 200, contentType: "application/javascript", body: supabaseStub });
@@ -128,6 +198,88 @@ try {
     await load(path);
     assert.match(await page.locator("body").innerText(), expected, path + " should identify its market");
   }
+
+  // Job Details focused preview checks: both audited sample posts, hierarchy, contrast and mobile overflow.
+  await load("job-details-audit-demo.html");
+  await page.locator(".hero h1").waitFor({ state: "visible" });
+  assert.match(await page.locator(".hero h1").innerText(), /திருவாரூர் DCPU/);
+  assert.match(await page.locator("body").innerText(), /ஒரு வழக்கிற்கு ₹10,000/);
+  const overviewHeading = page.locator(".panel h2").first();
+  const headingStyle = await overviewHeading.evaluate((el) => ({
+    background: getComputedStyle(el).backgroundColor,
+    color: getComputedStyle(el).color
+  }));
+  assert.equal(headingStyle.background, "rgb(16, 35, 63)", "Job Details section heading should use dark navy");
+  assert.equal(headingStyle.color, "rgb(255, 255, 255)", "Job Details section heading should use white text");
+  await page.locator("#tnpsc").click();
+  await page.locator(".hero h1").waitFor();
+  assert.match(await page.locator(".hero h1").innerText(), /TNPSC/);
+  assert.match(await page.locator("body").innerText(), /1,166/);
+  assert.match(await page.locator("body").innerText(), /06 ஜனவரி 2027/);
+  assert.match(await page.locator("body").innerText(), /Pay Matrix/);
+  const mobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(mobileWidth.page <= mobileWidth.viewport, "Job Details preview should not overflow horizontally on a 390px mobile viewport");
+
+  // Exercise the real Government Job Details template with an isolated Supabase mock.
+  const governmentPageErrors = [];
+  page.on("pageerror", (error) => governmentPageErrors.push(error.message));
+  await load("government-job-details.html?id=11111111-1111-4111-8111-111111111111");
+  await page.locator(".detail-premium.govt .detail-hero h2").waitFor({ state: "visible" });
+  assert.match(await page.locator(".detail-hero h2").innerText(), /திருவாரூர் DCPU/);
+  assert.match(await page.locator(".detail-premium").innerText(), /₹10,000 per case/);
+  assert.match(await page.locator(".detail-premium").innerText(), /Apply Offline \/ Read Official Notice/);
+  const offlineCta = page.locator(".detail-action-panel a.detail-cta").first();
+  assert.equal(await offlineCta.getAttribute("href"), "https://tiruvarur.nic.in/notice/applications-are-invited-for-support-person-dcpu/", "offline CTA should lead to the official notice when no application URL exists");
+  assert.equal(governmentPageErrors.length, 0, "Government Job Details template should render without uncaught JavaScript errors");
+  await page.locator('.theme-mode-pill button[data-mode="dark"]').click();
+  const darkSection = await page.locator(".detail-premium .premium-section, .detail-premium .detail-section").first().evaluate((el) => ({
+    background: getComputedStyle(el).backgroundColor,
+    color: getComputedStyle(el).color
+  }));
+  assert.equal(darkSection.background, "rgb(24, 35, 55)", "real Government Job Details sections should use the dark surface");
+  assert.equal(darkSection.color, "rgb(231, 237, 247)", "real Government Job Details text should remain readable in dark mode");
+  const realTemplateMobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(realTemplateMobileWidth.page <= realTemplateMobileWidth.viewport, "real Government Job Details template should not overflow on mobile");
+
+  // Exercise the real Indian Private Job Details template with isolated mock data.
+  const privatePageErrors = [];
+  page.on("pageerror", (error) => privatePageErrors.push(error.message));
+  await load("private-job-details.html?id=22222222-2222-4222-8222-222222222222");
+  await page.locator(".detail-premium.private .detail-hero h2").waitFor({ state: "visible" });
+  assert.match(await page.locator(".detail-hero h2").innerText(), /Software Engineer/);
+  assert.match(await page.locator(".detail-premium").innerText(), /Example Technologies/);
+  assert.match(await page.locator(".detail-premium").innerText(), /INR 30000/);
+  assert.equal(await page.locator(".detail-action-panel a.detail-cta").first().getAttribute("href"), "https://careers.example.com/jobs/software-engineer");
+  assert.equal(privatePageErrors.length, 0, "Private Job Details template should render without uncaught JavaScript errors");
+  await page.locator('.theme-mode-pill button[data-mode="dark"]').click();
+  const privateDark = await page.locator(".detail-premium .premium-section, .detail-premium .detail-section").first().evaluate((el) => ({
+    background: getComputedStyle(el).backgroundColor,
+    color: getComputedStyle(el).color
+  }));
+  assert.equal(privateDark.background, "rgb(24, 35, 55)", "Private Job Details should use the dark surface");
+  assert.equal(privateDark.color, "rgb(231, 237, 247)", "Private Job Details text should remain readable in dark mode");
+  const privateMobile = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(privateMobile.page <= privateMobile.viewport, "Private Job Details should not overflow on mobile");
+
+  // Exercise the real International Job Details template with isolated mock data.
+  const internationalPageErrors = [];
+  page.on("pageerror", (error) => internationalPageErrors.push(error.message));
+  await load("international-job-details.html?id=33333333-3333-4333-8333-333333333333");
+  await page.locator(".detail-premium.global .detail-hero h2").waitFor({ state: "visible" });
+  assert.match(await page.locator(".detail-hero h2").innerText(), /Registered Nurse/);
+  assert.match(await page.locator(".detail-premium").innerText(), /United Arab Emirates/);
+  assert.match(await page.locator(".detail-premium").innerText(), /AED/);
+  assert.equal(await page.locator(".detail-action-panel a.detail-cta").first().getAttribute("href"), "https://careers.example.org/jobs/registered-nurse");
+  assert.equal(internationalPageErrors.length, 0, "International Job Details template should render without uncaught JavaScript errors");
+  await page.locator('.theme-mode-pill button[data-mode="dark"]').click();
+  const internationalDark = await page.locator(".detail-premium .premium-section, .detail-premium .detail-section").first().evaluate((el) => ({
+    background: getComputedStyle(el).backgroundColor,
+    color: getComputedStyle(el).color
+  }));
+  assert.equal(internationalDark.background, "rgb(24, 35, 55)", "International Job Details should use the dark surface");
+  assert.equal(internationalDark.color, "rgb(231, 237, 247)", "International Job Details text should remain readable in dark mode");
+  const internationalMobile = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(internationalMobile.page <= internationalMobile.viewport, "International Job Details should not overflow on mobile");
 
   // Static render smoke for every Super Admin HTML page. JavaScript is disabled here
   // so authentication redirects do not mask whether the page has real markup/content.
