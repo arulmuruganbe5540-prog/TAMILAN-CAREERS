@@ -53,6 +53,10 @@ assert.ok(liveKitSource.includes('status", "approved"') && liveKitSource.include
 assert.ok(liveKitSource.includes("revokeTokenTs: BigInt") && liveKitSource.includes("removeParticipant"), "Host removal must disconnect the LiveKit participant and revoke the token");
 assert.ok(!liveKitSource.includes("roomAdmin: true"), "Participant tokens must not grant room administration");
 assert.ok(communitySource.includes("db.functions.invoke('tc-livekit-room'"), "Host removal UI must use the provider-side disconnect endpoint");
+assert.ok(communitySource.includes("livekit-client@2.26.2") && communitySource.includes("new LK.Room"), "LiveKit browser SDK must be pinned and loaded on demand");
+assert.ok(communitySource.includes("data-live-connect") && communitySource.includes("setMicrophoneEnabled") && communitySource.includes("setCameraEnabled"), "Approved live-session members must have real video and device controls");
+assert.ok(communitySource.includes("tcLiveLeaveVideo") && communitySource.includes("no recording or replay"), "Live video must have an explicit leave control and no recording/replay UI");
+
 
 
 
