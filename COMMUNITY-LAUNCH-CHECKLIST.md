@@ -15,8 +15,11 @@
 - [x] Share published Government, Indian Private and International jobs into the Community Feed as structured job cards; server-side RPC validates the published source job and creates the post.
 - [ ] Groups: public/private, join/leave, requests, owner/admin/moderator roles, bans.
 - [ ] Friends/following, block/mute, message permissions and privacy settings.
-- [ ] Real-time text chat and voice notes with tested expiry and cleanup.
-- [ ] Notifications: unread counts, mark-read, preference controls.
+- [x] Implement one-to-one real-time text chat with unread counts and read receipts; message expiry is visibility-based.
+- [ ] Implement voice notes and verify physical expiry cleanup; do not claim permanent deletion until a cleanup worker is configured.
+- [x] Add per-conversation unread message counts, member last-read timestamps and Seen receipts; unread counts refresh from Realtime message events.
+- [x] Add Community notification bell combining unread account notifications, pending friend requests and unread chats; system alerts can be marked read.
+- [ ] Add notification preference controls and verify real-account two-member read receipts / notification delivery.
 - [ ] Live rooms: actual WebRTC/SFU broadcast, participant admission, host controls, report/end controls; no recording/replay.
 - [ ] No video file uploads or video messages; only verified image uploads.
 - [ ] No ads in chat, groups, profiles, voice or community-generated content surfaces.
