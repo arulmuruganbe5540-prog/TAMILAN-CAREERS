@@ -35,6 +35,9 @@
 - [x] Add private live-session participant records with owner/host-only visibility, restricted-member checks and no direct client write privileges.
 - [x] Add authenticated join-request RPCs: public/member/friends visibility checks, block checks, host-only approve/decline, and participant cancel/leave controls.
 - [x] Add host request review UI with display names; guests can browse public session metadata but must sign in to request participation.
+- [x] Host can view the approved participant list and remove an approved member; members can cancel or leave through guarded RPCs.
+- [ ] Select and configure a WebRTC SFU provider; implement short-lived server-signed room tokens, provider-side participant disconnect, signed webhooks, and real two-account / Android tests. See `docs/community-live-video-token-gate.md`.
+
 - [ ] Complete real two-account join/approve/leave tests and verify participant access on Android Chrome.
 
 - [ ] Live rooms: actual WebRTC/SFU broadcast, participant admission/moderation, secure join tokens, report/end controls; no recording/replay.
