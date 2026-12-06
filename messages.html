@@ -672,10 +672,32 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   host.querySelectorAll('.tc-friend-view').forEach(btn=>btn.addEventListener('click',()=>{$('tcFriendPanel').scrollIntoView({behavior:'smooth',block:'center'});$('tcFriendRequests').focus?.();}));
   host.querySelectorAll('.tc-follow-toggle').forEach(btn=>btn.addEventListener('click',()=>setFollow(btn.dataset.userId,btn)));
  }
+ async function setLiveRoomStatus(roomId,nextStatus,button){
+  if(!user()){toastMsg('முதலில் Login செய்யவும்.');return}
+  if(!['live','ended','cancelled'].includes(nextStatus))return;
+  if(!confirm(nextStatus==='live'?'Open this live room? Camera streaming is not connected yet.':nextStatus==='ended'?'End this live room?':'Cancel this scheduled room?'))return;
+  button.disabled=true;
+  try{
+   const patch={status:nextStatus};
+   if(nextStatus==='live')patch.started_at=new Date().toISOString();
+   if(nextStatus==='ended'||nextStatus==='cancelled')patch.ended_at=new Date().toISOString();
+   const {error}=await db.from('tc_social_live_rooms').update(patch).eq('id',roomId).eq('host_id',user().id);
+   if(error)throw error;
+   await loadLive();
+   toastMsg(nextStatus==='live'?'Room opened. Camera streaming is still not connected.':nextStatus==='ended'?'Live room ended.':'Live room cancelled.');
+  }catch(e){toastMsg(e.message||'Live room update failed.');button.disabled=false}
+ }
  async function loadLive(){
-  const {data,error}=await db.from('tc_social_live_rooms').select('id,title,topic,status,room_visibility,created_at').in('status',['scheduled','live']).order('created_at',{ascending:false}).limit(8);
+  const columns='id,title,topic,status,room_visibility,created_at'+(user()?',host_id':'');
+  const {data,error}=await db.from('tc_social_live_rooms').select(columns).in('status',['scheduled','live']).order('created_at',{ascending:false}).limit(8);
   if(error){$('tcLiveRooms').innerHTML='<div class="muted">Live rooms unavailable.</div>';return}
-  $('tcLiveRooms').innerHTML=(data||[]).map(r=>'<div class="feed-item tc-live-room-card"><b>'+safe(r.title)+'</b><div class="feed-meta">'+safe(r.topic)+' · '+safe(r.status)+' · '+(r.room_visibility==='public'?'Public session':safe(r.room_visibility))+'</div></div>').join('')||'<div class="muted">No public or accessible live sessions scheduled.</div>';
+  $('tcLiveRooms').innerHTML=(data||[]).map(r=>{
+   const own=!!user()&&r.host_id===user().id;
+   const statusLabel=r.status==='live'?'Room open · camera not connected':safe(r.status);
+   const controls=own?'<div class="tc-live-host-controls">'+(r.status==='scheduled'?'<button class="work-btn secondary" data-live-action="live" data-room-id="'+safe(r.id)+'">Open room</button><button class="work-btn secondary" data-live-action="cancelled" data-room-id="'+safe(r.id)+'">Cancel</button>':'<button class="work-btn secondary" data-live-action="ended" data-room-id="'+safe(r.id)+'">End room</button>')+'</div>':'';
+   return '<div class="feed-item tc-live-room-card"><b>'+safe(r.title)+'</b><div class="feed-meta">'+safe(r.topic)+' · '+statusLabel+' · '+(r.room_visibility==='public'?'Public session':safe(r.room_visibility))+'</div>'+controls+'</div>';
+  }).join('')||'<div class="muted">No public or accessible live sessions scheduled.</div>';
+  $('tcLiveRooms').querySelectorAll('[data-live-action]').forEach(btn=>btn.addEventListener('click',()=>setLiveRoomStatus(btn.dataset.roomId,btn.dataset.liveAction,btn)));
  }
  $('tcPublishPost').addEventListener('click',async()=>{
   if(!user()){toastMsg('Community பயன்படுத்த Login செய்யவும்.');return}
