@@ -28,3 +28,41 @@ html[data-color-mode="dark"] footer{background:#0b1422!important}
 header .theme-mode-pill,.top .theme-mode-pill{margin-top:12px;width:max-content;max-width:100%}
 header .theme-mode-pill button,.top .theme-mode-pill button{font-size:12px}
 @media(max-width:640px){header .theme-mode-pill,.top .theme-mode-pill{margin-top:10px}}
+
+/* Latest Jobs premium cards: preserve high-contrast title text in dark mode.
+   The shared dark-mode h1-h4 rule must not recolor white text inside the
+   intentionally dark gradient card header. */
+html[data-color-mode="dark"] .premium-job-card{
+  background:#182337!important;
+  border-color:#40536d!important;
+}
+html[data-color-mode="dark"] .premium-job-card .premium-job-card-head,
+html[data-color-mode="dark"] .premium-job-card .premium-job-card-head h3,
+html[data-color-mode="dark"] .premium-job-card .premium-job-card-head .premium-job-category,
+html[data-color-mode="dark"] .premium-job-card .premium-job-card-head .premium-job-fresh,
+html[data-color-mode="dark"] .premium-job-card .premium-job-card-head .premium-job-department{
+  color:#ffffff!important;
+}
+html[data-color-mode="dark"] .premium-job-card .premium-job-card-head h3{
+  font-size:20px!important;
+  font-weight:850!important;
+  line-height:1.42!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.22);
+  overflow-wrap:anywhere;
+}
+html[data-color-mode="dark"] .premium-job-card .premium-job-fact{
+  background:#223149!important;
+  border-color:#40536d!important;
+}
+html[data-color-mode="dark"] .premium-job-card .premium-job-fact span{
+  color:#bdcbe0!important;
+}
+html[data-color-mode="dark"] .premium-job-card .premium-job-fact strong{
+  color:#f3f7fd!important;
+}
+html[data-color-mode="dark"] .premium-job-card .premium-job-deadline{
+  color:#c5d2e3!important;
+}
+html[data-color-mode="dark"] .premium-job-card .premium-job-view{
+  color:#ffffff!important;
+}
