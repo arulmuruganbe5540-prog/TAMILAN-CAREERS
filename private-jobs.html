@@ -83,7 +83,7 @@ const tamilMode=!intl&&!!(window.TCTamil&&window.TCTamil.isTamilNaduPrivate(j))&
 const t=tamilTranslations[j.id]||{},missing='தமிழ் மொழிபெயர்ப்பு மதிப்பாய்வில் உள்ளது';
 const translated=(key,fallback)=>{const v=t[key];if(Array.isArray(v)&&v.length)return v.join(', ');if(typeof v==='string'&&v.trim())return v;return tamilMode?missing:fallback;};
 const quals=translated('qualification_tags',j.education_level||'Not specified');
-return '<tr><td><a href="private-job-details.html?id='+encodeURIComponent(j.id)+'">'+esc(translated('job_title',j.job_title||'—'))+'</a><div class="muted">'+esc(translated('employer_name',j.employer_name||'Employer'))+'</div></td><td>'+esc(quals)+'</td><td>'+esc(translated('location',j.location||'Not specified'))+'</td></tr>';
+return '<tr><td><a href="private-job-details.html?id='+encodeURIComponent(j.id)+'">'+esc(translated('job_title',j.job_title||'—'))+'</a><div class="muted">'+esc(translated('employer_name',j.employer_name||'Employer'))+'</div><div class="muted post-author">Posted by · Tamilan Careers Team</div></td><td>'+esc(quals)+'</td><td>'+esc(translated('location',j.location||'Not specified'))+'</td></tr>';
 }
 function renderTable(list,tbody,pager){
 let page=1;
