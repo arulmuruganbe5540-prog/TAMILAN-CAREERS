@@ -22,14 +22,23 @@ const server = createServer(async (req, res) => {
 
 const supabaseStub = `
 window.supabase = {
-  createClient: () => ({
-    auth: {
-      getSession: async () => ({ data: { session: null }, error: null }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
-    },
-    from: () => new Proxy({}, { get: (_target, key) => key === "then" ? undefined : () => new Proxy({}, { get: () => () => Promise.resolve({ data: [], error: null }) }) }),
-    functions: { invoke: async () => ({ data: null, error: null }) }
-  })
+  createClient: () => {
+    const query = new Proxy({}, {
+      get: (_target, key) => {
+        if (key === "then") return (resolve, reject) => Promise.resolve({ data: [], error: null }).then(resolve, reject);
+        if (key === "single" || key === "maybeSingle") return async () => ({ data: null, error: null });
+        return () => query;
+      }
+    });
+    return {
+      auth: {
+        getSession: async () => ({ data: { session: null }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      },
+      from: () => query,
+      functions: { invoke: async () => ({ data: null, error: null }) }
+    };
+  }
 };
 `;
 
