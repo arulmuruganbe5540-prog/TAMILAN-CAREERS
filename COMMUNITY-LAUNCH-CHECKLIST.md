@@ -1,0 +1,53 @@
+# TAMILAN CAREERS Career Community — Isolated Launch Checklist
+
+## Non-negotiable release boundary
+- [ ] Keep all work on `feature/job-community-demo` until approved.
+- [ ] Do not edit homepage, job pages, Apply routes, Contact page, global header/navigation, existing sitemap or production workflows for this feature.
+- [ ] Do not merge to `main`, add a homepage link, or publish to production without explicit release approval.
+- [ ] Keep the community under its own route/page and isolated styles/scripts.
+
+## Product experience
+- [ ] Guest home resembles a functioning member home, but exposes only genuinely public content.
+- [ ] Guest actions that require identity prompt sign-in; no guest write actions.
+- [ ] Member home shows personalized feed, groups, messages, friend/follow activity and notifications.
+- [ ] Profile privacy enforced server-side: public / members / friends / private.
+- [ ] Posts: text/photo, edit/delete, reactions, comments/replies, visibility.
+- [ ] Groups: public/private, join/leave, requests, owner/admin/moderator roles, bans.
+- [ ] Friends/following, block/mute, message permissions and privacy settings.
+- [ ] Real-time text chat and voice notes with tested expiry and cleanup.
+- [ ] Notifications: unread counts, mark-read, preference controls.
+- [ ] Live rooms: actual WebRTC/SFU broadcast, participant admission, host controls, report/end controls; no recording/replay.
+- [ ] No video file uploads or video messages; only verified image uploads.
+- [ ] No ads in chat, groups, profiles, voice or community-generated content surfaces.
+
+## Security and abuse prevention
+- [ ] Audit every exposed table for RLS, SELECT/INSERT/UPDATE/DELETE and ownership constraints.
+- [ ] Audit RPC/functions for privilege escalation and safe search_path; avoid public SECURITY DEFINER.
+- [ ] Check block rules in both directions for messages, friend/follow actions and group interactions.
+- [ ] Verify group membership and visibility for posts, media and realtime channels.
+- [ ] Enforce server-side rate limits for posts, comments, messages, joins, invites, reports and uploads.
+- [ ] Validate file signatures (not only MIME metadata), extensions, dimensions and size; scan files.
+- [ ] Use private buckets and short-lived signed URLs; ensure paths cannot cross user ownership.
+- [ ] Protect against spam, scams, impersonation, malicious links, account enumeration and XSS.
+- [ ] Implement moderator roles, report queues, action history, appeal flow and evidence access controls.
+- [ ] Test guest/anonymous access cannot read private member data or write content.
+
+## Legal and governance — India
+- [ ] Obtain Indian legal review of IT Act, IT Rules 2021 as amended, DPDP Act 2023 and DPDP Rules 2025 commencement schedule, consumer/e-commerce implications where relevant, copyright, defamation, cybercrime and child-safety requirements.
+- [ ] Confirm whether the service qualifies as an intermediary/social media intermediary and whether any significant-intermediary threshold applies; do not assume classification.
+- [ ] Publish final Terms, Privacy Notice, Community Rules and Grievance Redressal details in required languages and accessible locations.
+- [ ] Appoint and publish the real Grievance Officer and monitored contact details; never invent a name/contact.
+- [ ] Implement complaint intake, unique ticket, acknowledgement and statutory resolution timelines, urgent takedown workflow and escalation.
+- [ ] Decide minimum age and implement legally compliant age/child protections before allowing registration.
+- [ ] Implement clear notice/consent, purpose limitation, data minimisation, user rights, deletion/withdrawal and breach response as applicable.
+- [ ] Publish processors/service providers, cross-border processing details if any, retention periods and backup deletion schedule.
+- [ ] Do not claim legal compliance until counsel reviews actual operation and documents.
+
+## Reliability and production safety
+- [ ] Test on Android Chrome, desktop Chrome/Firefox and small-screen layouts.
+- [ ] Test sign-up, login, logout, session expiry and existing website authentication integration.
+- [ ] Test all roles and negative authorization cases with separate test accounts.
+- [ ] Test upload/download, expiry cleanup, realtime disconnect/reconnect and abuse scenarios.
+- [ ] Check performance, accessibility, error handling, monitoring, backups and restore.
+- [ ] Verify existing job website routes and critical workflows remain unchanged.
+- [ ] Release only after isolated staging tests and explicit approval.
