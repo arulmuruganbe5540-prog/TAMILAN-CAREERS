@@ -707,7 +707,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   if(!user())return;
   if(!confirm('Remove this approved participant from the session?'))return;
   button.disabled=true;
-  try{const {data,error}=await db.rpc('tc_social_live_remove_participant',{p_room_id:roomId,p_participant_id:participantId});if(error)throw error;if(!data)throw new Error('Participant is no longer active.');toastMsg('Participant removed from the session.');await loadLive();}
+  try{const {data,error}=await db.functions.invoke('tc-livekit-room',{body:{action:'remove',roomId,participantId}});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Participant could not be disconnected.');toastMsg('Participant disconnected and removed from the session.');await loadLive();}
   catch(e){toastMsg(e.message||'Could not remove participant.');button.disabled=false}
  }
  async function loadLive(){
