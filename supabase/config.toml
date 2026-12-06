@@ -18,3 +18,7 @@ verify_jwt = false
 [functions.tc-chat-voice-cleanup]
 # Scheduled worker validates a high-entropy Vault token before using service privileges.
 verify_jwt = false
+
+[functions.tc-push-dispatch]
+# Scheduled worker validates the existing signed cron HMAC before processing the private push queue.
+verify_jwt = false
