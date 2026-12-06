@@ -29,7 +29,9 @@ assert.ok(voiceCleanupSource.indexOf('storage.from("tc-community-voice").remove(
 assert.ok(supabaseConfig.includes('[functions.tc-chat-voice-cleanup]') && supabaseConfig.includes('verify_jwt = false'), "Cleanup function must use its own high-entropy token authentication");
 assert.ok(voiceCleanupMigration.includes("cron.schedule") && voiceCleanupMigration.includes("'*/5 * * * *'"), "Expired-message cleanup must run every five minutes through Supabase Cron");
 const publicLiveMigration = await readFile(resolve(root, "supabase/migrations/20261207030000_community_public_live_sessions.sql"), "utf8");
+const publicLiveColumnGrants = await readFile(resolve(root, "supabase/migrations/20261207031000_community_public_live_session_column_privileges.sql"), "utf8");
 assert.ok(publicLiveMigration.includes("'public'::text") && publicLiveMigration.includes("to anon") && publicLiveMigration.includes("status in ('scheduled', 'live')"), "Guest live-room access must be limited to public scheduled/live metadata");
+assert.ok(publicLiveColumnGrants.includes("revoke select on table public.tc_social_live_rooms from anon") && publicLiveColumnGrants.includes("grant select (id, title, topic, status, room_visibility, created_at)"), "Guests must not receive host IDs or other non-public live-room columns");
 const communitySource = await readFile(resolve(root, "messages.html"), "utf8");
 assert.ok(communitySource.includes('<option value="public">Public — anyone can view session details</option>') && communitySource.includes("tc-live-room-card"), "Hosts should be able to publish public live-session metadata and cards should be rendered safely");
 assert.ok(communitySource.includes("loadLive(),loadMembers(),loadOwnProfile()"), "Guest homepage should load the public live-session directory");
