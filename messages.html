@@ -60,7 +60,7 @@
 .tc-comment-compose input{min-width:0;flex:1;border:1px solid #dfe5f0;border-radius:9px;padding:9px 10px;font:inherit}
 .tc-comment-compose .work-btn{padding:8px 11px}
 .tc-post-actions button:focus-visible,.tc-comment-actions button:focus-visible,.tc-comment-compose input:focus-visible{outline:2px solid #6b54d8;outline-offset:2px}
-.live-note{background:#fff4f3;border:1px solid #ffd8d4;border-radius:10px;padding:11px;color:#87443e;font-size:11px;line-height:1.55}.tc-live-host-controls,.tc-live-requests{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.tc-live-requests{display:block;padding:10px;border:1px solid #e5eaf3;border-radius:10px;background:#fafbff}.tc-live-requests>b{display:block;font-size:11px;margin-bottom:7px}.tc-live-request-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #edf0f6;font-size:11px}.tc-live-request-row>div{display:flex;gap:5px}.tc-live-request-row .work-btn,.tc-live-host-controls .work-btn{padding:7px 9px;font-size:10px}.tc-live-join-state{font-size:11px;color:#5e6c84;margin:9px 0}
+.live-note{background:#fff4f3;border:1px solid #ffd8d4;border-radius:10px;padding:11px;color:#87443e;font-size:11px;line-height:1.55}.tc-live-host-controls,.tc-live-requests{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.tc-live-requests{display:block;padding:10px;border:1px solid #e5eaf3;border-radius:10px;background:#fafbff}.tc-live-requests>b{display:block;font-size:11px;margin-bottom:7px}.tc-live-request-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #edf0f6;font-size:11px}.tc-live-request-row>div{display:flex;gap:5px}.tc-live-request-row .work-btn,.tc-live-host-controls .work-btn{padding:7px 9px;font-size:10px}.tc-live-join-state{font-size:11px;color:#5e6c84;margin:9px 0}.tc-live-participants{margin-top:8px}.tc-live-participants .tc-live-request-row{border-top-color:#e4edf7}
 .tc-settings-panel{margin-top:14px;overflow:hidden}.tc-settings-body{padding:16px}.tc-settings-intro{font-size:12px;color:#66758e;line-height:1.6;margin:0 0 14px}.tc-settings-section{padding:13px 0;border-top:1px solid #edf0f6}.tc-settings-section h3{font-size:12px;margin:0 0 10px;color:#34415b}.tc-setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 0};scroll-margin-bottom:110px.tc-setting-copy{min-width:0}.tc-setting-copy b{display:block;font-size:12px}.tc-setting-copy small{display:block;color:#8390a4;font-size:10px;line-height:1.45;margin-top:3px}.tc-setting-row input[type=checkbox]{width:18px;height:18px;accent-color:#654bd5;flex:none}.tc-setting-row select{width:min(48%,220px);border:1px solid #dfe5f0;border-radius:8px;padding:9px;background:#fff;color:var(--ink);font-size:11px}.tc-settings-save{border:0;border-radius:9px;padding:11px 16px;background:linear-gradient(120deg,#6147d6,#2784d6);color:#fff;font-weight:800;font-size:12px}.tc-push-device{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:8px 0 12px}.tc-push-device small{flex-basis:100%;color:#75839a;font-size:10px;line-height:1.45}.tc-push-remove{border:1px solid #dce3ef;border-radius:9px;padding:10px 13px;background:#fff;color:#53627c;font-weight:700;font-size:11px}.tc-settings-status{font-size:11px;color:#61718b;line-height:1.5;margin-left:10px}.tc-settings-note{padding:10px 12px;border-radius:10px;background:#f4f7fc;color:#66758e;font-size:10px;line-height:1.55;margin:10px 0}
 @media(max-width:680px){body{padding-bottom:82px}.leftcol{display:contents}.leftcol>.profile,.leftcol>.side-links,.leftcol>.privacy-note{display:none}.leftcol>.tc-own-profile{display:block;order:0;width:100%;margin:12px 0}.center{order:1}.rightcol{order:2;padding-bottom:90px}.tc-message-member,.tc-friend-send{scroll-margin-bottom:100px}.community-workspace{grid-template-columns:1fr}.workspace-card{padding:14px}}
 
@@ -703,6 +703,13 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   try{const {error}=await db.rpc('tc_social_live_leave',{p_room_id:roomId});if(error)throw error;toastMsg('Live session request / participation cancelled.');await loadLive();}
   catch(e){toastMsg(e.message||'Could not leave session.');button.disabled=false}
  }
+ async function removeLiveParticipant(roomId,participantId,button){
+  if(!user())return;
+  if(!confirm('Remove this approved participant from the session?'))return;
+  button.disabled=true;
+  try{const {data,error}=await db.rpc('tc_social_live_remove_participant',{p_room_id:roomId,p_participant_id:participantId});if(error)throw error;if(!data)throw new Error('Participant is no longer active.');toastMsg('Participant removed from the session.');await loadLive();}
+  catch(e){toastMsg(e.message||'Could not remove participant.');button.disabled=false}
+ }
  async function loadLive(){
   const columns='id,title,topic,status,room_visibility,created_at'+(user()?',host_id':'');
   const {data,error}=await db.from('tc_social_live_rooms').select(columns).in('status',['scheduled','live']).order('created_at',{ascending:false}).limit(8);
@@ -723,6 +730,10 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
     if(!requestError&&Array.isArray(requests)&&requests.length){
      controls+='<div class="tc-live-requests"><b>Pending join requests</b>'+requests.map(p=>'<div class="tc-live-request-row"><span>'+safe(p.display_name||'Community member')+'</span><div><button class="work-btn secondary" data-live-decision="approved" data-room-id="'+safe(r.id)+'" data-participant-id="'+safe(p.participant_id)+'">Approve</button><button class="work-btn secondary" data-live-decision="rejected" data-room-id="'+safe(r.id)+'" data-participant-id="'+safe(p.participant_id)+'">Decline</button></div></div>').join('')+'</div>';
     }
+    const {data:participants,error:participantsError}=await db.rpc('tc_social_live_list_participants',{p_room_id:r.id});
+    if(!participantsError&&Array.isArray(participants)&&participants.length){
+     controls+='<div class="tc-live-requests tc-live-participants"><b>Approved participants ('+participants.length+')</b>'+participants.map(p=>'<div class="tc-live-request-row"><span>'+safe(p.display_name||'Community member')+'</span><button class="work-btn secondary" data-live-remove="1" data-room-id="'+safe(r.id)+'" data-participant-id="'+safe(p.participant_id)+'">Remove</button></div>').join('')+'</div>';
+    }
    }else if(user()){
     const mine=participation.get(r.id);
     if(mine==='requested')controls='<div class="tc-live-join-state">Join request pending · waiting for host</div><button class="work-btn secondary" data-live-leave="'+safe(r.id)+'">Cancel request</button>';
@@ -738,6 +749,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   $('tcLiveRooms').querySelectorAll('[data-live-join]').forEach(btn=>btn.addEventListener('click',()=>setLiveRoomJoin(btn.dataset.liveJoin,btn)));
   $('tcLiveRooms').querySelectorAll('[data-live-leave]').forEach(btn=>btn.addEventListener('click',()=>leaveLiveRoom(btn.dataset.liveLeave,btn)));
   $('tcLiveRooms').querySelectorAll('[data-live-decision]').forEach(btn=>btn.addEventListener('click',()=>setLiveRoomDecision(btn.dataset.roomId,btn.dataset.participantId,btn.dataset.liveDecision,btn)));
+  $('tcLiveRooms').querySelectorAll('[data-live-remove]').forEach(btn=>btn.addEventListener('click',()=>removeLiveParticipant(btn.dataset.roomId,btn.dataset.participantId,btn)));
  }
  $('tcPublishPost').addEventListener('click',async()=>{
   if(!user()){toastMsg('Community பயன்படுத்த Login செய்யவும்.');return}
