@@ -41,7 +41,7 @@
 - [x] Route Host End Room through the provider API: disconnect every connected participant, revoke their tokens, delete the LiveKit room and close active participant records.
 - [ ] Configure `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` in Supabase Edge Function Secrets; then verify token issuance/revocation with two real accounts.
 - [x] Add on-demand pinned LiveKit browser SDK loading, host/approved-member Connect Video controls, video tiles, microphone/camera toggles and Leave Video UI; token issuance remains server-gated.
-- [ ] Deploy/configure the LiveKit Edge Function, then verify real camera/microphone, host disconnect/token revocation, Android Chrome and network recovery. No real session has been verified yet.
+- [x] Deploy the authenticated LiveKit Edge Function v2; [ ] configure provider secrets and verify real camera/microphone, host disconnect/token revocation, Android Chrome and network recovery. No real session has been verified yet.
 
 - [ ] Complete real two-account join/approve/leave tests and verify participant access on Android Chrome.
 
