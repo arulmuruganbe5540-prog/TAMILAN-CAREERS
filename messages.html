@@ -61,6 +61,7 @@
 .tc-comment-compose .work-btn{padding:8px 11px}
 .tc-post-actions button:focus-visible,.tc-comment-actions button:focus-visible,.tc-comment-compose input:focus-visible{outline:2px solid #6b54d8;outline-offset:2px}
 .live-note{background:#fff4f3;border:1px solid #ffd8d4;border-radius:10px;padding:11px;color:#87443e;font-size:11px;line-height:1.55}
+.tc-settings-panel{margin-top:14px;overflow:hidden}.tc-settings-body{padding:16px}.tc-settings-intro{font-size:12px;color:#66758e;line-height:1.6;margin:0 0 14px}.tc-settings-section{padding:13px 0;border-top:1px solid #edf0f6}.tc-settings-section h3{font-size:12px;margin:0 0 10px;color:#34415b}.tc-setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 0}.tc-setting-copy{min-width:0}.tc-setting-copy b{display:block;font-size:12px}.tc-setting-copy small{display:block;color:#8390a4;font-size:10px;line-height:1.45;margin-top:3px}.tc-setting-row input[type=checkbox]{width:18px;height:18px;accent-color:#654bd5;flex:none}.tc-setting-row select{width:min(48%,220px);border:1px solid #dfe5f0;border-radius:8px;padding:9px;background:#fff;color:var(--ink);font-size:11px}.tc-settings-save{border:0;border-radius:9px;padding:11px 16px;background:linear-gradient(120deg,#6147d6,#2784d6);color:#fff;font-weight:800;font-size:12px}.tc-settings-status{font-size:11px;color:#61718b;line-height:1.5;margin-left:10px}.tc-settings-note{padding:10px 12px;border-radius:10px;background:#f4f7fc;color:#66758e;font-size:10px;line-height:1.55;margin:10px 0}
 @media(max-width:680px){body{padding-bottom:82px}.leftcol{display:contents}.leftcol>.profile,.leftcol>.side-links,.leftcol>.privacy-note{display:none}.leftcol>.tc-own-profile{display:block;order:0;width:100%;margin:12px 0}.center{order:1}.rightcol{order:2;padding-bottom:90px}.tc-message-member,.tc-friend-send{scroll-margin-bottom:100px}.community-workspace{grid-template-columns:1fr}.workspace-card{padding:14px}}
 
 </style>
@@ -143,7 +144,35 @@
  <button type="button" class="voice-cancel" id="tcVoiceCancel" hidden>Cancel</button>
  <small id="tcVoiceStatus" role="status" aria-live="polite">Audio only · Max 60 seconds · 5 MB</small>
 </div>
-<div class="expire">Text messages are hidden after 1 hour. Voice notes are hidden after 30 minutes. Expired voice-file physical cleanup is not yet scheduled.</div>
+<div class="expire">Text messages are hidden after 1 hour. Voice notes are hidden after 30 minutes. Expired voice files are scheduled for secure cleanup every 5 minutes.</div>
+</div>
+<div class="panel tc-settings-panel" id="tcSettingsPanel" hidden>
+ <div class="panel-head"><h2>Community settings</h2><span class="muted">Your account · Private</span></div>
+ <div class="tc-settings-body">
+  <p class="tc-settings-intro">Control who can discover or contact you and save your notification preferences. These settings apply only to the Job Community, not your main TAMILAN CAREERS job account.</p>
+  <div id="tcSettingsGuest" class="tc-settings-note" hidden>Sign in to view and save your personal settings.</div>
+  <div id="tcSettingsFields" hidden>
+   <div class="tc-settings-section"><h3>Notifications</h3>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Push notification preference</b><small>Save your preference for future device push delivery. Push delivery is not activated yet.</small></span><input id="tcSettingPush" type="checkbox"></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Email notification preference</b><small>Save your preference for future email alerts. Email delivery is not activated yet.</small></span><input id="tcSettingEmail" type="checkbox"></label>
+   </div>
+   <div class="tc-settings-section"><h3>Privacy & discovery</h3>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Profile visibility</b><small>Choose who can view your community profile.</small></span><select id="tcSettingVisibility"><option value="everyone">Everyone</option><option value="members">Members</option><option value="friends">Friends</option><option value="private">Private</option></select></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Show my online status</b><small>Allow other eligible members to see when you are online.</small></span><input id="tcSettingOnline" type="checkbox"></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Show last seen</b><small>Display your recent activity time.</small></span><input id="tcSettingLastSeen" type="checkbox"></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Show profile photo</b><small>Allow your profile photo to appear in community views.</small></span><input id="tcSettingPhoto" type="checkbox"></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Allow search by name</b><small>Let members find your profile by display name.</small></span><input id="tcSettingSearch" type="checkbox"></label>
+   </div>
+   <div class="tc-settings-section"><h3>Who can contact you</h3>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Friend requests</b><small>Choose who may send you a request.</small></span><select id="tcSettingFriend"><option value="everyone">Everyone</option><option value="friends_of_friends">Friends of friends</option><option value="nobody">Nobody</option></select></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Direct messages</b><small>Choose who may start a conversation with you.</small></span><select id="tcSettingMessages"><option value="everyone">Everyone</option><option value="friends">Friends only</option><option value="nobody">Nobody</option></select></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Allow group invitations</b><small>Allow members to invite you to groups.</small></span><input id="tcSettingInvites" type="checkbox"></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Mute unknown members</b><small>Reduce interactions from people you do not know.</small></span><input id="tcSettingMuteUnknown" type="checkbox"></label>
+   </div>
+   <div class="tc-settings-note">Your email address and phone number remain private. The in-app Alerts bell continues to show supported community notifications. Push and email switches currently save preferences only; their delivery services still need activation.</div>
+   <button type="button" class="tc-settings-save" id="tcSettingsSave">Save settings</button><span class="tc-settings-status" id="tcSettingsStatus" role="status" aria-live="polite"></span>
+  </div>
+ </div>
 </div>
 </section>
 <aside class="rightcol">
@@ -166,7 +195,7 @@
 const toast=document.getElementById('toast');let toastTimer;
 function notify(msg){toast.textContent=msg;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',2600)}
 document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const f=btn.dataset.filter;document.querySelectorAll('.chatrow').forEach(row=>{row.style.display=(f==='All'||(f==='Groups'&&row.dataset.kind==='group')||(f==='Unread'&&row.querySelector('.unread'))||(f==='Voice'&&row.dataset.name==='Arun Kumar'))?'flex':'none'});}));
-document.querySelectorAll('.side-links button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.side-links button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('listTitle').textContent=btn.dataset.tab==='Settings'?'Community settings':btn.dataset.tab==='Chats'?'Your conversations':btn.dataset.tab;notify(btn.dataset.tab+' preview — account integration is not connected yet');}));
+document.querySelectorAll('.side-links button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.side-links button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('listTitle').textContent=btn.dataset.tab==='Settings'?'Community settings':btn.dataset.tab==='Chats'?'Your conversations':btn.dataset.tab;if(btn.dataset.tab==='Settings'){window.dispatchEvent(new CustomEvent('tc-community-tab',{detail:'Settings'}));return;}notify(btn.dataset.tab+' preview — this section is being connected.');}));
 document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>notify('Sign in and open a group to join.')));
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -207,6 +236,27 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  const jobShareCard=(j)=>{if(!j)return '';const details=safeJobUrl(j.details_url),apply=safeJobUrl(j.apply_url),deadline=j.deadline?new Date(j.deadline).toLocaleDateString():'';return '<section class="tc-job-share-card"><div class="tc-job-share-label">'+safe(String(j.job_type||'').toUpperCase())+' JOB OPPORTUNITY</div><b>'+safe(j.title||'Job opportunity')+'</b><div class="tc-job-share-meta">'+safe(j.employer||'')+' · '+safe(j.location||'')+'</div>'+(j.qualification?'<div class="tc-job-share-meta">Qualification: '+safe(j.qualification)+'</div>':'')+(deadline?'<div class="tc-job-share-meta">Deadline: '+safe(deadline)+'</div>':'')+'<div class="tc-job-share-actions">'+(details?'<a href="'+safe(details)+'" target="_blank" rel="noopener noreferrer">View job details</a>':'')+(apply?'<a href="'+safe(apply)+'" target="_blank" rel="noopener noreferrer">Apply / Official Link ↗</a>':'')+'</div></section>'};
  const user=()=>session?.user||null;
  let activeThreadId=null,activeChatChannel=null,activeFriendChannel=null,activeInboxChannel=null,friendRealtimeUserId=null,chatLoading=false;
+ const settingsDefaults={profile_visibility:'members',allow_friend_requests:'everyone',allow_messages:'everyone',show_online_status:false,show_last_seen:false,show_profile_photo:true,allow_group_invites:true,allow_search_by_name:true,push_notifications:true,email_notifications:false,mute_unknown_users:false};
+ const settingFields={push_notifications:'tcSettingPush',email_notifications:'tcSettingEmail',show_online_status:'tcSettingOnline',show_last_seen:'tcSettingLastSeen',show_profile_photo:'tcSettingPhoto',allow_search_by_name:'tcSettingSearch',allow_group_invites:'tcSettingInvites',mute_unknown_users:'tcSettingMuteUnknown'};
+ function paintSettings(values){for(const [key,id] of Object.entries(settingFields))$(id).checked=!!values[key];$('tcSettingVisibility').value=values.profile_visibility||settingsDefaults.profile_visibility;$('tcSettingFriend').value=values.allow_friend_requests||settingsDefaults.allow_friend_requests;$('tcSettingMessages').value=values.allow_messages||settingsDefaults.allow_messages;}
+ async function loadChatSettings(){
+  const fields=$('tcSettingsFields'),guest=$('tcSettingsGuest'),status=$('tcSettingsStatus');
+  if(!user()){fields.hidden=true;guest.hidden=false;return;}
+  guest.hidden=true;fields.hidden=false;status.textContent='Loading settings…';
+  const {data,error}=await db.from('tc_chat_settings').select('profile_visibility,allow_friend_requests,allow_messages,show_online_status,show_last_seen,show_profile_photo,allow_group_invites,allow_search_by_name,push_notifications,email_notifications,mute_unknown_users').eq('user_id',user().id).maybeSingle();
+  if(error){status.textContent='Settings could not be loaded. Please try again.';console.warn('Community settings load',error);return;}
+  paintSettings({...settingsDefaults,...(data||{})});status.textContent=data?'Your saved settings are loaded.':'Default settings are ready. Save to create your settings record.';
+ }
+ async function saveChatSettings(){
+  if(!user()){toastMsg('Settings சேமிக்க Login செய்யவும்.');return;}
+  const button=$('tcSettingsSave'),status=$('tcSettingsStatus');button.disabled=true;button.textContent='Saving…';status.textContent='';
+  const payload={user_id:user().id,profile_visibility:$('tcSettingVisibility').value,allow_friend_requests:$('tcSettingFriend').value,allow_messages:$('tcSettingMessages').value,show_online_status:$('tcSettingOnline').checked,show_last_seen:$('tcSettingLastSeen').checked,show_profile_photo:$('tcSettingPhoto').checked,allow_group_invites:$('tcSettingInvites').checked,allow_search_by_name:$('tcSettingSearch').checked,push_notifications:$('tcSettingPush').checked,email_notifications:$('tcSettingEmail').checked,mute_unknown_users:$('tcSettingMuteUnknown').checked,updated_at:new Date().toISOString()};
+  try{const {error}=await db.from('tc_chat_settings').upsert(payload,{onConflict:'user_id'});if(error)throw error;status.textContent='Saved successfully.';toastMsg('Community settings சேமிக்கப்பட்டது.');}
+  catch(e){status.textContent='Could not save. Please check your account permissions and try again.';toastMsg(e.message||'Settings save failed.');}
+  finally{button.disabled=false;button.textContent='Save settings';}
+ }
+ $('tcSettingsSave')?.addEventListener('click',saveChatSettings);
+ window.addEventListener('tc-community-tab',event=>{if(event.detail==='Settings'){ $('tcSettingsPanel').hidden=false;loadChatSettings();$('tcSettingsPanel').scrollIntoView({behavior:'smooth',block:'start'});}});
  function ensureFriendRequestRealtime(){
   const uid=user()?.id;if(!uid){if(activeFriendChannel){db.removeChannel(activeFriendChannel);activeFriendChannel=null;}friendRealtimeUserId=null;return;}
   if(activeFriendChannel&&friendRealtimeUserId===uid)return;
