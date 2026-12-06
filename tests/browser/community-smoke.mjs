@@ -42,6 +42,10 @@ assert.ok(liveParticipantsMigration.includes("tc_social_live_room_participants")
 assert.ok(liveParticipantsMigration.includes("tc_social_live_request_join") && liveParticipantsMigration.includes("tc_social_live_decide_request") && liveParticipantsMigration.includes("tc_social_live_list_requests"), "Live join requests and host decisions must use guarded RPCs");
 assert.ok(liveParticipantsMigration.includes("private.tc_is_user_restricted") && liveParticipantsMigration.includes("tc_chat_blocks"), "Live participation must reject restricted or blocked members");
 assert.ok(communitySource.includes("tc_social_live_request_join") && communitySource.includes("tc_social_live_decide_request") && communitySource.includes("tc_social_live_list_requests"), "Live UI must submit join requests and expose host approval / decline controls");
+const liveManagementMigration = await readFile(resolve(root, "supabase/migrations/20261207042000_community_live_room_participant_management.sql"), "utf8");
+assert.ok(liveManagementMigration.includes("tc_social_live_list_participants") && liveManagementMigration.includes("r.host_id=v_user"), "Only the host should be able to list approved participants");
+assert.ok(communitySource.includes("tc_social_live_list_participants") && communitySource.includes("tc_social_live_remove_participant"), "Host UI must list and remove approved participants");
+
 
 assert.ok(communitySource.includes(".tc-setting-row") && communitySource.includes("scroll-margin-bottom:110px"), "Mobile settings controls should scroll clear of the fixed bottom navigation");
 assert.ok(communitySource.includes('id="tcNotificationBell"') && communitySource.includes('id="tcNotificationPanel"'), "Community notification bell and panel should be present");
@@ -126,6 +130,8 @@ window.supabase = {
       if (name === "tc_social_live_request_join") { window.__liveParticipantRows = [{ room_id: args.p_room_id, status: "requested" }]; return { data: "requested", error: null }; }
       if (name === "tc_social_live_list_requests") return { data: args.p_room_id === "live-host-1" ? [{ participant_id: "pending-1", user_id: "member-3", display_name: "Waiting Member", requested_at: "2026-12-07T00:00:00Z" }] : [], error: null };
       if (name === "tc_social_live_decide_request") return { data: args.p_decision, error: null };
+      if (name === "tc_social_live_list_participants") return { data: args.p_room_id === "live-host-1" ? [{ participant_id: "approved-1", user_id: "member-4", display_name: "Approved Member", approved_at: "2026-12-07T00:02:00Z" }] : [], error: null };
+      if (name === "tc_social_live_remove_participant") return { data: true, error: null };
       if (name === "tc_social_live_leave") { window.__liveParticipantRows = []; return { data: true, error: null }; }
       return { data: null, error: null };
     },
@@ -273,6 +279,11 @@ try {
   await page.getByText("Join request pending · waiting for host").waitFor();
   await page.locator(".tc-live-request-row [data-live-decision='approved']").click();
   await page.getByText("Participant approved.").waitFor();
+  await page.getByText("Approved participants (1)").waitFor();
+  assert.equal(await page.getByText("Approved Member").count(), 1, "Host should see approved participants");
+  await page.locator("[data-live-remove='1']").click();
+  await page.getByText("Participant removed from the session.").waitFor();
+
 
   assert.equal(await page.locator("#tcOwnDisplayName").inputValue(), "Public Member", "Authenticated member should load their profile name");
   await page.locator("#tcOwnDisplayName").fill("Updated Test Member");
