@@ -55,6 +55,24 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const now = new Date().toISOString();
+    // Recover claims abandoned by a crashed or timed-out worker. Active claims younger
+    // than 15 minutes are left untouched so concurrent dispatchers do not steal work.
+    const staleLockBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    const { data: recoveredRows, error: recoveryError } = await admin
+      .from("tc_push_notification_queue")
+      .update({
+        delivery_status: "failed",
+        locked_at: null,
+        next_attempt_at: now,
+        last_error: "Recovered an abandoned dispatch claim",
+        updated_at: now,
+      })
+      .eq("delivery_status", "processing")
+      .lt("locked_at", staleLockBefore)
+      .select("id");
+    if (recoveryError) throw recoveryError;
+    const recovered = recoveredRows?.length ?? 0;
+
     const { data: candidates, error: listError } = await admin
       .from("tc_push_notification_queue")
       .select("id,notification_id,user_id,delivery_status,attempt_count")
@@ -182,7 +200,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    return json({ ok: true, claimed, sent, skipped, retried, stale_subscriptions_removed: stale, processed_at: now });
+    return json({ ok: true, recovered, claimed, sent, skipped, retried, stale_subscriptions_removed: stale, processed_at: now });
   } catch {
     return json({ error: "Push dispatch failed safely" }, 500);
   }
