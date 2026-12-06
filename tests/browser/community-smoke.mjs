@@ -32,7 +32,9 @@ window.supabase = {
         ? [{ id: "post-1", author_id: "member-2", body: "Public career guidance test post", media_url: null, created_at: "2026-12-06T10:00:00Z", post_visibility: "public", job_share: { job_type: "government", title: "Public Recruitment Test", employer: "Test Department", location: "Tamil Nadu", qualification: "Degree", deadline: "2027-01-10T00:00:00Z", details_url: "https://tamilancareers.in/government-job-details.html?id=00000000-0000-0000-0000-000000000001", apply_url: "https://official.example/apply" } }]
         : table === "tc_chat_profiles"
           ? [{ user_id: "member-2", display_name: "Public Member", avatar_url: null, cover_url: null, bio: "Preparing for TNPSC exams", profile_visibility: "public", visible: true, allow_profile_follow: true, updated_at: "2026-12-06T10:00:00Z" }]
-          : table === "tc_social_groups"
+          : table === "tc_chat_friend_requests"
+          ? (window.__communityAuthenticated ? [{ id: "request-1", sender_id: "member-2", receiver_id: "member-1", status: "pending", created_at: "2026-12-06T10:00:00Z" }] : [])
+        : table === "tc_social_groups"
             ? [{ id: "group-1", name: "Public TNPSC Group", description: "Public exam preparation group", category: "Exams", privacy: "public", created_by: "member-2" }]
             : [];
       const query = new Proxy({}, {
@@ -98,6 +100,9 @@ try {
   await page.getByText("Public TNPSC Group").waitFor();
   await page.getByText("Public Member", { exact: true }).waitFor();
   assert.equal(await page.locator(".tc-follow-toggle").count(), 1, "Guest should see Follow action for a public member profile");
+  assert.equal(await page.locator(".tc-friend-send").count(), 1, "Guest should see Add friend action behind the login gate");
+  await page.locator(".tc-friend-send").click();
+  await page.getByText("Friend request அனுப்ப Login செய்யவும்.").waitFor();
   assert.equal(await page.locator(".tc-profile-open").count(), 1, "Guest should be able to open a public member profile");
   await page.getByRole("button", { name: "View profile" }).click();
   await page.locator("#tcProfileBio").getByText("Preparing for TNPSC exams").waitFor();
@@ -141,6 +146,9 @@ try {
   await page.addInitScript(() => { window.__communityAuthenticated = true; });
   await load("messages.html");
   await page.locator("#tcOwnProfileFields").waitFor({state:"visible"});
+  await page.getByText("Incoming").waitFor();
+  assert.equal(await page.locator("#tcFriendRequests .accept").count(), 1, "Authenticated member should see an incoming friend request");
+  assert.equal(await page.locator("#tcFriendRequests .decline").count(), 1, "Authenticated member should be able to decline a friend request");
   assert.equal(await page.locator("#tcOwnDisplayName").inputValue(), "Public Member", "Authenticated member should load their profile name");
   await page.locator("#tcOwnDisplayName").fill("Updated Test Member");
   await page.locator("#tcOwnBio").fill("Learning web development and preparing for exams");
@@ -151,7 +159,7 @@ try {
 
   assert.deepEqual(serverErrors, [], "Community guest pages should not throw uncaught JavaScript errors");
   await context.close();
-  console.log("Community guest browser smoke passed: public feed/job cards, public profile view, image-only picker, guest action login gates, authenticated profile editing, mobile overflow, Super Admin login guard, member appeal login guard, and policy sections.");
+  console.log("Community guest browser smoke passed: public feed/job cards, public profile view, image-only picker, guest action login gates, authenticated profile editing, friend request login gate and inbox, mobile overflow, Super Admin login guard, member appeal login guard, and policy sections.");
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
