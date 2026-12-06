@@ -59,6 +59,12 @@ assert.ok(pushMigration.includes("enable row level security") && pushMigration.i
 const pushQueueMigration = await readFile(resolve(root, "supabase/migrations/20261207020000_community_push_notification_queue.sql"), "utf8");
 assert.ok(pushQueueMigration.includes("tc_push_notification_queue") && pushQueueMigration.includes("enable row level security") && pushQueueMigration.includes("revoke all on table public.tc_push_notification_queue from anon, authenticated"), "Push dispatch queue must remain private to the service role");
 assert.ok(pushQueueMigration.includes("s.push_notifications") && pushQueueMigration.includes("private.tc_is_user_restricted") && pushQueueMigration.includes("on conflict (notification_id) do nothing"), "Push queue must respect opt-in, community restrictions and idempotency");
+const pushDispatchSource = await readFile(resolve(root, "supabase/functions/tc-push-dispatch/index.ts"), "utf8");
+assert.ok(pushDispatchSource.includes("tc_verify_job_source_scan_signature") && pushDispatchSource.includes("tc_push_notification_queue"), "Push dispatch must require signed scheduler authentication and use the private queue");
+assert.ok(pushDispatchSource.includes("TC_VAPID_PUBLIC_KEY") && pushDispatchSource.includes("TC_VAPID_PRIVATE_KEY") && pushDispatchSource.includes("TC_VAPID_SUBJECT"), "Push sender must use server-side VAPID secrets");
+assert.ok(pushDispatchSource.includes("push_notifications") && pushDispatchSource.includes("tc_user_restrictions") && pushDispatchSource.includes("temporary_suspension"), "Push sender must re-check recipient opt-in and active community restrictions");
+assert.ok(pushDispatchSource.includes("response.status === 404 || response.status === 410") && pushDispatchSource.includes("Maximum delivery attempts reached"), "Push sender must remove stale endpoints and cap retries");
+assert.ok(pushDispatchSource.includes("You have a new community notification") && !/data:\\s*\\{[^}]*notification\\.body/s.test(pushDispatchSource), "Push payload must use generic copy rather than private notification content");
 assert.ok(!/create table[\\s\\S]*?tc_push_notification_queue[\\s\\S]*?\\b(title|body|email|phone)\\b/i.test(pushQueueMigration), "Push queue must not copy notification content or contact details");
 
 
