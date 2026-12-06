@@ -35,6 +35,8 @@ assert.ok(publicLiveColumnGrants.includes("revoke select on table public.tc_soci
 const communitySource = await readFile(resolve(root, "messages.html"), "utf8");
 assert.ok(communitySource.includes('<option value="public">Public — anyone can view session details</option>') && communitySource.includes("tc-live-room-card"), "Hosts should be able to publish public live-session metadata and cards should be rendered safely");
 assert.ok(communitySource.includes("loadLive(),loadMembers(),loadOwnProfile()"), "Guest homepage should load the public live-session directory");
+assert.ok(communitySource.includes("data-live-action") && communitySource.includes(".eq('host_id',user().id)") && communitySource.includes("includes(nextStatus)"), "Live room state controls must be host-owned and restricted to allowed transitions");
+assert.ok(communitySource.includes("Room open · camera not connected"), "Opening a room must not claim that camera streaming is active");
 assert.ok(communitySource.includes(".tc-setting-row") && communitySource.includes("scroll-margin-bottom:110px"), "Mobile settings controls should scroll clear of the fixed bottom navigation");
 assert.ok(communitySource.includes('id="tcNotificationBell"') && communitySource.includes('id="tcNotificationPanel"'), "Community notification bell and panel should be present");
 assert.ok(communitySource.includes('id="tcVoiceRecord"') && communitySource.includes('id="tcVoicePreview"') && communitySource.includes('id="tcVoiceSend"'), "Voice note record, preview and explicit send controls should exist");
