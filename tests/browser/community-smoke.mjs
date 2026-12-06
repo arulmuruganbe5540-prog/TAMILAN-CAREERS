@@ -158,6 +158,7 @@ try {
   await page.addInitScript(() => { window.__communityAuthenticated = true; });
   await load("messages.html?auth=1");
   assert.equal(await page.evaluate(() => window.__communityAuthenticated), true, "Authenticated fixture should persist through navigation");
+  await page.waitForFunction(() => (window.__communityAuthCallbacks || []).length >= 2);
   await page.evaluate(() => (window.__communityAuthCallbacks || []).forEach(callback => callback("SIGNED_IN", { user: { id: "member-1", user_metadata: { full_name: "Test Member" } } })));
   await page.locator("#tcOwnProfileFields").waitFor({state:"visible"});
   await page.getByText("Incoming").waitFor();
