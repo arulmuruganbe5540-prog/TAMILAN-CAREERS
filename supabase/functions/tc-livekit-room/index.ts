@@ -37,10 +37,6 @@ Deno.serve(withSupabase({ auth: "user" }, async (req: Request, ctx) => {
     if (providerConfigured && !/^wss:\/\//i.test(livekitUrl)) {
       return json({ error: "Live video provider URL is invalid" }, 503, origin);
     }
-    if (body.action === "token" && !providerConfigured) {
-      return json({ error: "Live video provider is not configured yet" }, 503, origin);
-    }
-
     const admin = ctx.supabaseAdmin;
     const now = new Date();
     const nowIso = now.toISOString();
@@ -62,6 +58,10 @@ Deno.serve(withSupabase({ auth: "user" }, async (req: Request, ctx) => {
     if (!UUID.test(roomId)) return json({ error: "Invalid live session" }, 400, origin);
     if (body.action !== "token" && body.action !== "remove" && body.action !== "end") {
       return json({ error: "Unsupported action" }, 400, origin);
+    }
+
+    if (body.action === "token" && !providerConfigured) {
+      return json({ error: "Live video provider is not configured yet" }, 503, origin);
     }
 
     const { data: room, error: roomError } = await admin
