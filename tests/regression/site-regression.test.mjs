@@ -731,3 +731,31 @@ test("Government Job Post supports repeatable vacancy, location, date, link, doc
   includes(admin, /allLocations/, "Additional locations must be preserved in the existing location field");
   includes(admin, /form\.addEventListener\('reset'/, "Reset must clear dynamically added rows");
 });
+
+
+test("all three Super Admin job save handlers re-check MFA and Blogger dashboard exposes core tools", () => {
+  for (const file of [
+    "super-admin-government-jobs.html",
+    "super-admin-private-jobs.html",
+    "super-admin-international-jobs.html",
+  ]) {
+    const html = read(file);
+    includes(html, /tcRequireAdminMfa\(db\)/, `${file}: save handler must verify MFA before writing a job`);
+  }
+  const dashboard = read("super-admin-mangai.html");
+  for (const [path, label] of [
+    ["super-admin-job-intelligence.html", "AI Job Scanner"],
+    ["super-admin-source-directory.html", "Source Directory"],
+    ["super-admin-review-center.html", "Review Center"],
+    ["super-admin-notifications.html", "Notifications"],
+    ["super-admin-seo-intelligence.html", "SEO Intelligence"],
+    ["super-admin-users.html", "Users"],
+    ["super-admin-companies.html", "Companies"],
+    ["super-admin-security.html", "Security"],
+    ["super-admin-activity-logs.html", "Activity Logs"],
+    ["super-admin-system-health.html", "System Health"],
+  ]) {
+    includes(dashboard, new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), `Blogger dashboard missing route: ${label}`);
+  }
+  includes(dashboard, /<details class=["']nav-group["']/, "Admin tools should stay grouped in a collapsible navigation section");
+});
