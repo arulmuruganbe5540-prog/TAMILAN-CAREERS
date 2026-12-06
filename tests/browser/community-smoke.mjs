@@ -24,7 +24,7 @@ const supabaseStub = `
 window.supabase = {
   createClient: () => ({
     auth: {
-      getSession: async () => ({ data: { session: window.__communityAuthenticated ? { user: { id: "member-1", user_metadata: { full_name: "Test Member" } } } : null }, error: null }),
+      getSession: async () => ({ data: { session: (window.__communityAuthenticated || localStorage.getItem("community-auth-test") === "1") ? { user: { id: "member-1", user_metadata: { full_name: "Test Member" } } } : null }, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
     },
     from: (table) => {
@@ -144,7 +144,8 @@ try {
   }
   assert.ok((await page.locator("body").innerText()).includes("Pre-launch legal review required"), "Policy page should clearly disclose its draft/pre-launch status");
 
-  await load("messages.html?auth=1");
+  await page.evaluate(() => localStorage.setItem("community-auth-test", "1"));
+  await load("messages.html");
   await page.locator("#tcOwnProfileFields").waitFor({state:"visible"});
   await page.getByText("Incoming").waitFor();
   assert.equal(await page.locator("#tcFriendRequests .accept").count(), 1, "Authenticated member should see an incoming friend request");
