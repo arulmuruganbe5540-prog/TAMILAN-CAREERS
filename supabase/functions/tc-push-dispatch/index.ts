@@ -135,6 +135,14 @@ Deno.serve(async (req: Request) => {
           sent++;
         } else {
           const attempts = Number(candidate.attempt_count ?? 0) + 1;
+          if (attempts >= 12) {
+            await admin.from("tc_push_notification_queue").update({
+              delivery_status: "skipped", attempt_count: 12, locked_at: null,
+              last_error: "Maximum delivery attempts reached", updated_at: new Date().toISOString(),
+            }).eq("id", candidate.id);
+            skipped++;
+            continue;
+          }
           const noDevicesRemain = await admin.from("tc_push_subscriptions").select("id", { count: "exact", head: true }).eq("user_id", candidate.user_id);
           if (!noDevicesRemain.error && (noDevicesRemain.count ?? 0) === 0) {
             await admin.from("tc_push_notification_queue").update({
@@ -155,6 +163,14 @@ Deno.serve(async (req: Request) => {
         }
       } catch {
         const attempts = Number(candidate.attempt_count ?? 0) + 1;
+        if (attempts >= 12) {
+          await admin.from("tc_push_notification_queue").update({
+            delivery_status: "skipped", attempt_count: 12, locked_at: null,
+            last_error: "Maximum delivery attempts reached", updated_at: new Date().toISOString(),
+          }).eq("id", candidate.id);
+          skipped++;
+          continue;
+        }
         const delaySeconds = Math.min(3600, 60 * (2 ** Math.min(attempts, 6)));
         await admin.from("tc_push_notification_queue").update({
           delivery_status: "failed", attempt_count: attempts,
