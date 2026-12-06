@@ -24,14 +24,14 @@ const supabaseStub = `
 window.supabase = {
   createClient: () => ({
     auth: {
-      getSession: async () => ({ data: { session: null }, error: null }),
+      getSession: async () => ({ data: { session: window.__communityAuthenticated ? { user: { id: "member-1", user_metadata: { full_name: "Test Member" } } } : null }, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
     },
     from: (table) => {
       const rows = table === "tc_social_posts"
         ? [{ id: "post-1", author_id: "member-2", body: "Public career guidance test post", media_url: null, created_at: "2026-12-06T10:00:00Z", post_visibility: "public", job_share: { job_type: "government", title: "Public Recruitment Test", employer: "Test Department", location: "Tamil Nadu", qualification: "Degree", deadline: "2027-01-10T00:00:00Z", details_url: "https://tamilancareers.in/government-job-details.html?id=00000000-0000-0000-0000-000000000001", apply_url: "https://official.example/apply" } }]
         : table === "tc_chat_profiles"
-          ? [{ user_id: "member-2", display_name: "Public Member", avatar_url: null, cover_url: null, bio: "Preparing for TNPSC exams", profile_visibility: "public", updated_at: "2026-12-06T10:00:00Z" }]
+          ? [{ user_id: "member-2", display_name: "Public Member", avatar_url: null, cover_url: null, bio: "Preparing for TNPSC exams", profile_visibility: "public", visible: true, allow_profile_follow: true, updated_at: "2026-12-06T10:00:00Z" }]
           : table === "tc_social_groups"
             ? [{ id: "group-1", name: "Public TNPSC Group", description: "Public exam preparation group", category: "Exams", privacy: "public", created_by: "member-2" }]
             : [];
@@ -105,6 +105,7 @@ try {
   await page.getByRole("button", { name: /Close/ }).click();
   assert.equal(await page.locator("#tcProfileModal").getAttribute("aria-hidden"), "true", "Profile dialog should close");
   assert.equal(await page.locator("#tcPostVisibility").inputValue(), "public", "New posts should default to public visibility with an explicit privacy selector");
+  assert.equal(await page.locator("#tcOwnProfileFields").isVisible(), false, "Guest must not see authenticated profile editing controls");
 
   for (const [selector, label] of [
     ["#tcPublishPost", "Post"],
@@ -137,9 +138,20 @@ try {
   }
   assert.ok((await page.locator("body").innerText()).includes("Pre-launch legal review required"), "Policy page should clearly disclose its draft/pre-launch status");
 
+  await page.evaluate(() => { window.__communityAuthenticated = true; });
+  await load("messages.html");
+  await page.locator("#tcOwnProfileFields").waitFor({state:"visible"});
+  assert.equal(await page.locator("#tcOwnDisplayName").inputValue(), "Public Member", "Authenticated member should load their profile name");
+  await page.locator("#tcOwnDisplayName").fill("Updated Test Member");
+  await page.locator("#tcOwnBio").fill("Learning web development and preparing for exams");
+  await page.locator("#tcOwnVisibility").selectOption("members");
+  await page.locator("#tcOwnProfileSave").click();
+  await page.getByText(/Community Profile சேமிக்கப்பட்டது/).waitFor();
+  assert.equal(await page.locator("#currentName").innerText(), "Updated Test Member", "Profile save should update the visible account name");
+
   assert.deepEqual(serverErrors, [], "Community guest pages should not throw uncaught JavaScript errors");
   await context.close();
-  console.log("Community guest browser smoke passed: public feed/job cards, public profile view, image-only picker, guest action login gates, mobile overflow, Super Admin login guard, member appeal login guard, and policy sections.");
+  console.log("Community guest browser smoke passed: public feed/job cards, public profile view, image-only picker, guest action login gates, authenticated profile editing, mobile overflow, Super Admin login guard, member appeal login guard, and policy sections.");
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
