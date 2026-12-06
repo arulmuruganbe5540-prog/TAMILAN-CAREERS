@@ -200,7 +200,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  const user=()=>session?.user||null;
  let activeThreadId=null,activeChatChannel=null,chatLoading=false;
  const chatDate=v=>{try{return new Date(v).toLocaleString([],{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}catch(e){return ''}};
- const chatInitials=name=>String(name||'M').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+ const chatInitials=name=>String(name||'M').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
  async function loadConversations(){
   const list=$('chatList'),state=$('chatListState');if(!list)return;
   if(!user()){list.innerHTML='<div class="tc-chat-empty">Sign in to view your private conversations.</div>';return;}
