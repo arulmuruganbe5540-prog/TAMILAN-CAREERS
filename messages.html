@@ -199,9 +199,25 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
   for(const p of data){
    let photo='';
    if(p.media_url){const {data:signed}=await db.storage.from('tc-community-photos').createSignedUrl(p.media_url,1800);if(signed?.signedUrl)photo='<img loading="lazy" src="'+safe(signed.signedUrl)+'" alt="Community photo">'}
-   html.push('<article class="feed-item"><div class="feed-meta">'+safe(names.get(p.author_id)||'Community member')+' · '+new Date(p.created_at).toLocaleString()+'</div><div class="feed-body">'+safe(p.body)+'</div>'+photo+'</article>');
+   html.push('<article class="feed-item"><div class="feed-meta">'+safe(names.get(p.author_id)||'Community member')+' · '+new Date(p.created_at).toLocaleString()+'</div><div class="feed-body">'+safe(p.body)+'</div>'+photo+'<div class="work-actions" style="margin-top:9px"><button class="work-btn secondary tc-report-post" data-post-id="'+safe(p.id)+'" data-author-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report post</button></div></article>');
   }
   $('tcFeed').innerHTML=html.join('');
+  $('tcFeed').querySelectorAll('.tc-report-post').forEach(btn=>btn.addEventListener('click',()=>reportPost(btn.dataset.postId,btn.dataset.authorId,btn)));
+ }
+ async function reportPost(postId,authorId,button){
+  if(!user()){toastMsg('புகார் அளிக்க Login செய்யவும்.');return}
+  if(user().id===authorId){toastMsg('உங்கள் சொந்த பதிவை Report செய்ய முடியாது.');return}
+  const reason=window.prompt('புகாருக்கான காரணத்தை எழுதவும் (Spam / Fake job / Harassment / Scam / Other):');
+  if(!reason||!reason.trim())return;
+  button.disabled=true;
+  try{
+   const {data,error}=await db.from('tc_chat_reports').insert({reporter_id:user().id,reported_user_id:authorId,target_type:'post',target_id:postId,reason:reason.trim().slice(0,500),status:'pending'}).select('id').single();
+   if(error)throw error;
+   const {data:scan,error:scanError}=await db.functions.invoke('tc-moderation-scan',{body:{report_id:data.id}});
+   if(scanError){console.warn('Moderation scan deferred to queue',scanError);toastMsg('புகார் பதிவு செய்யப்பட்டது. தானியங்கி ஸ்கேன் Queue-க்கு அனுப்பப்பட்டது.');}
+   else toastMsg(scan?.action==='temporary_suspension_24h'?'கடுமையான விதிமீறல் கண்டறியப்பட்டது; தற்காலிக நடவடிக்கை எடுக்கப்பட்டது.':'புகார் பதிவு செய்து தானாக ஸ்கேன் செய்யப்பட்டது.');
+  }catch(e){toastMsg(e.message||'புகார் பதிவு செய்ய முடியவில்லை.');}
+  finally{button.disabled=false;}
  }
  async function loadGroups(){
   const {data,error}=await db.from('tc_social_groups').select('id,name,description,category,privacy,created_at').order('created_at',{ascending:false}).limit(12);
