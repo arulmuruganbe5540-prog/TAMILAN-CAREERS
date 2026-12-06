@@ -45,6 +45,15 @@ assert.ok(communitySource.includes("tc_social_live_request_join") && communitySo
 const liveManagementMigration = await readFile(resolve(root, "supabase/migrations/20261207042000_community_live_room_participant_management.sql"), "utf8");
 assert.ok(liveManagementMigration.includes("tc_social_live_list_participants") && liveManagementMigration.includes("r.host_id=v_user"), "Only the host should be able to list approved participants");
 assert.ok(communitySource.includes("tc_social_live_list_participants") && communitySource.includes("tc_social_live_remove_participant"), "Host UI must list and remove approved participants");
+const liveKitSource = await readFile(resolve(root, "supabase/functions/tc-livekit-room/index.ts"), "utf8");
+const liveKitConfig = await readFile(resolve(root, "supabase/config.toml"), "utf8");
+assert.ok(liveKitConfig.includes("[functions.tc-livekit-room]") && /verify_jwt = true/.test(liveKitConfig.slice(liveKitConfig.indexOf("[functions.tc-livekit-room]"))), "LiveKit Edge Function must require Supabase JWT verification");
+assert.ok(liveKitSource.includes("new AccessToken") && liveKitSource.includes('ttl: "5m"'), "LiveKit join tokens must be server-signed and short-lived");
+assert.ok(liveKitSource.includes('status", "approved"') && liveKitSource.includes('room.status !== "live"'), "Only approved participants can receive a token for an active room");
+assert.ok(liveKitSource.includes("revokeTokenTs: BigInt") && liveKitSource.includes("removeParticipant"), "Host removal must disconnect the LiveKit participant and revoke the token");
+assert.ok(!liveKitSource.includes("roomAdmin: true"), "Participant tokens must not grant room administration");
+assert.ok(communitySource.includes("db.functions.invoke('tc-livekit-room'"), "Host removal UI must use the provider-side disconnect endpoint");
+
 
 
 assert.ok(communitySource.includes(".tc-setting-row") && communitySource.includes("scroll-margin-bottom:110px"), "Mobile settings controls should scroll clear of the fixed bottom navigation");
