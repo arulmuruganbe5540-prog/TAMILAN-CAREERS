@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#111d3d">
+<title>Community Moderation | TAMILAN CAREERS</title>
+<style>
+:root{--navy:#111d3d;--purple:#654bd5;--ink:#1d2942;--muted:#71809a;--line:#e5eaf3;--bg:#f4f6fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,system-ui,Arial,sans-serif}
+header{background:var(--navy);color:white;padding:18px max(18px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center}
+header b{font-size:16px;letter-spacing:.4px}header small{display:block;color:#bdc9e4;font-size:10px;letter-spacing:1.5px;margin-top:4px}
+main{max-width:1180px;margin:24px auto;padding:0 16px 70px}.hero{background:linear-gradient(110deg,#1b2c58,#5542a7,#247a9c);color:white;padding:24px;border-radius:18px;margin-bottom:16px}.hero h1{margin:0 0 7px;font-size:25px}.hero p{margin:0;color:#e0e9ff;line-height:1.6}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.btn{border:0;border-radius:8px;padding:9px 12px;background:var(--purple);color:white;font-weight:750;font-size:11px;cursor:pointer}.btn.light{background:#f0efff;color:#5943c5}.btn.warn{background:#fff0dc;color:#8d5410}.btn.danger{background:#ffe8e8;color:#a52b36}.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 5px 18px #17294d08}.card h2{font-size:15px;margin:0 0 10px}.meta{color:var(--muted);font-size:11px;line-height:1.7}.reason{background:#f7f8fc;border-radius:9px;padding:10px;margin:10px 0;overflow-wrap:anywhere}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.status{display:inline-block;border-radius:30px;padding:4px 8px;background:#f0efff;color:#6049c7;font-size:10px;font-weight:800}.critical{background:#ffe8e8;color:#a52b36}.high{background:#fff0dc;color:#8d5410}.empty{color:var(--muted);padding:20px;text-align:center}.notice{background:#eef7ff;border:1px solid #d4e8fb;padding:12px;border-radius:10px;color:#355875;font-size:11px;line-height:1.6}
+</style>
+</head>
+<body>
+<header><div><b>TAMILAN CAREERS · COMMUNITY SAFETY</b><small>SUPER ADMIN MODERATION CENTER</small></div><a href="messages.html" style="color:white;font-size:12px">Community preview ↗</a></header>
+<main>
+<section class="hero"><h1>Complaint & Moderation Center</h1><p>Review reports, inspect automated risk signals, apply warnings or suspensions, manage appeals and retain an audit trail. Permanent bans require a deliberate Super Admin decision.</p></section>
+<div class="notice">Protected area: Supabase sign-in, Super Admin role and MFA (AAL2) are required. This page does not expose moderation records to ordinary members. Automated detection is a rules-based first pass, not a perfect AI judgement.</div>
+<div class="tools"><button class="btn" id="refresh">Refresh queue</button><span id="status" class="meta" style="align-self:center">Checking secure admin access…</span></div>
+<section><h2>Complaint queue</h2><div id="cases"><div class="empty">Loading…</div></div></section>
+<section><h2>Appeals waiting for review</h2><div id="appeals"><div class="empty">Loading…</div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async()=>{
+ const $=id=>document.getElementById(id), safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const db=window.supabase.createClient('https://qkmljuuusfjowexvybvy.supabase.co','sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2');
+ let session=null;
+ async function call(payload){
+  if(!session)throw new Error('Please sign in first.');
+  const {data,error}=await db.functions.invoke('tc-moderation-admin',{body:payload});
+  if(error)throw error;if(data?.error)throw new Error(data.error);return data;
+ }
+ function caseCard(c){
+  const risk=String(c.risk_level||'unscanned'),cls=risk==='critical'?'critical':risk==='high'?'high':'';
+  return '<article class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2>Case '+safe(c.id.slice(0,8))+' · '+safe(c.target_type)+'</h2><span class="status '+cls+'">'+safe(risk.toUpperCase())+' · '+safe(c.risk_score)+'/100</span></div><div class="meta">User: '+safe(c.reported_user_id||'Not identified')+'<br>Created: '+safe(new Date(c.created_at).toLocaleString())+'<br>Case: '+safe(c.case_status)+' · Scan: '+safe(c.scan_status)+' · Suggested: '+safe(c.recommended_action)+'</div><div class="reason"><b>Complaint:</b> '+safe(c.report_reason)+'<br><b>Scanner:</b> '+safe((c.scan_notes?.matched_rules||[]).join(', ')||'No matching rule')+(c.scan_notes?.identity_mismatch?' · Target identity mismatch — verify manually':'')+'</div><div class="actions"><button class="btn light" data-case="'+safe(c.id)+'" data-action="warn">Issue warning</button><button class="btn warn" data-case="'+safe(c.id)+'" data-action="temporary_suspend">Suspend 72h</button><button class="btn danger" data-case="'+safe(c.id)+'" data-action="permanent_ban">Permanent ban</button><button class="btn light" data-case="'+safe(c.id)+'" data-action="dismiss">Dismiss report</button></div></article>';
+ }
+ function appealCard(a){
+  return '<article class="card"><h2>Appeal · '+safe(a.id.slice(0,8))+'</h2><div class="meta">User: '+safe(a.user_id)+' · Case: '+safe(a.case_id)+' · '+safe(new Date(a.created_at).toLocaleString())+'</div><div class="reason">'+safe(a.appeal_text)+'</div><div class="actions"><button class="btn" data-appeal="'+safe(a.id)+'" data-action="accept">Accept appeal</button><button class="btn danger" data-appeal="'+safe(a.id)+'" data-action="reject">Reject appeal</button></div></article>';
+ }
+ async function refresh(){
+  $('status').textContent='Loading secure queue…';
+  try{
+   const data=await call({action:'list'});
+   $('cases').innerHTML=(data.cases||[]).filter(c=>['open','restricted','under_review','appealed'].includes(c.case_status)).map(caseCard).join('')||'<div class="empty">No open moderation cases.</div>';
+   $('appeals').innerHTML=(data.appeals||[]).map(appealCard).join('')||'<div class="empty">No pending appeals.</div>';
+   $('status').textContent='Secure connection · '+(data.cases||[]).length+' cases loaded';
+   document.querySelectorAll('[data-case]').forEach(btn=>btn.addEventListener('click',async()=>{
+    const action=btn.dataset.action;
+    const note=prompt('Enter review reason / admin note (required):');if(!note||!note.trim())return;
+    if(action==='permanent_ban'&&!confirm('Confirm permanent ban? This blocks the account for a very long duration.'))return;
+    btn.disabled=true;try{await call({action:'decide',case_id:btn.dataset.case,decision:action,note:note.trim()});await refresh();}catch(e){alert(e.message||'Action failed');btn.disabled=false;}
+   }));
+   document.querySelectorAll('[data-appeal]').forEach(btn=>btn.addEventListener('click',async()=>{
+    const note=prompt('Review note:');if(!note||!note.trim())return;
+    btn.disabled=true;try{await call({action:'appeal_decide',appeal_id:btn.dataset.appeal,decision:btn.dataset.action,note:note.trim()});await refresh();}catch(e){alert(e.message||'Appeal action failed');btn.disabled=false;}
+   }));
+  }catch(e){$('status').textContent=e.message||'Access denied';$('cases').innerHTML='<div class="empty">Unable to access moderation queue. Sign in as Super Admin and complete MFA.</div>';$('appeals').innerHTML='';}
+ }
+ const {data}=await db.auth.getSession();session=data.session;
+ if(!session){$('status').textContent='Sign in required';$('cases').innerHTML='<div class="empty">Please sign in through Super Admin login, then reopen this page.</div>';return;}
+ $('refresh').addEventListener('click',refresh);
+ await refresh();
+ db.auth.onAuthStateChange((_e,s)=>{session=s;if(s)refresh();else{$('status').textContent='Session ended';}});
+})();
+</script>
+</body></html>
