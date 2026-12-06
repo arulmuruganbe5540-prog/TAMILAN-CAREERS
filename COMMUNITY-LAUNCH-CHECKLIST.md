@@ -25,6 +25,7 @@
 - [x] Add Community notification bell combining unread account notifications, pending friend requests and unread chats; system alerts can be marked read.
 - [x] Add authenticated Community Settings UI backed by `tc_chat_settings` for push/email preferences, profile visibility, online/last-seen display, photo/search visibility, friend requests, direct-message permissions, group invites and unknown-member muting; guest access is gated and RLS remains user-scoped.
 - [x] Add root PWA Service Worker push display/click handlers and a private `tc_push_subscriptions` table with owner-only RLS.
+- [x] Add a private service-role-only push queue and notification trigger; enqueue only when the member opted in, has a registered device, and is not community-restricted. Queue stores no notification text or personal content; actual dispatch remains disabled until sender/VAPID setup.
 - [ ] Enable per-device browser subscription only after a real matching VAPID key pair is securely configured; the previous placeholder key has been removed and the UI now blocks registration safely.
 - [ ] Deploy and configure the authenticated push sender, then verify delivery on Android Chrome with real accounts.
 - [ ] Activate actual browser push and email delivery services, then verify saved preferences and two-member notification delivery with real accounts.
