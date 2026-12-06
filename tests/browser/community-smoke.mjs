@@ -44,7 +44,7 @@ assert.ok(liveParticipantsMigration.includes("private.tc_is_user_restricted") &&
 assert.ok(communitySource.includes("tc_social_live_request_join") && communitySource.includes("tc_social_live_decide_request") && communitySource.includes("tc_social_live_list_requests"), "Live UI must submit join requests and expose host approval / decline controls");
 const liveManagementMigration = await readFile(resolve(root, "supabase/migrations/20261207042000_community_live_room_participant_management.sql"), "utf8");
 assert.ok(liveManagementMigration.includes("tc_social_live_list_participants") && liveManagementMigration.includes("r.host_id=v_user"), "Only the host should be able to list approved participants");
-assert.ok(communitySource.includes("tc_social_live_list_participants") && communitySource.includes("tc_social_live_remove_participant"), "Host UI must list and remove approved participants");
+assert.ok(communitySource.includes("tc_social_live_list_participants") && communitySource.includes("data-live-remove"), "Host UI must list and expose removal controls for approved participants");
 const liveKitSource = await readFile(resolve(root, "supabase/functions/tc-livekit-room/index.ts"), "utf8");
 const liveKitConfig = await readFile(resolve(root, "supabase/config.toml"), "utf8");
 assert.ok(liveKitConfig.includes("[functions.tc-livekit-room]") && /verify_jwt = true/.test(liveKitConfig.slice(liveKitConfig.indexOf("[functions.tc-livekit-room]"))), "LiveKit Edge Function must require Supabase JWT verification");
@@ -146,7 +146,7 @@ window.supabase = {
     },
     removeChannel: async () => {},
     channel: () => ({ on() { return this; }, subscribe() { return this; } }),
-    functions: { invoke: async () => ({ data: null, error: null }) }
+    functions: { invoke: async (name, args) => name === "tc-livekit-room" ? ({ data: { ok: true, removed: true }, error: null }) : ({ data: null, error: null }) }
   })
 };
 `;
