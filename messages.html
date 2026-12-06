@@ -20,6 +20,19 @@
 .bottom-nav{display:none}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17264a;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 8px 25px #0d183344;font-size:12px;display:none;z-index:5}
 @media(max-width:1050px){.layout{grid-template-columns:230px minmax(0,1fr)}.rightcol{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.quick{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:680px){.topbar{height:58px;padding:0 13px}.brand{font-size:14px}.demo-pill{display:none}.wrap{padding:13px 12px 90px}.hero{padding:21px 18px;border-radius:16px}.hero-stat{display:none}.hero h1{font-size:26px}.quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.quick a{padding:11px 9px;gap:8px}.quick i{width:34px;height:34px}.quick a:last-child{grid-column:span 2}.layout{display:flex;flex-direction:column}.leftcol,.center,.rightcol{width:100%}.leftcol{display:none}.rightcol{display:flex;flex-direction:column}.chatlist{padding:3px 9px}.conversation{margin-top:10px}.messages{min-height:170px}.bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -5px 18px #1a2a4d0b}.bottom-nav a{font-size:10px;color:#72809a;text-align:center;font-weight:700}.bottom-nav a.active{color:#6249d2}.bottom-nav span{display:block;font-size:17px;margin-bottom:3px}.rightcol{display:grid;grid-template-columns:1fr}.chatrow{padding:11px 5px}}
+
+.community-workspace{margin:18px 0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:14px}
+.workspace-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 5px 18px #17294d08}
+.workspace-card h2{font-size:15px;margin:0 0 12px}.workspace-card p.hint{font-size:11px;color:var(--muted);line-height:1.55;margin:0 0 12px}
+.community-workspace input,.community-workspace textarea,.community-workspace select{width:100%;border:1px solid #dfe5f0;border-radius:10px;padding:10px 11px;margin:0 0 9px;background:#fff;color:var(--ink)}
+.community-workspace textarea{min-height:76px;resize:vertical}.work-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.work-btn{border:0;border-radius:9px;padding:10px 13px;background:linear-gradient(120deg,#6147d6,#2784d6);color:#fff;font-weight:800;font-size:11px}
+.work-btn.secondary{background:#f0efff;color:#5944c4}.work-btn:disabled{opacity:.5;cursor:not-allowed}
+.image-preview{max-width:100%;max-height:190px;border-radius:12px;display:none;margin:8px 0;object-fit:cover}
+.post-feed{display:grid;gap:10px;margin-top:14px}.feed-item{border:1px solid var(--line);border-radius:12px;padding:13px}.feed-item .feed-meta{font-size:11px;color:var(--muted);margin-bottom:7px}.feed-item .feed-body{font-size:13px;line-height:1.55;white-space:pre-wrap}.feed-item img{max-width:100%;max-height:280px;object-fit:cover;border-radius:10px;margin-top:9px}
+.live-note{background:#fff4f3;border:1px solid #ffd8d4;border-radius:10px;padding:11px;color:#87443e;font-size:11px;line-height:1.55}
+@media(max-width:680px){.community-workspace{grid-template-columns:1fr}.workspace-card{padding:14px}}
+
 </style>
 </head>
 <body>
@@ -33,6 +46,41 @@
 <a href="#friends"><i class="q4">◎</i><div><b>Following</b><small>Career updates</small></div></a>
 <a href="#voice"><i class="q5">♫</i><div><b>Voice Messages</b><small>Quick voice notes</small></div></a>
 </section>
+
+<section class="community-workspace" aria-label="Community tools">
+ <div class="workspace-card">
+  <h2>Community Feed</h2>
+  <p class="hint">Share career guidance, exam preparation updates and job-related discussions. Photos only — video uploads are not available.</p>
+  <textarea id="tcPostBody" maxlength="3000" placeholder="What would you like to share with the job community?"></textarea>
+  <input id="tcPostPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+  <img id="tcPostPreview" class="image-preview" alt="Selected photo preview">
+  <div class="work-actions"><button class="work-btn" id="tcPublishPost">Publish post</button><span class="muted">Photo limit: 8 MB</span></div>
+  <div id="tcFeed" class="post-feed"><div class="muted">Sign in to load the community feed.</div></div>
+ </div>
+ <div style="display:grid;gap:14px;align-content:start">
+  <div class="workspace-card">
+   <h2>Create a Group</h2>
+   <p class="hint">Create a public or private career-learning group. Private groups require approval to join.</p>
+   <input id="tcGroupName" maxlength="80" placeholder="Group name">
+   <input id="tcGroupCategory" maxlength="50" placeholder="Category (e.g. TNPSC, Banking)">
+   <textarea id="tcGroupDescription" maxlength="500" placeholder="What is this group about?"></textarea>
+   <select id="tcGroupPrivacy"><option value="public">Public group</option><option value="private">Private group</option></select>
+   <button class="work-btn secondary" id="tcCreateGroup">Create group</button>
+   <div id="tcGroups" class="post-feed"><div class="muted">Sign in to view groups.</div></div>
+  </div>
+  <div class="workspace-card">
+   <h2>Live Video</h2>
+   <p class="hint">Live video is separate from photo storage. No video files, recorded replays or video messages will be stored.</p>
+   <input id="tcLiveTitle" maxlength="100" placeholder="Live session title">
+   <input id="tcLiveTopic" maxlength="120" placeholder="Career topic">
+   <select id="tcLivePrivacy"><option value="members">All community members</option><option value="friends">Friends only</option><option value="private">Private (host only)</option></select>
+   <button class="work-btn" id="tcCreateLive">Create live room</button>
+   <div class="live-note" style="margin-top:10px">Live-room scheduling is connected to the database. Actual camera broadcasting and viewer playback still need a secure WebRTC/SFU streaming connection; this button will not falsely mark a room as streaming.</div>
+   <div id="tcLiveRooms" class="post-feed"></div>
+  </div>
+ </div>
+</section>
+
 <section class="layout">
 <aside class="leftcol panel">
 <div class="profile"><img class="avatar" id="currentAvatar" src="https://i.pravatar.cc/100?img=12" alt="Sample profile"><div><b id="currentName">Preview member</b><small id="currentStatus">Demo profile · Sign in to continue</small></div></div>
@@ -111,5 +159,98 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
  }catch(error){console.warn('Community account preview unavailable',error);}
 })();
 </script>
+
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const toastMsg=msg=>{if(typeof notify==='function')notify(msg);else alert(msg)};
+ const supabaseUrl='https://qkmljuuusfjowexvybvy.supabase.co';
+ const supabaseKey='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
+ const db=window.tcSupabaseClient||(window.tcSupabaseClient=window.supabase.createClient(supabaseUrl,supabaseKey));
+ let session=null, selectedPhoto=null;
+ const safe=(s)=>String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const user=()=>session?.user||null;
+ $('tcPostPhoto').addEventListener('change',e=>{
+  const file=e.target.files?.[0];selectedPhoto=null;
+  if(!file){$('tcPostPreview').style.display='none';return}
+  if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)){e.target.value='';toastMsg('புகைப்படங்கள் மட்டும் அனுமதி. வீடியோ Upload தடை.');return}
+  if(file.size>8*1024*1024){e.target.value='';toastMsg('புகைப்படம் 8 MB-க்குள் இருக்க வேண்டும்.');return}
+  selectedPhoto=file;$('tcPostPreview').src=URL.createObjectURL(file);$('tcPostPreview').style.display='block';
+ });
+ async function uploadPhoto(file,kind,bucket){
+  const u=user();if(!u)throw new Error('முதலில் Login செய்யவும்.');
+  const ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'})[file.type];
+  if(!ext)throw new Error('புகைப்பட வடிவம் ஆதரிக்கப்படவில்லை.');
+  const path=u.id+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
+  const {error:upErr}=await db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
+  if(upErr)throw upErr;
+  const {error:rowErr}=await db.from('tc_social_media').insert({owner_id:u.id,bucket_id:bucket,object_path:path,media_kind:kind,visibility:'members'});
+  if(rowErr){await db.storage.from(bucket).remove([path]);throw rowErr}
+  return path;
+ }
+ async function loadFeed(){
+  const {data,error}=await db.from('tc_social_posts').select('id,author_id,body,media_url,created_at,post_visibility').is('group_id',null).order('created_at',{ascending:false}).limit(20);
+  if(error){$('tcFeed').innerHTML='<div class="muted">Feed could not be loaded. Check sign-in and community permissions.</div>';return}
+  if(!data?.length){$('tcFeed').innerHTML='<div class="muted">No posts yet. Be the first to share a useful career update.</div>';return}
+  const ids=[...new Set(data.map(x=>x.author_id))];
+  const {data:profiles}=await db.from('tc_chat_profiles').select('user_id,display_name,avatar_url').in('user_id',ids);
+  const names=new Map((profiles||[]).map(p=>[p.user_id,p.display_name]));
+  const html=[];
+  for(const p of data){
+   let photo='';
+   if(p.media_url){const {data:signed}=await db.storage.from('tc-community-photos').createSignedUrl(p.media_url,1800);if(signed?.signedUrl)photo='<img loading="lazy" src="'+safe(signed.signedUrl)+'" alt="Community photo">'}
+   html.push('<article class="feed-item"><div class="feed-meta">'+safe(names.get(p.author_id)||'Community member')+' · '+new Date(p.created_at).toLocaleString()+'</div><div class="feed-body">'+safe(p.body)+'</div>'+photo+'</article>');
+  }
+  $('tcFeed').innerHTML=html.join('');
+ }
+ async function loadGroups(){
+  const {data,error}=await db.from('tc_social_groups').select('id,name,description,category,privacy,created_at').order('created_at',{ascending:false}).limit(12);
+  if(error){$('tcGroups').innerHTML='<div class="muted">Groups could not be loaded.</div>';return}
+  $('tcGroups').innerHTML=(data||[]).map(g=>'<div class="feed-item"><b>'+safe(g.name)+'</b><div class="feed-meta">'+safe(g.category)+' · '+(g.privacy==='private'?'Private':'Public')+'</div><div class="muted">'+safe(g.description)+'</div></div>').join('')||'<div class="muted">No groups created yet.</div>';
+ }
+ async function loadLive(){
+  const {data,error}=await db.from('tc_social_live_rooms').select('id,title,topic,status,room_visibility,created_at').in('status',['scheduled','live']).order('created_at',{ascending:false}).limit(8);
+  if(error){$('tcLiveRooms').innerHTML='<div class="muted">Live rooms unavailable.</div>';return}
+  $('tcLiveRooms').innerHTML=(data||[]).map(r=>'<div class="feed-item"><b>'+safe(r.title)+'</b><div class="feed-meta">'+safe(r.topic)+' · '+safe(r.status)+' · '+safe(r.room_visibility)+'</div></div>').join('')||'<div class="muted">No live sessions scheduled.</div>';
+ }
+ $('tcPublishPost').addEventListener('click',async()=>{
+  if(!user()){toastMsg('Community பயன்படுத்த Login செய்யவும்.');return}
+  const body=$('tcPostBody').value.trim();if(!body&&!selectedPhoto){toastMsg('ஒரு செய்தி அல்லது புகைப்படம் சேர்க்கவும்.');return}
+  $('tcPublishPost').disabled=true;
+  try{
+   let path=null;if(selectedPhoto)path=await uploadPhoto(selectedPhoto,'post_photo','tc-community-photos');
+   const {error}=await db.from('tc_social_posts').insert({author_id:user().id,body:body||' ',media_url:path,post_visibility:'members',comments_enabled:true});
+   if(error)throw error;
+   $('tcPostBody').value='';$('tcPostPhoto').value='';$('tcPostPreview').style.display='none';selectedPhoto=null;await loadFeed();toastMsg('Post published.');
+  }catch(e){toastMsg(e.message||'Post publish failed.')}
+  finally{$('tcPublishPost').disabled=false}
+ });
+ $('tcCreateGroup').addEventListener('click',async()=>{
+  if(!user()){toastMsg('முதலில் Login செய்யவும்.');return}
+  const name=$('tcGroupName').value.trim(),description=$('tcGroupDescription').value.trim(),category=$('tcGroupCategory').value.trim()||'Career';
+  if(!name||!description){toastMsg('Group பெயர் மற்றும் விளக்கம் தேவை.');return}
+  $('tcCreateGroup').disabled=true;
+  try{const {error}=await db.from('tc_social_groups').insert({name,description,category,privacy:$('tcGroupPrivacy').value,created_by:user().id});if(error)throw error;$('tcGroupName').value='';$('tcGroupDescription').value='';await loadGroups();toastMsg('Group created.')}
+  catch(e){toastMsg(e.message||'Group create failed.')}finally{$('tcCreateGroup').disabled=false}
+ });
+ $('tcCreateLive').addEventListener('click',async()=>{
+  if(!user()){toastMsg('முதலில் Login செய்யவும்.');return}
+  const title=$('tcLiveTitle').value.trim(),topic=$('tcLiveTopic').value.trim();
+  if(!title||!topic){toastMsg('Live title மற்றும் topic தேவை.');return}
+  $('tcCreateLive').disabled=true;
+  try{const {error}=await db.from('tc_social_live_rooms').insert({host_id:user().id,title,topic,room_visibility:$('tcLivePrivacy').value,status:'scheduled'});if(error)throw error;$('tcLiveTitle').value='';$('tcLiveTopic').value='';await loadLive();toastMsg('Live room schedule created. Camera streaming is not enabled yet.')}
+  catch(e){toastMsg(e.message||'Live room create failed.')}finally{$('tcCreateLive').disabled=false}
+ });
+ async function start(){
+  try{const {data}=await db.auth.getSession();session=data.session;
+   if(session){await Promise.all([loadFeed(),loadGroups(),loadLive()])}
+   else{$('tcFeed').innerHTML='<div class="muted">Sign in to view and publish community posts.</div>';$('tcGroups').innerHTML='<div class="muted">Sign in to view and create groups.</div>';$('tcLiveRooms').innerHTML='<div class="muted">Sign in to schedule a live room.</div>'}
+   db.auth.onAuthStateChange((_e,s)=>{session=s; if(s)Promise.all([loadFeed(),loadGroups(),loadLive()]);});
+  }catch(e){console.warn('Community module',e)}
+ }
+ start();
+})();
+</script>
+
 </body>
 </html>
