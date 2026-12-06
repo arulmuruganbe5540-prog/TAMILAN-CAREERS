@@ -12,6 +12,7 @@
 - [ ] Member home shows personalized feed, groups, messages, friend/follow activity and notifications.
 - [ ] Profile privacy enforced server-side: public / members / friends / private.
 - [ ] Posts: text/photo, edit/delete, reactions, comments/replies, visibility.
+- [x] Share published Government, Indian Private and International jobs into the Community Feed as structured job cards; server-side RPC validates the published source job and creates the post.
 - [ ] Groups: public/private, join/leave, requests, owner/admin/moderator roles, bans.
 - [ ] Friends/following, block/mute, message permissions and privacy settings.
 - [ ] Real-time text chat and voice notes with tested expiry and cleanup.
@@ -38,7 +39,7 @@
 - [x] Add a live member-discovery directory backed by `tc_chat_profiles`; display only profiles allowed by server-side visibility rules.
 - [x] Add database-backed Follow / Unfollow actions with self-follow prevention, block checks, visibility checks and `allow_profile_follow` enforcement.
 - [x] Run Community guest mobile browser smoke checks in GitHub Actions: public feed and group rendering, guest login gates for post/group/live/report actions, photo-only picker, mobile overflow, Super Admin/appeal login guards and policy sections.
-- [ ] Complete authenticated browser end-to-end tests for Follow / Unfollow, member reporting, group reporting, auto-scan, suspension, appeal and restoration.
+- [ ] Complete authenticated browser end-to-end tests for job sharing from all three job-detail pages, Follow / Unfollow, member reporting, group reporting, auto-scan, suspension, appeal and restoration.
 - [ ] Implement comment/message report controls when those UI features are connected.
 - [ ] Implement moderator roles, report queues, action history, appeal flow and evidence access controls.
 - [ ] Test guest/anonymous access cannot read private member data or write content.
