@@ -232,7 +232,7 @@ try {
   assert.equal(await offlineCta.getAttribute("href"), "https://tiruvarur.nic.in/notice/applications-are-invited-for-support-person-dcpu/", "offline CTA should lead to the official notice when no application URL exists");
   assert.equal(governmentPageErrors.length, 0, "Government Job Details template should render without uncaught JavaScript errors");
   await page.locator('.theme-mode-pill button[data-mode="dark"]').click();
-  const darkSection = await page.locator(".detail-premium .detail-section").first().evaluate((el) => ({
+  const darkSection = await page.locator(".detail-premium .premium-section").first().evaluate((el) => ({
     background: getComputedStyle(el).backgroundColor,
     color: getComputedStyle(el).color
   }));
