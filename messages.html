@@ -112,9 +112,9 @@
    <p class="hint">Live video is separate from photo storage. No video files, recorded replays or video messages will be stored.</p>
    <input id="tcLiveTitle" maxlength="100" placeholder="Live session title">
    <input id="tcLiveTopic" maxlength="120" placeholder="Career topic">
-   <select id="tcLivePrivacy"><option value="members">All community members</option><option value="friends">Friends only</option><option value="private">Private (host only)</option></select>
+   <select id="tcLivePrivacy"><option value="public">Public — anyone can view session details</option><option value="members">All community members</option><option value="friends">Friends only</option><option value="private">Private (host only)</option></select>
    <button class="work-btn" id="tcCreateLive">Create live room</button>
-   <div class="live-note" style="margin-top:10px">Live-room scheduling is connected to the database. Actual camera broadcasting and viewer playback still need a secure WebRTC/SFU streaming connection; this button will not falsely mark a room as streaming.</div>
+   <div class="live-note" style="margin-top:10px">Public sessions show only title, topic and status to guests. Live-room scheduling is connected to the database. Actual camera broadcasting and viewer playback still need a secure WebRTC/SFU streaming connection; this button will not falsely mark a room as streaming.</div>
    <div id="tcLiveRooms" class="post-feed"></div>
   </div>
  </div>
@@ -675,7 +675,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  async function loadLive(){
   const {data,error}=await db.from('tc_social_live_rooms').select('id,title,topic,status,room_visibility,created_at').in('status',['scheduled','live']).order('created_at',{ascending:false}).limit(8);
   if(error){$('tcLiveRooms').innerHTML='<div class="muted">Live rooms unavailable.</div>';return}
-  $('tcLiveRooms').innerHTML=(data||[]).map(r=>'<div class="feed-item"><b>'+safe(r.title)+'</b><div class="feed-meta">'+safe(r.topic)+' · '+safe(r.status)+' · '+safe(r.room_visibility)+'</div></div>').join('')||'<div class="muted">No live sessions scheduled.</div>';
+  $('tcLiveRooms').innerHTML=(data||[]).map(r=>'<div class="feed-item tc-live-room-card"><b>'+safe(r.title)+'</b><div class="feed-meta">'+safe(r.topic)+' · '+safe(r.status)+' · '+(r.room_visibility==='public'?'Public session':safe(r.room_visibility))+'</div></div>').join('')||'<div class="muted">No public or accessible live sessions scheduled.</div>';
  }
  $('tcPublishPost').addEventListener('click',async()=>{
   if(!user()){toastMsg('Community பயன்படுத்த Login செய்யவும்.');return}
@@ -732,7 +732,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
    if(session){ensureInboxRealtime();
     const restricted=await checkCommunityRestriction();
     if(!restricted)await Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations(),updateNotificationBell()]);
-   }else{await Promise.all([loadFeed(),loadGroups(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations(),updateNotificationBell()]);$('tcLiveRooms').innerHTML='<div class="muted">Sign in to schedule or join a live session.</div>'}
+   }else{await Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations(),updateNotificationBell()]);}
    db.auth.onAuthStateChange((_e,s)=>{session=s;if(s){ensureInboxRealtime();checkCommunityRestriction().then(restricted=>{if(!restricted)Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations()]);});}else{ensureInboxRealtime();discardVoiceDraft();$('tcVoiceRecord').disabled=false;$('tcVoiceStatus').textContent='Sign in to record a voice note.';disableCommunityActions(false);$('tcModerationNotice').style.display='none';loadOwnProfile();loadFriendRequests();loadConversations();}});
   }catch(e){console.warn('Community module',e)}
  }
