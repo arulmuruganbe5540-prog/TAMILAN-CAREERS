@@ -204,33 +204,38 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
   for(const p of data){
    let photo='';
    if(p.media_url){const {data:signed}=await db.storage.from('tc-community-photos').createSignedUrl(p.media_url,1800);if(signed?.signedUrl)photo='<img loading="lazy" src="'+safe(signed.signedUrl)+'" alt="Community photo">'}
-   html.push('<article class="feed-item"><div class="feed-meta">'+safe(names.get(p.author_id)||'Community member')+' · '+new Date(p.created_at).toLocaleString()+'</div><div class="feed-body">'+safe(p.body)+'</div>'+photo+'<div class="work-actions" style="margin-top:9px"><button class="work-btn secondary tc-report-post" data-post-id="'+safe(p.id)+'" data-author-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report post</button></div></article>');
+   html.push('<article class="feed-item"><div class="feed-meta">'+safe(names.get(p.author_id)||'Community member')+' · '+new Date(p.created_at).toLocaleString()+'</div><div class="feed-body">'+safe(p.body)+'</div>'+photo+'<div class="work-actions" style="margin-top:9px"><button class="work-btn secondary tc-report-post" data-post-id="'+safe(p.id)+'" data-author-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report post</button><button class="work-btn secondary tc-report-member" data-user-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report member</button></div></article>');
   }
   $('tcFeed').innerHTML=html.join('');
   $('tcFeed').querySelectorAll('.tc-report-post').forEach(btn=>btn.addEventListener('click',()=>reportPost(btn.dataset.postId,btn.dataset.authorId,btn)));
+  $('tcFeed').querySelectorAll('.tc-report-member').forEach(btn=>btn.addEventListener('click',()=>reportMember(btn.dataset.userId,btn)));
  }
- async function reportPost(postId,authorId,button){
+ async function submitCommunityReport(targetType,targetId,reportedUserId,button){
   if(!user()){toastMsg('புகார் அளிக்க Login செய்யவும்.');return}
-  if(user().id===authorId){toastMsg('உங்கள் சொந்த பதிவை Report செய்ய முடியாது.');return}
-  const reason=window.prompt('புகாருக்கான காரணத்தை எழுதவும் (Spam / Fake job / Harassment / Scam / Other):');
+  if(reportedUserId===user().id){toastMsg('உங்கள் சொந்த கணக்கை Report செய்ய முடியாது.');return}
+  const reason=window.prompt('புகாருக்கான காரணம்: Spam / Fake job / Scam / Harassment / Impersonation / Other');
   if(!reason||!reason.trim())return;
   button.disabled=true;
   try{
-   const {data,error}=await db.from('tc_chat_reports').insert({reporter_id:user().id,reported_user_id:authorId,target_type:'post',target_id:postId,reason:reason.trim().slice(0,500),status:'open'}).select('id').single();
+   const {data,error}=await db.from('tc_chat_reports').insert({reporter_id:user().id,reported_user_id:reportedUserId,target_type:targetType,target_id:targetId,reason:reason.trim().slice(0,1000),status:'open'}).select('id').single();
    if(error)throw error;
    const {data:scan,error:scanError}=await db.functions.invoke('tc-moderation-scan',{body:{report_id:data.id}});
    if(scanError){console.warn('Moderation scan deferred to queue',scanError);toastMsg('புகார் பதிவு செய்யப்பட்டது. தானியங்கி ஸ்கேன் Queue-க்கு அனுப்பப்பட்டது.');}
-   else {
+   else{
     toastMsg(scan?.action==='temporary_suspension_24h'?'கடுமையான விதிமீறல் கண்டறியப்பட்டது; Community அணுகல் தற்காலிகமாக நிறுத்தப்பட்டது.':'புகார் பதிவு செய்து தானாக ஸ்கேன் செய்யப்பட்டது.');
     if(scan?.action==='temporary_suspension_24h'||scan?.action==='temporary_suspension_already_active')await checkCommunityRestriction();
    }
   }catch(e){toastMsg(e.message||'புகார் பதிவு செய்ய முடியவில்லை.');}
   finally{button.disabled=false;}
  }
+ async function reportPost(postId,authorId,button){return submitCommunityReport('post',postId,authorId,button);}
+ async function reportMember(userId,button){return submitCommunityReport('user',userId,userId,button);}
+ async function reportGroup(groupId,ownerId,button){return submitCommunityReport('group',groupId,ownerId,button);}
  async function loadGroups(){
-  const {data,error}=await db.from('tc_social_groups').select('id,name,description,category,privacy,created_at').order('created_at',{ascending:false}).limit(12);
+  const {data,error}=await db.from('tc_social_groups').select('id,name,description,category,privacy,created_by,created_at').order('created_at',{ascending:false}).limit(12);
   if(error){$('tcGroups').innerHTML='<div class="muted">Groups could not be loaded.</div>';return}
-  $('tcGroups').innerHTML=(data||[]).map(g=>'<div class="feed-item"><b>'+safe(g.name)+'</b><div class="feed-meta">'+safe(g.category)+' · '+(g.privacy==='private'?'Private':'Public')+'</div><div class="muted">'+safe(g.description)+'</div></div>').join('')||'<div class="muted">No groups created yet.</div>';
+  $('tcGroups').innerHTML=(data||[]).map(g=>'<div class="feed-item"><b>'+safe(g.name)+'</b><div class="feed-meta">'+safe(g.category)+' · '+(g.privacy==='private'?'Private':'Public')+'</div><div class="muted">'+safe(g.description)+'</div><div class="work-actions" style="margin-top:9px"><button class="work-btn secondary tc-report-group" data-group-id="'+safe(g.id)+'" data-owner-id="'+safe(g.created_by)+'" style="padding:6px 9px">Report group</button></div></div>').join('')||'<div class="muted">No groups created yet.</div>';
+  $('tcGroups').querySelectorAll('.tc-report-group').forEach(btn=>btn.addEventListener('click',()=>reportGroup(btn.dataset.groupId,btn.dataset.ownerId,btn)));
  }
  async function loadLive(){
   const {data,error}=await db.from('tc_social_live_rooms').select('id,title,topic,status,room_visibility,created_at').in('status',['scheduled','live']).order('created_at',{ascending:false}).limit(8);
