@@ -96,6 +96,23 @@ try {
     window.__communityAlerts = [];
     window.alert = (message) => window.__communityAlerts.push(String(message));
     window.prompt = () => null;
+    window.MediaRecorder = class {
+      static isTypeSupported(type) { return String(type).startsWith("audio/webm"); }
+      constructor(stream, options) { this.stream = stream; this.mimeType = options?.mimeType || "audio/webm"; this.state = "inactive"; }
+      start() { this.state = "recording"; }
+      stop() {
+        if (this.state !== "recording") return;
+        this.state = "inactive";
+        this.ondataavailable?.({ data: new Blob([new Uint8Array(128)], { type: "audio/webm" }) });
+        this.onstop?.();
+      }
+    };
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: {
+      getUserMedia: async constraints => {
+        window.__voiceConstraints = constraints;
+        return { getTracks: () => [{ stop() {} }], getAudioTracks: () => [{}], getVideoTracks: () => [] };
+      }
+    }});
   });
   await context.route("**/*", async (route) => {
     const url = route.request().url();
@@ -198,6 +215,15 @@ try {
   await page.getByText("Private conversation · Text 1 hour · Voice 30 minutes").waitFor();
   assert.equal(await page.locator("#tcVoiceRecord").isEnabled(), true, "Authenticated chat participants should be able to start an audio-only recording");
   assert.equal(await page.locator("#tcVoiceSend").isHidden(), true, "Voice notes must require explicit preview and send");
+  await page.locator("#tcVoiceRecord").click();
+  await page.getByText("Recording… microphone active").waitFor();
+  assert.equal(await page.evaluate(() => window.__voiceConstraints?.video), false, "Voice recording must not request a camera stream");
+  await page.locator("#tcVoiceRecord").click();
+  await page.waitForFunction(() => document.getElementById("tcVoicePreview")?.hidden === false);
+  assert.equal(await page.locator("#tcVoiceSend").isVisible(), true, "Stopping a recording should reveal the preview and explicit send action");
+  await page.locator("#tcVoiceCancel").click();
+  assert.equal(await page.locator("#tcVoicePreview").isHidden(), true, "Cancel should discard the voice preview");
+  assert.equal(await page.locator("#tcVoiceSend").isHidden(), true, "Cancel should hide the send action");
   assert.equal(await page.locator("#messageInput").isEnabled(), true, "A direct conversation should enable the message composer");
   assert.equal(await page.locator("#tcFriendRequests .accept").count(), 1, "Authenticated member should see an incoming friend request");
   assert.equal(await page.locator("#tcFriendRequests .decline").count(), 1, "Authenticated member should be able to decline a friend request");
