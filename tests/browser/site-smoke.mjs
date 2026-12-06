@@ -49,6 +49,53 @@ window.supabase = {
       salary_max: null,
       description: "Mock job fixture for browser regression testing only."
     };
+    const privateFixture = {
+      id: "22222222-2222-4222-8222-222222222222",
+      status: "published",
+      job_title: "Software Engineer – Salem",
+      employer_name: "Example Technologies",
+      location: "Salem, Tamil Nadu",
+      workplace_type: "Hybrid",
+      employment_type: "Full-time",
+      vacancies: 5,
+      education_level: "B.E. / B.Tech / Any relevant degree",
+      qualification_tags: ["Computer Science", "Information Technology"],
+      salary_min: 30000,
+      salary_max: 45000,
+      salary_currency: "INR",
+      salary_period: "month",
+      application_deadline: "2027-01-15T18:30:00.000Z",
+      application_url: "https://careers.example.com/jobs/software-engineer",
+      official_website_url: "https://careers.example.com",
+      description: "Mock private job fixture for browser regression testing only.",
+      how_to_apply: "Apply through the employer's official careers page."
+    };
+    const internationalFixture = {
+      id: "33333333-3333-4333-8333-333333333333",
+      status: "published",
+      job_title: "Registered Nurse",
+      employer_name: "Example Health Group",
+      country_name: "United Arab Emirates",
+      location: "Dubai, UAE",
+      job_sector: "Healthcare",
+      workplace_type: "On-site",
+      employment_type: "Full-time",
+      vacancies: 12,
+      education_level: "B.Sc Nursing",
+      qualification_tags: ["Nursing", "Valid professional registration"],
+      salary_min: 5000,
+      salary_max: 7000,
+      salary_currency: "AED",
+      salary_period: "month",
+      application_deadline: "2027-02-15T18:30:00.000Z",
+      application_url: "https://careers.example.org/jobs/registered-nurse",
+      official_website_url: "https://careers.example.org",
+      visa_sponsorship_available: true,
+      visa_type: "Employment visa",
+      work_permit: "Employer-sponsored",
+      description: "Mock international job fixture for browser regression testing only.",
+      how_to_apply: "Apply through the employer's official careers page."
+    };
     return {
       auth: {
         getSession: async () => ({ data: { session: null }, error: null }),
@@ -60,7 +107,10 @@ window.supabase = {
         const query = new Proxy({}, {
           get(_target, key) {
             if (key === "then") return (resolve, reject) => Promise.resolve({ data: [], error: null }).then(resolve, reject);
-            if (key === "single" || key === "maybeSingle") return async () => ({ data: table === "government_jobs" ? governmentFixture : null, error: null });
+            if (key === "single" || key === "maybeSingle") return async () => ({
+              data: table === "government_jobs" ? governmentFixture : table === "private_jobs" ? privateFixture : table === "international_jobs" ? internationalFixture : null,
+              error: null
+            });
             return () => query;
           }
         });
@@ -190,6 +240,46 @@ try {
   assert.equal(darkSection.color, "rgb(231, 237, 247)", "real Government Job Details text should remain readable in dark mode");
   const realTemplateMobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
   assert.ok(realTemplateMobileWidth.page <= realTemplateMobileWidth.viewport, "real Government Job Details template should not overflow on mobile");
+
+  // Exercise the real Indian Private Job Details template with isolated mock data.
+  const privatePageErrors = [];
+  page.on("pageerror", (error) => privatePageErrors.push(error.message));
+  await load("private-job-details.html?id=22222222-2222-4222-8222-222222222222");
+  await page.locator(".detail-premium.private .detail-hero h2").waitFor({ state: "visible" });
+  assert.match(await page.locator(".detail-hero h2").innerText(), /Software Engineer/);
+  assert.match(await page.locator(".detail-premium").innerText(), /Example Technologies/);
+  assert.match(await page.locator(".detail-premium").innerText(), /₹?30,000/);
+  assert.equal(await page.locator(".detail-action-panel a.detail-cta").first().getAttribute("href"), "https://careers.example.com/jobs/software-engineer");
+  assert.equal(privatePageErrors.length, 0, "Private Job Details template should render without uncaught JavaScript errors");
+  await page.locator('.theme-mode-pill button[data-mode="dark"]').click();
+  const privateDark = await page.locator(".detail-premium .premium-section").first().evaluate((el) => ({
+    background: getComputedStyle(el).backgroundColor,
+    color: getComputedStyle(el).color
+  }));
+  assert.equal(privateDark.background, "rgb(24, 35, 55)", "Private Job Details should use the dark surface");
+  assert.equal(privateDark.color, "rgb(231, 237, 247)", "Private Job Details text should remain readable in dark mode");
+  const privateMobile = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(privateMobile.page <= privateMobile.viewport, "Private Job Details should not overflow on mobile");
+
+  // Exercise the real International Job Details template with isolated mock data.
+  const internationalPageErrors = [];
+  page.on("pageerror", (error) => internationalPageErrors.push(error.message));
+  await load("international-job-details.html?id=33333333-3333-4333-8333-333333333333");
+  await page.locator(".detail-premium.global .detail-hero h2").waitFor({ state: "visible" });
+  assert.match(await page.locator(".detail-hero h2").innerText(), /Registered Nurse/);
+  assert.match(await page.locator(".detail-premium").innerText(), /United Arab Emirates/);
+  assert.match(await page.locator(".detail-premium").innerText(), /AED/);
+  assert.equal(await page.locator(".detail-action-panel a.detail-cta").first().getAttribute("href"), "https://careers.example.org/jobs/registered-nurse");
+  assert.equal(internationalPageErrors.length, 0, "International Job Details template should render without uncaught JavaScript errors");
+  await page.locator('.theme-mode-pill button[data-mode="dark"]').click();
+  const internationalDark = await page.locator(".detail-premium .premium-section").first().evaluate((el) => ({
+    background: getComputedStyle(el).backgroundColor,
+    color: getComputedStyle(el).color
+  }));
+  assert.equal(internationalDark.background, "rgb(24, 35, 55)", "International Job Details should use the dark surface");
+  assert.equal(internationalDark.color, "rgb(231, 237, 247)", "International Job Details text should remain readable in dark mode");
+  const internationalMobile = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(internationalMobile.page <= internationalMobile.viewport, "International Job Details should not overflow on mobile");
 
   // Static render smoke for every Super Admin HTML page. JavaScript is disabled here
   // so authentication redirects do not mask whether the page has real markup/content.
