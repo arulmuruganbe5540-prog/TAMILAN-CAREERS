@@ -56,6 +56,10 @@ const pushMigration = await readFile(resolve(root, "supabase/migrations/20261207
 assert.ok(serviceWorkerSource.includes('addEventListener("push"') && serviceWorkerSource.includes('addEventListener("notificationclick"'), "PWA worker should display push notifications and handle notification clicks");
 assert.ok(serviceWorkerSource.includes("candidate.origin === self.location.origin"), "Push notification click targets must be restricted to the same origin");
 assert.ok(pushMigration.includes("enable row level security") && pushMigration.includes("user_id = (select auth.uid())"), "Push subscription records must be private and scoped to their owner");
+const pushQueueMigration = await readFile(resolve(root, "supabase/migrations/20261207020000_community_push_notification_queue.sql"), "utf8");
+assert.ok(pushQueueMigration.includes("tc_push_notification_queue") && pushQueueMigration.includes("enable row level security") && pushQueueMigration.includes("revoke all on table public.tc_push_notification_queue from anon, authenticated"), "Push dispatch queue must remain private to the service role");
+assert.ok(pushQueueMigration.includes("s.push_notifications") && pushQueueMigration.includes("private.tc_is_user_restricted") && pushQueueMigration.includes("on conflict (notification_id) do nothing"), "Push queue must respect opt-in, community restrictions and idempotency");
+assert.ok(!/create table[\\s\\S]*?tc_push_notification_queue[\\s\\S]*?\\b(title|body|email|phone)\\b/i.test(pushQueueMigration), "Push queue must not copy notification content or contact details");
 
 
 const supabaseStub = `
