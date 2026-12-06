@@ -86,8 +86,8 @@ try {
     ["tcCreateLive", "Schedule live"]
   ]) {
     await page.locator("#" + id).click();
-    const alerts = await page.evaluate(() => window.__communityAlerts);
-    assert.match(alerts.at(-1) || "", /Login|Sign in/i, label + " action must require login for a guest");
+    await page.locator("#toast").waitFor({ state: "visible" });
+    assert.match(await page.locator("#toast").innerText(), /Login|Sign in/i, label + " action must require login for a guest");
   }
 
   const feedWidth = await page.evaluate(() => ({ body: document.body.scrollWidth, viewport: document.documentElement.clientWidth }));
