@@ -87,5 +87,27 @@ document.getElementById('voiceBtn').addEventListener('click',()=>notify('Voice r
 document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>notify('Group joining will be enabled after sign-in.')));
 document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>notify('Follow will be enabled after sign-in.')));
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async()=>{
+ try{
+  const db=window.tcSupabaseClient||(window.tcSupabaseClient=window.supabase.createClient('https://qkmljuuusfjowexvybvy.supabase.co','sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2'));
+  const paint=async session=>{
+   const nameEl=document.getElementById('currentName'),statusEl=document.getElementById('currentStatus'),avatar=document.getElementById('currentAvatar'),account=document.getElementById('accountLink');
+   if(!session){nameEl.textContent='Preview member';statusEl.textContent='Demo profile · Sign in to continue';account.textContent='Sign in';account.href='job-seeker-auth.html';return;}
+   const user=session.user;let name=user.user_metadata?.full_name||user.user_metadata?.name||'Member';
+   const {data}=await db.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
+   if(data?.full_name)name=data.full_name;
+   nameEl.textContent=name;statusEl.textContent='Signed in · Contact details stay private';
+   const photo=user.user_metadata?.avatar_url||user.user_metadata?.picture;
+   if(photo){avatar.src=photo;avatar.alt=name+' profile photo';}
+   else{avatar.removeAttribute('src');avatar.alt='';avatar.style.display='none';}
+   account.textContent='My Account';account.href='student-dashboard.html';
+  };
+  const {data}=await db.auth.getSession();await paint(data.session);
+  db.auth.onAuthStateChange((_event,session)=>{paint(session).catch(()=>{});});
+ }catch(error){console.warn('Community account preview unavailable',error);}
+})();
+</script>
 </body>
 </html>
