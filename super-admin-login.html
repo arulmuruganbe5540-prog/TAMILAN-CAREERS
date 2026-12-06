@@ -49,7 +49,7 @@ const requestedReturn=new URLSearchParams(location.search).get('returnTo')||'';
 function adminDestination(){
  const valid=value=>{
   const target=String(value||'').split(/[?#]/)[0];
-  return /^super-admin-[a-z0-9-]+\.html$/.test(target)&&target!=='super-admin-login.html';
+  return /^super-admin(?:-[a-z0-9-]+)?\.html$/.test(target)&&target!=='super-admin-login.html';
  };
  if(valid(requestedReturn))return requestedReturn;
  // Recover the intended admin page when an older cached page sent the user
