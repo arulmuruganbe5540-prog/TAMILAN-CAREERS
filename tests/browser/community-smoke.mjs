@@ -164,12 +164,6 @@ try {
   const authDebug = await page.evaluate(() => ({ flag: window.__communityAuthenticated, callbacks: (window.__communityAuthCallbacks || []).length, ownHidden: document.getElementById("tcOwnProfileFields")?.hidden, ownStatus: document.getElementById("tcOwnProfileStatus")?.innerText, accountStatus: document.getElementById("currentStatus")?.innerText }));
   assert.equal(authDebug.ownHidden, false, "Authenticated profile editor should become visible: " + JSON.stringify(authDebug));
   await page.getByText("Incoming").waitFor();
-  assert.equal(await page.locator("#chatList .chatrow").count(), 1, "Authenticated member should see only database-backed conversation threads");
-  await page.locator(".tc-message-member").click({force:true});
-  await page.getByText("Private conversation · Messages hidden after 1 hour").waitFor();
-  assert.equal(await page.locator("#messageInput").isEnabled(), true, "A direct conversation should enable the message composer");
-  assert.equal(await page.locator("#tcFriendRequests .accept").count(), 1, "Authenticated member should see an incoming friend request");
-  assert.equal(await page.locator("#tcFriendRequests .decline").count(), 1, "Authenticated member should be able to decline a friend request");
   assert.equal(await page.locator("#tcOwnDisplayName").inputValue(), "Public Member", "Authenticated member should load their profile name");
   await page.locator("#tcOwnDisplayName").fill("Updated Test Member");
   await page.locator("#tcOwnBio").fill("Learning web development and preparing for exams");
@@ -177,6 +171,13 @@ try {
   await page.locator("#tcOwnProfileSave").click();
   await page.getByText(/Community Profile சேமிக்கப்பட்டது/).waitFor();
   assert.equal(await page.locator("#currentName").innerText(), "Updated Test Member", "Profile save should update the visible account name");
+  assert.equal(await page.locator("#chatList .chatrow").count(), 1, "Authenticated member should see only database-backed conversation threads");
+  await page.locator(".tc-message-member").click({force:true});
+  await page.getByText("Private conversation · Messages hidden after 1 hour").waitFor();
+  assert.equal(await page.locator("#messageInput").isEnabled(), true, "A direct conversation should enable the message composer");
+  assert.equal(await page.locator("#tcFriendRequests .accept").count(), 1, "Authenticated member should see an incoming friend request");
+  assert.equal(await page.locator("#tcFriendRequests .decline").count(), 1, "Authenticated member should be able to decline a friend request");
+
 
   assert.deepEqual(serverErrors, [], "Community guest pages should not throw uncaught JavaScript errors");
   await context.close();
