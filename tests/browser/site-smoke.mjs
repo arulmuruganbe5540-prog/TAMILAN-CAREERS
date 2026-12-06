@@ -32,13 +32,23 @@ for (const name of adminPages) {
 const supabaseStub = `
 window.supabase = {
   createClient: () => {
-    const query = new Proxy({}, {
-      get(_target, key) {
-        if (key === "then") return (resolve, reject) => Promise.resolve({ data: [], error: null }).then(resolve, reject);
-        if (key === "single" || key === "maybeSingle") return async () => ({ data: null, error: null });
-        return () => query;
-      }
-    });
+    const governmentFixture = {
+      id: "11111111-1111-4111-8111-111111111111",
+      status: "published",
+      job_title: "திருவாரூர் DCPU ஆதரவு நபர் வேலைவாய்ப்பு 2026",
+      department_name: "மாவட்ட குழந்தைகள் பாதுகாப்பு அலகு",
+      government_category: "State Government",
+      state_name: "Tamil Nadu",
+      location: "திருவாரூர், தமிழ்நாடு",
+      vacancies: 20,
+      qualification_tags: ["குழந்தைகள் பாதுகாப்பு", "சமூகப் பணி"],
+      application_deadline: "2026-12-17T12:15:00.000Z",
+      how_to_apply: "Offline application by post / courier",
+      official_notification_url: "https://tiruvarur.nic.in/notice/applications-are-invited-for-support-person-dcpu/",
+      salary_min: null,
+      salary_max: null,
+      description: "Mock job fixture for browser regression testing only."
+    };
     return {
       auth: {
         getSession: async () => ({ data: { session: null }, error: null }),
@@ -46,7 +56,16 @@ window.supabase = {
         onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
         signOut: async () => ({ error: null })
       },
-      from: () => query,
+      from: (table) => {
+        const query = new Proxy({}, {
+          get(_target, key) {
+            if (key === "then") return (resolve, reject) => Promise.resolve({ data: [], error: null }).then(resolve, reject);
+            if (key === "single" || key === "maybeSingle") return async () => ({ data: table === "government_jobs" ? governmentFixture : null, error: null });
+            return () => query;
+          }
+        });
+        return query;
+      },
       rpc: async () => ({ data: null, error: null })
     };
   }
@@ -60,6 +79,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 1 });
   await context.route("**/*", async (route) => {
     const url = route.request().url();
+    if (url.includes("tamil-regional-content.js")) return route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
     if (url.startsWith("http://127.0.0.1:4173/")) return route.continue();
     if (url.includes("@supabase/supabase-js")) {
       return route.fulfill({ status: 200, contentType: "application/javascript", body: supabaseStub });
@@ -149,6 +169,27 @@ try {
   assert.match(await page.locator("body").innerText(), /Pay Matrix/);
   const mobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
   assert.ok(mobileWidth.page <= mobileWidth.viewport, "Job Details preview should not overflow horizontally on a 390px mobile viewport");
+
+  // Exercise the real Government Job Details template with an isolated Supabase mock.
+  const governmentPageErrors = [];
+  page.on("pageerror", (error) => governmentPageErrors.push(error.message));
+  await load("government-job-details.html?id=11111111-1111-4111-8111-111111111111");
+  await page.locator(".detail-premium.govt .detail-hero h2").waitFor({ state: "visible" });
+  assert.match(await page.locator(".detail-hero h2").innerText(), /திருவாரூர் DCPU/);
+  assert.match(await page.locator(".detail-premium").innerText(), /₹10,000 per case/);
+  assert.match(await page.locator(".detail-premium").innerText(), /Apply Offline \/ Read Official Notice/);
+  assert.equal(await page.locator('.detail-action-panel a[href^="https://tiruvarur.nic.in/notice/"]').count(), 1, "offline CTA should lead to the official notice when no application URL exists");
+  assert.equal(governmentPageErrors.length, 0, "Government Job Details template should render without uncaught JavaScript errors");
+  await page.locator('.theme-mode-pill button[data-mode="dark"]').click();
+  const darkSection = await page.locator(".detail-premium .premium-section").first().evaluate((el) => ({
+    background: getComputedStyle(el).backgroundColor,
+    color: getComputedStyle(el).color
+  }));
+  assert.equal(darkSection.background, "rgb(24, 35, 55)", "real Government Job Details sections should use the dark surface");
+  assert.equal(darkSection.color, "rgb(231, 237, 247)", "real Government Job Details text should remain readable in dark mode");
+  const realTemplateMobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(realTemplateMobileWidth.page <= realTemplateMobileWidth.viewport, "real Government Job Details template should not overflow on mobile");
+  page.off("pageerror");
 
   // Static render smoke for every Super Admin HTML page. JavaScript is disabled here
   // so authentication redirects do not mask whether the page has real markup/content.
