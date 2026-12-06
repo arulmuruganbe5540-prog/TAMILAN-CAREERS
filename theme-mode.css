@@ -15,3 +15,16 @@ html[data-color-mode="dark"] .state-job-results p,html[data-color-mode="dark"] .
 .theme-mode-pill button:focus-visible{outline:3px solid #67e8f9!important;outline-offset:2px}
 @media(max-width:640px){.site-header .theme-mode-pill{grid-column:1/-1;justify-self:end}.theme-mode-pill button{min-height:34px;padding:7px 12px!important}}
 @media(prefers-reduced-motion:no-preference){.theme-mode-pill button{transition:background .16s ease,color .16s ease}}
+
+/* Shared color-mode support for all public page templates. */
+html[data-color-mode="dark"] body{background:#101827!important;color:#e7edf7!important}
+html[data-color-mode="dark"] main,html[data-color-mode="dark"] article,html[data-color-mode="dark"] .wrap,html[data-color-mode="dark"] .container,html[data-color-mode="dark"] .content,html[data-color-mode="dark"] .job-card,html[data-color-mode="dark"] .job-item,html[data-color-mode="dark"] .detail-card,html[data-color-mode="dark"] .fact,html[data-color-mode="dark"] .notice,html[data-color-mode="dark"] .summary-table,html[data-color-mode="dark"] .details{background:#182337!important;color:#e7edf7!important;border-color:#34445b!important}
+html[data-color-mode="dark"] h1,html[data-color-mode="dark"] h2,html[data-color-mode="dark"] h3,html[data-color-mode="dark"] h4,html[data-color-mode="dark"] .title,html[data-color-mode="dark"] .section-title,html[data-color-mode="dark"] .meta,html[data-color-mode="dark"] .desc,html[data-color-mode="dark"] .muted,html[data-color-mode="dark"] .intro,html[data-color-mode="dark"] .crumb{color:#dce6f4!important}
+html[data-color-mode="dark"] .fact b,html[data-color-mode="dark"] .fact span,html[data-color-mode="dark"] td,html[data-color-mode="dark"] th,html[data-color-mode="dark"] .summary-table td,html[data-color-mode="dark"] .summary-table th,html[data-color-mode="dark"] .details td,html[data-color-mode="dark"] .details th{color:#dce6f4!important;border-color:#34445b!important;background:#182337}
+html[data-color-mode="dark"] .fact,html[data-color-mode="dark"] .notice{background:#223149!important}
+html[data-color-mode="dark"] input,html[data-color-mode="dark"] select,html[data-color-mode="dark"] textarea{background:#111d30!important;color:#f1f5fb!important;border-color:#52647e!important}
+html[data-color-mode="dark"] a:not(.actions a):not(.back){color:#79c7ff}
+html[data-color-mode="dark"] footer{background:#0b1422!important}
+header .theme-mode-pill,.top .theme-mode-pill{margin-top:12px;width:max-content;max-width:100%}
+header .theme-mode-pill button,.top .theme-mode-pill button{font-size:12px}
+@media(max-width:640px){header .theme-mode-pill,.top .theme-mode-pill{margin-top:10px}}
