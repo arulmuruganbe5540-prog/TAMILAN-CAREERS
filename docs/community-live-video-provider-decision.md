@@ -62,7 +62,7 @@ Never commit these values, put them in HTML/JavaScript, or paste them into chat.
 ## Not yet active
 
 - The Edge Function is source code only; it has not been deployed or configured with LiveKit credentials.
-- No actual video SDK has yet been loaded into the Community UI.
-- No camera/microphone connection, recording, replay, or public broadcast is enabled.
+- The Community UI now loads the pinned LiveKit browser SDK on demand, requests a server-issued token, and exposes camera/microphone/leave controls to the host and approved participants. This remains inactive until provider secrets and the Edge Function are deployed.
+- No real camera/microphone session has been verified. Recording, replay and public broadcast remain disabled.
 - The host-removal UI depends on the Edge Function and therefore requires deployment and provider secrets before it can work end-to-end.
 - Before launch: test two real accounts, token expiry/revocation, participant removal, Android Chrome, network recovery, and the provider's monthly hard caps.
