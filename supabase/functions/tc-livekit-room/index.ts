@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
     try { body = await req.json(); } catch { return json({ error: "Invalid JSON body" }, 400, origin); }
     const roomId = String(body.roomId || "");
     if (!UUID.test(roomId)) return json({ error: "Invalid live session" }, 400, origin);
-    if (body.action !== "token" && body.action !== "remove") {
+    if (body.action !== "token" && body.action !== "remove" && body.action !== "end") {
       return json({ error: "Unsupported action" }, 400, origin);
     }
 
@@ -100,6 +100,43 @@ Deno.serve(async (req: Request) => {
     const roomName = "tc_community_" + room.id;
     const livekitHost = livekitUrl.replace(/^wss:\/\//i, "https://");
     const roomService = new RoomServiceClient(livekitHost, livekitApiKey, livekitApiSecret);
+
+    if (body.action === "end") {
+      if (!isHost) return json({ error: "Only the session host can end this room" }, 403, origin);
+      const nextStatus = body.nextStatus;
+      if (nextStatus !== "ended" && nextStatus !== "cancelled") {
+        return json({ error: "Invalid end status" }, 400, origin);
+      }
+      if (!["scheduled", "live"].includes(room.status)) {
+        return json({ error: "This session has already ended" }, 409, origin);
+      }
+      const activeRooms = await roomService.listRooms([roomName]);
+      if (activeRooms.some((item) => item.name === roomName)) {
+        const connected = await roomService.listParticipants(roomName);
+        const revokeTokenTs = BigInt(Math.floor(Date.now() / 1000));
+        for (const participant of connected) {
+          await roomService.removeParticipant(roomName, participant.identity, { revokeTokenTs });
+        }
+        await roomService.deleteRoom(roomName);
+      }
+      const { data: updatedRoom, error: endError } = await admin
+        .from("tc_social_live_rooms")
+        .update({ status: nextStatus, ended_at: nowIso, updated_at: nowIso })
+        .eq("id", roomId)
+        .eq("host_id", userId)
+        .in("status", ["scheduled", "live"])
+        .select("id")
+        .maybeSingle();
+      if (endError) throw new Error("Could not update live room status");
+      if (!updatedRoom) return json({ error: "Room state changed; refresh and try again" }, 409, origin);
+      const { error: participantEndError } = await admin
+        .from("tc_social_live_room_participants")
+        .update({ status: "removed", left_at: nowIso, updated_at: nowIso })
+        .eq("room_id", roomId)
+        .in("status", ["requested", "approved"]);
+      if (participantEndError) throw new Error("Room ended but participant records need reconciliation");
+      return json({ ok: true, ended: true, status: nextStatus }, 200, origin);
+    }
 
     if (body.action === "token") {
       if (room.status !== "live") return json({ error: "This live session is not open" }, 409, origin);
