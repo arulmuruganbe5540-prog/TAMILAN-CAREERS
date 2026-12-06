@@ -86,7 +86,7 @@ try {
   assert.ok(!(await page.locator("#tcPostPhoto").getAttribute("accept") || "").includes("video"), "Photo picker must not advertise video uploads");
   await page.getByText("Public career guidance test post").waitFor();
   await page.getByText("Public TNPSC Group").waitFor();
-  await page.getByText("Public Member").waitFor();
+  await page.getByText("Public Member", { exact: true }).waitFor();
   assert.equal(await page.locator(".tc-follow-toggle").count(), 1, "Guest should see Follow action for a public member profile");
   assert.equal(await page.locator("#tcPostVisibility").inputValue(), "public", "New posts should default to public visibility with an explicit privacy selector");
 
