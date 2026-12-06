@@ -32,6 +32,11 @@
 - [ ] Activate actual browser push and email delivery services, then verify saved preferences and two-member notification delivery with real accounts.
 - [x] Add public live-session metadata discovery: guests can read only public scheduled/live room listings; authenticated members can also discover public rooms while member/friends/private visibility remains RLS-controlled. Guest column grants expose only room id, title, topic, status, visibility and created time — not host IDs or private columns.
 - [x] Host live-room controls: only the room owner sees Open / End / Cancel actions; status updates are owner-scoped by RLS and the UI explicitly says opening a room does not connect camera streaming.
+- [x] Add private live-session participant records with owner/host-only visibility, restricted-member checks and no direct client write privileges.
+- [x] Add authenticated join-request RPCs: public/member/friends visibility checks, block checks, host-only approve/decline, and participant cancel/leave controls.
+- [x] Add host request review UI with display names; guests can browse public session metadata but must sign in to request participation.
+- [ ] Complete real two-account join/approve/leave tests and verify participant access on Android Chrome.
+
 - [ ] Live rooms: actual WebRTC/SFU broadcast, participant admission/moderation, secure join tokens, report/end controls; no recording/replay.
 - [ ] No video file uploads or video messages; only verified image uploads.
 - [ ] No ads in chat, groups, profiles, voice or community-generated content surfaces.
