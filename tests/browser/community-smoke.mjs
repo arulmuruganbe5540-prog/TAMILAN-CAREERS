@@ -22,23 +22,30 @@ const server = createServer(async (req, res) => {
 
 const supabaseStub = `
 window.supabase = {
-  createClient: () => {
-    const query = new Proxy({}, {
-      get: (_target, key) => {
-        if (key === "then") return (resolve, reject) => Promise.resolve({ data: [], error: null }).then(resolve, reject);
-        if (key === "single" || key === "maybeSingle") return async () => ({ data: null, error: null });
-        return () => query;
-      }
-    });
-    return {
-      auth: {
-        getSession: async () => ({ data: { session: null }, error: null }),
-        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
-      },
-      from: () => query,
-      functions: { invoke: async () => ({ data: null, error: null }) }
-    };
-  }
+  createClient: () => ({
+    auth: {
+      getSession: async () => ({ data: { session: null }, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+    },
+    from: (table) => {
+      const rows = table === "tc_social_posts"
+        ? [{ id: "post-1", author_id: "member-2", body: "Public career guidance test post", media_url: null, created_at: "2026-12-06T10:00:00Z", post_visibility: "public" }]
+        : table === "tc_chat_profiles"
+          ? [{ user_id: "member-2", display_name: "Public Member", avatar_url: null }]
+          : table === "tc_social_groups"
+            ? [{ id: "group-1", name: "Public TNPSC Group", description: "Public exam preparation group", category: "Exams", privacy: "public", created_by: "member-2" }]
+            : [];
+      const query = new Proxy({}, {
+        get: (_target, key) => {
+          if (key === "then") return (resolve, reject) => Promise.resolve({ data: rows, error: null }).then(resolve, reject);
+          if (key === "single" || key === "maybeSingle") return async () => ({ data: rows[0] || null, error: null });
+          return () => query;
+        }
+      });
+      return query;
+    },
+    functions: { invoke: async () => ({ data: null, error: null }) }
+  })
 };
 `;
 
@@ -77,15 +84,20 @@ try {
   }
   assert.ok((await page.locator("#tcPostPhoto").getAttribute("accept") || "").includes("image/jpeg"), "Photo picker should accept images");
   assert.ok(!(await page.locator("#tcPostPhoto").getAttribute("accept") || "").includes("video"), "Photo picker must not advertise video uploads");
-  await page.getByText(/Sign in to view and publish community posts/i).waitFor();
-  await page.getByText(/Sign in to view and create groups/i).waitFor();
+  await page.getByText("Public career guidance test post").waitFor();
+  await page.getByText("Public TNPSC Group").waitFor();
+  assert.equal(await page.locator("#tcPostVisibility").inputValue(), "public", "New posts should default to public visibility with an explicit privacy selector");
 
-  for (const [id, label] of [
-    ["tcPublishPost", "Post"],
-    ["tcCreateGroup", "Create group"],
-    ["tcCreateLive", "Schedule live"]
+  for (const [selector, label] of [
+    ["#tcPublishPost", "Post"],
+    ["#tcCreateGroup", "Create group"],
+    ["#tcCreateLive", "Schedule live"],
+    [".tc-join-group", "Join group"],
+    [".tc-report-post", "Report post"],
+    [".tc-report-member", "Report member"],
+    [".tc-report-group", "Report group"]
   ]) {
-    await page.locator("#" + id).click();
+    await page.locator(selector).first().click();
     await page.locator("#toast").waitFor({ state: "visible" });
     assert.match(await page.locator("#toast").innerText(), /Login|Sign in/i, label + " action must require login for a guest");
   }
