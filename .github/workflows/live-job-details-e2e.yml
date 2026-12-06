@@ -1,0 +1,86 @@
+name: Live Job Details E2E
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-job-details:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+
+      - name: Test published Government job detail pages
+        run: |
+          mkdir -p live-e2e-results
+          cat > live-e2e.mjs <<'EOF'
+          import { chromium } from 'playwright';
+
+          const cases = [
+            {
+              name: 'DCPU',
+              url: 'https://tamilancareers.in/government-job-details.html?id=f7db7372-4ee4-4a91-a011-ffc5db608978',
+              expected: ['திருவாரூர் DCPU', '₹10,000'],
+              officialHost: 'tiruvarur.nic.in'
+            },
+            {
+              name: 'TNPSC',
+              url: 'https://tamilancareers.in/government-job-details.html?id=c9b9e7f7-75df-4909-ba78-91d708bce19d',
+              expected: ['TNPSC', '1166'],
+              officialHost: 'tnpscexams.in'
+            }
+          ];
+
+          const browser = await chromium.launch({ headless: true });
+          let failures = 0;
+          try {
+            for (const item of cases) {
+              const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+              const pageErrors = [];
+              page.on('pageerror', error => pageErrors.push(error.message));
+              const response = await page.goto(item.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+              await page.waitForTimeout(10000);
+              const body = await page.locator('body').innerText();
+              const checks = {
+                httpOk: Boolean(response && response.ok()),
+                contentFound: item.expected.every(value => body.includes(value)),
+                notJobNotFound: !/job not found/i.test(body),
+                noHorizontalOverflow: await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2),
+                officialApplyLink: await page.locator('a[href*="' + item.officialHost + '"]').count() > 0,
+                noPageErrors: pageErrors.length === 0
+              };
+              await page.screenshot({ path: 'live-e2e-results/' + item.name.toLowerCase() + '.png', fullPage: true });
+              const result = { name: item.name, status: response?.status(), checks, pageErrors, pageTitle: await page.title() };
+              console.log(JSON.stringify(result));
+              if (Object.values(checks).some(value => value !== true)) failures++;
+              await page.close();
+            }
+          } finally {
+            await browser.close();
+          }
+          if (failures) process.exit(1);
+          EOF
+          node live-job-details.mjs
+
+      - name: Upload live screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-job-details-screenshots
+          path: live-e2e-results/
+          if-no-files-found: ignore
+          retention-days: 7
