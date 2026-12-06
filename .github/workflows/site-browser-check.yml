@@ -19,6 +19,7 @@ on:
       - "feature/job-community-demo"
     paths:
       - "*.html"
+      - "community-*.html"
       - "admin-language.js"
       - "tests/browser/**"
       - ".github/workflows/site-browser-check.yml"
@@ -29,7 +30,7 @@ permissions:
 jobs:
   browser-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 11
+    timeout-minutes: 12
     steps:
       - name: Checkout
         uses: actions/checkout@v4
