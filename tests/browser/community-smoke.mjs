@@ -45,6 +45,10 @@ assert.ok(communitySource.includes("tc_chat_members",) && communitySource.includ
 assert.ok(communitySource.includes("tc-friends-"), "Friend request realtime channel should be scoped to the signed-in member");
 assert.ok(communitySource.includes("filter:'sender_id=eq.'+uid") && communitySource.includes("filter:'receiver_id=eq.'+uid"), "Friend request realtime must listen only to the current member's request edges");
 assert.ok(communitySource.includes("உங்களுக்கு புதிய Friend Request வந்துள்ளது."), "Incoming friend requests should trigger an in-app notification");
+assert.ok(communitySource.includes('id="tcSettingsPanel"') && communitySource.includes("tc_chat_settings"), "Community settings panel should load and save the user's private settings");
+assert.ok(communitySource.includes("push_notifications") && communitySource.includes("email_notifications") && communitySource.includes("allow_friend_requests"), "Notification and contact preferences should be backed by tc_chat_settings");
+assert.ok(communitySource.includes("Push delivery is not activated yet") && communitySource.includes("Email delivery is not activated yet"), "Settings must not claim push or email delivery is already active");
+
 
 const supabaseStub = `
 window.supabase = {
@@ -217,6 +221,14 @@ try {
   await page.locator("#tcOwnVisibility").selectOption("members");
   await page.locator("#tcOwnProfileSave").click();
   await page.getByText(/Community Profile சேமிக்கப்பட்டது/).waitFor();
+  await page.locator('.side-links button[data-tab="Settings"]').click({ force: true });
+  await page.locator("#tcSettingsPanel").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#tcSettingsFields").isVisible(), true, "Signed-in members should see personal community settings");
+  assert.equal(await page.locator("#tcSettingVisibility").inputValue(), "members", "Settings should load safe database defaults when no row exists");
+  await page.locator("#tcSettingEmail").check();
+  await page.locator("#tcSettingsSave").click();
+  await page.getByText("Saved successfully.").waitFor();
+
   assert.equal(await page.locator("#currentName").innerText(), "Updated Test Member", "Profile save should update the visible account name");
   assert.equal(await page.locator("#chatList .chatrow").count(), 1, "Authenticated member should see only database-backed conversation threads");
   await page.locator(".tc-message-member").click({force:true});
