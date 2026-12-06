@@ -296,7 +296,7 @@ try {
   assert.equal(await page.getByText("Approved Member").count(), 1, "Host should see approved participants");
   page.once("dialog", dialog => dialog.accept());
   await page.locator("[data-live-remove='1']").click();
-  await page.getByText("Participant removed from the session.").waitFor();
+  await page.getByText("Participant disconnected and removed from the session.").waitFor();
 
 
   assert.equal(await page.locator("#tcOwnDisplayName").inputValue(), "Public Member", "Authenticated member should load their profile name");
