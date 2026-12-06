@@ -79,13 +79,15 @@ try {
 
   await load("messages.html");
   assert.ok((await page.title()).toLowerCase().includes("community"), "Community feed page should identify itself");
-  for (const id of ["tcPostBody", "tcPostPhoto", "tcPublishPost", "tcGroupName", "tcCreateGroup", "tcLiveTitle", "tcCreateLive", "tcFeed", "tcGroups", "tcLiveRooms"]) {
+  for (const id of ["tcPostBody", "tcPostPhoto", "tcPublishPost", "tcGroupName", "tcCreateGroup", "tcLiveTitle", "tcCreateLive", "tcFeed", "tcGroups", "tcLiveRooms", "tcMemberDirectory"]) {
     assert.equal(await page.locator("#" + id).count(), 1, "Community guest page should include #" + id);
   }
   assert.ok((await page.locator("#tcPostPhoto").getAttribute("accept") || "").includes("image/jpeg"), "Photo picker should accept images");
   assert.ok(!(await page.locator("#tcPostPhoto").getAttribute("accept") || "").includes("video"), "Photo picker must not advertise video uploads");
   await page.getByText("Public career guidance test post").waitFor();
   await page.getByText("Public TNPSC Group").waitFor();
+  await page.getByText("Public Member").waitFor();
+  assert.equal(await page.locator(".tc-follow-toggle").count(), 1, "Guest should see Follow action for a public member profile");
   assert.equal(await page.locator("#tcPostVisibility").inputValue(), "public", "New posts should default to public visibility with an explicit privacy selector");
 
   for (const [selector, label] of [
@@ -93,6 +95,7 @@ try {
     ["#tcCreateGroup", "Create group"],
     ["#tcCreateLive", "Schedule live"],
     [".tc-join-group", "Join group"],
+    [".tc-follow-toggle", "Follow member"],
     [".tc-report-post", "Report post"],
     [".tc-report-member", "Report member"],
     [".tc-report-group", "Report group"]
