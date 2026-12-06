@@ -211,7 +211,7 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
   if(!reason||!reason.trim())return;
   button.disabled=true;
   try{
-   const {data,error}=await db.from('tc_chat_reports').insert({reporter_id:user().id,reported_user_id:authorId,target_type:'post',target_id:postId,reason:reason.trim().slice(0,500),status:'pending'}).select('id').single();
+   const {data,error}=await db.from('tc_chat_reports').insert({reporter_id:user().id,reported_user_id:authorId,target_type:'post',target_id:postId,reason:reason.trim().slice(0,500),status:'open'}).select('id').single();
    if(error)throw error;
    const {data:scan,error:scanError}=await db.functions.invoke('tc-moderation-scan',{body:{report_id:data.id}});
    if(scanError){console.warn('Moderation scan deferred to queue',scanError);toastMsg('புகார் பதிவு செய்யப்பட்டது. தானியங்கி ஸ்கேன் Queue-க்கு அனுப்பப்பட்டது.');}
