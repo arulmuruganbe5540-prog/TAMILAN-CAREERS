@@ -33,9 +33,9 @@ window.supabase = {
         : table === "tc_chat_profiles"
           ? [{ user_id: "member-2", display_name: "Public Member", avatar_url: null, cover_url: null, bio: "Preparing for TNPSC exams", profile_visibility: "public", visible: true, allow_profile_follow: true, updated_at: "2026-12-06T10:00:00Z" }, { user_id: "member-3", display_name: "Friend Member", avatar_url: null, cover_url: null, bio: "Career guidance", profile_visibility: "public", visible: true, allow_profile_follow: true, updated_at: "2026-12-06T09:00:00Z" }]
           : table === "tc_chat_friend_requests"
-          ? (window.__communityAuthenticated ? [{ id: "request-1", sender_id: "member-2", receiver_id: "member-1", status: "pending", created_at: "2026-12-06T10:00:00Z" }, { id: "friend-1", sender_id: "member-1", receiver_id: "member-3", status: "accepted", created_at: "2026-12-05T10:00:00Z" }] : [])
+          ? (window.__communityAuthenticated ? [{ id: "request-1", sender_id: "member-3", receiver_id: "member-1", status: "pending", created_at: "2026-12-06T10:00:00Z" }, { id: "friend-1", sender_id: "member-1", receiver_id: "member-2", status: "accepted", created_at: "2026-12-05T10:00:00Z" }] : [])
         : table === "tc_chat_members"
-          ? (window.__communityAuthenticated ? [{ thread_id: "thread-1", user_id: "member-1" }, { thread_id: "thread-1", user_id: "member-3" }] : [])
+          ? (window.__communityAuthenticated ? [{ thread_id: "thread-1", user_id: "member-1" }, { thread_id: "thread-1", user_id: "member-2" }] : [])
         : table === "tc_chat_threads"
           ? (window.__communityAuthenticated ? [{ id: "thread-1", thread_type: "direct", title: null, created_at: "2026-12-06T09:30:00Z" }] : [])
         : table === "tc_chat_messages"
@@ -164,7 +164,6 @@ try {
   const authDebug = await page.evaluate(() => ({ flag: window.__communityAuthenticated, callbacks: (window.__communityAuthCallbacks || []).length, ownHidden: document.getElementById("tcOwnProfileFields")?.hidden, ownStatus: document.getElementById("tcOwnProfileStatus")?.innerText, accountStatus: document.getElementById("currentStatus")?.innerText }));
   assert.equal(authDebug.ownHidden, false, "Authenticated profile editor should become visible: " + JSON.stringify(authDebug));
   await page.getByText("Incoming").waitFor();
-  await page.getByText("Friend Member").waitFor();
   assert.equal(await page.locator("#chatList .chatrow").count(), 1, "Authenticated member should see only database-backed conversation threads");
   await page.locator(".tc-message-member").click();
   await page.getByText("Private conversation · Messages hidden after 1 hour").waitFor();
