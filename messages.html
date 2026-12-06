@@ -252,7 +252,8 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  const tcPushPublicKey=''; // Configure only with the matching server-held VAPID key.
  function tcUrlBase64ToUint8Array(value){const padding='='.repeat((4-value.length%4)%4);const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
  async function enableCommunityPush(){
-  const status=$('tcPushStatus');if(!user()){status.textContent='Sign in to enable device notifications.';return;}\n  if(!tcPushPublicKey){status.textContent='Push delivery is not configured on the server yet. Please try again later.';return;}
+  const status=$('tcPushStatus');if(!user()){status.textContent='Sign in to enable device notifications.';return;}
+  if(!tcPushPublicKey){status.textContent='Push delivery is not configured on the server yet. Please try again later.';return;}
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){status.textContent='This browser does not support Web Push notifications.';return;}
   if(!window.isSecureContext){status.textContent='Push notifications require a secure HTTPS connection.';return;}
   try{
