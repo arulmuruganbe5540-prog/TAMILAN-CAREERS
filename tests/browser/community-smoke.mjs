@@ -31,9 +31,15 @@ window.supabase = {
       const rows = table === "tc_social_posts"
         ? [{ id: "post-1", author_id: "member-2", body: "Public career guidance test post", media_url: null, created_at: "2026-12-06T10:00:00Z", post_visibility: "public", job_share: { job_type: "government", title: "Public Recruitment Test", employer: "Test Department", location: "Tamil Nadu", qualification: "Degree", deadline: "2027-01-10T00:00:00Z", details_url: "https://tamilancareers.in/government-job-details.html?id=00000000-0000-0000-0000-000000000001", apply_url: "https://official.example/apply" } }]
         : table === "tc_chat_profiles"
-          ? [{ user_id: "member-2", display_name: "Public Member", avatar_url: null, cover_url: null, bio: "Preparing for TNPSC exams", profile_visibility: "public", visible: true, allow_profile_follow: true, updated_at: "2026-12-06T10:00:00Z" }]
+          ? [{ user_id: "member-2", display_name: "Public Member", avatar_url: null, cover_url: null, bio: "Preparing for TNPSC exams", profile_visibility: "public", visible: true, allow_profile_follow: true, updated_at: "2026-12-06T10:00:00Z" }, { user_id: "member-3", display_name: "Friend Member", avatar_url: null, cover_url: null, bio: "Career guidance", profile_visibility: "public", visible: true, allow_profile_follow: true, updated_at: "2026-12-06T09:00:00Z" }]
           : table === "tc_chat_friend_requests"
-          ? (window.__communityAuthenticated ? [{ id: "request-1", sender_id: "member-2", receiver_id: "member-1", status: "pending", created_at: "2026-12-06T10:00:00Z" }] : [])
+          ? (window.__communityAuthenticated ? [{ id: "request-1", sender_id: "member-2", receiver_id: "member-1", status: "pending", created_at: "2026-12-06T10:00:00Z" }, { id: "friend-1", sender_id: "member-1", receiver_id: "member-3", status: "accepted", created_at: "2026-12-05T10:00:00Z" }] : [])
+        : table === "tc_chat_members"
+          ? (window.__communityAuthenticated ? [{ thread_id: "thread-1", user_id: "member-1" }, { thread_id: "thread-1", user_id: "member-3" }] : [])
+        : table === "tc_chat_threads"
+          ? (window.__communityAuthenticated ? [{ id: "thread-1", thread_type: "direct", title: null, created_at: "2026-12-06T09:30:00Z" }] : [])
+        : table === "tc_chat_messages"
+          ? []
         : table === "tc_social_groups"
             ? [{ id: "group-1", name: "Public TNPSC Group", description: "Public exam preparation group", category: "Exams", privacy: "public", created_by: "member-2" }]
             : [];
@@ -46,6 +52,9 @@ window.supabase = {
       });
       return query;
     },
+    rpc: async (name, args) => name === "tc_chat_start_direct" ? ({ data: "thread-1", error: null }) : ({ data: null, error: null }),
+    removeChannel: async () => {},
+    channel: () => ({ on() { return this; }, subscribe() { return this; } }),
     functions: { invoke: async () => ({ data: null, error: null }) }
   })
 };
@@ -104,6 +113,8 @@ try {
   assert.equal(await page.locator(".tc-friend-send").count(), 1, "Guest should see Add friend action behind the login gate");
   await page.locator(".tc-friend-send").click();
   await page.getByText("Friend request அனுப்ப Login செய்யவும்.").waitFor();
+  await page.getByText("Sign in to view your private conversations.").waitFor();
+  assert.equal(await page.getByText("Priya S").count(), 0, "Guest must not see fabricated sample conversations");
   assert.equal(await page.locator(".tc-profile-open").count(), 1, "Guest should be able to open a public member profile");
   await page.getByRole("button", { name: "View profile" }).click();
   await page.locator("#tcProfileBio").getByText("Preparing for TNPSC exams").waitFor();
@@ -148,6 +159,11 @@ try {
   await load("messages.html");
   await page.locator("#tcOwnProfileFields").waitFor({state:"visible"});
   await page.getByText("Incoming").waitFor();
+  await page.getByText("Friend Member").waitFor();
+  assert.equal(await page.locator("#chatList .chatrow").count(), 1, "Authenticated member should see only database-backed conversation threads");
+  await page.locator(".tc-message-member").click();
+  await page.getByText("Private conversation · Messages expire after 1 hour").waitFor();
+  assert.equal(await page.locator("#messageInput").isEnabled(), true, "A direct conversation should enable the message composer");
   assert.equal(await page.locator("#tcFriendRequests .accept").count(), 1, "Authenticated member should see an incoming friend request");
   assert.equal(await page.locator("#tcFriendRequests .decline").count(), 1, "Authenticated member should be able to decline a friend request");
   assert.equal(await page.locator("#tcOwnDisplayName").inputValue(), "Public Member", "Authenticated member should load their profile name");
@@ -160,7 +176,7 @@ try {
 
   assert.deepEqual(serverErrors, [], "Community guest pages should not throw uncaught JavaScript errors");
   await context.close();
-  console.log("Community guest browser smoke passed: public feed/job cards, public profile view, image-only picker, guest action login gates, authenticated profile editing, friend request login gate and inbox, mobile overflow, Super Admin login guard, member appeal login guard, and policy sections.");
+  console.log("Community guest browser smoke passed: public feed/job cards, public profile view, image-only picker, guest action login gates, authenticated profile editing, friend request inbox, private chat thread and composer, mobile overflow, Super Admin login guard, member appeal login guard, and policy sections.");
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
