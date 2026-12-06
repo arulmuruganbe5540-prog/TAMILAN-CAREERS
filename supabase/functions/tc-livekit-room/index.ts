@@ -146,12 +146,14 @@ Deno.serve(async (req: Request) => {
           return json({ error: "This session is private" }, 403, origin);
         }
         if (room.room_visibility === "friends") {
-          const { data: friends, error: friendsError } = await admin.rpc("tc_chat_are_friends", {
-            a: room.host_id,
-            b: userId,
-          });
+          const { data: friendships, error: friendsError } = await admin
+            .from("tc_chat_friend_requests")
+            .select("id")
+            .eq("status", "accepted")
+            .or(`and(sender_id.eq.${room.host_id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${room.host_id})`)
+            .limit(1);
           if (friendsError) throw new Error("Could not verify friend access");
-          if (friends !== true) return json({ error: "This session is for friends only" }, 403, origin);
+          if (!(friendships || []).length) return json({ error: "This session is for friends only" }, 403, origin);
         }
         const { data: participant, error: participantError } = await admin
           .from("tc_social_live_room_participants")
