@@ -198,7 +198,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  const safeJobUrl=(value)=>{try{const u=new URL(String(value||''),location.origin);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(e){return ''}};
  const jobShareCard=(j)=>{if(!j)return '';const details=safeJobUrl(j.details_url),apply=safeJobUrl(j.apply_url),deadline=j.deadline?new Date(j.deadline).toLocaleDateString():'';return '<section class="tc-job-share-card"><div class="tc-job-share-label">'+safe(String(j.job_type||'').toUpperCase())+' JOB OPPORTUNITY</div><b>'+safe(j.title||'Job opportunity')+'</b><div class="tc-job-share-meta">'+safe(j.employer||'')+' · '+safe(j.location||'')+'</div>'+(j.qualification?'<div class="tc-job-share-meta">Qualification: '+safe(j.qualification)+'</div>':'')+(deadline?'<div class="tc-job-share-meta">Deadline: '+safe(deadline)+'</div>':'')+'<div class="tc-job-share-actions">'+(details?'<a href="'+safe(details)+'" target="_blank" rel="noopener noreferrer">View job details</a>':'')+(apply?'<a href="'+safe(apply)+'" target="_blank" rel="noopener noreferrer">Apply / Official Link ↗</a>':'')+'</div></section>'};
  const user=()=>session?.user||null;
- let activeThreadId=null,activeChatChannel=null,activeFriendChannel=null,friendRealtimeUserId=null,chatLoading=false;
+ let activeThreadId=null,activeChatChannel=null,activeFriendChannel=null,activeInboxChannel=null,friendRealtimeUserId=null,chatLoading=false;
  function ensureFriendRequestRealtime(){
   const uid=user()?.id;if(!uid){if(activeFriendChannel){db.removeChannel(activeFriendChannel);activeFriendChannel=null;}friendRealtimeUserId=null;return;}
   if(activeFriendChannel&&friendRealtimeUserId===uid)return;
@@ -208,6 +208,13 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   activeFriendChannel=db.channel('tc-friends-'+uid)
    .on('postgres_changes',{event:'*',schema:'public',table:'tc_chat_friend_requests',filter:'sender_id=eq.'+uid},refresh)
    .on('postgres_changes',{event:'*',schema:'public',table:'tc_chat_friend_requests',filter:'receiver_id=eq.'+uid},refresh)
+   .subscribe();
+ }
+ function ensureInboxRealtime(){
+  const uid=user()?.id;if(!uid){if(activeInboxChannel){db.removeChannel(activeInboxChannel);activeInboxChannel=null;}return;}
+  if(activeInboxChannel)return;
+  activeInboxChannel=db.channel('tc-inbox-'+uid)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'tc_chat_messages'},payload=>{if(payload.new?.sender_id===uid)return;loadConversations();updateNotificationBell();})
    .subscribe();
  }
  const chatDate=v=>{try{return new Date(v).toLocaleString([],{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}catch(e){return ''}};
@@ -225,11 +232,13 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   if(threadIds.length){const {data:allMessages}=await db.from('tc_chat_messages').select('id,thread_id,sender_id,body,created_at').in('thread_id',threadIds).neq('sender_id',uid).order('created_at',{ascending:false}).limit(100);for(const m of allMessages||[]){const own=(members||[]).find(x=>x.thread_id===m.thread_id);if(!own?.last_read_at||new Date(m.created_at)>new Date(own.last_read_at)){if(!unreadThreads.some(x=>x.thread_id===m.thread_id))unreadThreads.push(m);}}}
   const total=(systemRows||[]).length+(friendRows||[]).length+unreadThreads.length;countEl.textContent=total>99?'99+':String(total);countEl.hidden=!total;
   const rows=[];
-  for(const n of systemRows||[])rows.push('<div class="tc-notice-item"><b>'+safe(n.title)+'</b><small>'+safe(n.body||'')+'</small></div>');
-  for(const r of friendRows||[])rows.push('<div class="tc-notice-item"><b>New friend request</b><small>Someone sent you a friend request.</small></div>');
+  for(const n of systemRows||[])rows.push('<button type="button" class="tc-notice-item" data-system-notification="'+safe(n.id)+'"><b>'+safe(n.title)+'</b><small>'+safe(n.body||'')+'</small></button>');
+  for(const r of friendRows||[])rows.push('<button type="button" class="tc-notice-item" data-friend-request="'+safe(r.id)+'"><b>New friend request</b><small>Open Friend Requests to respond.</small></button>');
   for(const m of unreadThreads)rows.push('<button type="button" class="tc-notice-item" data-notice-thread="'+safe(m.thread_id)+'"><b>New chat message</b><small>'+safe((m.body||'New message').slice(0,90))+'</small></button>');
   items.innerHTML=rows.join('')||'<div class="muted">You are all caught up.</div>';
   items.querySelectorAll('[data-notice-thread]').forEach(btn=>btn.addEventListener('click',()=>{$('tcNotificationPanel').hidden=true;$('tcNotificationBell').setAttribute('aria-expanded','false');openChat(btn.dataset.noticeThread);}));
+  items.querySelectorAll('[data-system-notification]').forEach(btn=>btn.addEventListener('click',async()=>{await db.from('tc_notifications').update({is_read:true,read_at:new Date().toISOString()}).eq('id',btn.dataset.systemNotification).eq('user_id',uid);await updateNotificationBell();}));
+  items.querySelectorAll('[data-friend-request]').forEach(btn=>btn.addEventListener('click',()=>{$('tcNotificationPanel').hidden=true;$('tcNotificationBell').setAttribute('aria-expanded','false');$('tcFriendPanel').scrollIntoView({behavior:'smooth',block:'center'});}));
  }
  $('tcNotificationBell').addEventListener('click',async()=>{const panel=$('tcNotificationPanel');panel.hidden=!panel.hidden;$('tcNotificationBell').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)await updateNotificationBell();});
  async function loadConversations(){
@@ -265,7 +274,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   await loadMessages(threadId);
   await db.from('tc_chat_members').update({last_read_at:new Date().toISOString()}).eq('thread_id',threadId).eq('user_id',user().id);
   await loadConversations();
-  activeChatChannel=db.channel('tc-chat-'+threadId).on('postgres_changes',{event:'INSERT',schema:'public',table:'tc_chat_messages',filter:'thread_id=eq.'+threadId},payload=>{if(payload.new?.sender_id!==user()?.id)loadMessages(threadId);loadConversations();}).subscribe();
+  activeChatChannel=db.channel('tc-chat-'+threadId).on('postgres_changes',{event:'INSERT',schema:'public',table:'tc_chat_messages',filter:'thread_id=eq.'+threadId},payload=>{if(payload.new?.sender_id!==user()?.id)loadMessages(threadId);loadConversations();updateNotificationBell();}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'tc_chat_members',filter:'thread_id=eq.'+threadId},()=>{loadMessages(threadId);loadConversations();}).subscribe();
   document.querySelectorAll('.chatrow').forEach(x=>x.classList.toggle('selected',x.dataset.threadId===threadId));
  }
  async function loadMessages(threadId){
@@ -560,11 +569,11 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  }
  async function start(){
   try{const {data}=await db.auth.getSession();session=data.session;
-   if(session){
+   if(session){ensureInboxRealtime();
     const restricted=await checkCommunityRestriction();
     if(!restricted)await Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations(),updateNotificationBell()]);
    }else{await Promise.all([loadFeed(),loadGroups(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations(),updateNotificationBell()]);$('tcLiveRooms').innerHTML='<div class="muted">Sign in to schedule or join a live session.</div>'}
-   db.auth.onAuthStateChange((_e,s)=>{session=s;if(s){checkCommunityRestriction().then(restricted=>{if(!restricted)Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations()]);});}else{disableCommunityActions(false);$('tcModerationNotice').style.display='none';loadOwnProfile();loadFriendRequests();loadConversations();}});
+   db.auth.onAuthStateChange((_e,s)=>{session=s;if(s){ensureInboxRealtime();checkCommunityRestriction().then(restricted=>{if(!restricted)Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations()]);});}else{ensureInboxRealtime();disableCommunityActions(false);$('tcModerationNotice').style.display='none';loadOwnProfile();loadFriendRequests();loadConversations();}});
   }catch(e){console.warn('Community module',e)}
  }
  start();
