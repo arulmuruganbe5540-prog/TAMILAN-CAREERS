@@ -221,7 +221,7 @@ try {
   await page.locator("#tcOwnVisibility").selectOption("members");
   await page.locator("#tcOwnProfileSave").click();
   await page.getByText(/Community Profile சேமிக்கப்பட்டது/).waitFor();
-  await page.locator('.side-links button[data-tab="Settings"]').click({ force: true });
+  await page.locator("#tcSettingsOpen").click();
   await page.locator("#tcSettingsPanel").waitFor({ state: "visible" });
   assert.equal(await page.locator("#tcSettingsFields").isVisible(), true, "Signed-in members should see personal community settings");
   assert.equal(await page.locator("#tcSettingVisibility").inputValue(), "members", "Settings should load safe database defaults when no row exists");
