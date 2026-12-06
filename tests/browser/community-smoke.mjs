@@ -50,7 +50,7 @@ const liveKitConfig = await readFile(resolve(root, "supabase/config.toml"), "utf
 assert.ok(liveKitConfig.includes("[functions.tc-livekit-room]") && /verify_jwt = true/.test(liveKitConfig.slice(liveKitConfig.indexOf("[functions.tc-livekit-room]"))), "LiveKit Edge Function must require Supabase JWT verification");
 assert.ok(liveKitSource.includes("new AccessToken") && liveKitSource.includes('ttl: "5m"'), "LiveKit join tokens must be server-signed and short-lived");
 assert.ok(liveKitSource.includes('status", "approved"') && liveKitSource.includes('room.status !== "live"'), "Only approved participants can receive a token for an active room");
-assert.ok(liveKitSource.includes('tc_chat_are_friends') && liveKitSource.includes('room.room_visibility === "private"') && liveKitSource.includes('lte("starts_at", nowIso)'), "LiveKit token minting must re-check friend-only visibility and current restrictions");
+assert.ok(liveKitSource.includes('tc_chat_friend_requests') && liveKitSource.includes('room.room_visibility === "private"') && liveKitSource.includes('lte("starts_at", nowIso)'), "LiveKit token minting must re-check friend-only visibility and current restrictions");
 
 assert.ok(liveKitSource.includes("revokeTokenTs: BigInt") && liveKitSource.includes("removeParticipant"), "Host removal must disconnect the LiveKit participant and revoke the token");
 assert.ok(liveKitSource.includes('body.action === "end"') && liveKitSource.includes("roomService.deleteRoom") && liveKitSource.includes("listParticipants(roomName)"), "Ending a room must disconnect every connected participant and delete the provider room");
