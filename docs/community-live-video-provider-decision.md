@@ -67,3 +67,11 @@ Never commit these values, put them in HTML/JavaScript, or paste them into chat.
 - No real camera/microphone session has been verified. Recording, replay and public broadcast remain disabled.
 - The host-removal UI depends on the Edge Function and therefore requires deployment and provider secrets before it can work end-to-end.
 - Before launch: test two real accounts, token expiry/revocation, participant removal, Android Chrome, network recovery, and the provider's monthly hard caps.
+
+
+## Supabase Edge Function deployment
+
+- `tc-livekit-room` is deployed as an authenticated Edge Function (version 2).
+- The handler uses pinned `@supabase/server@1.10.0` with `auth: user`; its JWKS validation protects the request while the admin client stays server-side. Supabase platform JWT verification is disabled for this function to support the current publishable/secret key model.
+- Room closure and participant removal remain available before provider credentials are configured. Token issuance fails closed with HTTP 503 until all three LiveKit secrets are present.
+- Required Edge Function secrets: `LIVEKIT_URL` (WSS endpoint), `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`. Do not store them in the repository or send them in chat.
