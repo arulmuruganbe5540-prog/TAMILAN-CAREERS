@@ -412,7 +412,7 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
   host.innerHTML=members.map(p=>{
    const isFollowing=followed.has(p.user_id),canFollow=!!p.allow_profile_follow;
    const fr=friendRows.find(x=>(x.sender_id===user()?.id&&x.receiver_id===p.user_id)||(x.receiver_id===user()?.id&&x.sender_id===p.user_id));
-   const friendButton=!user()?'<button class="follow tc-friend-send" data-user-id="'+safe(p.user_id)+'">Add friend</button>':(fr?.status==='accepted'?'<button class="follow" disabled>Friends ✓</button>':fr?.status==='pending'?(fr.sender_id===user().id?'<button class="follow" disabled>Request sent</button>':'<button class="follow tc-friend-send" data-user-id="'+safe(p.user_id)+'">Respond to request</button>'):'<button class="follow tc-friend-send" data-user-id="'+safe(p.user_id)+'">Add friend</button>');
+   const friendButton=!user()?'<button class="follow tc-friend-send" data-user-id="'+safe(p.user_id)+'">Add friend</button>':(fr?.status==='accepted'?'<button class="follow" disabled>Friends ✓</button>':fr?.status==='pending'?(fr.sender_id===user().id?'<button class="follow" disabled>Request sent</button>':'<button class="follow tc-friend-view">View request</button>'):'<button class="follow tc-friend-send" data-user-id="'+safe(p.user_id)+'">Add friend</button>');
    const button=user()&&(canFollow||isFollowing)?'<button class="follow tc-follow-toggle" data-user-id="'+safe(p.user_id)+'" data-following="'+(isFollowing?'true':'false')+'">'+(isFollowing?'Following':'Follow')+'</button>':(!user()?'<button class="follow tc-follow-toggle" data-user-id="'+safe(p.user_id)+'">Follow</button>':'');
    const photo=p.avatar_url?safe(p.avatar_url):'';
    const image=photo?'<img class="avatar" src="'+photo+'" alt="Profile photo">':'<span class="avatar" aria-hidden="true"></span>';
@@ -420,6 +420,7 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
   }).join('');
   host.querySelectorAll('.tc-profile-open').forEach(btn=>btn.addEventListener('click',()=>openMemberProfile(btn.dataset.userId)));
   host.querySelectorAll('.tc-friend-send').forEach(btn=>btn.addEventListener('click',()=>sendFriendRequest(btn.dataset.userId,btn)));
+  host.querySelectorAll('.tc-friend-view').forEach(btn=>btn.addEventListener('click',()=>{$('tcFriendPanel').scrollIntoView({behavior:'smooth',block:'center'});$('tcFriendRequests').focus?.();}));
   host.querySelectorAll('.tc-follow-toggle').forEach(btn=>btn.addEventListener('click',()=>setFollow(btn.dataset.userId,btn)));
  }
  async function loadLive(){
