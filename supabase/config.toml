@@ -22,3 +22,7 @@ verify_jwt = false
 [functions.tc-push-dispatch]
 # Scheduled worker validates the existing signed cron HMAC before processing the private push queue.
 verify_jwt = false
+
+[functions.tc-livekit-room]
+# Supabase JWT validation is required; the handler independently checks room membership and restrictions.
+verify_jwt = true
