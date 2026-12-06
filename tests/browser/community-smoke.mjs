@@ -47,7 +47,14 @@ assert.ok(communitySource.includes("filter:'sender_id=eq.'+uid") && communitySou
 assert.ok(communitySource.includes("உங்களுக்கு புதிய Friend Request வந்துள்ளது."), "Incoming friend requests should trigger an in-app notification");
 assert.ok(communitySource.includes('id="tcSettingsPanel"') && communitySource.includes("tc_chat_settings"), "Community settings panel should load and save the user's private settings");
 assert.ok(communitySource.includes("push_notifications") && communitySource.includes("email_notifications") && communitySource.includes("allow_friend_requests"), "Notification and contact preferences should be backed by tc_chat_settings");
-assert.ok(communitySource.includes("Push delivery is not activated yet") && communitySource.includes("Email delivery is not activated yet"), "Settings must not claim push or email delivery is already active");
+assert.ok(communitySource.includes("server sender still needs configuration") && communitySource.includes("Email delivery also depends on its provider configuration"), "Settings must not claim push or email delivery is already active");
+assert.ok(communitySource.includes('id="tcPushEnable"') && communitySource.includes('id="tcPushDisable"') && communitySource.includes("tc_push_subscriptions"), "Signed-in members should be able to register and remove a per-device push subscription");
+assert.ok(communitySource.includes("Notification.requestPermission()") && communitySource.includes("userVisibleOnly:true") && communitySource.includes("navigator.serviceWorker.register('/service-worker.js'"), "Push subscription must request permission from a user action and use the existing root service worker");
+const serviceWorkerSource = await readFile(resolve(root, "service-worker.js"), "utf8");
+const pushMigration = await readFile(resolve(root, "supabase/migrations/20261207010000_community_push_subscriptions.sql"), "utf8");
+assert.ok(serviceWorkerSource.includes('addEventListener("push"') && serviceWorkerSource.includes('addEventListener("notificationclick"'), "PWA worker should display push notifications and handle notification clicks");
+assert.ok(serviceWorkerSource.includes("candidate.origin === self.location.origin"), "Push notification click targets must be restricted to the same origin");
+assert.ok(pushMigration.includes("enable row level security") && pushMigration.includes("user_id = (select auth.uid())"), "Push subscription records must be private and scoped to their owner");
 
 
 const supabaseStub = `
