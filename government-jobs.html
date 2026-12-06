@@ -154,8 +154,8 @@ function render(){
  const shown=rows.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE),grid=$('jobsGrid');
  if(!rows.length){grid.innerHTML='<div class="empty">No published jobs match the selected filters.</div>';}
  else grid.innerHTML=shown.map(j=>{
-  const tn=!!(window.TCTamil&&window.TCTamil.isTamilNaduGovernment(j))&&Object.keys(tamilTranslations[j.id]||{}).length>0,t=tamilTranslations[j.id]||{},missing='தமிழ் மொழிபெயர்ப்பு மதிப்பாய்வில் உள்ளது';
-  const val=(key,fallback)=>{const v=t[key];if(Array.isArray(v)&&v.length)return v.join(', ');if(typeof v==='string'&&v.trim())return v;return tn?missing:fallback;};
+  const tn=!!(window.TCTamil&&window.TCTamil.isTamilNaduGovernment(j)),t=tamilTranslations[j.id]||{};
+  const val=(key,fallback)=>{const v=t[key];if(Array.isArray(v)&&v.length)return v.join(', ');if(typeof v==='string'&&v.trim())return v;return fallback;};
   const title=val('job_title',j.job_title||'Government Job Notification');
   const department=val('department_name',j.department_name||j.employer_name||j.recruitment_authority||'');
   const qualification=val('education_level',j.education_level||((Array.isArray(j.qualification_tags)&&j.qualification_tags.join(', '))||''));
