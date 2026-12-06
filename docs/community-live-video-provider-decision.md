@@ -41,7 +41,7 @@ Sources:
 
 ## Code prepared in this branch
 
-- `supabase/functions/tc-livekit-room/index.ts` creates a short-lived, five-minute LiveKit token only for the host or an approved participant, after re-checking session status, community restrictions and blocks.
+- `supabase/functions/tc-livekit-room/index.ts` creates a short-lived, five-minute LiveKit token only for the host or an approved participant, after re-checking session status, current community restrictions, friend-only visibility and blocks.
 - Participant identity is the opaque Supabase user UUID; email, phone and real names are not put into LiveKit identity.
 - Token grants permit audio/video publish and subscribe, but do not grant room administration or data-channel publishing.
 - Each room is capped at 10 concurrent participants by the server-side room creation request.
