@@ -22,6 +22,12 @@ const server = createServer(async (req, res) => {
 
 const communitySource = await readFile(resolve(root, "messages.html"), "utf8");
 assert.ok(communitySource.includes('id="tcNotificationBell"') && communitySource.includes('id="tcNotificationPanel"'), "Community notification bell and panel should be present");
+assert.ok(communitySource.includes('id="tcVoiceRecord"') && communitySource.includes('id="tcVoicePreview"') && communitySource.includes('id="tcVoiceSend"'), "Voice note record, preview and explicit send controls should exist");
+assert.ok(communitySource.includes("getUserMedia({audio:") && communitySource.includes("video:false"), "Voice recording must request microphone audio only and never request camera video");
+assert.ok(communitySource.includes("tc-chat-voice") && communitySource.includes("duration_seconds"), "Voice notes must use the authenticated server upload function");
+assert.ok(communitySource.includes("5*1024*1024") && communitySource.includes("seconds>=60"), "Voice recording must enforce a 5 MB cap and 60-second recording limit");
+assert.ok(communitySource.includes("tc-community-voice") && communitySource.includes("createSignedUrl(m.voice_object_path,300)"), "Voice notes must use private storage and short-lived signed playback URLs");
+assert.ok(communitySource.includes("Voice notes are hidden after 30 minutes"), "Voice message visibility must expire after 30 minutes");
 assert.ok(communitySource.includes("unreadCounts") && communitySource.includes("tc-chat-unread"), "Conversation list should render unread message counts");
 assert.ok(communitySource.includes("last_read_at") && communitySource.includes("· Seen"), "Chat should store read state and show read receipts");
 assert.ok(communitySource.includes("tc_notifications") && communitySource.includes("New chat message"), "Notification panel should combine account alerts and unread chats");
@@ -135,6 +141,8 @@ try {
   assert.equal(await page.locator("#tcProfileModal").getAttribute("aria-hidden"), "true", "Profile dialog should close");
   assert.equal(await page.locator("#tcPostVisibility").inputValue(), "public", "New posts should default to public visibility with an explicit privacy selector");
   assert.equal(await page.locator("#tcOwnProfileFields").isVisible(), false, "Guest must not see authenticated profile editing controls");
+  assert.equal(await page.locator("#tcVoiceRecord").isDisabled(), true, "Guests must not be able to record voice notes");
+  assert.equal(await page.locator("#tcVoiceSend").isHidden(), true, "Guests must not see a sendable voice-note draft");
 
   for (const [selector, label] of [
     ["#tcPublishPost", "Post"],
@@ -185,7 +193,9 @@ try {
   assert.equal(await page.locator("#currentName").innerText(), "Updated Test Member", "Profile save should update the visible account name");
   assert.equal(await page.locator("#chatList .chatrow").count(), 1, "Authenticated member should see only database-backed conversation threads");
   await page.locator(".tc-message-member").click({force:true});
-  await page.getByText("Private conversation · Messages hidden after 1 hour").waitFor();
+  await page.getByText("Private conversation · Text 1 hour · Voice 30 minutes").waitFor();
+  assert.equal(await page.locator("#tcVoiceRecord").isEnabled(), true, "Authenticated chat participants should be able to start an audio-only recording");
+  assert.equal(await page.locator("#tcVoiceSend").isHidden(), true, "Voice notes must require explicit preview and send");
   assert.equal(await page.locator("#messageInput").isEnabled(), true, "A direct conversation should enable the message composer");
   assert.equal(await page.locator("#tcFriendRequests .accept").count(), 1, "Authenticated member should see an incoming friend request");
   assert.equal(await page.locator("#tcFriendRequests .decline").count(), 1, "Authenticated member should be able to decline a friend request");
