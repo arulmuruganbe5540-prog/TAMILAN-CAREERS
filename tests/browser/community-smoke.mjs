@@ -28,7 +28,11 @@ assert.ok(voiceCleanupSource.includes('storage.from("tc-community-voice").remove
 assert.ok(voiceCleanupSource.indexOf('storage.from("tc-community-voice").remove(paths)') < voiceCleanupSource.indexOf('.delete()'), "Voice metadata must not be deleted before its file removal succeeds");
 assert.ok(supabaseConfig.includes('[functions.tc-chat-voice-cleanup]') && supabaseConfig.includes('verify_jwt = false'), "Cleanup function must use its own high-entropy token authentication");
 assert.ok(voiceCleanupMigration.includes("cron.schedule") && voiceCleanupMigration.includes("'*/5 * * * *'"), "Expired-message cleanup must run every five minutes through Supabase Cron");
+const publicLiveMigration = await readFile(resolve(root, "supabase/migrations/20261207030000_community_public_live_sessions.sql"), "utf8");
+assert.ok(publicLiveMigration.includes("'public'::text") && publicLiveMigration.includes("to anon") && publicLiveMigration.includes("status in ('scheduled', 'live')"), "Guest live-room access must be limited to public scheduled/live metadata");
 const communitySource = await readFile(resolve(root, "messages.html"), "utf8");
+assert.ok(communitySource.includes('<option value="public">Public — anyone can view session details</option>') && communitySource.includes("tc-live-room-card"), "Hosts should be able to publish public live-session metadata and cards should be rendered safely");
+assert.ok(communitySource.includes("loadLive(),loadMembers(),loadOwnProfile()"), "Guest homepage should load the public live-session directory");
 assert.ok(communitySource.includes(".tc-setting-row") && communitySource.includes("scroll-margin-bottom:110px"), "Mobile settings controls should scroll clear of the fixed bottom navigation");
 assert.ok(communitySource.includes('id="tcNotificationBell"') && communitySource.includes('id="tcNotificationPanel"'), "Community notification bell and panel should be present");
 assert.ok(communitySource.includes('id="tcVoiceRecord"') && communitySource.includes('id="tcVoicePreview"') && communitySource.includes('id="tcVoiceSend"'), "Voice note record, preview and explicit send controls should exist");
@@ -91,6 +95,8 @@ window.supabase = {
           ? []
         : table === "tc_social_groups"
             ? [{ id: "group-1", name: "Public TNPSC Group", description: "Public exam preparation group", category: "Exams", privacy: "public", created_by: "member-2" }]
+        : table === "tc_social_live_rooms"
+          ? [{ id: "live-1", title: "TNPSC Group 4 Preparation", topic: "Exam preparation", status: "scheduled", room_visibility: "public", created_at: "2026-12-07T00:00:00Z" }]
             : [];
       const query = new Proxy({}, {
         get: (_target, key) => {
@@ -176,6 +182,9 @@ try {
   assert.equal(await page.locator(".tc-job-share-card").count(), 1, "Community feed should render a job share card");
   assert.equal(await page.getByRole("link", { name: "Apply / Official Link ↗" }).getAttribute("href"), "https://official.example/apply", "Job card should preserve the official application link");
   await page.getByText("Public TNPSC Group").waitFor();
+  await page.getByText("TNPSC Group 4 Preparation").waitFor();
+  await page.getByText("Public session").waitFor();
+  assert.equal(await page.locator(".tc-live-room-card").count(), 1, "Guests should see public live-session metadata only");
   await page.getByText("Public Member", { exact: true }).waitFor();
   assert.equal(await page.locator(".tc-follow-toggle").count(), 2, "Guest should see Follow action for each public member profile");
   assert.equal(await page.locator(".tc-friend-send").count(), 2, "Guest should see Add friend action behind the login gate for public members");
