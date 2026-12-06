@@ -274,7 +274,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   await loadMessages(threadId);
   await db.from('tc_chat_members').update({last_read_at:new Date().toISOString()}).eq('thread_id',threadId).eq('user_id',user().id);
   await loadConversations();
-  activeChatChannel=db.channel('tc-chat-'+threadId).on('postgres_changes',{event:'INSERT',schema:'public',table:'tc_chat_messages',filter:'thread_id=eq.'+threadId},payload=>{if(payload.new?.sender_id!==user()?.id)loadMessages(threadId);loadConversations();updateNotificationBell();}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'tc_chat_members',filter:'thread_id=eq.'+threadId},()=>{loadMessages(threadId);loadConversations();}).subscribe();
+  activeChatChannel=db.channel('tc-chat-'+threadId).on('postgres_changes',{event:'INSERT',schema:'public',table:'tc_chat_messages',filter:'thread_id=eq.'+threadId},async payload=>{if(payload.new?.sender_id!==user()?.id){await db.from('tc_chat_members').update({last_read_at:new Date().toISOString()}).eq('thread_id',threadId).eq('user_id',user().id);await loadMessages(threadId);}loadConversations();updateNotificationBell();}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'tc_chat_members',filter:'thread_id=eq.'+threadId},()=>{loadMessages(threadId);loadConversations();}).subscribe();
   document.querySelectorAll('.chatrow').forEach(x=>x.classList.toggle('selected',x.dataset.threadId===threadId));
  }
  async function loadMessages(threadId){
