@@ -20,6 +20,11 @@ const server = createServer(async (req, res) => {
   }
 });
 
+const communitySource = await readFile(resolve(root, "messages.html"), "utf8");
+assert.ok(communitySource.includes("tc-friends-"), "Friend request realtime channel should be scoped to the signed-in member");
+assert.ok(communitySource.includes("filter:'sender_id=eq.'+uid") && communitySource.includes("filter:'receiver_id=eq.'+uid"), "Friend request realtime must listen only to the current member's request edges");
+assert.ok(communitySource.includes("உங்களுக்கு புதிய Friend Request வந்துள்ளது."), "Incoming friend requests should trigger an in-app notification");
+
 const supabaseStub = `
 window.supabase = {
   createClient: () => ({
