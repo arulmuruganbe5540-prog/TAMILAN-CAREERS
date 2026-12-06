@@ -37,6 +37,12 @@ assert.ok(communitySource.includes('<option value="public">Public — anyone can
 assert.ok(communitySource.includes("loadLive(),loadMembers(),loadOwnProfile()"), "Guest homepage should load the public live-session directory");
 assert.ok(communitySource.includes("data-live-action") && communitySource.includes(".eq('host_id',user().id)") && communitySource.includes("includes(nextStatus)"), "Live room state controls must be host-owned and restricted to allowed transitions");
 assert.ok(communitySource.includes("Room open · camera not connected"), "Opening a room must not claim that camera streaming is active");
+const liveParticipantsMigration = await readFile(resolve(root, "supabase/migrations/20261207040000_community_live_room_participant_requests.sql"), "utf8");
+assert.ok(liveParticipantsMigration.includes("tc_social_live_room_participants") && liveParticipantsMigration.includes("enable row level security"), "Live participant records must use an RLS-protected table");
+assert.ok(liveParticipantsMigration.includes("tc_social_live_request_join") && liveParticipantsMigration.includes("tc_social_live_decide_request") && liveParticipantsMigration.includes("tc_social_live_list_requests"), "Live join requests and host decisions must use guarded RPCs");
+assert.ok(liveParticipantsMigration.includes("private.tc_is_user_restricted") && liveParticipantsMigration.includes("tc_chat_blocks"), "Live participation must reject restricted or blocked members");
+assert.ok(communitySource.includes("tc_social_live_request_join") && communitySource.includes("tc_social_live_decide_request") && communitySource.includes("tc_social_live_list_requests"), "Live UI must submit join requests and expose host approval / decline controls");
+
 assert.ok(communitySource.includes(".tc-setting-row") && communitySource.includes("scroll-margin-bottom:110px"), "Mobile settings controls should scroll clear of the fixed bottom navigation");
 assert.ok(communitySource.includes('id="tcNotificationBell"') && communitySource.includes('id="tcNotificationPanel"'), "Community notification bell and panel should be present");
 assert.ok(communitySource.includes('id="tcVoiceRecord"') && communitySource.includes('id="tcVoicePreview"') && communitySource.includes('id="tcVoiceSend"'), "Voice note record, preview and explicit send controls should exist");
@@ -100,7 +106,11 @@ window.supabase = {
         : table === "tc_social_groups"
             ? [{ id: "group-1", name: "Public TNPSC Group", description: "Public exam preparation group", category: "Exams", privacy: "public", created_by: "member-2" }]
         : table === "tc_social_live_rooms"
-          ? [{ id: "live-1", title: "TNPSC Group 4 Preparation", topic: "Exam preparation", status: "scheduled", room_visibility: "public", created_at: "2026-12-07T00:00:00Z" }]
+          ? (window.__communityAuthenticated
+              ? [{ id: "live-1", host_id: "member-2", title: "TNPSC Group 4 Preparation", topic: "Exam preparation", status: "scheduled", room_visibility: "public", created_at: "2026-12-07T00:00:00Z" }, { id: "live-host-1", host_id: "member-1", title: "My Career Live", topic: "Interview preparation", status: "scheduled", room_visibility: "members", created_at: "2026-12-07T00:01:00Z" }]
+              : [{ id: "live-1", title: "TNPSC Group 4 Preparation", topic: "Exam preparation", status: "scheduled", room_visibility: "public", created_at: "2026-12-07T00:00:00Z" }])
+        : table === "tc_social_live_room_participants"
+          ? (window.__liveParticipantRows || [])
             : [];
       const query = new Proxy({}, {
         get: (_target, key) => {
@@ -111,7 +121,14 @@ window.supabase = {
       });
       return query;
     },
-    rpc: async (name, args) => name === "tc_chat_start_direct" ? ({ data: "thread-1", error: null }) : ({ data: null, error: null }),
+    rpc: async (name, args) => {
+      if (name === "tc_chat_start_direct") return { data: "thread-1", error: null };
+      if (name === "tc_social_live_request_join") { window.__liveParticipantRows = [{ room_id: args.p_room_id, status: "requested" }]; return { data: "requested", error: null }; }
+      if (name === "tc_social_live_list_requests") return { data: args.p_room_id === "live-host-1" ? [{ participant_id: "pending-1", user_id: "member-3", display_name: "Waiting Member", requested_at: "2026-12-07T00:00:00Z" }] : [], error: null };
+      if (name === "tc_social_live_decide_request") return { data: args.p_decision, error: null };
+      if (name === "tc_social_live_leave") { window.__liveParticipantRows = []; return { data: true, error: null }; }
+      return { data: null, error: null };
+    },
     removeChannel: async () => {},
     channel: () => ({ on() { return this; }, subscribe() { return this; } }),
     functions: { invoke: async () => ({ data: null, error: null }) }
@@ -214,6 +231,7 @@ try {
     ["#tcCreateGroup", "Create group"],
     ["#tcCreateLive", "Schedule live"],
     [".tc-join-group", "Join group"],
+    [".tc-live-join", "Join live session"],
     [".tc-follow-toggle", "Follow member"],
     [".tc-report-post", "Report post"],
     [".tc-report-member", "Report member"],
@@ -249,6 +267,13 @@ try {
   const authDebug = await page.evaluate(() => ({ flag: window.__communityAuthenticated, callbacks: (window.__communityAuthCallbacks || []).length, ownHidden: document.getElementById("tcOwnProfileFields")?.hidden, ownStatus: document.getElementById("tcOwnProfileStatus")?.innerText, accountStatus: document.getElementById("currentStatus")?.innerText }));
   assert.equal(authDebug.ownHidden, false, "Authenticated profile editor should become visible: " + JSON.stringify(authDebug));
   await page.getByText("Incoming").waitFor();
+  await page.getByText("Waiting Member").waitFor();
+  assert.equal(await page.locator(".tc-live-request-row [data-live-decision='approved']").count(), 1, "Live host should see a pending request and an approval action");
+  await page.locator(".tc-live-join").click();
+  await page.getByText("Join request pending · waiting for host").waitFor();
+  await page.locator(".tc-live-request-row [data-live-decision='approved']").click();
+  await page.getByText("Participant approved.").waitFor();
+
   assert.equal(await page.locator("#tcOwnDisplayName").inputValue(), "Public Member", "Authenticated member should load their profile name");
   await page.locator("#tcOwnDisplayName").fill("Updated Test Member");
   await page.locator("#tcOwnBio").fill("Learning web development and preparing for exams");
