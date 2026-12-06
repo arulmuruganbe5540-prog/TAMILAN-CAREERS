@@ -40,7 +40,7 @@ jobs:
             {
               name: 'TNPSC',
               url: 'https://tamilancareers.in/government-job-details.html?id=c9b9e7f7-75df-4909-ba78-91d708bce19d',
-              expected: ['TNPSC', '1166'],
+              expected: ['TNPSC', '1,166'],
               officialHost: 'tnpscexams.in'
             }
           ];
