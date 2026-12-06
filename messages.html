@@ -154,6 +154,7 @@
   <div id="tcSettingsFields" hidden>
    <div class="tc-settings-section"><h3>Notifications</h3>
     <label class="tc-setting-row"><span class="tc-setting-copy"><b>Push notification preference</b><small>Save your preference for future device push delivery. Push delivery is not activated yet.</small></span><input id="tcSettingPush" type="checkbox"></label>
+    <div class="tc-push-device"><button type="button" class="tc-settings-save" id="tcPushEnable">Enable on this device</button><button type="button" class="tc-push-remove" id="tcPushDisable">Disable on this device</button><small id="tcPushStatus" role="status" aria-live="polite">Device registration is available; push delivery sender still needs server configuration.</small></div>
     <label class="tc-setting-row"><span class="tc-setting-copy"><b>Email notification preference</b><small>Save your preference for future email alerts. Email delivery is not activated yet.</small></span><input id="tcSettingEmail" type="checkbox"></label>
    </div>
    <div class="tc-settings-section"><h3>Privacy & discovery</h3>
@@ -169,7 +170,7 @@
     <label class="tc-setting-row"><span class="tc-setting-copy"><b>Allow group invitations</b><small>Allow members to invite you to groups.</small></span><input id="tcSettingInvites" type="checkbox"></label>
     <label class="tc-setting-row"><span class="tc-setting-copy"><b>Mute unknown members</b><small>Reduce interactions from people you do not know.</small></span><input id="tcSettingMuteUnknown" type="checkbox"></label>
    </div>
-   <div class="tc-settings-note">Your email address and phone number remain private. The in-app Alerts bell continues to show supported community notifications. Push and email switches currently save preferences only; their delivery services still need activation. Some contact and privacy preferences also need end-to-end enforcement checks before public launch.</div>
+   <div class="tc-settings-note">Your email address and phone number remain private. The in-app Alerts bell continues to show supported community notifications. Device push registration can be saved here, but sending push alerts still requires the secure server sender and VAPID private-key configuration. Email delivery also depends on its provider configuration. Some contact and privacy preferences also need end-to-end enforcement checks before public launch.</div>
    <button type="button" class="tc-settings-save" id="tcSettingsSave">Save settings</button><span class="tc-settings-status" id="tcSettingsStatus" role="status" aria-live="polite"></span>
   </div>
  </div>
@@ -248,6 +249,37 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   if(error){status.textContent='Settings could not be loaded. Please try again.';console.warn('Community settings load',error);return;}
   paintSettings({...settingsDefaults,...(data||{})});status.textContent=data?'Your saved settings are loaded.':'Default settings are ready. Save to create your settings record.';
  }
+ const tcPushPublicKey='BA9at7s0usWG5Kz1LLeoW5CW3NxuZU9aE9GFxwGBfT3EQdtzAjmLSUDoFAiYPOplHppSCi04vn3eVEuJ10llCy4';
+ function tcUrlBase64ToUint8Array(value){const padding='='.repeat((4-value.length%4)%4);const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+ async function enableCommunityPush(){
+  const status=$('tcPushStatus');if(!user()){status.textContent='Sign in to enable device notifications.';return;}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){status.textContent='This browser does not support Web Push notifications.';return;}
+  if(!window.isSecureContext){status.textContent='Push notifications require a secure HTTPS connection.';return;}
+  try{
+   status.textContent='Requesting notification permission…';
+   const permission=await Notification.requestPermission();if(permission!=='granted'){status.textContent='Notification permission was not granted.';return;}
+   const registration=await navigator.serviceWorker.register('/service-worker.js',{scope:'/'});
+   await navigator.serviceWorker.ready;
+   let subscription=await registration.pushManager.getSubscription();
+   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:tcUrlBase64ToUint8Array(tcPushPublicKey)});
+   const data=subscription.toJSON();if(!data.endpoint||!data.keys?.p256dh||!data.keys?.auth)throw new Error('Browser returned an incomplete push subscription.');
+   const {error}=await db.from('tc_push_subscriptions').upsert({user_id:user().id,endpoint:data.endpoint,p256dh:data.keys.p256dh,auth:data.keys.auth,expiration_time:data.expirationTime??null,updated_at:new Date().toISOString()},{onConflict:'endpoint'});
+   if(error)throw error;
+   status.textContent='This device is registered. Push delivery will start after the server sender is configured.';
+   toastMsg('இந்த சாதனம் Push-க்கு பதிவு செய்யப்பட்டது.');
+  }catch(error){console.warn('Community push registration',error);status.textContent='Could not register this device. Please try again.';}
+ }
+ async function disableCommunityPush(){
+  const status=$('tcPushStatus');if(!user()){status.textContent='Sign in to manage device notifications.';return;}
+  try{
+   const registration=await navigator.serviceWorker.getRegistration('/');
+   const subscription=registration?await registration.pushManager.getSubscription():null;
+   if(subscription){const endpoint=subscription.endpoint;await subscription.unsubscribe();const {error}=await db.from('tc_push_subscriptions').delete().eq('user_id',user().id).eq('endpoint',endpoint);if(error)throw error;}
+   status.textContent='Push notifications are disabled on this device.';
+  }catch(error){console.warn('Community push removal',error);status.textContent='Could not disable this device right now.';}
+ }
+ $('tcPushEnable')?.addEventListener('click',enableCommunityPush);
+ $('tcPushDisable')?.addEventListener('click',disableCommunityPush);
  async function saveChatSettings(){
   if(!user()){toastMsg('Settings சேமிக்க Login செய்யவும்.');return;}
   const button=$('tcSettingsSave'),status=$('tcSettingsStatus');button.disabled=true;button.textContent='Saving…';status.textContent='';
