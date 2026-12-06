@@ -29,6 +29,12 @@
 - [ ] Validate file signatures (not only MIME metadata), extensions, dimensions and size; scan files.
 - [ ] Use private buckets and short-lived signed URLs; ensure paths cannot cross user ownership.
 - [ ] Protect against spam, scams, impersonation, malicious links, account enumeration and XSS.
+- [x] Add report controls for community posts, member profiles and groups; route reports into the moderation case queue with audit events.
+- [x] Add server-side report rate limiting (5 reports per 10 minutes per member) and scan rate limiting (10 scans per minute per member).
+- [x] Add community-only suspension enforcement to community tables and community photo storage policies; preserve separate job-seeker account access.
+- [x] Add appeal submission and Super Admin review endpoints; permanent community bans require an authorised human decision.
+- [ ] Complete authenticated browser end-to-end tests for member reporting, group reporting, auto-scan, suspension, appeal and restoration.
+- [ ] Implement comment/message report controls when those UI features are connected.
 - [ ] Implement moderator roles, report queues, action history, appeal flow and evidence access controls.
 - [ ] Test guest/anonymous access cannot read private member data or write content.
 
