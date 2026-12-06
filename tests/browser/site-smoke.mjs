@@ -178,7 +178,8 @@ try {
   assert.match(await page.locator(".detail-hero h2").innerText(), /திருவாரூர் DCPU/);
   assert.match(await page.locator(".detail-premium").innerText(), /₹10,000 per case/);
   assert.match(await page.locator(".detail-premium").innerText(), /Apply Offline \/ Read Official Notice/);
-  assert.equal(await page.locator('.detail-action-panel a[href^="https://tiruvarur.nic.in/notice/"]').count(), 1, "offline CTA should lead to the official notice when no application URL exists");
+  const offlineCta = page.locator(".detail-action-panel a.detail-cta").first();
+  assert.equal(await offlineCta.getAttribute("href"), "https://tiruvarur.nic.in/notice/applications-are-invited-for-support-person-dcpu/", "offline CTA should lead to the official notice when no application URL exists");
   assert.equal(governmentPageErrors.length, 0, "Government Job Details template should render without uncaught JavaScript errors");
   await page.locator('.theme-mode-pill button[data-mode="dark"]').click();
   const darkSection = await page.locator(".detail-premium .premium-section").first().evaluate((el) => ({
