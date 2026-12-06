@@ -155,8 +155,7 @@ try {
   }
   assert.ok((await page.locator("body").innerText()).includes("Pre-launch legal review required"), "Policy page should clearly disclose its draft/pre-launch status");
 
-  await page.evaluate(() => localStorage.setItem("community-auth-test", "1"));
-  await load("messages.html");
+  await load("messages.html?auth=1");
   await page.locator("#tcOwnProfileFields").waitFor({state:"visible"});
   await page.getByText("Incoming").waitFor();
   await page.getByText("Friend Member").waitFor();
