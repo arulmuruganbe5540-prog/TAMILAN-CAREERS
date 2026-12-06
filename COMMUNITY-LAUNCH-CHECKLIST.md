@@ -35,8 +35,10 @@
 - [x] Add appeal submission and Super Admin review endpoints; permanent community bans require an authorised human decision.
 - [x] Enable guest read-only access to explicitly public posts, public group listings and public profiles through dedicated anon RLS policies; private/member/friends-only content remains restricted.
 - [x] Add a post visibility selector (Public, Members, Friends, Only me) and public-group join action with a server-side restriction check.
+- [x] Add a live member-discovery directory backed by `tc_chat_profiles`; display only profiles allowed by server-side visibility rules.
+- [x] Add database-backed Follow / Unfollow actions with self-follow prevention, block checks, visibility checks and `allow_profile_follow` enforcement.
 - [x] Run Community guest mobile browser smoke checks in GitHub Actions: public feed and group rendering, guest login gates for post/group/live/report actions, photo-only picker, mobile overflow, Super Admin/appeal login guards and policy sections.
-- [ ] Complete authenticated browser end-to-end tests for member reporting, group reporting, auto-scan, suspension, appeal and restoration.
+- [ ] Complete authenticated browser end-to-end tests for Follow / Unfollow, member reporting, group reporting, auto-scan, suspension, appeal and restoration.
 - [ ] Implement comment/message report controls when those UI features are connected.
 - [ ] Implement moderator roles, report queues, action history, appeal flow and evidence access controls.
 - [ ] Test guest/anonymous access cannot read private member data or write content.
