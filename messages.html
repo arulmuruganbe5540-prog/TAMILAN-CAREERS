@@ -683,11 +683,16 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   if(!confirm(nextStatus==='live'?'Open this live room? Camera streaming is not connected yet.':nextStatus==='ended'?'End this live room?':'Cancel this scheduled room?'))return;
   button.disabled=true;
   try{
-   const patch={status:nextStatus};
-   if(nextStatus==='live')patch.started_at=new Date().toISOString();
-   if(nextStatus==='ended'||nextStatus==='cancelled')patch.ended_at=new Date().toISOString();
-   const {error}=await db.from('tc_social_live_rooms').update(patch).eq('id',roomId).eq('host_id',user().id);
-   if(error)throw error;
+   if(nextStatus==='ended'){
+    const {data,error}=await db.functions.invoke('tc-livekit-room',{body:{action:'end',roomId,nextStatus:'ended'}});
+    if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Live room could not be ended safely.');
+   }else{
+    const patch={status:nextStatus};
+    if(nextStatus==='live')patch.started_at=new Date().toISOString();
+    if(nextStatus==='cancelled')patch.ended_at=new Date().toISOString();
+    const {error}=await db.from('tc_social_live_rooms').update(patch).eq('id',roomId).eq('host_id',user().id);
+    if(error)throw error;
+   }
    await loadLive();
    toastMsg(nextStatus==='live'?'Room opened. Camera streaming is still not connected.':nextStatus==='ended'?'Live room ended.':'Live room cancelled.');
   }catch(e){toastMsg(e.message||'Live room update failed.');button.disabled=false}
