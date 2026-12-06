@@ -33,11 +33,12 @@ Deno.serve(withSupabase({ auth: "user" }, async (req: Request, ctx) => {
     const livekitUrl = Deno.env.get("LIVEKIT_URL") || "";
     const livekitApiKey = Deno.env.get("LIVEKIT_API_KEY") || "";
     const livekitApiSecret = Deno.env.get("LIVEKIT_API_SECRET") || "";
-    if (!livekitUrl || !livekitApiKey || !livekitApiSecret) {
-      return json({ error: "Live video provider is not configured yet" }, 503, origin);
-    }
-    if (!/^wss:\/\//i.test(livekitUrl)) {
+    const providerConfigured = Boolean(livekitUrl && livekitApiKey && livekitApiSecret);
+    if (providerConfigured && !/^wss:\/\//i.test(livekitUrl)) {
       return json({ error: "Live video provider URL is invalid" }, 503, origin);
+    }
+    if (body.action === "token" && !providerConfigured) {
+      return json({ error: "Live video provider is not configured yet" }, 503, origin);
     }
 
     const admin = ctx.supabaseAdmin;
@@ -73,7 +74,9 @@ Deno.serve(withSupabase({ auth: "user" }, async (req: Request, ctx) => {
     const isHost = room.host_id === userId;
     const roomName = "tc_community_" + room.id;
     const livekitHost = livekitUrl.replace(/^wss:\/\//i, "https://");
-    const roomService = new RoomServiceClient(livekitHost, livekitApiKey, livekitApiSecret);
+    const roomService = providerConfigured
+      ? new RoomServiceClient(livekitHost, livekitApiKey, livekitApiSecret)
+      : null;
 
     if (body.action === "end") {
       if (!isHost) return json({ error: "Only the session host can end this room" }, 403, origin);
@@ -84,14 +87,16 @@ Deno.serve(withSupabase({ auth: "user" }, async (req: Request, ctx) => {
       if (!["scheduled", "live"].includes(room.status)) {
         return json({ error: "This session has already ended" }, 409, origin);
       }
-      const activeRooms = await roomService.listRooms([roomName]);
-      if (activeRooms.some((item) => item.name === roomName)) {
-        const connected = await roomService.listParticipants(roomName);
-        const revokeTokenTs = BigInt(Math.floor(Date.now() / 1000));
-        for (const participant of connected) {
-          await roomService.removeParticipant(roomName, participant.identity, { revokeTokenTs });
+      if (roomService) {
+        const activeRooms = await roomService.listRooms([roomName]);
+        if (activeRooms.some((item) => item.name === roomName)) {
+          const connected = await roomService.listParticipants(roomName);
+          const revokeTokenTs = BigInt(Math.floor(Date.now() / 1000));
+          for (const participant of connected) {
+            await roomService.removeParticipant(roomName, participant.identity, { revokeTokenTs });
+          }
+          await roomService.deleteRoom(roomName);
         }
-        await roomService.deleteRoom(roomName);
       }
       const { data: updatedRoom, error: endError } = await admin
         .from("tc_social_live_rooms")
@@ -147,6 +152,7 @@ Deno.serve(withSupabase({ auth: "user" }, async (req: Request, ctx) => {
         if ((blocks || []).length) return json({ error: "This session is unavailable" }, 403, origin);
       }
 
+      if (!roomService) return json({ error: "Live video provider is not configured yet" }, 503, origin);
       const activeRooms = await roomService.listRooms([roomName]);
       if (!activeRooms.some((item) => item.name === roomName)) {
         try {
@@ -193,11 +199,13 @@ Deno.serve(withSupabase({ auth: "user" }, async (req: Request, ctx) => {
     if (!participant) return json({ error: "Participant is no longer active" }, 404, origin);
     if (participant.user_id === userId) return json({ error: "Host cannot remove themselves as a participant" }, 400, origin);
 
-    const activeRooms = await roomService.listRooms([roomName]);
-    if (activeRooms.some((item) => item.name === roomName)) {
-      await roomService.removeParticipant(roomName, participant.user_id, {
-        revokeTokenTs: BigInt(Math.floor(Date.now() / 1000)),
-      });
+    if (roomService) {
+      const activeRooms = await roomService.listRooms([roomName]);
+      if (activeRooms.some((item) => item.name === roomName)) {
+        await roomService.removeParticipant(roomName, participant.user_id, {
+          revokeTokenTs: BigInt(Math.floor(Date.now() / 1000)),
+        });
+      }
     }
 
     const { data: updated, error: updateError } = await admin
