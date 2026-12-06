@@ -47,6 +47,11 @@
 <a href="#voice"><i class="q5">♫</i><div><b>Voice Messages</b><small>Quick voice notes</small></div></a>
 </section>
 
+<div id="tcModerationNotice" role="status" style="display:none;margin:14px 0;padding:16px 18px;border:1px solid #f1d4a6;border-radius:14px;background:#fff8eb;color:#6e4a16">
+ <strong>Community account temporarily restricted</strong>
+ <p id="tcModerationNoticeText" style="margin:7px 0 10px;line-height:1.6">Community actions are paused while a moderation decision is active. Your main TAMILAN CAREERS job account remains separate.</p>
+ <a href="community-appeal.html" style="display:inline-block;color:#4f3bc5;font-weight:800">Review restriction / submit an appeal →</a>
+</div>
 <section class="community-workspace" aria-label="Community tools">
  <div class="workspace-card">
   <h2>Community Feed</h2>
@@ -257,11 +262,35 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
   try{const {error}=await db.from('tc_social_live_rooms').insert({host_id:user().id,title,topic,room_visibility:$('tcLivePrivacy').value,status:'scheduled'});if(error)throw error;$('tcLiveTitle').value='';$('tcLiveTopic').value='';await loadLive();toastMsg('Live room schedule created. Camera streaming is not enabled yet.')}
   catch(e){toastMsg(e.message||'Live room create failed.')}finally{$('tcCreateLive').disabled=false}
  });
+ function disableCommunityActions(disabled){
+  ['tcPostBody','tcPostPhoto','tcPublishPost','tcGroupName','tcGroupCategory','tcGroupDescription','tcGroupPrivacy','tcCreateGroup','tcLiveTitle','tcLiveTopic','tcLivePrivacy','tcCreateLive'].forEach(id=>{const el=$(id);if(el)el.disabled=disabled;});
+ }
+ async function checkCommunityRestriction(){
+  if(!user())return false;
+  try{
+   const {data,error}=await db.functions.invoke('tc-moderation-appeal',{body:{action:'status'}});
+   if(error||!data)return false;
+   if(data.restricted){
+    $('tcModerationNotice').style.display='block';
+    const item=(data.restrictions||[])[0];
+    $('tcModerationNoticeText').textContent=item
+      ? 'Reason: '+item.reason+'. '+(item.ends_at?'Restriction ends: '+new Date(item.ends_at).toLocaleString()+'. ':'')+'Your main TAMILAN CAREERS job account remains separate. You may submit an appeal.'
+      : 'Community actions are paused while a moderation decision is active. Your main TAMILAN CAREERS job account remains separate. You may submit an appeal.';
+    disableCommunityActions(true);
+    $('tcFeed').innerHTML='<div class="muted">Community feed is unavailable during this restriction. Use the appeal page if you believe this is a mistake.</div>';
+    $('tcGroups').innerHTML='';$('tcLiveRooms').innerHTML='';
+    return true;
+   }
+   $('tcModerationNotice').style.display='none';disableCommunityActions(false);return false;
+  }catch(e){console.warn('Community restriction check',e);return false;}
+ }
  async function start(){
   try{const {data}=await db.auth.getSession();session=data.session;
-   if(session){await Promise.all([loadFeed(),loadGroups(),loadLive()])}
-   else{$('tcFeed').innerHTML='<div class="muted">Sign in to view and publish community posts.</div>';$('tcGroups').innerHTML='<div class="muted">Sign in to view and create groups.</div>';$('tcLiveRooms').innerHTML='<div class="muted">Sign in to schedule a live room.</div>'}
-   db.auth.onAuthStateChange((_e,s)=>{session=s; if(s)Promise.all([loadFeed(),loadGroups(),loadLive()]);});
+   if(session){
+    const restricted=await checkCommunityRestriction();
+    if(!restricted)await Promise.all([loadFeed(),loadGroups(),loadLive()]);
+   }else{$('tcFeed').innerHTML='<div class="muted">Sign in to view and publish community posts.</div>';$('tcGroups').innerHTML='<div class="muted">Sign in to view and create groups.</div>';$('tcLiveRooms').innerHTML='<div class="muted">Sign in to schedule a live room.</div>'}
+   db.auth.onAuthStateChange((_e,s)=>{session=s;if(s){checkCommunityRestriction().then(restricted=>{if(!restricted)Promise.all([loadFeed(),loadGroups(),loadLive()]);});}else{disableCommunityActions(false);$('tcModerationNotice').style.display='none';}});
   }catch(e){console.warn('Community module',e)}
  }
  start();
