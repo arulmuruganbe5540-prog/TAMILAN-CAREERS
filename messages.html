@@ -43,6 +43,7 @@
 .tc-comment-compose{display:flex;gap:7px;margin-top:9px}
 .tc-comment-compose input{min-width:0;flex:1;border:1px solid #dfe5f0;border-radius:9px;padding:9px 10px;font:inherit}
 .tc-comment-compose .work-btn{padding:8px 11px}
+.tc-post-actions button:focus-visible,.tc-comment-actions button:focus-visible,.tc-comment-compose input:focus-visible{outline:2px solid #6b54d8;outline-offset:2px}
 .live-note{background:#fff4f3;border:1px solid #ffd8d4;border-radius:10px;padding:11px;color:#87443e;font-size:11px;line-height:1.55}
 @media(max-width:680px){.community-workspace{grid-template-columns:1fr}.workspace-card{padding:14px}}
 
@@ -210,7 +211,7 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
  function renderComment(comment, children, depth, profileNames){
   const who=safe(profileNames.get(comment.author_id)||'Community member');
   const replies=(children||[]).map(reply=>renderComment(reply,[],depth+1,profileNames)).join('');
-  return '<div class="tc-comment" style="margin-left:'+(depth?18:0)+'px"><div class="tc-comment-line"><b>'+who+'</b><span>'+new Date(comment.created_at).toLocaleString()+'</span></div><div class="tc-comment-body">'+safe(comment.body)+'</div><div class="tc-comment-actions"><button class="tc-reply-comment" data-comment-id="'+safe(comment.id)+'" data-author-id="'+safe(comment.author_id)+'">Reply</button><button class="tc-report-comment" data-comment-id="'+safe(comment.id)+'" data-author-id="'+safe(comment.author_id)+'">Report</button></div>'+replies+'</div>';
+  return '<div class="tc-comment" style="margin-left:'+(depth?18:0)+'px"><div class="tc-comment-line"><b>'+who+'</b><span>'+new Date(comment.created_at).toLocaleString()+'</span></div><div class="tc-comment-body">'+safe(comment.body)+'</div><div class="tc-comment-actions">'+(depth===0?'<button class="tc-reply-comment" data-comment-id="'+safe(comment.id)+'" data-author-id="'+safe(comment.author_id)+'">Reply</button>':'')+'<button class="tc-report-comment" data-comment-id="'+safe(comment.id)+'" data-author-id="'+safe(comment.author_id)+'">Report</button></div>'+replies+'</div>';
  }
  async function togglePostLike(postId,button){
   if(!user()){toastMsg('Like செய்ய Login / Register செய்யவும்.');return}
