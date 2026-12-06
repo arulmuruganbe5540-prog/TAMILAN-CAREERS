@@ -759,3 +759,18 @@ test("all three Super Admin job save handlers re-check MFA and Blogger dashboard
   }
   includes(dashboard, /<details class=["']nav-group["']/, "Admin tools should stay grouped in a collapsible navigation section");
 });
+
+
+test("standalone Government, Private and International posting routes keep the form visible outside hidden page shells", () => {
+  for (const file of [
+    "super-admin-government-jobs.html",
+    "super-admin-private-jobs.html",
+    "super-admin-international-jobs.html",
+  ]) {
+    const html = read(file);
+    includes(html, /body\.tc-posting-only main\.wrap\{display:block!important\}/, `${file}: posting-only mode must not hide the parent wrapper`);
+    includes(html, /body\.tc-posting-only main\.wrap>:not\(#omPostWorkspace\)\{display:none!important\}/, `${file}: posting-only mode should hide siblings but retain the posting workspace`);
+    includes(html, /id=["']omPostWorkspace["']/, `${file}: standalone posting workspace is required`);
+    includes(html, /location\.hash===['"]#post['"]/, `${file}: #post route must activate standalone mode`);
+  }
+});
