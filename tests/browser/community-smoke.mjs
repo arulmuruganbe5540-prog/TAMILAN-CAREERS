@@ -185,7 +185,7 @@ try {
   assert.equal(await page.getByRole("link", { name: "Apply / Official Link ↗" }).getAttribute("href"), "https://official.example/apply", "Job card should preserve the official application link");
   await page.getByText("Public TNPSC Group").waitFor();
   await page.getByText("TNPSC Group 4 Preparation").waitFor();
-  await page.getByText("Public session", { exact: true }).waitFor();
+  assert.ok((await page.locator(".tc-live-room-card").innerText()).includes("Public session"), "Public live session card should clearly label its visibility");
   assert.equal(await page.locator(".tc-live-room-card").count(), 1, "Guests should see public live-session metadata only");
   await page.getByText("Public Member", { exact: true }).waitFor();
   assert.equal(await page.locator(".tc-follow-toggle").count(), 2, "Guest should see Follow action for each public member profile");
