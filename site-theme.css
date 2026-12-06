@@ -20,7 +20,7 @@ footer a{color:#eaf2ff!important}
 .announcement{background:linear-gradient(90deg,#e0f2fe,#ede9fe)!important;border-color:#c4b5fd!important;color:#26366b!important}
 main{color:var(--tc-ink)}
 h1,h2,h3,h4,.table-section h2,.table-section h3{color:#1e2b59}
-a,.crumb a,.back{color:#245bd5}
+a,.crumb a,.back{color:#245bd5}p,.intro,.table-section>p,.directory-heading p,.premium-latest-heading p{color:#4b5b73!important}
 a:hover{color:#6d28d9}
 button,.button,.primary{background:linear-gradient(105deg,#2563eb,#6d28d9)!important;color:#fff!important;border:1px solid #4f46e5!important;border-radius:8px!important;box-shadow:0 3px 9px rgba(55,65,160,.15)}
 button:hover,.button:hover,.primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
