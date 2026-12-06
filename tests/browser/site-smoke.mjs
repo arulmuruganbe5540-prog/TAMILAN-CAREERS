@@ -129,6 +129,27 @@ try {
     assert.match(await page.locator("body").innerText(), expected, path + " should identify its market");
   }
 
+  // Job Details focused preview checks: both audited sample posts, hierarchy, contrast and mobile overflow.
+  await load("job-details-audit-demo.html");
+  await page.locator(".hero h1").waitFor({ state: "visible" });
+  assert.match(await page.locator(".hero h1").innerText(), /திருவாரூர் DCPU/);
+  assert.match(await page.locator("body").innerText(), /ஒரு வழக்கிற்கு ₹10,000/);
+  const overviewHeading = page.locator(".panel h2").first();
+  const headingStyle = await overviewHeading.evaluate((el) => ({
+    background: getComputedStyle(el).backgroundColor,
+    color: getComputedStyle(el).color
+  }));
+  assert.equal(headingStyle.background, "rgb(16, 35, 63)", "Job Details section heading should use dark navy");
+  assert.equal(headingStyle.color, "rgb(255, 255, 255)", "Job Details section heading should use white text");
+  await page.locator("#tnpsc").click();
+  await page.locator(".hero h1").waitFor();
+  assert.match(await page.locator(".hero h1").innerText(), /TNPSC/);
+  assert.match(await page.locator("body").innerText(), /1,166/);
+  assert.match(await page.locator("body").innerText(), /06 ஜனவரி 2027/);
+  assert.match(await page.locator("body").innerText(), /Pay Matrix/);
+  const mobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(mobileWidth.page <= mobileWidth.viewport, "Job Details preview should not overflow horizontally on a 390px mobile viewport");
+
   // Static render smoke for every Super Admin HTML page. JavaScript is disabled here
   // so authentication redirects do not mask whether the page has real markup/content.
   const adminContext = await browser.newContext({
