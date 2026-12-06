@@ -2,6 +2,11 @@ name: Live Job Details E2E
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/live-job-details-e2e.yml
 
 permissions:
   contents: read
