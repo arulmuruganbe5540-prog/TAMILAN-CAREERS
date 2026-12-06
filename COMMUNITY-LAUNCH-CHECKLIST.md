@@ -23,7 +23,8 @@
 - [ ] Verify actual expired voice-object deletion using a real uploaded voice note; the current manual run had no expired voice objects to delete.
 - [x] Add per-conversation unread message counts, member last-read timestamps and Seen receipts; unread counts refresh from Realtime message events.
 - [x] Add Community notification bell combining unread account notifications, pending friend requests and unread chats; system alerts can be marked read.
-- [ ] Add notification preference controls and verify real-account two-member read receipts / notification delivery.
+- [x] Add authenticated Community Settings UI backed by `tc_chat_settings` for push/email preferences, profile visibility, online/last-seen display, photo/search visibility, friend requests, direct-message permissions, group invites and unknown-member muting; guest access is gated and RLS remains user-scoped.
+- [ ] Activate actual browser push and email delivery services, then verify saved preferences and two-member notification delivery with real accounts.
 - [ ] Live rooms: actual WebRTC/SFU broadcast, participant admission, host controls, report/end controls; no recording/replay.
 - [ ] No video file uploads or video messages; only verified image uploads.
 - [ ] No ads in chat, groups, profiles, voice or community-generated content surfaces.
