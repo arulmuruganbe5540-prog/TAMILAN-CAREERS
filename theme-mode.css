@@ -9,11 +9,11 @@ html[data-color-mode="dark"] input,html[data-color-mode="dark"] select,html[data
 html[data-color-mode="dark"] .announcement{background:#1c2c43!important;color:#e5eefb!important;border-color:#34445b!important}
 html[data-color-mode="dark"] .section-nav,html[data-color-mode="dark"] .table-section,html[data-color-mode="dark"] .government-directory{border-color:#34445b!important}
 html[data-color-mode="dark"] .state-job-results p,html[data-color-mode="dark"] .pager,html[data-color-mode="dark"] .updated{color:#b5c1d2!important}
-.theme-mode-pill{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;padding:4px;border:1px solid rgba(255,255,255,.38);border-radius:999px;background:rgba(255,255,255,.13);box-shadow:0 2px 8px rgba(0,0,0,.12)}
-.theme-mode-pill button{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:7px 11px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#eaf2ff!important;box-shadow:none!important;font:700 12px/1 Arial,sans-serif;cursor:pointer}
-.theme-mode-pill button[aria-pressed="true"]{background:#fff!important;color:#18345a!important;box-shadow:0 1px 4px rgba(0,0,0,.18)!important}
+.theme-mode-pill{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;padding:2px;border:1px solid rgba(255,255,255,.32);border-radius:999px;background:rgba(255,255,255,.10);box-shadow:0 1px 4px rgba(0,0,0,.10)}
+.theme-mode-pill button{display:inline-flex!important;align-items:center;justify-content:center;width:25px;min-width:25px;min-height:25px;height:25px;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#eaf2ff!important;box-shadow:none!important;font:700 13px/1 Arial,sans-serif;cursor:pointer}
+.theme-mode-pill button[aria-pressed="true"]{background:#fff!important;color:#18345a!important;box-shadow:0 1px 3px rgba(0,0,0,.16)!important}
 .theme-mode-pill button:focus-visible{outline:3px solid #67e8f9!important;outline-offset:2px}
-@media(max-width:640px){.site-header .theme-mode-pill{grid-column:1/-1;justify-self:end}.theme-mode-pill button{min-height:34px;padding:7px 12px!important}}
+@media(max-width:640px){.site-header .theme-mode-pill{align-self:flex-start;margin-top:0}.theme-mode-pill button{width:23px;min-width:23px;height:23px;min-height:23px}}
 @media(prefers-reduced-motion:no-preference){.theme-mode-pill button{transition:background .16s ease,color .16s ease}}
 
 /* Shared color-mode support for all public page templates. */
@@ -25,9 +25,9 @@ html[data-color-mode="dark"] .fact,html[data-color-mode="dark"] .notice{backgrou
 html[data-color-mode="dark"] input,html[data-color-mode="dark"] select,html[data-color-mode="dark"] textarea{background:#111d30!important;color:#f1f5fb!important;border-color:#52647e!important}
 html[data-color-mode="dark"] a:not(.actions a):not(.back){color:#79c7ff}
 html[data-color-mode="dark"] footer{background:#0b1422!important}
-header .theme-mode-pill,.top .theme-mode-pill{margin-top:12px;width:max-content;max-width:100%}
+header .theme-mode-pill,.top .theme-mode-pill{margin-top:0;width:max-content;max-width:100%}
 header .theme-mode-pill button,.top .theme-mode-pill button{font-size:12px}
-@media(max-width:640px){header .theme-mode-pill,.top .theme-mode-pill{margin-top:10px}}
+@media(max-width:640px){header .theme-mode-pill,.top .theme-mode-pill{margin-top:0}}
 
 /* Latest Jobs premium cards: preserve high-contrast title text in dark mode.
    The shared dark-mode h1-h4 rule must not recolor white text inside the
