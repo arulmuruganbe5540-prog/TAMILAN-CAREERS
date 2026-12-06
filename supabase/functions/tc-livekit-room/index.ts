@@ -75,13 +75,14 @@ Deno.serve(async (req: Request) => {
       .select("id")
       .eq("user_id", userId)
       .eq("active", true)
+      .lte("starts_at", nowIso)
       .in("restriction_type", restrictedTypes)
       .or("ends_at.is.null,ends_at.gt." + nowIso)
       .limit(1);
     if (restrictionError) throw new Error("Could not verify community access");
     if ((restrictions || []).length) return json({ error: "Community access is restricted" }, 403, origin);
 
-    let body: { action?: string; roomId?: string; participantId?: string };
+    let body: { action?: string; roomId?: string; participantId?: string; nextStatus?: string };
     try { body = await req.json(); } catch { return json({ error: "Invalid JSON body" }, 400, origin); }
     const roomId = String(body.roomId || "");
     if (!UUID.test(roomId)) return json({ error: "Invalid live session" }, 400, origin);
@@ -91,7 +92,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: room, error: roomError } = await admin
       .from("tc_social_live_rooms")
-      .select("id,host_id,status")
+      .select("id,host_id,status,room_visibility")
       .eq("id", roomId)
       .maybeSingle();
     if (roomError) throw new Error("Could not verify live session");
@@ -121,7 +122,7 @@ Deno.serve(async (req: Request) => {
       }
       const { data: updatedRoom, error: endError } = await admin
         .from("tc_social_live_rooms")
-        .update({ status: nextStatus, ended_at: nowIso, updated_at: nowIso })
+        .update({ status: nextStatus, ended_at: nowIso })
         .eq("id", roomId)
         .eq("host_id", userId)
         .in("status", ["scheduled", "live"])
@@ -141,6 +142,17 @@ Deno.serve(async (req: Request) => {
     if (body.action === "token") {
       if (room.status !== "live") return json({ error: "This live session is not open" }, 409, origin);
       if (!isHost) {
+        if (room.room_visibility === "private") {
+          return json({ error: "This session is private" }, 403, origin);
+        }
+        if (room.room_visibility === "friends") {
+          const { data: friends, error: friendsError } = await admin.rpc("tc_chat_are_friends", {
+            a: room.host_id,
+            b: userId,
+          });
+          if (friendsError) throw new Error("Could not verify friend access");
+          if (friends !== true) return json({ error: "This session is for friends only" }, 403, origin);
+        }
         const { data: participant, error: participantError } = await admin
           .from("tc_social_live_room_participants")
           .select("id")
