@@ -13,7 +13,7 @@ let saved='light';try{saved=localStorage.getItem(KEY)||'light'}catch(e){}apply(s
 function mount(){
  const header=document.querySelector('.site-header,body > header,body > .top,header,.top');if(!header||header.querySelector('.theme-mode-pill'))return;
  const pill=document.createElement('div');pill.className='theme-mode-pill';pill.setAttribute('role','group');pill.setAttribute('aria-label','Color theme');
- pill.innerHTML='<button type="button" data-mode="light" aria-pressed="false" aria-label="Use light mode"><span aria-hidden="true">☀</span> Light</button><button type="button" data-mode="dark" aria-pressed="false" aria-label="Use dark mode"><span aria-hidden="true">☾</span> Dark</button>';
+ pill.innerHTML='<button type="button" data-mode="light" aria-pressed="false" aria-label="Light mode" title="Light mode"><span aria-hidden="true">☀</span></button><button type="button" data-mode="dark" aria-pressed="false" aria-label="Dark Night mode" title="Dark Night"><span aria-hidden="true">☾</span></button>';
  pill.addEventListener('click',function(event){const btn=event.target.closest('button[data-mode]');if(btn)apply(btn.dataset.mode)});
  const brand=header.querySelector('.site-brand, h1');if(brand&&brand.parentElement===header){brand.insertAdjacentElement('afterend',pill)}else{header.appendChild(pill)}
  apply(root.dataset.colorMode||saved);
