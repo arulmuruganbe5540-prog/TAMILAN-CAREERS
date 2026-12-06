@@ -31,7 +31,8 @@
 - [ ] Configure and verify matching VAPID public/private keys in Supabase Edge Function Secrets, then schedule the dispatcher and verify delivery on Android Chrome with real accounts.
 - [ ] Activate actual browser push and email delivery services, then verify saved preferences and two-member notification delivery with real accounts.
 - [x] Add public live-session metadata discovery: guests can read only public scheduled/live room listings; authenticated members can also discover public rooms while member/friends/private visibility remains RLS-controlled. Guest column grants expose only room id, title, topic, status, visibility and created time — not host IDs or private columns.
-- [ ] Live rooms: actual WebRTC/SFU broadcast, participant admission, host controls, report/end controls; no recording/replay.
+- [x] Host live-room controls: only the room owner sees Open / End / Cancel actions; status updates are owner-scoped by RLS and the UI explicitly says opening a room does not connect camera streaming.
+- [ ] Live rooms: actual WebRTC/SFU broadcast, participant admission/moderation, secure join tokens, report/end controls; no recording/replay.
 - [ ] No video file uploads or video messages; only verified image uploads.
 - [ ] No ads in chat, groups, profiles, voice or community-generated content surfaces.
 
