@@ -39,6 +39,7 @@
 - [x] Add a live member-discovery directory backed by `tc_chat_profiles`; display only profiles allowed by server-side visibility rules.
 - [x] Add a public/member profile preview from member discovery; profile reads rely on `tc_chat_profiles` RLS and private profiles remain inaccessible to other members.
 - [x] Add authenticated My Community Profile editing for display name, career bio, visibility, member-discovery toggle, follow permission, and private avatar/cover photo uploads (5 MB image-only client checks).
+- [x] Add Friend Requests UI: send from member discovery, view incoming/outgoing requests, accept/decline incoming requests, cancel outgoing requests, and remove accepted friends; backend relies on participant RLS, block checks, and status-only update privileges.
 - [x] Add database-backed Follow / Unfollow actions with self-follow prevention, block checks, visibility checks and `allow_profile_follow` enforcement.
 - [x] Run Community guest mobile browser smoke checks in GitHub Actions: public feed and group rendering, guest login gates for post/group/live/report actions, photo-only picker, mobile overflow, Super Admin/appeal login guards and policy sections.
 - [ ] Complete authenticated browser end-to-end tests for job sharing from all three job-detail pages, Follow / Unfollow, member reporting, group reporting, auto-scan, suspension, appeal and restoration.
