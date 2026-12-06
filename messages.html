@@ -136,7 +136,7 @@
 <div class="messages" id="messageArea"><div class="muted">உங்கள் நண்பருடன் உரையாடலைத் தொடங்கவும்.</div></div>
 <div class="composer"><input id="messageInput" type="text" placeholder="Write a job-related message…" maxlength="2000" disabled><button class="send" id="sendBtn" disabled>Send</button></div>
 <div class="voice-controls" id="tcVoiceControls">
- <button type="button" class="voice-record" id="tcVoiceRecord" disabled>🎙 Record voice</button>
+ <button type="button" class="voice-record" id="tcVoiceRecord">🎙 Record voice</button>
  <small id="tcVoiceTimer" aria-live="off">00:00 / 01:00</small>
  <audio id="tcVoicePreview" controls preload="none" hidden></audio>
  <button type="button" class="voice-send" id="tcVoiceSend" hidden disabled>Send voice</button>
@@ -349,6 +349,8 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   }catch(error){stopVoiceTracks();clearVoiceTimer();toastMsg(error.message||'Microphone permission denied or unavailable.');}
  }
  $('tcVoiceRecord').addEventListener('click',async()=>{
+  if(!user()){toastMsg('Voice message அனுப்ப Login / Register செய்யவும்.');return;}
+  if(!activeThreadId){toastMsg('முதலில் ஒரு Chat திறக்கவும்.');return;}
   if(voiceRecorder?.state==='recording'){voiceRecorder.stop();return;}
   if(voiceBlob)discardVoiceDraft();
   await startVoiceRecording();
@@ -647,7 +649,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
     const restricted=await checkCommunityRestriction();
     if(!restricted)await Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations(),updateNotificationBell()]);
    }else{await Promise.all([loadFeed(),loadGroups(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations(),updateNotificationBell()]);$('tcLiveRooms').innerHTML='<div class="muted">Sign in to schedule or join a live session.</div>'}
-   db.auth.onAuthStateChange((_e,s)=>{session=s;if(s){ensureInboxRealtime();checkCommunityRestriction().then(restricted=>{if(!restricted)Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations()]);});}else{ensureInboxRealtime();discardVoiceDraft();$('tcVoiceRecord').disabled=true;disableCommunityActions(false);$('tcModerationNotice').style.display='none';loadOwnProfile();loadFriendRequests();loadConversations();}});
+   db.auth.onAuthStateChange((_e,s)=>{session=s;if(s){ensureInboxRealtime();checkCommunityRestriction().then(restricted=>{if(!restricted)Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations()]);});}else{ensureInboxRealtime();discardVoiceDraft();$('tcVoiceRecord').disabled=false;$('tcVoiceStatus').textContent='Sign in to record a voice note.';disableCommunityActions(false);$('tcModerationNotice').style.display='none';loadOwnProfile();loadFriendRequests();loadConversations();}});
   }catch(e){console.warn('Community module',e)}
  }
  start();
