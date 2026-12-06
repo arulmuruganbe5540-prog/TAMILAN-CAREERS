@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111d3d">
+<title>Community Restriction Appeal | TAMILAN CAREERS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#1c2942;font:14px Inter,system-ui,Arial,sans-serif}
+header{background:#111d3d;color:white;padding:18px max(18px,calc((100% - 900px)/2))}
+header b{font-size:15px;letter-spacing:.5px}header small{display:block;color:#bfcae2;font-size:10px;letter-spacing:1.5px;margin-top:4px}
+main{max-width:900px;margin:30px auto;padding:0 16px 60px}.card{background:white;border:1px solid #e3e9f3;border-radius:16px;padding:22px;box-shadow:0 7px 24px #1b2b4b0b}
+h1{font-size:24px;margin:0 0 8px}.muted{color:#71809a;line-height:1.65}.status{margin:18px 0;padding:14px;border-radius:11px;background:#fff5e7;border:1px solid #f0d7ac;color:#79501b;line-height:1.65}
+label{display:block;font-weight:750;margin:16px 0 7px}textarea{width:100%;min-height:150px;border:1px solid #d9e0ec;border-radius:10px;padding:12px;font:inherit;resize:vertical}button{margin-top:12px;background:#5e4acb;color:white;border:0;border-radius:9px;padding:11px 16px;font-weight:800;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.msg{margin-top:12px;color:#44516b;line-height:1.6}.link{color:#5745c5;font-weight:750}
+</style>
+</head>
+<body>
+<header><b>TAMILAN CAREERS · COMMUNITY SAFETY</b><small>RESTRICTION REVIEW & APPEALS</small></header>
+<main>
+ <div class="card">
+  <h1>Community restriction appeal</h1>
+  <p class="muted">A community suspension does not disable your main TAMILAN CAREERS job-seeker account. If you believe the community restriction is incorrect, submit an appeal for Super Admin review.</p>
+  <div id="state" class="status">Checking your signed-in account…</div>
+  <div id="form" style="display:none">
+   <label for="appealText">Explain why you believe this restriction should be reviewed</label>
+   <textarea id="appealText" maxlength="3000" minlength="20" placeholder="Please provide at least 20 characters. Include relevant context, not passwords, OTPs or private contact details."></textarea>
+   <div class="muted"><span id="count">0</span>/3000 characters</div>
+   <button id="submit">Submit appeal</button>
+   <div id="message" class="msg" aria-live="polite"></div>
+  </div>
+  <p><a class="link" href="messages.html">← Back to Community</a> · <a class="link" href="student-dashboard.html">My TAMILAN CAREERS account</a></p>
+ </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async()=>{
+ const $=id=>document.getElementById(id);
+ const db=window.supabase.createClient('https://qkmljuuusfjowexvybvy.supabase.co','sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2');
+ let caseId=null;
+ $('appealText').addEventListener('input',()=>{$('count').textContent=$('appealText').value.length;});
+ const {data:sessionData}=await db.auth.getSession();
+ if(!sessionData.session){$('state').textContent='Please sign in to your TAMILAN CAREERS account, then open this appeal page again.';return;}
+ const {data,error}=await db.functions.invoke('tc-moderation-appeal',{body:{action:'status'}});
+ if(error||!data){$('state').textContent='Unable to verify the community restriction right now. Please retry later.';return;}
+ if(!data.restricted){$('state').textContent='No active community restriction was found for your account.';return;}
+ const item=(data.restrictions||[]).find(x=>x.case_id);
+ if(!item){$('state').textContent='A restriction is active, but it has no appealable moderation case. Please contact the Community Grievance Officer using the published contact details.';return;}
+ caseId=item.case_id;
+ $('state').textContent='Restriction: '+item.restriction_type.replaceAll('_',' ')+' · '+item.reason+(item.ends_at?' · Ends '+new Date(item.ends_at).toLocaleString():'')+' · Appeal status: '+item.appeal_status;
+ if(item.appeal_status==='pending'||item.appeal_status==='accepted'||item.appeal_status==='rejected'){
+  $('state').textContent+=' · An appeal has already been recorded for this case.';
+  return;
+ }
+ $('form').style.display='block';
+ $('submit').addEventListener('click',async()=>{
+  const text=$('appealText').value.trim();
+  if(text.length<20){$('message').textContent='Please enter at least 20 characters.';return;}
+  $('submit').disabled=true;$('message').textContent='Submitting…';
+  const {data:result,error:submitError}=await db.functions.invoke('tc-moderation-appeal',{body:{action:'submit',case_id:caseId,appeal_text:text}});
+  if(submitError||result?.error){$('message').textContent=result?.error||submitError?.message||'Appeal submission failed.';$('submit').disabled=false;return;}
+  $('message').textContent='Appeal submitted. Super Admin will review it. Your main job-seeker account remains available.';
+  $('submit').disabled=true;
+ });
+})();
+</script>
+</body></html>
