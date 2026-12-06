@@ -57,7 +57,10 @@
   <h2>Community Feed</h2>
   <p class="hint">Share career guidance, exam preparation updates and job-related discussions. Photos only — video uploads are not available.</p>
   <textarea id="tcPostBody" maxlength="3000" placeholder="What would you like to share with the job community?"></textarea>
-  <input id="tcPostPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+  <div class="work-actions" style="gap:8px;flex-wrap:wrap">
+   <select id="tcPostVisibility" aria-label="Post visibility"><option value="public">Public post</option><option value="members">Community members</option><option value="friends">Friends only</option><option value="private">Only me</option></select>
+   <input id="tcPostPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+  </div>
   <img id="tcPostPreview" class="image-preview" alt="Selected photo preview">
   <div class="work-actions"><button class="work-btn" id="tcPublishPost">Publish post</button><span class="muted">Photo limit: 8 MB</span></div>
   <div id="tcFeed" class="post-feed"><div class="muted">Sign in to load the community feed.</div></div>
@@ -231,11 +234,23 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
  async function reportPost(postId,authorId,button){return submitCommunityReport('post',postId,authorId,button);}
  async function reportMember(userId,button){return submitCommunityReport('user',userId,userId,button);}
  async function reportGroup(groupId,ownerId,button){return submitCommunityReport('group',groupId,ownerId,button);}
+ async function joinGroup(groupId,button){
+  if(!user()){toastMsg('Group-ல் சேர Login செய்யவும்.');return}
+  button.disabled=true;
+  try{
+   const {data,error}=await db.rpc('tc_social_join_group',{p_group_id:groupId});
+   if(error)throw error;
+   toastMsg(data==='joined'?'Group-ல் வெற்றிகரமாக இணைந்துவிட்டீர்கள்.':data==='request_sent'?'Private Group அனுமதி கோரிக்கை அனுப்பப்பட்டது.':'Group கோரிக்கை செயல்படுத்தப்பட்டது.');
+   await loadGroups();
+  }catch(e){toastMsg(e.message||'Group-ல் இணைய முடியவில்லை.');}
+  finally{button.disabled=false;}
+ }
  async function loadGroups(){
   const {data,error}=await db.from('tc_social_groups').select('id,name,description,category,privacy,created_by,created_at').order('created_at',{ascending:false}).limit(12);
   if(error){$('tcGroups').innerHTML='<div class="muted">Groups could not be loaded.</div>';return}
-  $('tcGroups').innerHTML=(data||[]).map(g=>'<div class="feed-item"><b>'+safe(g.name)+'</b><div class="feed-meta">'+safe(g.category)+' · '+(g.privacy==='private'?'Private':'Public')+'</div><div class="muted">'+safe(g.description)+'</div><div class="work-actions" style="margin-top:9px"><button class="work-btn secondary tc-report-group" data-group-id="'+safe(g.id)+'" data-owner-id="'+safe(g.created_by)+'" style="padding:6px 9px">Report group</button></div></div>').join('')||'<div class="muted">No groups created yet.</div>';
+  $('tcGroups').innerHTML=(data||[]).map(g=>'<div class="feed-item"><b>'+safe(g.name)+'</b><div class="feed-meta">'+safe(g.category)+' · '+(g.privacy==='private'?'Private':'Public')+'</div><div class="muted">'+safe(g.description)+'</div><div class="work-actions" style="margin-top:9px"><button class="work-btn secondary tc-join-group" data-group-id="'+safe(g.id)+'" style="padding:6px 9px">Join group</button><button class="work-btn secondary tc-report-group" data-group-id="'+safe(g.id)+'" data-owner-id="'+safe(g.created_by)+'" style="padding:6px 9px">Report group</button></div></div>').join('')||'<div class="muted">No public groups yet.</div>';
   $('tcGroups').querySelectorAll('.tc-report-group').forEach(btn=>btn.addEventListener('click',()=>reportGroup(btn.dataset.groupId,btn.dataset.ownerId,btn)));
+  $('tcGroups').querySelectorAll('.tc-join-group').forEach(btn=>btn.addEventListener('click',()=>joinGroup(btn.dataset.groupId,btn)));
  }
  async function loadLive(){
   const {data,error}=await db.from('tc_social_live_rooms').select('id,title,topic,status,room_visibility,created_at').in('status',['scheduled','live']).order('created_at',{ascending:false}).limit(8);
@@ -248,7 +263,7 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
   $('tcPublishPost').disabled=true;
   try{
    let path=null;if(selectedPhoto)path=await uploadPhoto(selectedPhoto,'post_photo','tc-community-photos');
-   const {error}=await db.from('tc_social_posts').insert({author_id:user().id,body:body||' ',media_url:path,post_visibility:'members',comments_enabled:true});
+   const {error}=await db.from('tc_social_posts').insert({author_id:user().id,body:body||' ',media_url:path,post_visibility:$('tcPostVisibility').value,comments_enabled:true});
    if(error)throw error;
    $('tcPostBody').value='';$('tcPostPhoto').value='';$('tcPostPreview').style.display='none';selectedPhoto=null;await loadFeed();toastMsg('Post published.');
   }catch(e){toastMsg(e.message||'Post publish failed.')}
@@ -297,7 +312,7 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
    if(session){
     const restricted=await checkCommunityRestriction();
     if(!restricted)await Promise.all([loadFeed(),loadGroups(),loadLive()]);
-   }else{$('tcFeed').innerHTML='<div class="muted">Sign in to view and publish community posts.</div>';$('tcGroups').innerHTML='<div class="muted">Sign in to view and create groups.</div>';$('tcLiveRooms').innerHTML='<div class="muted">Sign in to schedule a live room.</div>'}
+   }else{await Promise.all([loadFeed(),loadGroups()]);$('tcLiveRooms').innerHTML='<div class="muted">Sign in to schedule or join a live session.</div>'}
    db.auth.onAuthStateChange((_e,s)=>{session=s;if(s){checkCommunityRestriction().then(restricted=>{if(!restricted)Promise.all([loadFeed(),loadGroups(),loadLive()]);});}else{disableCommunityActions(false);$('tcModerationNotice').style.display='none';}});
   }catch(e){console.warn('Community module',e)}
  }
