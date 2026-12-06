@@ -11,11 +11,11 @@ function apply(mode){
 }
 let saved='light';try{saved=localStorage.getItem(KEY)||'light'}catch(e){}apply(saved);
 function mount(){
- const header=document.querySelector('.site-header');if(!header||header.querySelector('.theme-mode-pill'))return;
+ const header=document.querySelector('.site-header,body > header,body > .top,header,.top');if(!header||header.querySelector('.theme-mode-pill'))return;
  const pill=document.createElement('div');pill.className='theme-mode-pill';pill.setAttribute('role','group');pill.setAttribute('aria-label','Color theme');
  pill.innerHTML='<button type="button" data-mode="light" aria-pressed="false" aria-label="Use light mode"><span aria-hidden="true">☀</span> Light</button><button type="button" data-mode="dark" aria-pressed="false" aria-label="Use dark mode"><span aria-hidden="true">☾</span> Dark</button>';
  pill.addEventListener('click',function(event){const btn=event.target.closest('button[data-mode]');if(btn)apply(btn.dataset.mode)});
- const brand=header.querySelector('.site-brand');if(brand&&brand.nextSibling)header.insertBefore(pill,brand.nextSibling);else header.appendChild(pill);
+ const brand=header.querySelector('.site-brand, h1');if(brand&&brand.parentElement===header){brand.insertAdjacentElement('afterend',pill)}else{header.appendChild(pill)}
  apply(root.dataset.colorMode||saved);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
