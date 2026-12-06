@@ -30,6 +30,7 @@
 - [x] Deploy the signed-HMAC `tc-push-dispatch` Edge Function; it processes a bounded private queue, re-checks opt-in/restrictions, sends generic alerts only, removes stale 404/410 endpoints, applies bounded retries and recovers abandoned processing claims after 15 minutes.
 - [ ] Configure and verify matching VAPID public/private keys in Supabase Edge Function Secrets, then schedule the dispatcher and verify delivery on Android Chrome with real accounts.
 - [ ] Activate actual browser push and email delivery services, then verify saved preferences and two-member notification delivery with real accounts.
+- [x] Add public live-session metadata discovery: guests can read only public scheduled/live room listings; authenticated members can also discover public rooms while member/friends/private visibility remains RLS-controlled.
 - [ ] Live rooms: actual WebRTC/SFU broadcast, participant admission, host controls, report/end controls; no recording/replay.
 - [ ] No video file uploads or video messages; only verified image uploads.
 - [ ] No ads in chat, groups, profiles, voice or community-generated content surfaces.
