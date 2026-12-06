@@ -74,7 +74,7 @@ jobs:
           }
           if (failures) process.exit(1);
           EOF
-          node live-job-details.mjs
+          node live-e2e.mjs
 
       - name: Upload live screenshots
         if: always()
