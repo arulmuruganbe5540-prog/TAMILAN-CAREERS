@@ -77,7 +77,7 @@ function qualificationMatches(j,q){const values=Array.isArray(j.qualification_ta
 function jobRow(j){
 const quals=(Array.isArray(j.qualification_tags)?j.qualification_tags.join(', '):j.education_level)||'Not specified';
 const salary=(j.salary_min!=null||j.salary_max!=null)?((j.salary_currency||'')+' '+(j.salary_min??'—')+'–'+(j.salary_max??'—')):'Not specified';
-return '<tr><td><a href="international-job-details.html?id='+encodeURIComponent(j.id)+'">'+esc(j.job_title)+'</a><div class="muted">'+esc(j.employer_name||'Employer')+'</div></td><td>'+esc(quals)+'</td><td>'+esc(j.country_name||j.location||'Not specified')+'</td><td>'+esc(salary)+'</td></tr>';
+return '<tr><td><a href="international-job-details.html?id='+encodeURIComponent(j.id)+'">'+esc(j.job_title)+'</a><div class="muted">'+esc(j.employer_name||'Employer')+'</div><div class="muted post-author">Posted by · Tamilan Careers Team</div></td><td>'+esc(quals)+'</td><td>'+esc(j.country_name||j.location||'Not specified')+'</td><td>'+esc(salary)+'</td></tr>';
 }
 function renderTable(list,tbody,pager){
 let page=1;
