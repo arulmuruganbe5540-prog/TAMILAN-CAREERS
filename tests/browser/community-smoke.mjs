@@ -111,7 +111,7 @@ try {
   await page.getByText("Public Member", { exact: true }).waitFor();
   assert.equal(await page.locator(".tc-follow-toggle").count(), 2, "Guest should see Follow action for each public member profile");
   assert.equal(await page.locator(".tc-friend-send").count(), 2, "Guest should see Add friend action behind the login gate for public members");
-  await page.locator(".tc-friend-send").click();
+  await page.locator(".tc-friend-send").first().click();
   await page.getByText("Friend request அனுப்ப Login செய்யவும்.").waitFor();
   await page.getByText("Sign in to view your private conversations.").waitFor();
   assert.equal(await page.getByText("Priya S").count(), 0, "Guest must not see fabricated sample conversations");
