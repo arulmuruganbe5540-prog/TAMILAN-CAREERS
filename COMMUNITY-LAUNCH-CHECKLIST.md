@@ -36,7 +36,10 @@
 - [x] Add authenticated join-request RPCs: public/member/friends visibility checks, block checks, host-only approve/decline, and participant cancel/leave controls.
 - [x] Add host request review UI with display names; guests can browse public session metadata but must sign in to request participation.
 - [x] Host can view the approved participant list and remove an approved member; members can cancel or leave through guarded RPCs.
-- [ ] Select and configure a WebRTC SFU provider; implement short-lived server-signed room tokens, provider-side participant disconnect, signed webhooks, and real two-account / Android tests. See `docs/community-live-video-token-gate.md`.
+- [x] Compare provider pricing and select LiveKit Cloud Build as the $0 pilot target; document Cloudflare Realtime SFU, Daily Video and self-hosted Jitsi alternatives in `docs/community-live-video-provider-decision.md`.
+- [x] Add source for a JWT-protected LiveKit Edge Function: five-minute host/approved-member tokens, restriction/block rechecks, 10-member room cap, and host removal with provider token revocation. Secrets are not configured and function is not deployed.
+- [ ] Configure LiveKit Cloud credentials in Supabase Edge Function Secrets, deploy the function, and verify token issuance/revocation with two real accounts.
+- [ ] Integrate LiveKit browser SDK and Android-compatible video UI; test real camera/microphone, participant disconnect and network recovery. No streaming is active yet.
 
 - [ ] Complete real two-account join/approve/leave tests and verify participant access on Android Chrome.
 
