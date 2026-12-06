@@ -65,6 +65,7 @@ try {
   browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 1 });
   await context.addInitScript(() => {
+    window.__communityAuthenticated = location.search.includes("auth=1");
     window.__communityAlerts = [];
     window.alert = (message) => window.__communityAlerts.push(String(message));
     window.prompt = () => null;
@@ -143,8 +144,7 @@ try {
   }
   assert.ok((await page.locator("body").innerText()).includes("Pre-launch legal review required"), "Policy page should clearly disclose its draft/pre-launch status");
 
-  await page.addInitScript(() => { window.__communityAuthenticated = true; });
-  await load("messages.html");
+  await load("messages.html?auth=1");
   await page.locator("#tcOwnProfileFields").waitFor({state:"visible"});
   await page.getByText("Incoming").waitFor();
   assert.equal(await page.locator("#tcFriendRequests .accept").count(), 1, "Authenticated member should see an incoming friend request");
