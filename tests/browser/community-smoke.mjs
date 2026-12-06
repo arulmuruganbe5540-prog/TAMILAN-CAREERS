@@ -160,7 +160,9 @@ try {
   assert.equal(await page.evaluate(() => window.__communityAuthenticated), true, "Authenticated fixture should persist through navigation");
   await page.waitForFunction(() => (window.__communityAuthCallbacks || []).length >= 2);
   await page.evaluate(() => (window.__communityAuthCallbacks || []).forEach(callback => callback("SIGNED_IN", { user: { id: "member-1", user_metadata: { full_name: "Test Member" } } })));
-  await page.locator("#tcOwnProfileFields").waitFor({state:"visible"});
+  await page.waitForTimeout(500);
+  const authDebug = await page.evaluate(() => ({ flag: window.__communityAuthenticated, callbacks: (window.__communityAuthCallbacks || []).length, ownHidden: document.getElementById("tcOwnProfileFields")?.hidden, ownStatus: document.getElementById("tcOwnProfileStatus")?.innerText, accountStatus: document.getElementById("currentStatus")?.innerText }));
+  assert.equal(authDebug.ownHidden, false, "Authenticated profile editor should become visible: " + JSON.stringify(authDebug));
   await page.getByText("Incoming").waitFor();
   await page.getByText("Friend Member").waitFor();
   assert.equal(await page.locator("#chatList .chatrow").count(), 1, "Authenticated member should see only database-backed conversation threads");
