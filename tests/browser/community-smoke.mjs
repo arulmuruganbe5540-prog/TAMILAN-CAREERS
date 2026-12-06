@@ -20,6 +20,14 @@ const server = createServer(async (req, res) => {
   }
 });
 
+const voiceCleanupSource = await readFile(resolve(root, "supabase/functions/tc-chat-voice-cleanup/index.ts"), "utf8");
+const supabaseConfig = await readFile(resolve(root, "supabase/config.toml"), "utf8");
+const voiceCleanupMigration = await readFile(resolve(root, "supabase/migrations/20261206183000_community_voice_expiry_cleanup.sql"), "utf8");
+assert.ok(voiceCleanupSource.includes('x-cleanup-token') && voiceCleanupSource.includes('tc_voice_cleanup_authorized'), "Scheduled cleanup must validate the Vault-backed token");
+assert.ok(voiceCleanupSource.includes('storage.from("tc-community-voice").remove(paths)'), "Expired voice cleanup must remove private Storage objects");
+assert.ok(voiceCleanupSource.indexOf('storage.from("tc-community-voice").remove(paths)') < voiceCleanupSource.indexOf('.delete()'), "Voice metadata must not be deleted before its file removal succeeds");
+assert.ok(supabaseConfig.includes('[functions.tc-chat-voice-cleanup]') && supabaseConfig.includes('verify_jwt = false'), "Cleanup function must use its own high-entropy token authentication");
+assert.ok(voiceCleanupMigration.includes("cron.schedule") && voiceCleanupMigration.includes("'*/5 * * * *'"), "Expired-message cleanup must run every five minutes through Supabase Cron");
 const communitySource = await readFile(resolve(root, "messages.html"), "utf8");
 assert.ok(communitySource.includes('id="tcNotificationBell"') && communitySource.includes('id="tcNotificationPanel"'), "Community notification bell and panel should be present");
 assert.ok(communitySource.includes('id="tcVoiceRecord"') && communitySource.includes('id="tcVoicePreview"') && communitySource.includes('id="tcVoiceSend"'), "Voice note record, preview and explicit send controls should exist");
