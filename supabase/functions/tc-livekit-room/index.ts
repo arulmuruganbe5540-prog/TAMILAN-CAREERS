@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
     if (!livekitUrl || !livekitApiKey || !livekitApiSecret) {
       return json({ error: "Live video provider is not configured yet" }, 503, origin);
     }
-    if (!/^wss:\/\//i.test(livekitUrl) && !/^https:\/\//i.test(livekitUrl)) {
+    if (!/^wss:\/\//i.test(livekitUrl)) {
       return json({ error: "Live video provider URL is invalid" }, 503, origin);
     }
 
@@ -153,7 +153,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (!isHost) return json({ error: "Only the session host can remove participants" }, 403, origin);
-    if (room.status !== "live") return json({ error: "Only an open live session can remove participants" }, 409, origin);
+    if (!["scheduled", "live"].includes(room.status)) return json({ error: "This session no longer accepts participant changes" }, 409, origin);
     const participantId = String(body.participantId || "");
     if (!UUID.test(participantId)) return json({ error: "Invalid participant" }, 400, origin);
 
