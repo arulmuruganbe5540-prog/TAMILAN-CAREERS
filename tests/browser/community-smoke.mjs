@@ -29,7 +29,7 @@ window.supabase = {
     },
     from: (table) => {
       const rows = table === "tc_social_posts"
-        ? [{ id: "post-1", author_id: "member-2", body: "Public career guidance test post", media_url: null, created_at: "2026-12-06T10:00:00Z", post_visibility: "public" }]
+        ? [{ id: "post-1", author_id: "member-2", body: "Public career guidance test post", media_url: null, created_at: "2026-12-06T10:00:00Z", post_visibility: "public", job_share: { job_type: "government", title: "Public Recruitment Test", employer: "Test Department", location: "Tamil Nadu", qualification: "Degree", deadline: "2027-01-10T00:00:00Z", details_url: "https://tamilancareers.in/government-job-details.html?id=00000000-0000-0000-0000-000000000001", apply_url: "https://official.example/apply" } }]
         : table === "tc_chat_profiles"
           ? [{ user_id: "member-2", display_name: "Public Member", avatar_url: null }]
           : table === "tc_social_groups"
@@ -85,6 +85,9 @@ try {
   assert.ok((await page.locator("#tcPostPhoto").getAttribute("accept") || "").includes("image/jpeg"), "Photo picker should accept images");
   assert.ok(!(await page.locator("#tcPostPhoto").getAttribute("accept") || "").includes("video"), "Photo picker must not advertise video uploads");
   await page.getByText("Public career guidance test post").waitFor();
+  await page.getByText("Public Recruitment Test").waitFor();
+  assert.equal(await page.locator(".tc-job-share-card").count(), 1, "Community feed should render a job share card");
+  assert.equal(await page.getByRole("link", { name: "Apply / Official Link ↗" }).getAttribute("href"), "https://official.example/apply", "Job card should preserve the official application link");
   await page.getByText("Public TNPSC Group").waitFor();
   await page.getByText("Public Member", { exact: true }).waitFor();
   assert.equal(await page.locator(".tc-follow-toggle").count(), 1, "Guest should see Follow action for a public member profile");
