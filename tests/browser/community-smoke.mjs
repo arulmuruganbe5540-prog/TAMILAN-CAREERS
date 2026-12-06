@@ -100,7 +100,7 @@ try {
   assert.equal(await page.locator(".tc-follow-toggle").count(), 1, "Guest should see Follow action for a public member profile");
   assert.equal(await page.locator(".tc-profile-open").count(), 1, "Guest should be able to open a public member profile");
   await page.getByRole("button", { name: "View profile" }).click();
-  await page.getByText("Preparing for TNPSC exams").waitFor();
+  await page.locator("#tcProfileBio").getByText("Preparing for TNPSC exams").waitFor();
   assert.equal(await page.locator("#tcProfileModal").getAttribute("aria-hidden"), "false", "Public member profile dialog should open");
   await page.getByRole("button", { name: /Close/ }).click();
   assert.equal(await page.locator("#tcProfileModal").getAttribute("aria-hidden"), "true", "Profile dialog should close");
