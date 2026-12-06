@@ -39,7 +39,8 @@
 - [x] Compare provider pricing and select LiveKit Cloud Build as the $0 pilot target; document Cloudflare Realtime SFU, Daily Video and self-hosted Jitsi alternatives in `docs/community-live-video-provider-decision.md`.
 - [x] Add source for a JWT-protected LiveKit Edge Function: five-minute host/approved-member tokens, restriction/block rechecks, 10-member room cap, and host removal with provider token revocation. Secrets are not configured and function is not deployed.
 - [ ] Configure LiveKit Cloud credentials in Supabase Edge Function Secrets, deploy the function, and verify token issuance/revocation with two real accounts.
-- [ ] Integrate LiveKit browser SDK and Android-compatible video UI; test real camera/microphone, participant disconnect and network recovery. No streaming is active yet.
+- [x] Add on-demand pinned LiveKit browser SDK loading, host/approved-member Connect Video controls, video tiles, microphone/camera toggles and Leave Video UI; token issuance remains server-gated.
+- [ ] Deploy/configure the LiveKit Edge Function, then verify real camera/microphone, host disconnect/token revocation, Android Chrome and network recovery. No real session has been verified yet.
 
 - [ ] Complete real two-account join/approve/leave tests and verify participant access on Android Chrome.
 
