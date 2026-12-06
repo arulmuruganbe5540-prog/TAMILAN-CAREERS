@@ -27,7 +27,8 @@
 - [x] Add root PWA Service Worker push display/click handlers and a private `tc_push_subscriptions` table with owner-only RLS.
 - [x] Add a private service-role-only push queue and notification trigger; enqueue only when the member opted in, has a registered device, and is not community-restricted. Queue stores no notification text or personal content; actual dispatch remains disabled until sender/VAPID setup.
 - [ ] Enable per-device browser subscription only after a real matching VAPID key pair is securely configured; the previous placeholder key has been removed and the UI now blocks registration safely.
-- [ ] Deploy and configure the authenticated push sender, then verify delivery on Android Chrome with real accounts.
+- [x] Deploy the signed-HMAC `tc-push-dispatch` Edge Function; it processes a bounded private queue, re-checks opt-in/restrictions, sends generic alerts only, removes stale 404/410 endpoints and applies bounded retries.
+- [ ] Configure and verify matching VAPID public/private keys in Supabase Edge Function Secrets, then schedule the dispatcher and verify delivery on Android Chrome with real accounts.
 - [ ] Activate actual browser push and email delivery services, then verify saved preferences and two-member notification delivery with real accounts.
 - [ ] Live rooms: actual WebRTC/SFU broadcast, participant admission, host controls, report/end controls; no recording/replay.
 - [ ] No video file uploads or video messages; only verified image uploads.
