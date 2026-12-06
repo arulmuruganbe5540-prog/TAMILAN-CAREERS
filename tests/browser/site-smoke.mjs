@@ -129,6 +129,26 @@ try {
     assert.match(await page.locator("body").innerText(), expected, path + " should identify its market");
   }
 
+  // Static render smoke for every Super Admin HTML page. JavaScript is disabled here
+  // so authentication redirects do not mask whether the page has real markup/content.
+  const adminContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    javaScriptEnabled: false
+  });
+  const adminPage = await adminContext.newPage();
+  for (const path of adminPages) {
+    const response = await adminPage.goto("http://127.0.0.1:4173/" + path, { waitUntil: "domcontentloaded" });
+    assert.equal(response.status(), 200, path + " should return HTTP 200");
+    assert.ok((await adminPage.title()).trim().length > 0, path + " should have a title");
+    const viewport = await adminPage.locator('meta[name="viewport"]').getAttribute("content");
+    assert.match(viewport || "", /width=device-width/i, path + " should declare a mobile viewport");
+    const bodyText = (await adminPage.locator("body").innerText()).trim();
+    assert.ok(bodyText.length >= 20, path + " should not render as an empty/blank page");
+    assert.ok(await adminPage.locator("body > *").count() > 0, path + " should contain visible page structure");
+  }
+  await adminContext.close();
+
   await load("tests/browser/admin-language-fixture.html");
   await page.locator(".tc-admin-language").waitFor({ state: "visible" });
   assert.equal(await page.locator(".language-toggle, [data-lang-choice], [data-ui-lang]").count(), 0, "legacy language controls should be removed in favor of one shared switch");
@@ -145,7 +165,7 @@ try {
   assert.equal(await page.locator("html").getAttribute("lang"), "en", "English preference should persist across page reloads");
 
   await context.close();
-  console.log("Browser smoke checks passed: 10 page loads, mobile viewport declarations, student/employer auth tabs, password mismatch validation, password visibility, protected account/application guards, market labels, and Tamil / English admin language switching with persistent preference across the Super Admin page inventory.");
+  console.log("Browser smoke checks passed: public page loads, all Super Admin pages have non-empty mobile-ready static markup, student/employer auth tabs, password mismatch validation, password visibility, protected account/application guards, market labels, and Tamil / English admin language switching with persistent preference.");
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
