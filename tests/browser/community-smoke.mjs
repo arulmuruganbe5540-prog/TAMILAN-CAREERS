@@ -141,7 +141,9 @@ try {
   assert.equal(await page.locator("#tcProfileModal").getAttribute("aria-hidden"), "true", "Profile dialog should close");
   assert.equal(await page.locator("#tcPostVisibility").inputValue(), "public", "New posts should default to public visibility with an explicit privacy selector");
   assert.equal(await page.locator("#tcOwnProfileFields").isVisible(), false, "Guest must not see authenticated profile editing controls");
-  assert.equal(await page.locator("#tcVoiceRecord").isDisabled(), true, "Guests must not be able to record voice notes");
+  assert.equal(await page.locator("#tcVoiceRecord").isEnabled(), true, "Guests should see the voice-note action and receive a login gate");
+  await page.locator("#tcVoiceRecord").click();
+  await page.getByText("Voice message அனுப்ப Login / Register செய்யவும்.").waitFor();
   assert.equal(await page.locator("#tcVoiceSend").isHidden(), true, "Guests must not see a sendable voice-note draft");
 
   for (const [selector, label] of [
