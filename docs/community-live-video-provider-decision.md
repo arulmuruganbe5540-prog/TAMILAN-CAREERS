@@ -46,6 +46,7 @@ Sources:
 - Token grants permit audio/video publish and subscribe, but do not grant room administration or data-channel publishing.
 - Each room is capped at 10 concurrent participants by the server-side room creation request.
 - Host removal calls LiveKit's participant-removal API with an explicit token revocation cutoff, then marks the database participant as removed.
+- Host End Room removes every connected participant with an explicit token revocation cutoff, deletes the provider room, and closes the database room; pending/approved participant records are closed.
 - `messages.html` routes host removal through the server-side function; a database-only status update is not treated as a real disconnect.
 - Supabase JWT verification is enabled for this Edge Function in `supabase/config.toml`.
 
