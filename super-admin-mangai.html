@@ -19,7 +19,7 @@
 aside{background:#fff;padding:18px 12px;border-right:1px solid var(--line);min-height:calc(100vh - 64px)}
 .blog-name{font-size:12px;color:var(--muted);padding:8px 16px 15px;font-weight:600;letter-spacing:.2px}
 .nav a,.nav button{width:100%;display:flex;align-items:center;gap:17px;border:0;background:transparent;text-decoration:none;color:#3c4043;text-align:left;padding:11px 16px;margin:2px 0;border-radius:0 24px 24px 0;font-size:14px;cursor:pointer}
-.nav a:hover,.nav button:hover{background:var(--hover)}.nav a.active,.nav button.active{background:var(--blue-soft);color:#174ea6;font-weight:600}
+.nav a:hover,.nav button:hover,.nav .nav-group>summary:hover{background:var(--hover)}.nav a.active,.nav button.active,.nav .nav-group[open]>summary{background:var(--blue-soft);color:#174ea6;font-weight:600}.nav .nav-group>summary{width:100%;display:flex;align-items:center;gap:17px;border:0;background:transparent;color:#3c4043;text-align:left;padding:11px 16px;margin:2px 0;border-radius:0 24px 24px 0;font-size:14px;cursor:pointer;list-style:none}.nav .nav-group>summary::-webkit-details-marker{display:none}.nav .nav-group>summary::after{content:'⌄';margin-left:auto;color:var(--muted)}.nav .nav-group[open]>summary::after{content:'⌃'}.nav .nav-group .subnav{margin-top:0}
 .ico{width:18px;display:inline-flex;justify-content:center;color:#5f6368;font-size:17px}.nav .active .ico{color:#174ea6}
 .subnav{margin:0 0 6px 34px;border-left:1px solid var(--line);padding-left:8px}.subnav a{font-size:13px;padding:9px 12px;border-radius:18px;margin:1px 0}
 main{padding:30px clamp(18px,4vw,48px);min-width:0;max-width:1440px;width:100%}
@@ -80,6 +80,18 @@ body.nav-collapsed .shell{grid-template-columns:0 minmax(0,1fr)}body.nav-collaps
 <a href="super-admin-table-styles.html"><span class="ico">◈</span>Table Styles</a>
 <a href="super-admin-site-settings.html"><span class="ico">⚙</span>Settings</a>
 <a href="#reading-list" data-view="reading-list"><span class="ico">▣</span>Reading List</a>
+<details class="nav-group"><summary><span class="ico">⚙</span>Tools &amp; Management</summary><div class="subnav">
+<a href="super-admin-job-intelligence.html">AI Job Scanner</a>
+<a href="super-admin-source-directory.html">Source Directory</a>
+<a href="super-admin-review-center.html">Review Center</a>
+<a href="super-admin-notifications.html">Notifications</a>
+<a href="super-admin-seo-intelligence.html">SEO Intelligence</a>
+<a href="super-admin-users.html">Users</a>
+<a href="super-admin-companies.html">Companies</a>
+<a href="super-admin-security.html">Security &amp; Access</a>
+<a href="super-admin-activity-logs.html">Activity Logs</a>
+<a href="super-admin-system-health.html">System Health</a>
+</div></details>
 <a href="super-admin-support.html"><span class="ico">?</span>Help &amp; Feedback</a>
 <a href="https://tamilancareers.in/" target="_blank" rel="noopener"><span class="ico">↗</span>View Blog</a>
 </nav>
