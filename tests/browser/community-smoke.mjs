@@ -138,7 +138,7 @@ try {
   }
   assert.ok((await page.locator("body").innerText()).includes("Pre-launch legal review required"), "Policy page should clearly disclose its draft/pre-launch status");
 
-  await page.evaluate(() => { window.__communityAuthenticated = true; });
+  await page.addInitScript(() => { window.__communityAuthenticated = true; });
   await load("messages.html");
   await page.locator("#tcOwnProfileFields").waitFor({state:"visible"});
   assert.equal(await page.locator("#tcOwnDisplayName").inputValue(), "Public Member", "Authenticated member should load their profile name");
