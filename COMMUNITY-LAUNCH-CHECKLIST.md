@@ -11,7 +11,7 @@
 - [ ] Guest actions that require identity prompt sign-in; no guest write actions.
 - [ ] Member home shows personalized feed, groups, messages, friend/follow activity and notifications.
 - [ ] Profile privacy enforced server-side: public / members / friends / private.
-- [ ] Posts: text/photo, edit/delete, reactions, comments/replies, visibility.
+- [ ] Posts: text/photo, edit/delete, reactions, comments/replies, visibility.\n- [x] Wire feed Like / Unlike, Comment, one-level Reply and comment reporting to the existing Supabase tables; guest actions show the sign-in gate.\n- [ ] Run authenticated end-to-end Like / Comment / Reply tests with real member accounts.
 - [x] Share published Government, Indian Private and International jobs into the Community Feed as structured job cards; server-side RPC validates the published source job and creates the post.
 - [ ] Groups: public/private, join/leave, requests, owner/admin/moderator roles, bans.
 - [ ] Friends/following, block/mute, message permissions and privacy settings.
@@ -40,7 +40,7 @@
 - [x] Add database-backed Follow / Unfollow actions with self-follow prevention, block checks, visibility checks and `allow_profile_follow` enforcement.
 - [x] Run Community guest mobile browser smoke checks in GitHub Actions: public feed and group rendering, guest login gates for post/group/live/report actions, photo-only picker, mobile overflow, Super Admin/appeal login guards and policy sections.
 - [ ] Complete authenticated browser end-to-end tests for job sharing from all three job-detail pages, Follow / Unfollow, member reporting, group reporting, auto-scan, suspension, appeal and restoration.
-- [ ] Implement comment/message report controls when those UI features are connected.
+- [ ] Implement message report controls when message UI is connected.\n- [x] Add comment report controls to the feed; authenticated reporting / scanner E2E remains pending.
 - [ ] Implement moderator roles, report queues, action history, appeal flow and evidence access controls.
 - [ ] Test guest/anonymous access cannot read private member data or write content.
 
