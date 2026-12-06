@@ -234,7 +234,7 @@ try {
   await page.locator("#tcSettingsPanel").waitFor({ state: "visible" });
   assert.equal(await page.locator("#tcSettingsFields").isVisible(), true, "Signed-in members should see personal community settings");
   assert.equal(await page.locator("#tcSettingVisibility").inputValue(), "members", "Settings should load safe database defaults when no row exists");
-  await page.locator("#tcSettingEmail").check();
+  await page.locator("label.tc-setting-row:has(#tcSettingEmail)").click();
   await page.locator("#tcSettingsSave").click();
   await page.getByText("Saved successfully.").waitFor();
 
