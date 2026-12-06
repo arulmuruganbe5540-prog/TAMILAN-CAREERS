@@ -37,7 +37,7 @@ After the matching sender implementation is deployed, configure the same public 
 
 ## 5. Background dispatch architecture
 
-The Edge Function `tc-push-dispatch` is deployed and accepts only the existing signed scheduler HMAC. It processes a bounded batch from the private queue, re-checks the member's push opt-in and community restriction, sends generic non-sensitive alerts, removes expired 404/410 subscriptions, and applies bounded retry/backoff. The queue is idempotent per notification and stores no notification title/body.
+The Edge Function `tc-push-dispatch` is deployed and accepts only the existing signed scheduler HMAC. It processes a bounded batch from the private queue, re-checks the member's push opt-in and community restriction, sends generic non-sensitive alerts, removes expired 404/410 subscriptions, and applies bounded retry/backoff, and reclaims queue claims abandoned for more than 15 minutes. The queue is idempotent per notification and stores no notification title/body.
 
 Do not schedule the dispatcher or enable browser subscription until the VAPID secrets above are present and verified as a matching pair. The function fails closed with `provider_not_configured` while any VAPID setting is absent.
 
