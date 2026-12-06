@@ -198,7 +198,18 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  const safeJobUrl=(value)=>{try{const u=new URL(String(value||''),location.origin);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(e){return ''}};
  const jobShareCard=(j)=>{if(!j)return '';const details=safeJobUrl(j.details_url),apply=safeJobUrl(j.apply_url),deadline=j.deadline?new Date(j.deadline).toLocaleDateString():'';return '<section class="tc-job-share-card"><div class="tc-job-share-label">'+safe(String(j.job_type||'').toUpperCase())+' JOB OPPORTUNITY</div><b>'+safe(j.title||'Job opportunity')+'</b><div class="tc-job-share-meta">'+safe(j.employer||'')+' · '+safe(j.location||'')+'</div>'+(j.qualification?'<div class="tc-job-share-meta">Qualification: '+safe(j.qualification)+'</div>':'')+(deadline?'<div class="tc-job-share-meta">Deadline: '+safe(deadline)+'</div>':'')+'<div class="tc-job-share-actions">'+(details?'<a href="'+safe(details)+'" target="_blank" rel="noopener noreferrer">View job details</a>':'')+(apply?'<a href="'+safe(apply)+'" target="_blank" rel="noopener noreferrer">Apply / Official Link ↗</a>':'')+'</div></section>'};
  const user=()=>session?.user||null;
- let activeThreadId=null,activeChatChannel=null,chatLoading=false;
+ let activeThreadId=null,activeChatChannel=null,activeFriendChannel=null,friendRealtimeUserId=null,chatLoading=false;
+ function ensureFriendRequestRealtime(){
+  const uid=user()?.id;if(!uid){if(activeFriendChannel){db.removeChannel(activeFriendChannel);activeFriendChannel=null;}friendRealtimeUserId=null;return;}
+  if(activeFriendChannel&&friendRealtimeUserId===uid)return;
+  if(activeFriendChannel)db.removeChannel(activeFriendChannel);
+  friendRealtimeUserId=uid;
+  const refresh=payload=>{loadFriendRequests();loadMembers();if(payload?.eventType==='INSERT'&&payload.new?.receiver_id===uid)toastMsg('உங்களுக்கு புதிய Friend Request வந்துள்ளது.');};
+  activeFriendChannel=db.channel('tc-friends-'+uid)
+   .on('postgres_changes',{event:'*',schema:'public',table:'tc_chat_friend_requests',filter:'sender_id=eq.'+uid},refresh)
+   .on('postgres_changes',{event:'*',schema:'public',table:'tc_chat_friend_requests',filter:'receiver_id=eq.'+uid},refresh)
+   .subscribe();
+ }
  const chatDate=v=>{try{return new Date(v).toLocaleString([],{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}catch(e){return ''}};
  const chatInitials=name=>String(name||'M').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
  async function loadConversations(){
@@ -427,6 +438,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  $('tcProfileModal')?.addEventListener('click',e=>{if(e.target===$('tcProfileModal'))$('tcProfileModal').setAttribute('aria-hidden','true')});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('tcProfileModal')?.getAttribute('aria-hidden')==='false')$('tcProfileModal').setAttribute('aria-hidden','true')});
  async function loadFriendRequests(){
+  ensureFriendRequestRealtime();
   const host=$('tcFriendRequests'),count=$('tcFriendCount');if(!host)return;if(!user()){host.innerHTML='<div class="muted">Login to send, accept and manage friend requests.</div>';count.textContent='';return;}
   const uid=user().id;const {data:rows,error}=await db.from('tc_chat_friend_requests').select('id,sender_id,receiver_id,status,created_at').or('sender_id.eq.'+uid+',receiver_id.eq.'+uid).order('created_at',{ascending:false}).limit(50);if(error){host.innerHTML='<div class="muted">Friend requests could not be loaded.</div>';return;}
   const all=rows||[],pending=all.filter(x=>x.status==='pending'),incoming=pending.filter(x=>x.receiver_id===uid),outgoing=pending.filter(x=>x.sender_id===uid),accepted=all.filter(x=>x.status==='accepted');count.textContent=pending.length?'· '+pending.length+' pending':'';
