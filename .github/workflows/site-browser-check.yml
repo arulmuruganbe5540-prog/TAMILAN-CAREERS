@@ -1,6 +1,7 @@
 name: Website Browser Smoke Checks
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "*.html"
