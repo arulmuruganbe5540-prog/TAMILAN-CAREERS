@@ -44,7 +44,18 @@ main{max-width:1180px;margin:24px auto;padding:0 16px 70px}.hero{background:line
  async function refresh(){
   $('status').textContent='Loading secure queue…';
   try{
-   const data=await call({action:'list'});
+   let data=await call({action:'list'});
+   const pending=(data.cases||[]).filter(c=>c.scan_status==='pending'&&c.case_status==='open'&&c.report_id).slice(0,10);
+   if(pending.length){
+    $('status').textContent='Auto-scanning '+pending.length+' pending report(s)…';
+    for(const item of pending){
+     try{
+      const {error}=await db.functions.invoke('tc-moderation-scan',{body:{report_id:item.report_id}});
+      if(error)console.warn('Automatic moderation scan deferred',item.id,error);
+     }catch(scanError){console.warn('Automatic moderation scan deferred',item.id,scanError);}
+    }
+    data=await call({action:'list'});
+   }
    $('cases').innerHTML=(data.cases||[]).filter(c=>['open','restricted','under_review','appealed'].includes(c.case_status)).map(caseCard).join('')||'<div class="empty">No open moderation cases.</div>';
    $('appeals').innerHTML=(data.appeals||[]).map(appealCard).join('')||'<div class="empty">No pending appeals.</div>';
    $('status').textContent='Secure connection · '+(data.cases||[]).length+' cases loaded';
