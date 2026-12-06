@@ -515,7 +515,7 @@ if(!link||!window.supabase)return;
 const client=(window.tcSupabaseClient||(window.tcSupabaseClient=window.supabase.createClient('https://qkmljuuusfjowexvybvy.supabase.co','sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2')));
 let lastUserId='';
 async function paint(session){
-if(!session){lastUserId='';link.textContent='Login / Register';link.href='job-seeker-auth.html';link.style.display='';link.removeAttribute('aria-label');if(employerLink){employerLink.textContent='Employer Portal';employerLink.href='employer-auth.html';employerLink.style.display='';}return;}
+if(!session){lastUserId='';link.textContent='Account';link.href='job-seeker-auth.html';link.style.display='';link.removeAttribute('aria-label');if(employerLink){employerLink.textContent='Employer Portal';employerLink.href='employer-auth.html';employerLink.style.display='';}return;}
 const user=session.user;
 let name=user.user_metadata?.full_name||user.user_metadata?.name||'';
 if(user.id!==lastUserId){
@@ -525,8 +525,8 @@ if(data?.full_name)name=data.full_name;
 }
 const displayName=(name||user.user_metadata?.full_name||'Account').trim();
 const {data:roleRows}=await client.from('user_roles').select('role').eq('user_id',user.id);const roles=(roleRows||[]).map(x=>x.role);const isSeeker=roles.includes('job_seeker'),isCompany=roles.includes('company_member');
-link.textContent=displayName;link.href=isSeeker?'student-dashboard.html':'company-job-portal.html';link.style.display=isCompany&&!isSeeker?'none':'';link.setAttribute('aria-label','Signed in as '+displayName);
-if(employerLink){employerLink.textContent=isCompany?displayName:'Employer Portal';employerLink.href=isCompany?'company-job-portal.html':'employer-auth.html';employerLink.style.display=isCompany&&!isSeeker?'inline-block':'';employerLink.setAttribute('aria-label',isCompany?'Signed in as '+displayName:'Employer Portal');}
+link.textContent='Account';link.href=isSeeker?'student-dashboard.html':'company-job-portal.html';link.style.display=isCompany&&!isSeeker?'none':'';link.setAttribute('aria-label','Signed in as '+displayName);
+if(employerLink){employerLink.textContent='Employer Portal';employerLink.href=isCompany?'company-job-portal.html':'employer-auth.html';employerLink.style.display=isCompany&&!isSeeker?'inline-block':'';employerLink.setAttribute('aria-label',isCompany?'Signed in as '+displayName:'Employer Portal');}
 }
 const alertRoot=document.getElementById('tcAlertRoot'),alertBell=document.getElementById('tcAlertBell'),alertPanel=document.getElementById('tcAlertPanel'),alertItems=document.getElementById('tcAlertItems'),alertCount=document.getElementById('tcAlertCount'),markAll=document.getElementById('tcAlertMarkAll');let activeAlertUser=null,alertRows=[];
 const safeText=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
