@@ -75,8 +75,8 @@ try {
   for (const id of ["tcPostBody", "tcPostPhoto", "tcPublishPost", "tcGroupName", "tcCreateGroup", "tcLiveTitle", "tcCreateLive", "tcFeed", "tcGroups", "tcLiveRooms"]) {
     assert.equal(await page.locator("#" + id).count(), 1, "Community guest page should include #" + id);
   }
-  assert.match(await page.locator("#tcPostPhoto").getAttribute("accept") || "", /image\\/jpeg/i, "Photo picker should accept images");
-  assert.doesNotMatch(await page.locator("#tcPostPhoto").getAttribute("accept") || "", /video/i, "Photo picker must not advertise video uploads");
+  assert.ok((await page.locator("#tcPostPhoto").getAttribute("accept") || "").includes("image/jpeg"), "Photo picker should accept images");
+  assert.ok(!(await page.locator("#tcPostPhoto").getAttribute("accept") || "").includes("video"), "Photo picker must not advertise video uploads");
   await page.getByText(/Sign in to view and publish community posts/i).waitFor();
   await page.getByText(/Sign in to view and create groups/i).waitFor();
 
