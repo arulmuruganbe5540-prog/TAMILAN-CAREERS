@@ -25,6 +25,9 @@ assert.ok(communitySource.includes('id="tcNotificationBell"') && communitySource
 assert.ok(communitySource.includes("unreadCounts") && communitySource.includes("tc-chat-unread"), "Conversation list should render unread message counts");
 assert.ok(communitySource.includes("last_read_at") && communitySource.includes("· Seen"), "Chat should store read state and show read receipts");
 assert.ok(communitySource.includes("tc_notifications") && communitySource.includes("New chat message"), "Notification panel should combine account alerts and unread chats");
+assert.ok(communitySource.includes("ensureInboxRealtime") && communitySource.includes("tc-inbox-"), "Unread chat alerts should refresh from realtime inbox events");
+assert.ok(communitySource.includes("data-system-notification") && communitySource.includes("data-friend-request"), "System and friend notifications should have working actions");
+assert.ok(communitySource.includes("tc_chat_members",) && communitySource.includes("event:'UPDATE'"), "Read receipts should refresh when the other member reads messages");
 assert.ok(communitySource.includes("tc-friends-"), "Friend request realtime channel should be scoped to the signed-in member");
 assert.ok(communitySource.includes("filter:'sender_id=eq.'+uid") && communitySource.includes("filter:'receiver_id=eq.'+uid"), "Friend request realtime must listen only to the current member's request edges");
 assert.ok(communitySource.includes("உங்களுக்கு புதிய Friend Request வந்துள்ளது."), "Incoming friend requests should trigger an in-app notification");
