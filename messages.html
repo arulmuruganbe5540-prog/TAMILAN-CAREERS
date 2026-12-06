@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111d3d">
+<title>Job Community | TAMILAN CAREERS</title>
+<meta name="description" content="Connect with job seekers, discuss exams and careers, and learn together in the TAMILAN CAREERS Job Community.">
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--navy:#111d3d;--purple:#6846d9;--blue:#2877dc;--cyan:#4bc7df;--ink:#17233e;--muted:#71809a;--line:#e5eaf3;--bg:#f4f6fb;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer}
+.topbar{height:68px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100% - 1320px)/2));gap:16px}.brand{font-weight:900;letter-spacing:.5px;font-size:17px}.brand small{display:block;color:#b9c8e7;font-size:10px;letter-spacing:2px;margin-top:3px}.top-actions{display:flex;align-items:center;gap:10px}.demo-pill{border:1px solid #7e8db0;color:#dce7ff;padding:6px 10px;border-radius:30px;font-size:11px}.home-link{padding:9px 13px;border-radius:9px;background:#fff;color:var(--navy);font-weight:800;font-size:12px}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 18px 100px}.hero{background:linear-gradient(112deg,#182b58 0%,#4e3da5 58%,#247da9 100%);border-radius:22px;padding:26px 30px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #ffffff25;border-radius:50%;right:7%;top:-150px;box-shadow:0 0 0 32px #ffffff0b,0 0 0 64px #ffffff08}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:900;color:#c9d8ff}.hero h1{font-size:clamp(25px,4vw,36px);margin:9px 0 8px;letter-spacing:-.8px}.hero p{color:#dbe6ff;margin:0;max-width:620px;line-height:1.6}.hero-stat{position:relative;z-index:1;background:#ffffff18;border:1px solid #ffffff35;border-radius:16px;padding:15px 19px;min-width:135px;text-align:center}.hero-stat strong{display:block;font-size:26px}.hero-stat span{font-size:11px;color:#dbe6ff}
+.quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}.quick a{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;align-items:center;gap:11px;box-shadow:0 5px 16px #1b2c5010;transition:.18s}.quick a:hover{transform:translateY(-2px);border-color:#b6c6ed}.quick i{font-style:normal;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;font-size:18px}.q1{background:#e9eaff;color:#6046d7}.q2{background:#e4f5ff;color:#1476ae}.q3{background:#e8f8f0;color:#138354}.q4{background:#fff1e5;color:#b46a1c}.q5{background:#f5eaff;color:#8c48c9}.quick b{display:block;font-size:13px}.quick small{color:var(--muted);font-size:11px;display:block;margin-top:3px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr) 290px;gap:16px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px #17294d08}.panel-head{padding:17px 17px 12px;display:flex;align-items:center;justify-content:space-between}.panel-head h2{font-size:14px;margin:0}.muted{color:var(--muted);font-size:11px}.profile{display:flex;align-items:center;gap:11px;padding:15px 16px;border-bottom:1px solid var(--line)}.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#e6e9f6;flex:none}.profile b{font-size:13px;display:block}.profile small{color:var(--muted);font-size:11px;display:block;margin-top:4px}.status{width:8px;height:8px;background:#22b978;border-radius:50%;display:inline-block;margin-right:4px}.side-links{padding:8px}.side-links button{width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:9px;color:#53627c;font-weight:650;font-size:12px}.side-links button.active,.side-links button:hover{background:#f0efff;color:#5a43cb}.side-links span{display:inline-block;width:25px}.privacy-note{margin:10px 13px 14px;padding:11px;background:#f2f8ff;border-radius:10px;color:#49617f;font-size:11px;line-height:1.55}
+.center{min-width:0}.tabs{display:flex;gap:6px;padding:12px;border-bottom:1px solid var(--line);overflow:auto}.tabs button{border:0;background:transparent;color:#72809a;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:750;white-space:nowrap}.tabs button.active{background:#eeeaff;color:#5c43cc}.chatlist{padding:4px 10px}.chatrow{display:flex;gap:12px;align-items:center;padding:13px 7px;border-bottom:1px solid #edf0f6;cursor:pointer;border-radius:10px}.chatrow:hover,.chatrow.selected{background:#f7f7ff}.chatrow .avatar{width:46px;height:46px}.chatinfo{min-width:0;flex:1}.chatinfo b{display:block;font-size:13px}.chatinfo p{margin:5px 0 0;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chatmeta{text-align:right;color:#8b96a9;font-size:10px;white-space:nowrap}.unread{display:inline-grid;place-items:center;background:#654bd5;color:white;border-radius:20px;min-width:18px;height:18px;padding:0 5px;margin-top:7px;font-size:10px}
+.conversation{margin-top:14px;overflow:hidden}.conversation-head{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}.conversation-head .avatar{width:38px;height:38px}.conversation-head b{display:block;font-size:13px}.conversation-head small{color:#159568;font-size:10px}.messages{padding:18px;min-height:190px;max-height:260px;overflow:auto;background:linear-gradient(#fbfcff,#fff)}.bubble{max-width:78%;padding:10px 12px;border-radius:13px;margin:8px 0;background:#f0f2f8;color:#34415b;font-size:12px;line-height:1.5}.bubble.mine{margin-left:auto;background:#e9e6ff;color:#4937a8}.bubble time{display:block;color:#8792a6;font-size:9px;margin-top:4px}.composer{padding:12px;display:flex;gap:8px;border-top:1px solid var(--line)}.composer input{min-width:0;flex:1;border:1px solid #dfe5f0;border-radius:10px;padding:11px 12px;outline:none}.composer input:focus{border-color:#8876e5}.send,.mic{border:0;border-radius:10px;padding:0 14px;color:#fff;background:linear-gradient(120deg,#6147d6,#2784d6);font-weight:800}.mic{background:#eff0ff;color:#5c49c9;font-size:17px}.expire{text-align:center;color:#9aa4b4;font-size:10px;padding:0 10px 12px}
+.right-card{padding:16px;margin-bottom:13px}.right-card h3{margin:0 0 13px;font-size:13px}.group{display:flex;align-items:center;gap:10px;margin:12px 0}.group-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px}.group b{display:block;font-size:11px}.group small{color:var(--muted);font-size:10px}.join{margin-left:auto;border:1px solid #d9d4fa;background:#f5f2ff;color:#6149ce;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800}.member{display:flex;align-items:center;gap:9px;margin:11px 0}.member .avatar{width:34px;height:34px}.member b{font-size:11px}.member small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.follow{margin-left:auto;border:0;background:#edf6ff;color:#2872b4;border-radius:7px;padding:6px 8px;font-size:10px;font-weight:800}
+.bottom-nav{display:none}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17264a;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 8px 25px #0d183344;font-size:12px;display:none;z-index:5}
+@media(max-width:1050px){.layout{grid-template-columns:230px minmax(0,1fr)}.rightcol{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.quick{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){.topbar{height:58px;padding:0 13px}.brand{font-size:14px}.demo-pill{display:none}.wrap{padding:13px 12px 90px}.hero{padding:21px 18px;border-radius:16px}.hero-stat{display:none}.hero h1{font-size:26px}.quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.quick a{padding:11px 9px;gap:8px}.quick i{width:34px;height:34px}.quick a:last-child{grid-column:span 2}.layout{display:flex;flex-direction:column}.leftcol,.center,.rightcol{width:100%}.leftcol{display:none}.rightcol{display:flex;flex-direction:column}.chatlist{padding:3px 9px}.conversation{margin-top:10px}.messages{min-height:170px}.bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -5px 18px #1a2a4d0b}.bottom-nav a{font-size:10px;color:#72809a;text-align:center;font-weight:700}.bottom-nav a.active{color:#6249d2}.bottom-nav span{display:block;font-size:17px;margin-bottom:3px}.rightcol{display:grid;grid-template-columns:1fr}.chatrow{padding:11px 5px}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/">TAMILAN CAREERS<small>JOB COMMUNITY</small></a><div class="top-actions"><span class="demo-pill">PREVIEW · SAMPLE DATA</span><a class="home-link" href="/">← Main Website</a></div></header>
+<main class="wrap">
+<section class="hero"><div><div class="eyebrow">YOUR CAREER NETWORK</div><h1>Connect. Learn. Succeed.</h1><p>Meet job seekers, discuss exams, share useful guidance and grow together — in one focused community.</p></div><div class="hero-stat"><strong>24/7</strong><span>Learn together</span></div></section>
+<section class="quick" aria-label="Community shortcuts">
+<a href="#chats"><i class="q1">▤</i><div><b>Chats</b><small>Private conversations</small></div></a>
+<a href="#groups"><i class="q2">♧</i><div><b>Groups</b><small>Learn together</small></div></a>
+<a href="#friends"><i class="q3">♡</i><div><b>Friends</b><small>Your connections</small></div></a>
+<a href="#friends"><i class="q4">◎</i><div><b>Following</b><small>Career updates</small></div></a>
+<a href="#voice"><i class="q5">♫</i><div><b>Voice Messages</b><small>Quick voice notes</small></div></a>
+</section>
+<section class="layout">
+<aside class="leftcol panel">
+<div class="profile"><img class="avatar" src="https://i.pravatar.cc/100?img=12" alt="Demo member profile"><div><b>Community Member</b><small>Sign in to view your profile</small></div></div>
+<div class="side-links"><button class="active" data-tab="Chats"><span>▤</span>Dashboard / Chats</button><button data-tab="Groups"><span>♧</span>Groups</button><button data-tab="Friends"><span>♡</span>Friends</button><button data-tab="Following"><span>◎</span>Following</button><button data-tab="Voice Messages"><span>♫</span>Voice Messages</button><button data-tab="Settings"><span>⚙</span>Settings</button></div>
+<div class="privacy-note">🔒 Your email address and phone number are private. They are not shown to other community members.</div>
+</aside>
+<section class="center" id="chats">
+<div class="panel">
+<div class="panel-head"><h2 id="listTitle">Your conversations</h2><span class="muted">Job-related only</span></div>
+<div class="tabs"><button class="active" data-filter="All">All</button><button data-filter="Unread">Unread</button><button data-filter="Groups">Groups</button><button data-filter="Voice">Voice</button></div>
+<div class="chatlist" id="chatList">
+<div class="chatrow selected" data-kind="person" data-name="Priya S"><img class="avatar" src="https://i.pravatar.cc/100?img=47" alt="Priya S"><div class="chatinfo"><b>Priya S</b><p>Has anyone started preparing for TNPSC Group 2?</p></div><div class="chatmeta">2m<br><span class="unread">2</span></div></div>
+<div class="chatrow" data-kind="person" data-name="Arun Kumar"><img class="avatar" src="https://i.pravatar.cc/100?img=12" alt="Arun Kumar"><div class="chatinfo"><b>Arun Kumar</b><p>Thanks for sharing the notification!</p></div><div class="chatmeta">18m</div></div>
+<div class="chatrow" data-kind="group" data-name="TNPSC Aspirants"><img class="avatar" src="https://i.pravatar.cc/100?img=44" alt="TNPSC Aspirants"><div class="chatinfo"><b>TNPSC Aspirants</b><p>Kavitha: Exam date discussion</p></div><div class="chatmeta">35m</div></div>
+<div class="chatrow" data-kind="group" data-name="Railway Jobs"><img class="avatar" src="https://i.pravatar.cc/100?img=33" alt="Railway Jobs"><div class="chatinfo"><b>Railway Jobs</b><p>New recruitment updates and doubts</p></div><div class="chatmeta">1h</div></div>
+</div>
+</div>
+<div class="panel conversation">
+<div class="conversation-head"><img class="avatar" src="https://i.pravatar.cc/100?img=47" alt="Priya S"><div><b id="chatName">Priya S</b><small><span class="status"></span>Sample conversation</small></div></div>
+<div class="messages" id="messageArea"><div class="bubble">Hi! Has anyone started preparing for TNPSC Group 2?<time>Sample · 2 min ago</time></div><div class="bubble mine">Yes, I’m revising the syllabus and previous year papers.<time>Sample · 1 min ago</time></div></div>
+<div class="composer"><button class="mic" id="voiceBtn" title="Voice message preview" aria-label="Voice message preview">♫</button><input id="messageInput" type="text" placeholder="Write a job-related message…" maxlength="500"><button class="send" id="sendBtn">Send</button></div>
+<div class="expire">Demo only · Text messages are planned to expire after 1 hour · Voice notes after 30 minutes</div>
+</div>
+</section>
+<aside class="rightcol">
+<div class="panel right-card" id="groups"><h3>Popular job groups <span class="muted">· Explore</span></h3>
+<div class="group"><div class="group-icon" style="background:#eeeaff">📘</div><div><b>TNPSC Aspirants</b><small>2.4k members</small></div><button class="join">Join</button></div>
+<div class="group"><div class="group-icon" style="background:#e7f5ff">🚆</div><div><b>Railway Jobs</b><small>1.8k members</small></div><button class="join">Join</button></div>
+<div class="group"><div class="group-icon" style="background:#e8f8ef">🏦</div><div><b>Banking Jobs</b><small>980 members</small></div><button class="join">Join</button></div>
+<div class="group"><div class="group-icon" style="background:#fff0e5">💼</div><div><b>Private Jobs</b><small>760 members</small></div><button class="join">Join</button></div>
+</div>
+<div class="panel right-card" id="friends"><h3>People you may know</h3>
+<div class="member"><img class="avatar" src="https://i.pravatar.cc/100?img=44" alt="Kavitha M"><div><b>Kavitha M</b><small>TNPSC Aspirant</small></div><button class="follow">Follow</button></div>
+<div class="member"><img class="avatar" src="https://i.pravatar.cc/100?img=15" alt="Vijay Raj"><div><b>Vijay Raj</b><small>Graduate · Banking</small></div><button class="follow">Follow</button></div>
+<div class="member"><img class="avatar" src="https://i.pravatar.cc/100?img=32" alt="Meena R</"><div><b>Meena R</b><small>IT & Private Jobs</small></div><button class="follow">Follow</button></div>
+</div>
+<div class="panel right-card" id="voice"><h3>Privacy & community rules</h3><div class="muted" style="line-height:1.7">• Keep discussions job and career related.<br>• Block or report inappropriate accounts.<br>• Profile photo visibility is controlled by the member.<br>• Never share passwords, OTPs or private contact details.</div></div>
+</aside>
+</section>
+</main>
+<nav class="bottom-nav"><a href="/"><span>⌂</span>Home</a><a href="/jobs.html"><span>▤</span>Jobs</a><a class="active" href="messages.html"><span>◉</span>Messages</a><a href="/alerts.html"><span>♢</span>Alerts</a><a href="/account.html"><span>♙</span>Account</a></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const toast=document.getElementById('toast');let toastTimer;
+function notify(msg){toast.textContent=msg;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',2600)}
+document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const f=btn.dataset.filter;document.querySelectorAll('.chatrow').forEach(row=>{row.style.display=(f==='All'||(f==='Groups'&&row.dataset.kind==='group')||(f==='Unread'&&row.querySelector('.unread'))||(f==='Voice'&&row.dataset.name==='Arun Kumar'))?'flex':'none'});}));
+document.querySelectorAll('.side-links button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.side-links button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('listTitle').textContent=btn.dataset.tab==='Settings'?'Community settings':btn.dataset.tab==='Chats'?'Your conversations':btn.dataset.tab;notify(btn.dataset.tab+' preview — account integration is not connected yet');}));
+document.querySelectorAll('.chatrow').forEach(row=>row.addEventListener('click',()=>{document.querySelectorAll('.chatrow').forEach(x=>x.classList.remove('selected'));row.classList.add('selected');document.getElementById('chatName').textContent=row.dataset.name;document.getElementById('messageArea').innerHTML='<div class="bubble">This is a sample '+(row.dataset.kind==='group'?'group':'member')+' conversation. Real messages will appear after secure sign-in and backend integration.<time>Preview</time></div>'; }));
+document.getElementById('sendBtn').addEventListener('click',()=>{const input=document.getElementById('messageInput');const value=input.value.trim();if(!value)return;const b=document.createElement('div');b.className='bubble mine';b.textContent=value;const t=document.createElement('time');t.textContent='Local preview only';b.appendChild(t);document.getElementById('messageArea').appendChild(b);input.value='';notify('Preview message added on this device only. It has not been sent.');});
+document.getElementById('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('sendBtn').click();});
+document.getElementById('voiceBtn').addEventListener('click',()=>notify('Voice recording will be enabled after secure account and storage integration.'));
+document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>notify('Group joining will be enabled after sign-in.')));
+document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>notify('Follow will be enabled after sign-in.')));
+</script>
+</body>
+</html>
