@@ -55,6 +55,8 @@ assert.ok(liveKitSource.includes('tc_chat_friend_requests') && liveKitSource.inc
 
 assert.ok(liveKitSource.includes("revokeTokenTs: BigInt") && liveKitSource.includes("removeParticipant"), "Host removal must disconnect the LiveKit participant and revoke the token");
 assert.ok(liveKitSource.includes('body.action === "end"') && liveKitSource.includes("roomService.deleteRoom") && liveKitSource.includes("listParticipants(roomName)"), "Ending a room must disconnect every connected participant and delete the provider room");
+assert.ok(liveKitSource.includes('body.action === "token" && !providerConfigured') && liveKitSource.includes('if (roomService) {'), "Token issuance must fail closed without LiveKit secrets while room closure/removal remains available");
+
 assert.ok(communitySource.includes("body:{action:'end',roomId,nextStatus:'ended'}"), "Host End Room UI must use the server-side LiveKit room termination endpoint");
 
 assert.ok(liveKitSource.includes('replace(/^wss:\\/\\//i, "https://")'), "LiveKit server API calls must use HTTPS while browser clients receive the WSS URL");
