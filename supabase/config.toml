@@ -24,5 +24,6 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.tc-livekit-room]
-# Supabase JWT validation is required; the handler independently checks room membership and restrictions.
-verify_jwt = true
+# @supabase/server verifies the user JWT with Supabase JWKS and creates the admin client.
+# Platform JWT verification is disabled so new publishable/secret API keys remain compatible.
+verify_jwt = false
