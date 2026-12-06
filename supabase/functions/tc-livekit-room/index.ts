@@ -98,7 +98,8 @@ Deno.serve(async (req: Request) => {
     if (!room) return json({ error: "Live session not found" }, 404, origin);
     const isHost = room.host_id === userId;
     const roomName = "tc_community_" + room.id;
-    const roomService = new RoomServiceClient(livekitUrl, livekitApiKey, livekitApiSecret);
+    const livekitHost = livekitUrl.replace(/^wss:\/\//i, "https://");
+    const roomService = new RoomServiceClient(livekitHost, livekitApiKey, livekitApiSecret);
 
     if (body.action === "token") {
       if (room.status !== "live") return json({ error: "This live session is not open" }, 409, origin);
