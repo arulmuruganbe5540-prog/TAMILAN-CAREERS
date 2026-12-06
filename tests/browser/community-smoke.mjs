@@ -281,6 +281,7 @@ try {
   await page.getByText("Participant approved.").waitFor();
   await page.getByText("Approved participants (1)").waitFor();
   assert.equal(await page.getByText("Approved Member").count(), 1, "Host should see approved participants");
+  page.once("dialog", dialog => dialog.accept());
   await page.locator("[data-live-remove='1']").click();
   await page.getByText("Participant removed from the session.").waitFor();
 
