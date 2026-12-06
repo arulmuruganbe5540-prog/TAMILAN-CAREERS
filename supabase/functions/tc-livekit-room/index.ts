@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { withSupabase } from "npm:@supabase/server@1.10.0";
 import { AccessToken, RoomServiceClient } from "npm:livekit-server-sdk@2.20.1";
 
 const allowedOrigins = new Set([
@@ -17,40 +17,22 @@ const json = (body: unknown, status = 200, origin: string | null = null) =>
     headers: { ...cors(origin), "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 
-function readSecretSet(raw: string | undefined): string | null {
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw);
-    const value = parsed.default || Object.values(parsed)[0];
-    return typeof value === "string" ? value : null;
-  } catch {
-    return raw;
-  }
-}
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const restrictedTypes = ["temporary_suspension", "permanent_ban", "read_only"];
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withSupabase({ auth: "user" }, async (req: Request, ctx) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
   if (req.method !== "POST") return json({ error: "POST required" }, 405, origin);
   if (origin && !allowedOrigins.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
 
   try {
-    const authorization = req.headers.get("authorization") || "";
-    const accessToken = authorization.replace(/^Bearer\s+/i, "");
-    if (!accessToken || accessToken === authorization) return json({ error: "Authentication required" }, 401, origin);
+    const userId = ctx.userClaims?.sub;
+    if (!userId) return json({ error: "Authentication required" }, 401, origin);
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-    const publishableKey = readSecretSet(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS"));
-    const serviceRoleKey = readSecretSet(Deno.env.get("SUPABASE_SECRET_KEYS"));
     const livekitUrl = Deno.env.get("LIVEKIT_URL") || "";
     const livekitApiKey = Deno.env.get("LIVEKIT_API_KEY") || "";
     const livekitApiSecret = Deno.env.get("LIVEKIT_API_SECRET") || "";
-    if (!supabaseUrl || !publishableKey || !serviceRoleKey) {
-      return json({ error: "Community authentication service is not configured" }, 503, origin);
-    }
     if (!livekitUrl || !livekitApiKey || !livekitApiSecret) {
       return json({ error: "Live video provider is not configured yet" }, 503, origin);
     }
@@ -58,16 +40,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Live video provider URL is invalid" }, 503, origin);
     }
 
-    const publicClient = createClient(supabaseUrl, publishableKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data: authData, error: authError } = await publicClient.auth.getUser(accessToken);
-    if (authError || !authData.user) return json({ error: "Authentication required" }, 401, origin);
-    const userId = authData.user.id;
-
-    const admin = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
+    const admin = ctx.supabaseAdmin;
     const now = new Date();
     const nowIso = now.toISOString();
     const { data: restrictions, error: restrictionError } = await admin
@@ -241,4 +214,4 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json({ error: "Live session request failed safely" }, 500, origin);
   }
-});
+ }));
