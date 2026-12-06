@@ -259,6 +259,28 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fbff}
 </style>
 <link rel="stylesheet" href="/daily-theme.css?v=1">
 <script src="/daily-theme.js?v=2" defer></script>
+
+<style id="homepage-dark-contrast-v1">
+/* Homepage: stronger dark surfaces and high-contrast action buttons */
+.section-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 14px;border:1px solid #31577f;border-radius:8px;background:linear-gradient(135deg,#142b4c,#204b73);color:#fff!important;text-decoration:none!important;font-weight:800;box-shadow:0 3px 9px rgba(9,25,48,.18)}
+.section-nav a:hover,.section-nav a:focus-visible{background:linear-gradient(135deg,#075985,#087e9b);color:#fff!important;outline:3px solid #8bdcff;outline-offset:2px}
+.intro{padding:15px 16px 16px;border:1px solid #c9d8e8;border-left:5px solid #1683b5;border-radius:11px;background:linear-gradient(125deg,#132b4b,#1d4268);box-shadow:0 5px 16px rgba(16,29,58,.12)}
+.intro h2{color:#fff!important}.intro p{color:#e1edf8!important}
+.fresh-jobs{background:linear-gradient(135deg,#132b4b,#1b3d60);border:1px solid #31577f;box-shadow:0 5px 16px rgba(16,29,58,.12)}
+.fresh-jobs h2,.fresh-jobs h3,.fresh-jobs .fresh-meta{color:#f5f9ff!important}.fresh-card{background:#203e60;border:1px solid #456789;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.16)}
+.fresh-card h3{color:#fff!important}.fresh-card .fresh-meta{color:#d6e4f2!important}.fresh-open{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 13px;border-radius:7px;background:#087eaa;color:#fff!important;text-decoration:none!important;border:1px solid #65c9ed;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.directory-panel{background:#172f50;border:1px solid #355879;box-shadow:0 6px 16px rgba(16,29,58,.14)}
+.directory-panel-heading,.central-directory .directory-panel-heading,.state-directory .directory-panel-heading{background:linear-gradient(120deg,#102744,#20496d);border-bottom:1px solid #456789}
+.directory-panel-heading h3,.directory-panel-heading p{color:#fff!important}.directory-panel-heading p{opacity:.86}
+.directory-list li,.directory-list li:nth-child(even){background:#1b385b;color:#f3f7fc;border-bottom:1px solid #355575}
+.state-picker label,.state-job-results h4{color:#fff!important}.state-picker select{background:#f8fbff;color:#173653;border:2px solid #72bde0}
+.state-job-results p{color:#d6e4f2}.state-job-list{border-color:#456789}.state-job-list li,.state-job-list li:nth-child(even){background:#203f61;color:#f3f7fc;border-color:#456789}.state-job-list a{color:#8edcff}
+.table-section .pager button,.degree-filter a{background:#173858;color:#fff;border:1px solid #4c789e;border-radius:7px;text-decoration:none;box-shadow:0 2px 6px rgba(16,29,58,.12)}
+.table-section .pager button:not(:disabled):hover,.degree-filter a:hover{background:#075985;color:#fff}
+@media(max-width:600px){.intro{padding:13px;border-radius:9px}.section-nav a{min-height:42px;padding:9px 12px}.fresh-card{padding:12px}}
+@media(prefers-reduced-motion:reduce){.section-nav a,.fresh-open{transition:none}}
+</style>
+
 </head>
 <body>
 <header class="site-header"><div class="site-brand"><h1 id="siteName">TAMILAN CAREERS</h1><p id="siteHeadline">Government Jobs · Exam Notifications · Career Updates</p><small id="siteSubtitle" style="display:block;max-width:680px;color:inherit;opacity:.82"></small></div><a class="header-account" id="accountNavLink" href="job-seeker-auth.html">Login / Register</a><a class="header-account" id="employerPortalLink" href="employer-auth.html">Employer Portal</a></header>
