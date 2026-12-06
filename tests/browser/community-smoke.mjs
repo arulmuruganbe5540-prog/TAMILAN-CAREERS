@@ -51,6 +51,9 @@ assert.ok(liveKitConfig.includes("[functions.tc-livekit-room]") && /verify_jwt =
 assert.ok(liveKitSource.includes("new AccessToken") && liveKitSource.includes('ttl: "5m"'), "LiveKit join tokens must be server-signed and short-lived");
 assert.ok(liveKitSource.includes('status", "approved"') && liveKitSource.includes('room.status !== "live"'), "Only approved participants can receive a token for an active room");
 assert.ok(liveKitSource.includes("revokeTokenTs: BigInt") && liveKitSource.includes("removeParticipant"), "Host removal must disconnect the LiveKit participant and revoke the token");
+assert.ok(liveKitSource.includes('body.action === "end"') && liveKitSource.includes("roomService.deleteRoom") && liveKitSource.includes("listParticipants(roomName)"), "Ending a room must disconnect every connected participant and delete the provider room");
+assert.ok(communitySource.includes("body:{action:'end',roomId,nextStatus:'ended'}"), "Host End Room UI must use the server-side LiveKit room termination endpoint");
+
 assert.ok(liveKitSource.includes('replace(/^wss:\\/\\//i, "https://")'), "LiveKit server API calls must use HTTPS while browser clients receive the WSS URL");
 assert.ok(liveKitSource.includes("maxParticipants: 10"), "LiveKit rooms must have a conservative pilot participant cap");
 
@@ -127,7 +130,7 @@ window.supabase = {
             ? [{ id: "group-1", name: "Public TNPSC Group", description: "Public exam preparation group", category: "Exams", privacy: "public", created_by: "member-2" }]
         : table === "tc_social_live_rooms"
           ? (window.__communityAuthenticated
-              ? [{ id: "live-1", host_id: "member-2", title: "TNPSC Group 4 Preparation", topic: "Exam preparation", status: "scheduled", room_visibility: "public", created_at: "2026-12-07T00:00:00Z" }, { id: "live-host-1", host_id: "member-1", title: "My Career Live", topic: "Interview preparation", status: "scheduled", room_visibility: "members", created_at: "2026-12-07T00:01:00Z" }]
+              ? [{ id: "live-1", host_id: "member-2", title: "TNPSC Group 4 Preparation", topic: "Exam preparation", status: "scheduled", room_visibility: "public", created_at: "2026-12-07T00:00:00Z" }, { id: "live-host-1", host_id: "member-1", title: "My Career Live", topic: "Interview preparation", status: "live", room_visibility: "members", created_at: "2026-12-07T00:01:00Z" }]
               : [{ id: "live-1", title: "TNPSC Group 4 Preparation", topic: "Exam preparation", status: "scheduled", room_visibility: "public", created_at: "2026-12-07T00:00:00Z" }])
         : table === "tc_social_live_room_participants"
           ? (window.__liveParticipantRows || [])
@@ -300,6 +303,10 @@ try {
   page.once("dialog", dialog => dialog.accept());
   await page.locator("[data-live-remove='1']").click();
   await page.getByText("Participant disconnected and removed from the session.").waitFor();
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator("[data-live-action='ended'][data-room-id='live-host-1']").click();
+  await page.getByText("Live room ended.").waitFor();
+
 
 
   assert.equal(await page.locator("#tcOwnDisplayName").inputValue(), "Public Member", "Authenticated member should load their profile name");
