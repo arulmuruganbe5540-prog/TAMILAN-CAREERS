@@ -100,7 +100,7 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
    if(data?.full_name)name=data.full_name;
    nameEl.textContent=name;statusEl.textContent='Signed in · Contact details stay private';
    const photo=user.user_metadata?.avatar_url||user.user_metadata?.picture;
-   if(photo){avatar.src=photo;avatar.alt=name+' profile photo';}
+   if(photo){avatar.style.display='block';avatar.src=photo;avatar.alt=name+' profile photo';}
    else{avatar.removeAttribute('src');avatar.alt='';avatar.style.display='none';}
    account.textContent='My Account';account.href='student-dashboard.html';
   };
