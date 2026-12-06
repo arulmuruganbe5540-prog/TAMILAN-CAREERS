@@ -9,7 +9,7 @@ const mime = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "
 const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
-    const relative = pathname === "/" ? "messages.html" : pathname.replace(/^\\/+/, "");
+    const relative = pathname === "/" ? "messages.html" : pathname.replace(/^\/+/, "");
     const file = resolve(root, relative);
     if (file !== root && !file.startsWith(root + sep)) throw new Error("Path traversal blocked");
     res.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream" });
