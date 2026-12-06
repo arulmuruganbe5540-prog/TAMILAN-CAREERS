@@ -30,6 +30,19 @@
 .work-btn.secondary{background:#f0efff;color:#5944c4}.work-btn:disabled{opacity:.5;cursor:not-allowed}
 .image-preview{max-width:100%;max-height:190px;border-radius:12px;display:none;margin:8px 0;object-fit:cover}
 .post-feed{display:grid;gap:10px;margin-top:14px}.tc-job-share-card{margin:10px 0;padding:13px;border:1px solid #dbe5f5;border-radius:12px;background:#f7faff}.tc-job-share-card>b{display:block;font-size:14px;color:#172d4d;margin:5px 0}.tc-job-share-label{font-size:9px;font-weight:900;letter-spacing:.08em;color:#6552b8}.tc-job-share-meta{font-size:11px;color:#5c6b82;margin-top:4px}.tc-job-share-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tc-job-share-actions a{font-size:11px;font-weight:800;color:#fff;background:#3b5ccc;text-decoration:none;padding:7px 10px;border-radius:7px}.tc-job-share-actions a+a{background:#12805c}.feed-item{border:1px solid var(--line);border-radius:12px;padding:13px}.feed-item .feed-meta{font-size:11px;color:var(--muted);margin-bottom:7px}.feed-item .feed-body{font-size:13px;line-height:1.55;white-space:pre-wrap}.feed-item img{max-width:100%;max-height:280px;object-fit:cover;border-radius:10px;margin-top:9px}
+.tc-post-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid #edf0f6;color:var(--muted);font-size:11px}
+.tc-post-actions button{border:0;border-radius:8px;padding:7px 10px;background:#f1efff;color:#5944c4;font-size:11px;font-weight:800}
+.tc-post-actions button[data-liked="true"]{background:#fff0f2;color:#d13e62}
+.tc-comments{margin-top:10px;padding-top:8px;border-top:1px solid #edf0f6}
+.tc-comment{padding:8px 0;border-bottom:1px solid #f0f2f7}
+.tc-comment-line{display:flex;gap:8px;align-items:center;font-size:10px}
+.tc-comment-line b{color:#354565}.tc-comment-line span{color:#97a1b2}
+.tc-comment-body{font-size:12px;line-height:1.5;margin-top:4px;white-space:pre-wrap}
+.tc-comment-actions{display:flex;gap:10px;margin-top:4px}
+.tc-comment-actions button{border:0;background:transparent;color:#6754c8;padding:2px 0;font-size:10px;font-weight:750}
+.tc-comment-compose{display:flex;gap:7px;margin-top:9px}
+.tc-comment-compose input{min-width:0;flex:1;border:1px solid #dfe5f0;border-radius:9px;padding:9px 10px;font:inherit}
+.tc-comment-compose .work-btn{padding:8px 11px}
 .live-note{background:#fff4f3;border:1px solid #ffd8d4;border-radius:10px;padding:11px;color:#87443e;font-size:11px;line-height:1.55}
 @media(max-width:680px){.community-workspace{grid-template-columns:1fr}.workspace-card{padding:14px}}
 
@@ -194,22 +207,75 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
   if(rowErr){await db.storage.from(bucket).remove([path]);throw rowErr}
   return path;
  }
+ function renderComment(comment, children, depth, profileNames){
+  const who=safe(profileNames.get(comment.author_id)||'Community member');
+  const replies=(children||[]).map(reply=>renderComment(reply,[],depth+1,profileNames)).join('');
+  return '<div class="tc-comment" style="margin-left:'+(depth?18:0)+'px"><div class="tc-comment-line"><b>'+who+'</b><span>'+new Date(comment.created_at).toLocaleString()+'</span></div><div class="tc-comment-body">'+safe(comment.body)+'</div><div class="tc-comment-actions"><button class="tc-reply-comment" data-comment-id="'+safe(comment.id)+'" data-author-id="'+safe(comment.author_id)+'">Reply</button><button class="tc-report-comment" data-comment-id="'+safe(comment.id)+'" data-author-id="'+safe(comment.author_id)+'">Report</button></div>'+replies+'</div>';
+ }
+ async function togglePostLike(postId,button){
+  if(!user()){toastMsg('Like செய்ய Login / Register செய்யவும்.');return}
+  button.disabled=true;
+  try{
+   if(button.dataset.liked==='true'){
+    const {error}=await db.from('tc_social_post_reactions').delete().eq('post_id',postId).eq('user_id',user().id).eq('reaction','like');
+    if(error)throw error;
+   }else{
+    const {error}=await db.from('tc_social_post_reactions').insert({post_id:postId,user_id:user().id,reaction:'like'});
+    if(error)throw error;
+   }
+   await loadFeed();
+  }catch(e){toastMsg(e.message||'Like update failed.');}
+  finally{button.disabled=false;}
+ }
+ async function addPostComment(postId,body,parentId=null){
+  if(!user()){toastMsg('Comment செய்ய Login / Register செய்யவும்.');return}
+  const text=String(body||'').trim();
+  if(!text){toastMsg('Comment எழுதவும்.');return}
+  if(text.length>1000){toastMsg('Comment 1000 எழுத்துகளுக்குள் இருக்க வேண்டும்.');return}
+  const row={post_id:postId,author_id:user().id,body:text};
+  if(parentId)row.parent_comment_id=parentId;
+  const {error}=await db.from('tc_social_post_comments').insert(row);
+  if(error)throw error;
+  await loadFeed();
+  toastMsg(parentId?'Reply posted.':'Comment posted.');
+ }
  async function loadFeed(){
-  const {data,error}=await db.from('tc_social_posts').select('id,author_id,body,media_url,created_at,post_visibility,job_share').is('group_id',null).order('created_at',{ascending:false}).limit(20);
+  const {data,error}=await db.from('tc_social_posts').select('id,author_id,body,media_url,created_at,post_visibility,job_share,comments_enabled').is('group_id',null).order('created_at',{ascending:false}).limit(20);
   if(error){$('tcFeed').innerHTML='<div class="muted">Feed could not be loaded. Check sign-in and community permissions.</div>';return}
   if(!data?.length){$('tcFeed').innerHTML='<div class="muted">No posts yet. Be the first to share a useful career update.</div>';return}
-  const ids=[...new Set(data.map(x=>x.author_id))];
+  const postIds=data.map(x=>x.id);
+  const [{data:comments},{data:reactions}]=await Promise.all([
+   db.from('tc_social_post_comments').select('id,post_id,author_id,body,parent_comment_id,created_at').in('post_id',postIds).order('created_at',{ascending:true}),
+   db.from('tc_social_post_reactions').select('post_id,user_id,reaction').in('post_id',postIds).eq('reaction','like')
+  ]);
+  const ids=[...new Set([...data.map(x=>x.author_id),...(comments||[]).map(x=>x.author_id)])];
   const {data:profiles}=await db.from('tc_chat_profiles').select('user_id,display_name,avatar_url').in('user_id',ids);
   const names=new Map((profiles||[]).map(p=>[p.user_id,p.display_name]));
+  const commentGroups=new Map();
+  for(const c of (comments||[])){if(!commentGroups.has(c.post_id))commentGroups.set(c.post_id,[]);commentGroups.get(c.post_id).push(c);}
+  const likeGroups=new Map();
+  for(const r of (reactions||[])){if(!likeGroups.has(r.post_id))likeGroups.set(r.post_id,[]);likeGroups.get(r.post_id).push(r);}
   const html=[];
   for(const p of data){
    let photo='';
    if(p.media_url){const {data:signed}=await db.storage.from('tc-community-photos').createSignedUrl(p.media_url,1800);if(signed?.signedUrl)photo='<img loading="lazy" src="'+safe(signed.signedUrl)+'" alt="Community photo">'}
-   html.push('<article class="feed-item"><div class="feed-meta">'+safe(names.get(p.author_id)||'Community member')+' · '+new Date(p.created_at).toLocaleString()+'</div><div class="feed-body">'+safe(p.body)+'</div>'+jobShareCard(p.job_share)+photo+'<div class="work-actions" style="margin-top:9px"><button class="work-btn secondary tc-report-post" data-post-id="'+safe(p.id)+'" data-author-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report post</button><button class="work-btn secondary tc-report-member" data-user-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report member</button></div></article>');
+   const postComments=commentGroups.get(p.id)||[];
+   const roots=postComments.filter(c=>!c.parent_comment_id);
+   const children=new Map();
+   for(const c of postComments.filter(c=>c.parent_comment_id)){if(!children.has(c.parent_comment_id))children.set(c.parent_comment_id,[]);children.get(c.parent_comment_id).push(c);}
+   const commentHtml=roots.map(c=>renderComment(c,children.get(c.id)||[],0,names)).join('');
+   const likes=likeGroups.get(p.id)||[],liked=!!user()&&likes.some(r=>r.user_id===user().id);
+   html.push('<article class="feed-item"><div class="feed-meta">'+safe(names.get(p.author_id)||'Community member')+' · '+new Date(p.created_at).toLocaleString()+'</div><div class="feed-body">'+safe(p.body)+'</div>'+jobShareCard(p.job_share)+photo+
+    '<div class="tc-post-actions"><button class="tc-like-post" data-post-id="'+safe(p.id)+'" data-liked="'+(liked?'true':'false')+'">'+(liked?'♥ Liked':'♡ Like')+' · '+likes.length+'</button><span>'+postComments.length+' comments</span><button class="work-btn secondary tc-report-post" data-post-id="'+safe(p.id)+'" data-author-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report post</button><button class="work-btn secondary tc-report-member" data-user-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report member</button></div>'+
+    '<div class="tc-comments"><div class="tc-comments-list">'+(commentHtml||'<span class="muted">No comments yet.</span>')+'</div>'+(p.comments_enabled?'<div class="tc-comment-compose"><input class="tc-comment-input" maxlength="1000" placeholder="Write a comment…"><button class="work-btn tc-add-comment" data-post-id="'+safe(p.id)+'">Comment</button></div>':'<div class="muted">Comments are turned off.</div>')+'</div></article>');
   }
   $('tcFeed').innerHTML=html.join('');
   $('tcFeed').querySelectorAll('.tc-report-post').forEach(btn=>btn.addEventListener('click',()=>reportPost(btn.dataset.postId,btn.dataset.authorId,btn)));
   $('tcFeed').querySelectorAll('.tc-report-member').forEach(btn=>btn.addEventListener('click',()=>reportMember(btn.dataset.userId,btn)));
+  $('tcFeed').querySelectorAll('.tc-like-post').forEach(btn=>btn.addEventListener('click',()=>togglePostLike(btn.dataset.postId,btn)));
+  $('tcFeed').querySelectorAll('.tc-add-comment').forEach(btn=>btn.addEventListener('click',async()=>{const input=btn.parentElement.querySelector('.tc-comment-input');btn.disabled=true;try{await addPostComment(btn.dataset.postId,input.value); }catch(e){toastMsg(e.message||'Comment failed.');}finally{btn.disabled=false;}}));
+  $('tcFeed').querySelectorAll('.tc-reply-comment').forEach(btn=>btn.addEventListener('click',async()=>{if(!user()){toastMsg('Reply செய்ய Login / Register செய்யவும்.');return}const body=window.prompt('உங்கள் Reply:');if(body===null)return;btn.disabled=true;try{const card=btn.closest('.feed-item');const postId=card.querySelector('.tc-like-post').dataset.postId;await addPostComment(postId,body,btn.dataset.commentId);}catch(e){toastMsg(e.message||'Reply failed.');}finally{btn.disabled=false;}}));
+  $('tcFeed').querySelectorAll('.tc-report-comment').forEach(btn=>btn.addEventListener('click',()=>submitCommunityReport('comment',btn.dataset.commentId,btn.dataset.authorId,btn)));
  }
  async function submitCommunityReport(targetType,targetId,reportedUserId,button){
   if(!user()){toastMsg('புகார் அளிக்க Login செய்யவும்.');return}
