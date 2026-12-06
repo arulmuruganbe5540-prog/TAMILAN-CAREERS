@@ -711,6 +711,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  }
  function attachLiveKitTrack(track,isLocal){
   const grid=$('tcLiveVideoGrid');
+  if(grid.querySelector('[data-live-track="'+CSS.escape(track.sid)+'"]'))return;
   if(track.kind==='audio'){
    const audio=track.attach(document.createElement('audio'));audio.autoplay=true;audio.playsInline=true;audio.dataset.liveTrack=track.sid;grid.appendChild(audio);return;
   }
@@ -754,7 +755,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   }finally{button.disabled=false}
  }
  async function leaveLiveVideo(){
-  const room=liveKitRoom;liveKitRoom=null;
+  const room=liveKitRoom;liveKitRoom=null;liveKitActiveRoomId=null;
   if(room){try{await room.disconnect()}catch{}}
   $('tcLiveVideoGrid').innerHTML='';$('tcLiveVideoPanel').hidden=true;
   $('tcLiveVideoStatus').textContent='Disconnected';
