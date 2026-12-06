@@ -232,7 +232,7 @@ try {
   assert.equal(await offlineCta.getAttribute("href"), "https://tiruvarur.nic.in/notice/applications-are-invited-for-support-person-dcpu/", "offline CTA should lead to the official notice when no application URL exists");
   assert.equal(governmentPageErrors.length, 0, "Government Job Details template should render without uncaught JavaScript errors");
   await page.locator('.theme-mode-pill button[data-mode="dark"]').click();
-  const darkSection = await page.locator(".detail-premium .premium-section").first().evaluate((el) => ({
+  const darkSection = await page.locator(".detail-premium .detail-section").first().evaluate((el) => ({
     background: getComputedStyle(el).backgroundColor,
     color: getComputedStyle(el).color
   }));
@@ -252,7 +252,7 @@ try {
   assert.equal(await page.locator(".detail-action-panel a.detail-cta").first().getAttribute("href"), "https://careers.example.com/jobs/software-engineer");
   assert.equal(privatePageErrors.length, 0, "Private Job Details template should render without uncaught JavaScript errors");
   await page.locator('.theme-mode-pill button[data-mode="dark"]').click();
-  const privateDark = await page.locator(".detail-premium .premium-section").first().evaluate((el) => ({
+  const privateDark = await page.locator(".detail-premium .detail-section").first().evaluate((el) => ({
     background: getComputedStyle(el).backgroundColor,
     color: getComputedStyle(el).color
   }));
@@ -272,7 +272,7 @@ try {
   assert.equal(await page.locator(".detail-action-panel a.detail-cta").first().getAttribute("href"), "https://careers.example.org/jobs/registered-nurse");
   assert.equal(internationalPageErrors.length, 0, "International Job Details template should render without uncaught JavaScript errors");
   await page.locator('.theme-mode-pill button[data-mode="dark"]').click();
-  const internationalDark = await page.locator(".detail-premium .premium-section").first().evaluate((el) => ({
+  const internationalDark = await page.locator(".detail-premium .detail-section").first().evaluate((el) => ({
     background: getComputedStyle(el).backgroundColor,
     color: getComputedStyle(el).color
   }));
