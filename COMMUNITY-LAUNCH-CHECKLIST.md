@@ -17,7 +17,7 @@
 - [ ] Friends/following, block/mute, message permissions and privacy settings.
 - [x] Implement one-to-one real-time text chat with unread counts and read receipts; message expiry is visibility-based.
 - [x] Implement authenticated audio-only WebM/Opus voice notes with a 60-second / 5 MB limit, preview-before-send, private storage, server-side WebM audio-track validation, participant-only signed playback and 30-minute visibility expiry.
-- [x] Pass guest/mobile browser smoke checks for the voice-note UI and sign-in gate in GitHub Actions.
+- [x] Pass guest/mobile browser smoke checks for voice-note sign-in gate, audio-only record/stop, preview and cancel controls in GitHub Actions (mock microphone stream).
 - [ ] Verify real microphone capture, authenticated two-member send/playback and 30-minute expiry on Android Chrome.
 - [ ] Configure and verify physical deletion of expired voice files; do not claim permanent deletion until a cleanup worker is running.
 - [x] Add per-conversation unread message counts, member last-read timestamps and Seen receipts; unread counts refresh from Realtime message events.
