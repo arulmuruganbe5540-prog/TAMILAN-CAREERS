@@ -190,7 +190,6 @@ try {
   assert.equal(darkSection.color, "rgb(231, 237, 247)", "real Government Job Details text should remain readable in dark mode");
   const realTemplateMobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
   assert.ok(realTemplateMobileWidth.page <= realTemplateMobileWidth.viewport, "real Government Job Details template should not overflow on mobile");
-  page.off("pageerror");
 
   // Static render smoke for every Super Admin HTML page. JavaScript is disabled here
   // so authentication redirects do not mask whether the page has real markup/content.
