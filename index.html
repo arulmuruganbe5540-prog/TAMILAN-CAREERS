@@ -292,6 +292,11 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fbff}
 @media(max-width:520px){#latest-jobs .premium-latest-heading{padding:13px 12px;gap:8px;border-radius:8px}#latest-jobs .premium-latest-heading h2{font-size:19px!important}#latest-jobs .premium-count{padding:7px 9px;font-size:9px}}
 </style>
 
+<style id="tiruvarur-card-background-only-v1">
+#latest-jobs .premium-job-card.premium-tiruvarur-card{
+  background:#172b4d!important;
+}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="site-brand"><h1 id="siteName">TAMILAN CAREERS</h1><p id="siteHeadline">Government Jobs · Exam Notifications · Career Updates</p><small id="siteSubtitle" style="display:block;max-width:680px;color:inherit;opacity:.82"></small></div><a class="header-account" id="accountNavLink" href="job-seeker-auth.html">Login / Register</a><a class="header-account" id="employerPortalLink" href="employer-auth.html">Employer Portal</a></header>
@@ -445,7 +450,7 @@ if(id==='latest'){
   const category=String(j.government_category||j.government_scope||'').toLowerCase().includes('central')?'CENTRAL GOVERNMENT':(j.state_name||j.location||'STATE GOVERNMENT').toUpperCase();
   const qualification=j.education_level||((Array.isArray(j.qualification_tags)&&j.qualification_tags.join(', '))||'—');
   const fresh=j.published_at&&((Date.now()-new Date(j.published_at).getTime())<=5*60*60*1000)&&Date.now()>=new Date(j.published_at).getTime();
-  return '<article class="premium-job-card premium-tone-'+(i%5)+'"><div class="premium-job-card-head"><div class="premium-job-card-top"><span class="premium-job-category">'+esc(category)+'</span><span class="premium-job-fresh">'+(fresh?'JUST NOW':'LATEST')+'</span></div><h3>'+esc(j.job_title||'Government Job Notification')+'</h3><div class="premium-job-department">'+esc(j.department_name||j.employer_name||j.recruitment_authority||'Official recruitment notification')+'</div></div><div class="premium-job-facts"><div class="premium-job-fact"><span>Qualification</span><strong>'+esc(qualification)+'</strong></div><div class="premium-job-fact"><span>Vacancies</span><strong>'+esc(j.vacancies==null?'—':j.vacancies)+'</strong></div><div class="premium-job-fact"><span>Location</span><strong>'+esc(j.state_name||j.location||'India')+'</strong></div><div class="premium-job-fact"><span>Last Date</span><strong>'+date(j.application_deadline)+'</strong></div></div><div class="premium-job-card-foot"><span class="premium-job-deadline">Official details available</span><a class="premium-job-view" href="'+jobUrl(j)+'">VIEW DETAILS →</a></div></article>';
+  return '<article class="premium-job-card premium-tone-'+(i%5)+(j.id==='f7db7372-4ee4-4a91-a011-ffc5db608978'?' premium-tiruvarur-card':'')+'"><div class="premium-job-card-head"><div class="premium-job-card-top"><span class="premium-job-category">'+esc(category)+'</span><span class="premium-job-fresh">'+(fresh?'JUST NOW':'LATEST')+'</span></div><h3>'+esc(j.job_title||'Government Job Notification')+'</h3><div class="premium-job-department">'+esc(j.department_name||j.employer_name||j.recruitment_authority||'Official recruitment notification')+'</div></div><div class="premium-job-facts"><div class="premium-job-fact"><span>Qualification</span><strong>'+esc(qualification)+'</strong></div><div class="premium-job-fact"><span>Vacancies</span><strong>'+esc(j.vacancies==null?'—':j.vacancies)+'</strong></div><div class="premium-job-fact"><span>Location</span><strong>'+esc(j.state_name||j.location||'India')+'</strong></div><div class="premium-job-fact"><span>Last Date</span><strong>'+date(j.application_deadline)+'</strong></div></div><div class="premium-job-card-foot"><span class="premium-job-deadline">Official details available</span><a class="premium-job-view" href="'+jobUrl(j)+'">VIEW DETAILS →</a></div></article>';
  }).join('');
 }else{
  if(!rows.length)body.innerHTML='<div class="home-job-empty">'+(jobsLoadError?'Government job data is temporarily unavailable. <a href="javascript:location.reload()">Try again</a>.':'No published records available yet.')+'</div>';
