@@ -135,7 +135,7 @@
 <div class="conversation-head"><div class="avatar" aria-hidden="true">✉</div><div><b id="chatName">Choose a conversation</b><small id="chatStatus">Private messages are visible only to participants</small></div></div>
 <div class="messages" id="messageArea"><div class="muted">உங்கள் நண்பருடன் உரையாடலைத் தொடங்கவும்.</div></div>
 <div class="composer"><input id="messageInput" type="text" placeholder="Write a job-related message…" maxlength="2000" disabled><button class="send" id="sendBtn" disabled>Send</button></div>
-<div class="expire">Text messages automatically expire after 1 hour. Voice messages are a separate feature and are not enabled here yet.</div>
+<div class="expire">Messages are hidden from chat after 1 hour. Permanent deletion cleanup is not configured yet. Voice messages are a separate feature and are not enabled here yet.</div>
 </div>
 </section>
 <aside class="rightcol">
@@ -226,7 +226,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   const {data:members}=await db.from('tc_chat_members').select('user_id').eq('thread_id',threadId);
   const peer= (members||[]).find(x=>x.user_id!==user().id);let name=knownName||'Conversation';
   if(peer){const {data:p}=await db.from('tc_chat_profiles').select('display_name').eq('user_id',peer.user_id).maybeSingle();name=p?.display_name||name;}
-  $('chatName').textContent=name;$('chatStatus').textContent='Private conversation · Messages expire after 1 hour';$('messageInput').disabled=false;$('sendBtn').disabled=false;
+  $('chatName').textContent=name;$('chatStatus').textContent='Private conversation · Messages hidden after 1 hour';$('messageInput').disabled=false;$('sendBtn').disabled=false;
   await loadMessages(threadId);
   activeChatChannel=db.channel('tc-chat-'+threadId).on('postgres_changes',{event:'INSERT',schema:'public',table:'tc_chat_messages',filter:'thread_id=eq.'+threadId},payload=>{if(payload.new?.sender_id!==user()?.id)loadMessages(threadId);loadConversations();}).subscribe();
   document.querySelectorAll('.chatrow').forEach(x=>x.classList.toggle('selected',x.dataset.threadId===threadId));
