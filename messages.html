@@ -524,7 +524,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
    if(session){
     const restricted=await checkCommunityRestriction();
     if(!restricted)await Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations()]);
-   }else{await Promise.all([loadFeed(),loadGroups(),loadMembers(),loadOwnProfile(),loadFriendRequests()]);$('tcLiveRooms').innerHTML='<div class="muted">Sign in to schedule or join a live session.</div>'}
+   }else{await Promise.all([loadFeed(),loadGroups(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations()]);$('tcLiveRooms').innerHTML='<div class="muted">Sign in to schedule or join a live session.</div>'}
    db.auth.onAuthStateChange((_e,s)=>{session=s;if(s){checkCommunityRestriction().then(restricted=>{if(!restricted)Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations()]);});}else{disableCommunityActions(false);$('tcModerationNotice').style.display='none';loadOwnProfile();loadFriendRequests();loadConversations();}});
   }catch(e){console.warn('Community module',e)}
  }
