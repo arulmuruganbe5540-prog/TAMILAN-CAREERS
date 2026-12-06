@@ -33,6 +33,9 @@
 - [x] Add server-side report rate limiting (5 reports per 10 minutes per member) and scan rate limiting (10 scans per minute per member).
 - [x] Add community-only suspension enforcement to community tables and community photo storage policies; preserve separate job-seeker account access.
 - [x] Add appeal submission and Super Admin review endpoints; permanent community bans require an authorised human decision.
+- [x] Enable guest read-only access to explicitly public posts, public group listings and public profiles through dedicated anon RLS policies; private/member/friends-only content remains restricted.
+- [x] Add a post visibility selector (Public, Members, Friends, Only me) and public-group join action with a server-side restriction check.
+- [x] Run Community guest mobile browser smoke checks in GitHub Actions: public feed and group rendering, guest login gates for post/group/live/report actions, photo-only picker, mobile overflow, Super Admin/appeal login guards and policy sections.
 - [ ] Complete authenticated browser end-to-end tests for member reporting, group reporting, auto-scan, suspension, appeal and restoration.
 - [ ] Implement comment/message report controls when those UI features are connected.
 - [ ] Implement moderator roles, report queues, action history, appeal flow and evidence access controls.
