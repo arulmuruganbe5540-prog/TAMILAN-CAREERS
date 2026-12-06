@@ -24,6 +24,7 @@
 - [x] Add per-conversation unread message counts, member last-read timestamps and Seen receipts; unread counts refresh from Realtime message events.
 - [x] Add Community notification bell combining unread account notifications, pending friend requests and unread chats; system alerts can be marked read.
 - [x] Add authenticated Community Settings UI backed by `tc_chat_settings` for push/email preferences, profile visibility, online/last-seen display, photo/search visibility, friend requests, direct-message permissions, group invites and unknown-member muting; guest access is gated and RLS remains user-scoped.
+- [x] Add root PWA Service Worker push display/click handlers, per-device opt-in/out controls, and a private `tc_push_subscriptions` table with owner-only RLS; browser device registration is implemented, but actual sending remains pending server-side VAPID sender configuration and real-device testing.
 - [ ] Activate actual browser push and email delivery services, then verify saved preferences and two-member notification delivery with real accounts.
 - [ ] Live rooms: actual WebRTC/SFU broadcast, participant admission, host controls, report/end controls; no recording/replay.
 - [ ] No video file uploads or video messages; only verified image uploads.
