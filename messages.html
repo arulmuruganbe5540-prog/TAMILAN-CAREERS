@@ -459,7 +459,8 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
    return '<div class="member-card">'+image+'<div class="member-card-info"><b>'+safe(p.display_name||'Community member')+'</b><small>'+safe(p.bio||'Job community member')+'</small></div><button class="tc-profile-open" data-user-id="'+safe(p.user_id)+'">View profile</button>'+friendButton+button+'</div>';
   }).join('');
   host.querySelectorAll('.tc-profile-open').forEach(btn=>btn.addEventListener('click',()=>openMemberProfile(btn.dataset.userId)));
-  host.querySelectorAll('.tc-friend-send').forEach(btn=>btn.addEventListener('click',()=>sendFriendRequest(btn.dataset.userId,btn)));\n  host.querySelectorAll('.tc-message-member').forEach(btn=>btn.addEventListener('click',()=>startDirectChat(btn.dataset.userId)));
+  host.querySelectorAll('.tc-friend-send').forEach(btn=>btn.addEventListener('click',()=>sendFriendRequest(btn.dataset.userId,btn)));
+  host.querySelectorAll('.tc-message-member').forEach(btn=>btn.addEventListener('click',()=>startDirectChat(btn.dataset.userId)));
   host.querySelectorAll('.tc-friend-view').forEach(btn=>btn.addEventListener('click',()=>{$('tcFriendPanel').scrollIntoView({behavior:'smooth',block:'center'});$('tcFriendRequests').focus?.();}));
   host.querySelectorAll('.tc-follow-toggle').forEach(btn=>btn.addEventListener('click',()=>setFollow(btn.dataset.userId,btn)));
  }
