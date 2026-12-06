@@ -280,7 +280,7 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
   }
   host.innerHTML=members.map(p=>{
    const isFollowing=followed.has(p.user_id),canFollow=!!p.allow_profile_follow;
-   const button=user()&&canFollow?'<button class="follow tc-follow-toggle" data-user-id="'+safe(p.user_id)+'" data-following="'+(isFollowing?'true':'false')+'">'+(isFollowing?'Following':'Follow')+'</button>':(!user()?'<button class="follow tc-follow-toggle" data-user-id="'+safe(p.user_id)+'">Follow</button>':'');
+   const button=user()&&(canFollow||isFollowing)?'<button class="follow tc-follow-toggle" data-user-id="'+safe(p.user_id)+'" data-following="'+(isFollowing?'true':'false')+'">'+(isFollowing?'Following':'Follow')+'</button>':(!user()?'<button class="follow tc-follow-toggle" data-user-id="'+safe(p.user_id)+'">Follow</button>':'');
    const photo=p.avatar_url?safe(p.avatar_url):'';
    const image=photo?'<img class="avatar" src="'+photo+'" alt="Profile photo">':'<span class="avatar" aria-hidden="true"></span>';
    return '<div class="member-card">'+image+'<div class="member-card-info"><b>'+safe(p.display_name||'Community member')+'</b><small>'+safe(p.bio||'Job community member')+'</small></div>'+button+'</div>';
