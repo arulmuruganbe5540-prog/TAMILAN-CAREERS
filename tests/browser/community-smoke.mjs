@@ -29,6 +29,7 @@ assert.ok(voiceCleanupSource.indexOf('storage.from("tc-community-voice").remove(
 assert.ok(supabaseConfig.includes('[functions.tc-chat-voice-cleanup]') && supabaseConfig.includes('verify_jwt = false'), "Cleanup function must use its own high-entropy token authentication");
 assert.ok(voiceCleanupMigration.includes("cron.schedule") && voiceCleanupMigration.includes("'*/5 * * * *'"), "Expired-message cleanup must run every five minutes through Supabase Cron");
 const communitySource = await readFile(resolve(root, "messages.html"), "utf8");
+assert.ok(communitySource.includes(".tc-setting-row") && communitySource.includes("scroll-margin-bottom:110px"), "Mobile settings controls should scroll clear of the fixed bottom navigation");
 assert.ok(communitySource.includes('id="tcNotificationBell"') && communitySource.includes('id="tcNotificationPanel"'), "Community notification bell and panel should be present");
 assert.ok(communitySource.includes('id="tcVoiceRecord"') && communitySource.includes('id="tcVoicePreview"') && communitySource.includes('id="tcVoiceSend"'), "Voice note record, preview and explicit send controls should exist");
 assert.ok(communitySource.includes("getUserMedia({audio:") && communitySource.includes("video:false"), "Voice recording must request microphone audio only and never request camera video");
