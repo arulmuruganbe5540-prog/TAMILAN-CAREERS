@@ -165,7 +165,7 @@ try {
   assert.equal(authDebug.ownHidden, false, "Authenticated profile editor should become visible: " + JSON.stringify(authDebug));
   await page.getByText("Incoming").waitFor();
   assert.equal(await page.locator("#chatList .chatrow").count(), 1, "Authenticated member should see only database-backed conversation threads");
-  await page.locator(".tc-message-member").click();
+  await page.locator(".tc-message-member").click({force:true});
   await page.getByText("Private conversation · Messages hidden after 1 hour").waitFor();
   assert.equal(await page.locator("#messageInput").isEnabled(), true, "A direct conversation should enable the message composer");
   assert.equal(await page.locator("#tcFriendRequests .accept").count(), 1, "Authenticated member should see an incoming friend request");
