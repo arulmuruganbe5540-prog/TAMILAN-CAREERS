@@ -220,7 +220,10 @@ document.querySelectorAll('.follow').forEach(b=>b.addEventListener('click',()=>n
    if(error)throw error;
    const {data:scan,error:scanError}=await db.functions.invoke('tc-moderation-scan',{body:{report_id:data.id}});
    if(scanError){console.warn('Moderation scan deferred to queue',scanError);toastMsg('புகார் பதிவு செய்யப்பட்டது. தானியங்கி ஸ்கேன் Queue-க்கு அனுப்பப்பட்டது.');}
-   else toastMsg(scan?.action==='temporary_suspension_24h'?'கடுமையான விதிமீறல் கண்டறியப்பட்டது; தற்காலிக நடவடிக்கை எடுக்கப்பட்டது.':'புகார் பதிவு செய்து தானாக ஸ்கேன் செய்யப்பட்டது.');
+   else {
+    toastMsg(scan?.action==='temporary_suspension_24h'?'கடுமையான விதிமீறல் கண்டறியப்பட்டது; Community அணுகல் தற்காலிகமாக நிறுத்தப்பட்டது.':'புகார் பதிவு செய்து தானாக ஸ்கேன் செய்யப்பட்டது.');
+    if(scan?.action==='temporary_suspension_24h'||scan?.action==='temporary_suspension_already_active')await checkCommunityRestriction();
+   }
   }catch(e){toastMsg(e.message||'புகார் பதிவு செய்ய முடியவில்லை.');}
   finally{button.disabled=false;}
  }
