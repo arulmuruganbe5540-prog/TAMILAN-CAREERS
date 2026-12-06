@@ -157,7 +157,9 @@ try {
   }
   assert.ok((await page.locator("#tcPostPhoto").getAttribute("accept") || "").includes("image/jpeg"), "Photo picker should accept images");
   assert.ok(!(await page.locator("#tcPostPhoto").getAttribute("accept") || "").includes("video"), "Photo picker must not advertise video uploads");
-  await page.getByText("Public career guidance test post").waitFor();
+  await page.waitForTimeout(1000);
+  const guestFeedText = await page.locator("#tcFeed").innerText();
+  assert.ok(guestFeedText.includes("Public career guidance test post"), "Guest public feed should render the public post. Feed: " + guestFeedText + "; page errors: " + serverErrors.join(" | "));
   await page.getByText("Public Recruitment Test").waitFor();
   assert.equal(await page.locator(".tc-job-share-card").count(), 1, "Community feed should render a job share card");
   assert.equal(await page.getByRole("link", { name: "Apply / Official Link ↗" }).getAttribute("href"), "https://official.example/apply", "Job card should preserve the official application link");
