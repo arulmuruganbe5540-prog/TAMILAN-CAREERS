@@ -51,6 +51,9 @@ assert.ok(liveKitConfig.includes("[functions.tc-livekit-room]") && /verify_jwt =
 assert.ok(liveKitSource.includes("new AccessToken") && liveKitSource.includes('ttl: "5m"'), "LiveKit join tokens must be server-signed and short-lived");
 assert.ok(liveKitSource.includes('status", "approved"') && liveKitSource.includes('room.status !== "live"'), "Only approved participants can receive a token for an active room");
 assert.ok(liveKitSource.includes("revokeTokenTs: BigInt") && liveKitSource.includes("removeParticipant"), "Host removal must disconnect the LiveKit participant and revoke the token");
+assert.ok(liveKitSource.includes('replace(/^wss:\\/\\//i, "https://")'), "LiveKit server API calls must use HTTPS while browser clients receive the WSS URL");
+assert.ok(liveKitSource.includes("maxParticipants: 10"), "LiveKit rooms must have a conservative pilot participant cap");
+
 assert.ok(!liveKitSource.includes("roomAdmin: true"), "Participant tokens must not grant room administration");
 assert.ok(communitySource.includes("db.functions.invoke('tc-livekit-room'"), "Host removal UI must use the provider-side disconnect endpoint");
 assert.ok(communitySource.includes("livekit-client@2.26.2") && communitySource.includes("new LK.Room"), "LiveKit browser SDK must be pinned and loaded on demand");
