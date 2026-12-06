@@ -697,7 +697,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
    toastMsg(nextStatus==='live'?'Room opened. Camera streaming is still not connected.':nextStatus==='ended'?'Live room ended.':'Live room cancelled.');
   }catch(e){toastMsg(e.message||'Live room update failed.');button.disabled=false}
  }
- let liveKitRoom=null,liveKitSdkPromise=null,liveKitMicOn=true,liveKitCameraOn=true;
+ let liveKitRoom=null,liveKitSdkPromise=null,liveKitMicOn=true,liveKitCameraOn=true,liveKitActiveRoomId=null;
  async function loadLiveKitSdk(){
   if(window.LivekitClient)return window.LivekitClient;
   if(!liveKitSdkPromise)liveKitSdkPromise=new Promise((resolve,reject)=>{
@@ -734,12 +734,12 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
    if(!data?.ok||!data.token||!data.serverUrl)throw new Error(data?.error||'Secure video token is not available.');
    const LK=await loadLiveKitSdk();
    const room=new LK.Room({adaptiveStream:true,dynacast:true});
-   liveKitRoom=room;liveKitMicOn=true;liveKitCameraOn=true;
+   liveKitRoom=room;liveKitActiveRoomId=roomId;liveKitMicOn=true;liveKitCameraOn=true;
    $('tcLiveVideoGrid').innerHTML='';$('tcLiveVideoTitle').textContent='Live session';$('tcLiveVideoPanel').hidden=false;
    $('tcLiveVideoStatus').textContent='Connecting securely…';
    room.on(LK.RoomEvent.TrackSubscribed,(track)=>attachLiveKitTrack(track,false));
    room.on(LK.RoomEvent.TrackUnsubscribed,(track)=>detachLiveKitTrack(track));
-   room.on(LK.RoomEvent.Disconnected,()=>{if(liveKitRoom===room){liveKitRoom=null;$('tcLiveVideoGrid').innerHTML='';$('tcLiveVideoPanel').hidden=true;$('tcLiveVideoStatus').textContent='Disconnected';}});
+   room.on(LK.RoomEvent.Disconnected,()=>{if(liveKitRoom===room){liveKitRoom=null;liveKitActiveRoomId=null;$('tcLiveVideoGrid').innerHTML='';$('tcLiveVideoPanel').hidden=true;$('tcLiveVideoStatus').textContent='Disconnected';}});
    await room.connect(data.serverUrl,data.token);
    await room.localParticipant.setMicrophoneEnabled(true);
    await room.localParticipant.setCameraEnabled(true);
@@ -748,7 +748,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
    $('tcLiveMicToggle').textContent='Mute microphone';$('tcLiveCameraToggle').textContent='Turn camera off';
    $('tcLiveVideoStatus').textContent='Connected · no recording or replay';
   }catch(e){
-   if(liveKitRoom){try{await liveKitRoom.disconnect()}catch{}liveKitRoom=null;}
+   if(liveKitRoom){try{await liveKitRoom.disconnect()}catch{}liveKitRoom=null;liveKitActiveRoomId=null;}
    $('tcLiveVideoPanel').hidden=true;
    toastMsg(e.message||'Could not connect live video.');
   }finally{button.disabled=false}
@@ -782,7 +782,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  }
  async function leaveLiveRoom(roomId,button){
   if(!user())return;button.disabled=true;
-  try{const {error}=await db.rpc('tc_social_live_leave',{p_room_id:roomId});if(error)throw error;toastMsg('Live session request / participation cancelled.');await loadLive();}
+  try{if(liveKitRoom&&liveKitActiveRoomId===roomId)await leaveLiveVideo();const {error}=await db.rpc('tc_social_live_leave',{p_room_id:roomId});if(error)throw error;toastMsg('Live session request / participation cancelled.');await loadLive();}
   catch(e){toastMsg(e.message||'Could not leave session.');button.disabled=false}
  }
  async function removeLiveParticipant(roomId,participantId,button){
@@ -876,6 +876,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
    const {data,error}=await db.functions.invoke('tc-moderation-appeal',{body:{action:'status'}});
    if(error||!data)return false;
    if(data.restricted){
+    if(liveKitRoom)await leaveLiveVideo();
     $('tcModerationNotice').style.display='block';
     const item=(data.restrictions||[])[0];
     $('tcModerationNoticeText').textContent=item
@@ -895,7 +896,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
     const restricted=await checkCommunityRestriction();
     if(!restricted)await Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations(),updateNotificationBell()]);
    }else{await Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations(),updateNotificationBell()]);}
-   db.auth.onAuthStateChange((_e,s)=>{session=s;if(s){ensureInboxRealtime();checkCommunityRestriction().then(restricted=>{if(!restricted)Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations()]);});}else{ensureInboxRealtime();discardVoiceDraft();$('tcVoiceRecord').disabled=false;$('tcVoiceStatus').textContent='Sign in to record a voice note.';disableCommunityActions(false);$('tcModerationNotice').style.display='none';loadOwnProfile();loadFriendRequests();loadConversations();}});
+   db.auth.onAuthStateChange((_e,s)=>{session=s;if(s){ensureInboxRealtime();checkCommunityRestriction().then(restricted=>{if(!restricted)Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations()]);});}else{ensureInboxRealtime();if(liveKitRoom)leaveLiveVideo();discardVoiceDraft();$('tcVoiceRecord').disabled=false;$('tcVoiceStatus').textContent='Sign in to record a voice note.';disableCommunityActions(false);$('tcModerationNotice').style.display='none';loadOwnProfile();loadFriendRequests();loadConversations();}});
   }catch(e){console.warn('Community module',e)}
  }
  start();
