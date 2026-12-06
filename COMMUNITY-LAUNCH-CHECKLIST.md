@@ -19,7 +19,8 @@
 - [x] Implement authenticated audio-only WebM/Opus voice notes with a 60-second / 5 MB limit, preview-before-send, private storage, server-side WebM audio-track validation, participant-only signed playback and 30-minute visibility expiry.
 - [x] Pass guest/mobile browser smoke checks for voice-note sign-in gate, audio-only record/stop, preview and cancel controls in GitHub Actions (mock microphone stream).
 - [ ] Verify real microphone capture, authenticated two-member send/playback and 30-minute expiry on Android Chrome.
-- [ ] Configure and verify physical deletion of expired voice files; do not claim permanent deletion until a cleanup worker is running.
+- [x] Configure a Vault-token-protected Edge Function and active pg_cron job every 5 minutes; manual authorized run returned HTTP 200, and missing-token request returned HTTP 401.
+- [ ] Verify actual expired voice-object deletion using a real uploaded voice note; the current manual run had no expired voice objects to delete.
 - [x] Add per-conversation unread message counts, member last-read timestamps and Seen receipts; unread counts refresh from Realtime message events.
 - [x] Add Community notification bell combining unread account notifications, pending friend requests and unread chats; system alerts can be marked read.
 - [ ] Add notification preference controls and verify real-account two-member read receipts / notification delivery.
