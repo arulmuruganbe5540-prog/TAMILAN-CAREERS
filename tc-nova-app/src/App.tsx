@@ -1066,13 +1066,13 @@ export default function App() {
         <div className="profile-short"><div className="avatar">{displayName.slice(0, 1).toUpperCase()}</div><div><b>{displayName}</b><small>{user ? "Job Seeker account" : "Guest browsing"}</small></div></div>
         <div className="side-label">MENU</div>
         {nav.filter(n => n.name !== "Super Admin" || isSuperAdmin).map(n => <button key={n.name} className={section === n.name ? "side-link selected" : "side-link"} onClick={() => { setSection(n.name); setMobileMenu(false); }}><span className="side-icon" style={{ background: n.color }}><n.icon size={17}/></span>{n.name}</button>)}
-        <div className="sidebar-footer">TC NOVA · Community</div>
+        <div className="sidebar-footer">TC NOVA</div>
       </aside>
 
       <main className="main-content">
-        <div className="page-heading"><div><span className="eyebrow">YOUR COMMUNITY</span><h1>{currentTitle}</h1></div><button className="outline-btn" onClick={() => setSearch("")}><Globe2 size={16}/> Clear search</button></div>
+        <div className="page-heading"><div><span className="eyebrow">TC NOVA</span><h1>{currentTitle}</h1></div><button className="outline-btn" onClick={() => setSearch("")}><Globe2 size={16}/> Clear search</button></div>
         {section === "Home" ? <>
-          <section className="welcome-card"><div><span className="welcome-tag">WELCOME TO YOUR SPACE</span><h2>Connect. Share. Belong.</h2><p>Real community posts from TAMILAN CAREERS members.</p></div><div className="welcome-art"><div className="orb orb-one"/><div className="orb orb-two"/><Users size={54}/></div></section>
+          <section className="welcome-card"><div><span className="welcome-tag">WELCOME TO YOUR SPACE</span><h2>Connect. Share. Belong.</h2><p>Posts shared by TC NOVA members.</p></div><div className="welcome-art"><div className="orb orb-one"/><div className="orb orb-two"/><Users size={54}/></div></section>
           <section className="stories-card"><div className="section-head"><h3>Stories</h3><span className="social-count">Photos disappear after 24 hours</span></div>
             <div className="stories-row">
               {user&&<label className="story story-add"><span className="story-art">+</span><b>Add story<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>{const file=e.target.files?.[0];if(file)void uploadStoryPhoto(file);e.currentTarget.value="";}}/></b></label>}
@@ -1222,7 +1222,7 @@ export default function App() {
 
       <aside className="right-sidebar">
         <section className="right-card"><div className="section-head"><h3>People you may know</h3><button onClick={() => setSection("Friends")}>See all</button></div><p className="muted">Connect with other Job Seekers through the Friends section.</p></section>
-        <section className="right-card"><div className="section-head"><h3>Community</h3><Shield size={18}/></div><p className="muted">Browse public posts as a guest. Sign in to like, comment or publish.</p></section>
+        <section className="right-card"><div className="section-head"><h3>TC NOVA</h3><Shield size={18}/></div><p className="muted">Browse public posts as a guest. Sign in to like, comment or publish.</p></section>
         <section className="right-card event-card"><div className="section-head"><h3>Upcoming features</h3><CalendarDays size={18}/></div><b>TC NOVA</b><p>Friends, messaging, groups and live rooms are being connected to existing services.</p><button className="event-btn" onClick={() => setSection("Groups")}>Explore groups</button></section>
         <div className="legal-links">Privacy · Terms · Help<br/>© 2026 TC NOVA</div>
       </aside>
