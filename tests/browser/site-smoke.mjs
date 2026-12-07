@@ -150,7 +150,7 @@ try {
   // Community guest preview: public browsing, sign-in gating, and mobile layout.
   await load("community-preview.html");
   assert.match(await page.title(), /Community Preview/i);
-  assert.match(await page.locator("body").innerText(), /Community Feed/i);
+  assert.match(await page.locator("body").innerText(), /Grow your career, together[.]/i);
   assert.match(await page.locator("body").innerText(), /Trending discussions/i);
   assert.match(await page.locator("body").innerText(), /Preview only/i);
   const communityWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
