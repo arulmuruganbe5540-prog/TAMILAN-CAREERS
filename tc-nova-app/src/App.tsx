@@ -517,6 +517,29 @@ export default function App() {
     setProfileLoading(false);
   }, [user?.id]);
 
+  const uploadProfileImage = async (file: File, kind: "avatar" | "cover") => {
+    if (!user) { setLoginOpen(true); return; }
+    if (!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)) { notify("Choose a JPG, PNG, WEBP or AVIF image."); return; }
+    if (file.size > 8 * 1024 * 1024) { notify("Photo must be 8 MB or smaller."); return; }
+    setProfileSaving(true);
+    const bucket = kind === "avatar" ? "tc-community-avatars" : "tc-community-photos";
+    const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const objectPath = user.id + "/" + crypto.randomUUID() + "." + extension;
+    const { error: uploadError } = await supabase.storage.from(bucket).upload(objectPath, file, { contentType: file.type, upsert: false });
+    if (uploadError) { setProfileSaving(false); notify("Photo upload failed: " + uploadError.message); return; }
+    const { error: mediaError } = await supabase.from("tc_social_media").insert({
+      owner_id: user.id, bucket_id: bucket, object_path: objectPath,
+      media_kind: kind === "avatar" ? "profile_photo" : "cover_photo",
+      visibility: profile.profile_visibility, context_id: null
+    });
+    if (mediaError) { setProfileSaving(false); notify("Photo uploaded but could not be attached: " + mediaError.message); return; }
+    const { data: signed, error: signedError } = await supabase.storage.from(bucket).createSignedUrl(objectPath, 60 * 60 * 24 * 365);
+    setProfileSaving(false);
+    if (signedError || !signed?.signedUrl) { notify("Photo uploaded. Please refresh and try again."); return; }
+    setProfile(v => ({ ...v, [kind === "avatar" ? "avatar_url" : "cover_url"]: signed.signedUrl }));
+    notify(kind === "avatar" ? "Profile photo uploaded. Save profile to apply it." : "Cover photo uploaded. Save profile to apply it.");
+  };
+
   const saveProfile = async (event: FormEvent) => {
     event.preventDefault();
     if (!user) { setLoginOpen(true); return; }
@@ -688,9 +711,13 @@ export default function App() {
               <div className="profile-preview"><div className="profile-cover" style={profile.cover_url ? {backgroundImage:"linear-gradient(90deg,rgba(35,55,90,.3),rgba(35,55,90,.05)),url("+profile.cover_url+")"} : {}}/><div className="profile-avatar-large">{profile.avatar_url ? <img src={profile.avatar_url} alt="Profile"/> : profile.display_name.slice(0,1).toUpperCase() || "T"}</div><b>{profile.display_name || "Your name"}</b><small>TC NOVA Member</small></div>
               <label>Display name</label><input value={profile.display_name} maxLength={60} onChange={e=>setProfile(v=>({...v,display_name:e.target.value}))} required/>
               <label>About you</label><textarea value={profile.bio} maxLength={300} onChange={e=>setProfile(v=>({...v,bio:e.target.value}))} placeholder="Write a short introduction…"/>
-              <label>Profile photo URL</label><input type="url" value={profile.avatar_url} onChange={e=>setProfile(v=>({...v,avatar_url:e.target.value}))} placeholder="https://…"/>
-              <label>Cover photo URL</label><input type="url" value={profile.cover_url} onChange={e=>setProfile(v=>({...v,cover_url:e.target.value}))} placeholder="https://…"/>
-              <label>Who can view your profile?</label><select value={profile.profile_visibility} onChange={e=>setProfile(v=>({...v,profile_visibility:e.target.value}))}><option value="public">Everyone</option><option value="members">TC NOVA members</option><option value="friends">Friends only</option></select>
+              <label>Profile photo</label>
+              <div className="photo-upload-row">{profile.avatar_url ? <img className="account-photo-preview" src={profile.avatar_url} alt="Current profile photo"/> : <span className="account-photo-placeholder">No photo selected</span>}<label className="outline-btn photo-upload-label">Choose photo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>{const f=e.target.files?.[0];if(f)void uploadProfileImage(f,"avatar");e.currentTarget.value="";}}/></label></div>
+              <small className="muted">JPG, PNG, WEBP or AVIF · up to 8 MB</small>
+              <label>Cover photo</label>
+              <div className="photo-upload-row">{profile.cover_url ? <img className="account-cover-preview" src={profile.cover_url} alt="Current cover photo"/> : <span className="account-photo-placeholder">No cover photo selected</span>}<label className="outline-btn photo-upload-label">Choose cover<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>{const f=e.target.files?.[0];if(f)void uploadProfileImage(f,"cover");e.currentTarget.value="";}}/></label></div>
+              <small className="muted">Choose an image from your device.</small>
+              <label>Who can view your profile?</label><select value={profile.profile_visibility} onChange={e=>setProfile(v=>({...v,profile_visibility:e.target.value}))}><option value="public">Everyone</option><option value="members">TC NOVA members</option><option value="friends">Locked profile — friends only</option></select>
               <label className="account-check"><input type="checkbox" checked={profile.visible} onChange={e=>setProfile(v=>({...v,visible:e.target.checked}))}/> Show my profile in member discovery</label>
               <label className="account-check"><input type="checkbox" checked={profile.allow_profile_follow} onChange={e=>setProfile(v=>({...v,allow_profile_follow:e.target.checked}))}/> Allow members to follow my profile</label>
               <button className="post-btn" type="submit" disabled={profileSaving}>{profileSaving?"Saving…":"Save profile"}</button>
