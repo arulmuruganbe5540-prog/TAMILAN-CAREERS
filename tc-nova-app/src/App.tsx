@@ -62,7 +62,8 @@ function timeAgo(value: string) {
 export default function App() {
   const [section, setSection] = useState<Section>("Home");
   const [posts, setPosts] = useState<Post[]>([]);
-  const [draft, setDraft] = useState("");\n  const [draftPhotoUrl, setDraftPhotoUrl] = useState("");
+  const [draft, setDraft] = useState("");
+  const [draftPhotoUrl, setDraftPhotoUrl] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [toast, setToast] = useState("");
   const [search, setSearch] = useState("");
@@ -688,7 +689,8 @@ export default function App() {
           <section className="stories-card"><div className="section-head"><h3>Stories</h3><button onClick={() => notify("Stories will be enabled after its secure data model is reviewed.")}>Coming next</button></div><div className="stories-row"><div className="story"><span className="story-art" style={{ background: "linear-gradient(145deg,#5b8cff,#a855f7)" }}>N</span><b>TC NOVA</b></div><div className="story"><span className="story-art" style={{ background: "linear-gradient(145deg,#36d1dc,#5b86e5)" }}>+</span><b>More soon</b></div></div></section>
           <section className="composer card">
             <div className="composer-top"><div className="avatar">{displayName.slice(0, 1).toUpperCase()}</div><button className="composer-input" onClick={() => user ? document.getElementById("post-input")?.focus() : setLoginOpen(true)}>{user ? "What's on your mind?" : "Sign in to share a post"}</button></div>
-            {draftPhotoUrl && <div className="draft-photo-preview"><img src={draftPhotoUrl} alt="Selected post photo"/><button type="button" onClick={()=>setDraftPhotoUrl("")} aria-label="Remove photo"><X size={16}/></button></div>}\n            <textarea id="post-input" value={draft} onChange={e => setDraft(e.target.value)} placeholder={user ? "Share something with your community..." : "Sign in with your Job Seeker account to post."} disabled={!user}/>
+            {draftPhotoUrl && <div className="draft-photo-preview"><img src={draftPhotoUrl} alt="Selected post photo"/><button type="button" onClick={()=>setDraftPhotoUrl("")} aria-label="Remove photo"><X size={16}/></button></div>}
+            <textarea id="post-input" value={draft} onChange={e => setDraft(e.target.value)} placeholder={user ? "Share something with your community..." : "Sign in with your Job Seeker account to post."} disabled={!user}/>
             <div className="composer-bottom"><label className="composer-photo-btn"><Image color="#26a269"/> Photo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={!user||busy} onChange={e=>{const f=e.target.files?.[0];if(f)void uploadPostPhoto(f);e.currentTarget.value="";}}/></label><button onClick={() => setSection("Live")}><Video color="#e04f68"/> Live</button><button onClick={() => notify("Feeling tags are planned for the next feed update.")}><Smile color="#e5a32a"/> Feeling</button><button className="post-btn" onClick={publish} disabled={busy || (!draft.trim() && !draftPhotoUrl)}><Send size={16}/> Post</button></div>
           </section>
           <div className="feed-tabs"><button className="active">Public feed</button><button onClick={() => notify("Following feed is the next integration stage.")}>Following</button><button onClick={() => refreshFeed(user?.id ?? null)}>Refresh</button></div>
