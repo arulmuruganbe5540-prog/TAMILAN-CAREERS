@@ -32,6 +32,8 @@ type FriendRequest = { id: string; sender_id: string; receiver_id: string; statu
 type ChatThread = { id: string; thread_type: string; title: string | null; created_at: string; peer_id: string | null; peer_name: string; preview: string; unread: number };
 type ChatMessage = { id: string; sender_id: string; message_type: string; body: string | null; created_at: string };
 type Notice = { id: string; kind: "system" | "friend" | "message"; title: string; body: string; created_at: string; thread_id?: string };
+type SocialGroup = { id:string; name:string; description:string; category:string; privacy:"public"|"private"; cover_url:string|null; created_by:string; created_at:string; my_role?:string; my_status?:string };
+type GroupRequest = { id:string; group_id:string; user_id:string; status:string; created_at:string; member_name:string };
 
 const nav: { name: Section; icon: typeof Home; color: string }[] = [
   { name: "Home", icon: Home, color: "#2878f0" },
@@ -85,6 +87,18 @@ export default function App() {
   const [chatSending, setChatSending] = useState(false);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [noticeLoading, setNoticeLoading] = useState(false);
+  const [groups,setGroups] = useState<SocialGroup[]>([]);
+  const [groupsLoading,setGroupsLoading] = useState(false);
+  const [groupRequests,setGroupRequests] = useState<GroupRequest[]>([]);
+  const [selectedGroup,setSelectedGroup] = useState<SocialGroup|null>(null);
+  const [groupPosts,setGroupPosts] = useState<Post[]>([]);
+  const [groupPostsLoading,setGroupPostsLoading] = useState(false);
+  const [groupPostDraft,setGroupPostDraft] = useState("");
+  const [groupCreateOpen,setGroupCreateOpen] = useState(false);
+  const [groupName,setGroupName] = useState("");
+  const [groupDescription,setGroupDescription] = useState("");
+  const [groupCategory,setGroupCategory] = useState("Career");
+  const [groupPrivacy,setGroupPrivacy] = useState<"public"|"private">("public");
 
   const notify = (message: string) => {
     setToast(message);
@@ -419,6 +433,70 @@ export default function App() {
     setNoticeLoading(false);
   }, [user?.id]);
 
+  const loadGroups = useCallback(async () => {
+    setGroupsLoading(true);
+    const [{data:rows,error},memberResult,requestResult]=await Promise.all([
+      supabase.from("tc_social_groups").select("id,name,description,category,privacy,cover_url,created_by,created_at").order("created_at",{ascending:false}).limit(80),
+      user?supabase.from("tc_social_group_members").select("group_id,role,status").eq("user_id",user.id):Promise.resolve({data:[] as any[],error:null}),
+      user?supabase.from("tc_social_group_join_requests").select("id,group_id,user_id,status,created_at").eq("status","pending").order("created_at",{ascending:false}).limit(60):Promise.resolve({data:[] as any[],error:null})
+    ]);
+    if(error)notify("Groups could not load: "+error.message);
+    const memberships=memberResult.data??[];
+    const roleMap=new Map(memberships.map((m:any)=>[m.group_id,m]));
+    setGroups((rows??[]).map((g:any)=>({...g,my_role:roleMap.get(g.id)?.role,my_status:roleMap.get(g.id)?.status})));
+    const requests=requestResult.data??[];
+    const ids=[...new Set(requests.map((r:any)=>r.user_id))];
+    const {data:profiles}=ids.length?await supabase.from("tc_chat_profiles").select("user_id,display_name").in("user_id",ids):{data:[] as any[]};
+    const names=new Map((profiles??[]).map((p:any)=>[p.user_id,p.display_name||"Community member"]));
+    setGroupRequests(requests.map((r:any)=>({...r,member_name:names.get(r.user_id)||"Community member"})));
+    setGroupsLoading(false);
+  },[user?.id]);
+
+  const loadGroupPosts=useCallback(async(group:SocialGroup)=>{
+    setGroupPostsLoading(true);
+    const {data,error}=await supabase.from("tc_social_posts").select("id,author_id,body,media_url,post_visibility,created_at,comments_enabled").eq("group_id",group.id).order("created_at",{ascending:false}).limit(40);
+    if(error){notify("Group posts could not load: "+error.message);setGroupPosts([]);setGroupPostsLoading(false);return;}
+    const rows=data??[];const ids=[...new Set(rows.map((p:any)=>p.author_id))];
+    const {data:profiles}=ids.length?await supabase.from("tc_chat_profiles").select("user_id,display_name,avatar_url").in("user_id",ids):{data:[] as any[]};
+    const map=new Map((profiles??[]).map((p:any)=>[p.user_id,p]));
+    setGroupPosts(rows.map((p:any)=>{const profile=map.get(p.author_id) as any;return {...p,name:profile?.display_name||"TC NOVA Member",avatar_url:profile?.avatar_url??null,likes:0,comments:0,liked:false};}));
+    setGroupPostsLoading(false);
+  },[]);
+
+  const joinGroup=async(group:SocialGroup)=>{
+    if(!user){setLoginOpen(true);return;}setBusy(true);
+    const {data,error}=await supabase.rpc("tc_social_join_group",{p_group_id:group.id});setBusy(false);
+    if(error){notify("Could not join group: "+error.message);return;}
+    notify(data==="joined"?"You joined the group.":"Join request sent to the group admins.");await loadGroups();
+  };
+
+  const createGroup=async(event:FormEvent)=>{
+    event.preventDefault();if(!user){setLoginOpen(true);return;}if(!groupName.trim()||busy)return;setBusy(true);
+    const {data,error}=await supabase.from("tc_social_groups").insert({name:groupName.trim(),description:groupDescription.trim(),category:groupCategory,privacy:groupPrivacy,created_by:user.id}).select("id,name,description,category,privacy,cover_url,created_by,created_at").single();
+    setBusy(false);if(error||!data){notify("Group could not be created: "+(error?.message||"Please try again."));return;}
+    setGroupName("");setGroupDescription("");setGroupPrivacy("public");setGroupCategory("Career");setGroupCreateOpen(false);notify("Your group has been created.");await loadGroups();setSelectedGroup({...data,my_role:"owner",my_status:"active"});
+  };
+
+  const reviewGroupRequest=async(request:GroupRequest,approve:boolean)=>{
+    setBusy(true);const {error}=await supabase.rpc("tc_social_review_group_request",{p_request_id:request.id,p_approve:approve});setBusy(false);
+    if(error){notify("Request could not be updated: "+error.message);return;}notify(approve?"Member request approved.":"Member request declined.");await loadGroups();
+  };
+
+  const leaveGroup=async(group:SocialGroup)=>{
+    if(!user||!window.confirm("Leave "+group.name+"?"))return;
+    const {error}=await supabase.from("tc_social_group_members").delete().eq("group_id",group.id).eq("user_id",user.id);
+    if(error){notify("Could not leave group: "+error.message);return;}setSelectedGroup(null);notify("You left the group.");await loadGroups();
+  };
+
+  const publishGroupPost=async(event:FormEvent)=>{
+    event.preventDefault();if(!user){setLoginOpen(true);return;}if(!selectedGroup||!groupPostDraft.trim()||busy)return;setBusy(true);
+    const {error}=await supabase.from("tc_social_posts").insert({author_id:user.id,group_id:selectedGroup.id,body:groupPostDraft.trim(),post_visibility:"members",comments_enabled:true});
+    setBusy(false);if(error){notify("Group post could not be published: "+error.message);return;}setGroupPostDraft("");await loadGroupPosts(selectedGroup);
+  };
+
+  useEffect(()=>{if(section==="Groups")void loadGroups();},[section,loadGroups]);
+  useEffect(()=>{if(section==="Groups"&&selectedGroup?.my_status==="active")void loadGroupPosts(selectedGroup);else setGroupPosts([]);},[section,selectedGroup?.id,selectedGroup?.my_status,loadGroupPosts]);
+
   const markNoticeRead = async (notice: Notice) => {
     if (!user) return;
     if (notice.kind === "system") {
@@ -537,6 +615,16 @@ export default function App() {
               {activeThread && <form className="chat-compose" onSubmit={sendChatMessage}><input value={chatDraft} onChange={e => setChatDraft(e.target.value)} placeholder="Write a message…" maxLength={2000}/><button className="post-btn" type="submit" disabled={chatSending || !chatDraft.trim()}><Send size={16}/> Send</button></form>}
             </section>
           </>}
+        </div> : section === "Groups" ? <div className="social-page">
+          <section className="social-card"><div className="social-card-head"><div><h2>Discover Groups</h2><p>Find communities for careers, exams and shared interests</p></div><div className="social-person-actions"><button className="outline-btn" onClick={()=>loadGroups()}><RefreshCw size={15}/> Refresh</button><button className="post-btn" onClick={()=>user?setGroupCreateOpen(v=>!v):setLoginOpen(true)}><Users size={15}/> Create group</button></div></div>
+            {groupCreateOpen&&<form className="group-create-form" onSubmit={createGroup}><label>Group name</label><input value={groupName} onChange={e=>setGroupName(e.target.value)} maxLength={80} placeholder="e.g. Tamil Nadu Government Exam Prep" required/><label>Description</label><textarea value={groupDescription} onChange={e=>setGroupDescription(e.target.value)} maxLength={500} placeholder="What is this group about?"/><div className="group-form-row"><div><label>Category</label><select value={groupCategory} onChange={e=>setGroupCategory(e.target.value)}><option>Career</option><option>Government Exams</option><option>Private Jobs</option><option>Education</option><option>Technology</option><option>General</option></select></div><div><label>Privacy</label><select value={groupPrivacy} onChange={e=>setGroupPrivacy(e.target.value as "public"|"private")}><option value="public">Public — anyone can join</option><option value="private">Private — approval required</option></select></div></div><div className="group-form-actions"><button type="button" className="outline-btn" onClick={()=>setGroupCreateOpen(false)}>Cancel</button><button type="submit" className="post-btn" disabled={busy||!groupName.trim()}>{busy?"Creating…":"Create group"}</button></div></form>}
+            {groupsLoading?<div className="empty-inline">Loading groups…</div>:groups.length?<div className="group-grid">{groups.filter(g=>(g.name+" "+g.description+" "+g.category).toLowerCase().includes(search.toLowerCase())).map(group=><article className="group-tile" key={group.id}><div className="group-cover"><span>{group.privacy==="private"?"🔒":"🌐"}</span><small>{group.category}</small></div><div className="group-tile-body"><b>{group.name}</b><p>{group.description||"A TC NOVA community group."}</p><small>{group.privacy==="private"?"Private group":"Public group"}{group.my_status==="active"?" · Joined":""}</small><div className="group-tile-actions"><button className="outline-btn" onClick={()=>setSelectedGroup(group)}>View</button>{group.my_status==="active"?<button className="accept-btn" onClick={()=>setSelectedGroup(group)}>Open group</button>:group.my_status==="pending"?<button className="outline-btn" disabled>Request pending</button>:<button className="accept-btn" disabled={busy} onClick={()=>joinGroup(group)}>{group.privacy==="private"?"Request to join":"Join group"}</button>}</div></div></article>)}</div>:<div className="empty-inline"><Users size={28}/><b>No groups yet</b><p>Create the first TC NOVA community group and invite others to join.</p></div>}
+          </section>
+          {selectedGroup&&<section className="social-card group-detail"><div className="social-card-head"><div><span className="social-subtitle">{selectedGroup.category} · {selectedGroup.privacy==="private"?"Private":"Public"}</span><h2>{selectedGroup.name}</h2><p>{selectedGroup.description||"Welcome to this community."}</p></div><div className="social-person-actions"><button className="outline-btn" onClick={()=>setSelectedGroup(null)}>Back to groups</button>{selectedGroup.my_status==="active"&&selectedGroup.my_role!=="owner"&&selectedGroup.my_role!=="admin"&&<button className="decline-btn" onClick={()=>leaveGroup(selectedGroup)}>Leave</button>}</div></div>
+            {selectedGroup.my_status==="active"?<><form className="group-post-form" onSubmit={publishGroupPost}><textarea value={groupPostDraft} onChange={e=>setGroupPostDraft(e.target.value)} maxLength={3000} placeholder="Share something with this group…"/><button className="post-btn" type="submit" disabled={busy||!groupPostDraft.trim()}><Send size={15}/> Post</button></form>
+              {(selectedGroup.my_role==="owner"||selectedGroup.my_role==="admin")&&groupRequests.filter(r=>r.group_id===selectedGroup.id).length>0&&<div className="group-requests"><h3>Membership requests</h3>{groupRequests.filter(r=>r.group_id===selectedGroup.id).map(r=><div className="social-person" key={r.id}><div className="social-person-info"><b>{r.member_name}</b><small>Requested {timeAgo(r.created_at)}</small></div><div className="social-person-actions"><button className="accept-btn" disabled={busy} onClick={()=>reviewGroupRequest(r,true)}><Check size={14}/> Approve</button><button className="decline-btn" disabled={busy} onClick={()=>reviewGroupRequest(r,false)}>Decline</button></div></div>)}</div>}
+              <div className="social-subtitle">Group posts</div>{groupPostsLoading?<div className="empty-inline">Loading group posts…</div>:groupPosts.length?groupPosts.map(post=><article className="group-post" key={post.id}><div className="post-head"><div className="avatar">{post.name.slice(0,1).toUpperCase()}</div><div className="post-author"><b>{post.name}</b><small>{timeAgo(post.created_at)}</small></div></div><p className="post-text">{post.body}</p></article>):<div className="empty-inline"><MessageCircle size={25}/><b>No posts in this group yet</b><p>Start the conversation with the first post.</p></div>}</>:<div className="empty-inline"><Shield size={27}/><b>{selectedGroup.my_status==="pending"?"Your join request is waiting for approval":"Join this group to view member posts"}</b><p>{selectedGroup.privacy==="private"?"Private group posts are visible only to approved members.":"Become a member to post and join discussions."}</p>{selectedGroup.my_status!=="pending"&&<button className="post-btn" onClick={()=>joinGroup(selectedGroup)} disabled={busy}>Join group</button>}</div>}
+          </section>}
         </div> : section === "Notifications" ? <section className="social-card notification-page">
           <div className="social-card-head"><div><h2>Notifications</h2><p>Friend requests, messages and account notifications</p></div><button className="outline-btn" onClick={() => loadNotifications()}><RefreshCw size={15}/> Refresh</button></div>
           {!user ? <div className="empty-inline"><Bell size={26}/><p>Sign in to view your personal notifications.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></div> : noticeLoading ? <p className="muted">Loading notifications…</p> : notices.length ? notices.map(n => <button className="notice-row" key={n.kind + n.id} onClick={() => markNoticeRead(n)}><span className={"notice-icon " + n.kind}>{n.kind === "friend" ? <Users size={18}/> : n.kind === "message" ? <MessageCircle size={18}/> : <Bell size={18}/>}</span><span><b>{n.title}</b><small>{n.body}</small><i>{timeAgo(n.created_at)}</i></span><span className="notice-dot"/></button>) : <div className="empty-inline"><Check size={26}/><b>You're all caught up</b><p>New notifications will appear here.</p></div>}
