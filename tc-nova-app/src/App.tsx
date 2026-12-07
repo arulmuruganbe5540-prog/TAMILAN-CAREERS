@@ -123,7 +123,12 @@ export default function App() {
   const [pageName,setPageName] = useState("");
   const [pageUsername,setPageUsername] = useState("");
   const [pageCategory,setPageCategory] = useState("Community");
-  const [pageAbout,setPageAbout] = useState("");\n  const [selectedPage,setSelectedPage] = useState<SocialPage|null>(null);\n  const [pagePosts,setPagePosts] = useState<Post[]>([]);\n  const [pagePostDraft,setPagePostDraft] = useState("");\n  const [pagePostsLoading,setPagePostsLoading] = useState(false);\n  const [groupCoverFile,setGroupCoverFile] = useState<File|null>(null);
+  const [pageAbout,setPageAbout] = useState("");
+  const [selectedPage,setSelectedPage] = useState<SocialPage|null>(null);
+  const [pagePosts,setPagePosts] = useState<Post[]>([]);
+  const [pagePostDraft,setPagePostDraft] = useState("");
+  const [pagePostsLoading,setPagePostsLoading] = useState(false);
+  const [groupCoverFile,setGroupCoverFile] = useState<File|null>(null);
   const [events,setEvents] = useState<SocialEvent[]>([]);
   const [eventsLoading,setEventsLoading] = useState(false);
   const [eventCreateOpen,setEventCreateOpen] = useState(false);
