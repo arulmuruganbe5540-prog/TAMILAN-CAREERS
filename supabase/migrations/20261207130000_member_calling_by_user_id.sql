@@ -80,6 +80,30 @@ revoke all on function public.tc_create_call_room_for_member(uuid) from public, 
 grant execute on function public.tc_create_call_room_for_member(uuid) to authenticated;
 
 
+
+-- Return only active member IDs and display names; never expose email or phone.
+create or replace function public.tc_list_call_members()
+returns table(member_id uuid, display_name text)
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if auth.uid() is null then raise exception 'Sign in required'; end if;
+  return query
+  select p.id,
+         coalesce(nullif(btrim(p.full_name), ''), 'TAMILAN CAREERS member')::text
+  from public.profiles p
+  where p.id <> auth.uid()
+    and coalesce(p.account_status, 'active') = 'active'
+  order by coalesce(nullif(btrim(p.full_name), ''), 'TAMILAN CAREERS member')
+  limit 200;
+end;
+$function$;
+
+revoke all on function public.tc_list_call_members() from public, anon;
+grant execute on function public.tc_list_call_members() to authenticated;
+
 -- Only authenticated members may view or publish online-presence metadata.
 create policy "TC signed-in members read online presence"
 on realtime.messages
