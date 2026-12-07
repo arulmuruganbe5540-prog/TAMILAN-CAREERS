@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
-  Bell, Bookmark, CalendarDays, Check, Compass, Flag, Globe2, Home, Image,
+  Bell, Bookmark, CalendarDays, Check, Compass, Flag, Globe2, Home, Image, UserPlus,
   Menu, MessageCircle, MoreHorizontal, Search, Send, Settings, Shield,
   Smile, Store, ThumbsUp, Share2, Users, Video, UserRound, X, LogIn, UserPlus, RefreshCw
 } from "lucide-react";
@@ -11,7 +11,7 @@ const supabase = createClient(
   "sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2"
 );
 
-type Section = "Home" | "Friends" | "Messages" | "Notifications" | "Groups" | "Pages" | "Events" | "Saved" | "Live" | "Marketplace" | "Profile" | "Settings" | "Super Admin";
+type Section = "Home" | "Following" | "Friends" | "Messages" | "Notifications" | "Groups" | "Pages" | "Events" | "Saved" | "Live" | "Marketplace" | "Profile" | "Settings" | "Super Admin";
 type Post = {
   id: string;
   author_id: string;
@@ -38,6 +38,7 @@ type GroupRequest = { id:string; group_id:string; user_id:string; status:string;
 const nav: { name: Section; icon: typeof Home; color: string }[] = [
   { name: "Home", icon: Home, color: "#2878f0" },
   { name: "Friends", icon: Users, color: "#16a085" },
+  { name: "Following", icon: UserPlus, color: "#6c63d9" },
   { name: "Messages", icon: MessageCircle, color: "#1688e8" },
   { name: "Notifications", icon: Bell, color: "#e75a72" },
   { name: "Groups", icon: Users, color: "#805ad5" },
@@ -62,6 +63,9 @@ function timeAgo(value: string) {
 export default function App() {
   const [section, setSection] = useState<Section>("Home");
   const [posts, setPosts] = useState<Post[]>([]);
+  const [followingPosts, setFollowingPosts] = useState<Post[]>([]);
+  const [followingIds, setFollowingIds] = useState<string[]>([]);
+  const [followingLoading, setFollowingLoading] = useState(false);
   const [savedPosts, setSavedPosts] = useState<Post[]>([]);
   const [savedPostIds, setSavedPostIds] = useState<string[]>([]);
   const [savedLoading, setSavedLoading] = useState(false);
@@ -399,8 +403,85 @@ export default function App() {
         return { ...r, other_id: other, other_name: names.get(other) || (profileMap.get(other) as any)?.display_name || "Community member" };
       }));
     }
+    const { data: follows, error: followsError } = await supabase.from("tc_chat_follows").select("followed_id").eq("follower_id", user.id);
+    if (followsError) notify("Following list could not load: " + followsError.message);
+    setFollowingIds((follows ?? []).map((row: any) => row.followed_id));
     setFriendsLoading(false);
   }, [user?.id]);
+
+  const loadFollowingFeed = useCallback(async () => {
+    if (!user) { setFollowingPosts([]); setFollowingLoading(false); return; }
+    setFollowingLoading(true);
+    const { data: follows, error: followError } = await supabase.from("tc_chat_follows").select("followed_id").eq("follower_id", user.id);
+    if (followError) {
+      notify("Following feed could not load: " + followError.message);
+      setFollowingPosts([]);
+      setFollowingLoading(false);
+      return;
+    }
+    const ids = (follows ?? []).map((row: any) => row.followed_id);
+    setFollowingIds(ids);
+    if (!ids.length) {
+      setFollowingPosts([]);
+      setFollowingLoading(false);
+      return;
+    }
+    const { data: rows, error } = await supabase.from("tc_social_posts")
+      .select("id,author_id,body,media_url,post_visibility,created_at,comments_enabled")
+      .is("group_id", null).is("page_id", null).in("author_id", ids)
+      .order("created_at", { ascending: false }).limit(40);
+    if (error) {
+      notify("Following posts could not load: " + error.message);
+      setFollowingPosts([]);
+      setFollowingLoading(false);
+      return;
+    }
+    const posts = rows ?? [];
+    const postIds = posts.map((post: any) => post.id);
+    const authorIds = [...new Set(posts.map((post: any) => post.author_id))];
+    const [{ data: profiles }, { data: reactions }, { data: comments }] = await Promise.all([
+      authorIds.length ? supabase.from("tc_chat_profiles").select("user_id,display_name,avatar_url").in("user_id", authorIds) : Promise.resolve({ data: [] as any[] }),
+      postIds.length ? supabase.from("tc_social_post_reactions").select("post_id,user_id,reaction").in("post_id", postIds).eq("reaction", "like") : Promise.resolve({ data: [] as any[] }),
+      postIds.length ? supabase.from("tc_social_post_comments").select("post_id").in("post_id", postIds) : Promise.resolve({ data: [] as any[] })
+    ]);
+    const profileMap = new Map((profiles ?? []).map((profile: any) => [profile.user_id, profile]));
+    const likeCounts = new Map<string, number>();
+    const likedIds = new Set<string>();
+    (reactions ?? []).forEach((reaction: any) => {
+      likeCounts.set(reaction.post_id, (likeCounts.get(reaction.post_id) ?? 0) + 1);
+      if (reaction.user_id === user.id) likedIds.add(reaction.post_id);
+    });
+    const commentCounts = new Map<string, number>();
+    (comments ?? []).forEach((comment: any) => commentCounts.set(comment.post_id, (commentCounts.get(comment.post_id) ?? 0) + 1));
+    setFollowingPosts(posts.map((post: any) => {
+      const profile = profileMap.get(post.author_id);
+      return { ...post, name: profile?.display_name || "TC NOVA Member", avatar_url: profile?.avatar_url ?? null,
+        likes: likeCounts.get(post.id) ?? 0, comments: commentCounts.get(post.id) ?? 0, liked: likedIds.has(post.id) };
+    }));
+    setFollowingLoading(false);
+  }, [user?.id]);
+
+  const toggleFollow = async (targetId: string) => {
+    if (!user) { setLoginOpen(true); return; }
+    if (busy || targetId === user.id) return;
+    setBusy(true);
+    const isFollowing = followingIds.includes(targetId);
+    const { error } = isFollowing
+      ? await supabase.from("tc_chat_follows").delete().eq("follower_id", user.id).eq("followed_id", targetId)
+      : await supabase.from("tc_chat_follows").insert({ follower_id: user.id, followed_id: targetId });
+    setBusy(false);
+    if (error) {
+      notify(error.message.includes("row-level security") ? "This member does not allow follows or is not visible to you." : "Follow action failed: " + error.message);
+      return;
+    }
+    setFollowingIds(current => isFollowing ? current.filter(id => id !== targetId) : [...current, targetId]);
+    notify(isFollowing ? "Unfollowed member." : "Now following member.");
+    if (section === "Following") await loadFollowingFeed();
+  };
+
+  useEffect(() => {
+    if (section === "Following") void loadFollowingFeed();
+  }, [section, user?.id, loadFollowingFeed]);
 
   const sendFriendRequest = async (targetId: string) => {
     if (!user) { setLoginOpen(true); return; }
@@ -756,7 +837,17 @@ export default function App() {
 
       <main className="main-content">
         <div className="page-heading"><div><span className="eyebrow">YOUR COMMUNITY</span><h1>{currentTitle}</h1></div><button className="outline-btn" onClick={() => setSearch("")}><Globe2 size={16}/> Clear search</button></div>
-        {section === "Home" ? <>
+        {section === "Following" ? <div className="social-page">
+          {!user ? <section className="section-placeholder card"><h2>Your Following feed</h2><p>Sign in with your existing Job Seeker account to follow members and see their public posts here.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></section> : <section className="social-card">
+            <div className="social-card-head"><div><h2>Following</h2><p>Recent public posts from members you follow</p></div><button className="outline-btn" onClick={() => void loadFollowingFeed()}><RefreshCw size={15}/> Refresh</button></div>
+            {followingLoading ? <p className="muted">Loading your following feed…</p> : followingPosts.length ? followingPosts.map(post => <article className="post card" key={post.id}>
+              <div className="post-head"><div className="avatar">{post.avatar_url ? <img src={post.avatar_url} alt=""/> : post.name.slice(0,1).toUpperCase()}</div><div className="post-author"><b>{post.name}</b><small>{timeAgo(post.created_at)}</small></div></div>
+              {post.body && <p className="post-text">{post.body}</p>}
+              {post.media_url && <img className="post-image" src={post.media_url} alt="Post media" loading="lazy"/>}
+              <div className="post-actions"><button onClick={() => void toggleLike(post)} disabled={busy}><ThumbsUp size={17}/>{post.liked ? "Liked" : "Like"} · {post.likes}</button><button onClick={() => void loadComments(post)}><MessageCircle size={17}/> Comment · {post.comments}</button><button onClick={() => void toggleSavePost(post)}><Bookmark size={17}/>{savedPostIds.includes(post.id) ? "Saved" : "Save"}</button></div>
+            </article>) : <div className="empty-inline"><UserPlus size={28}/><b>Your Following feed is empty</b><p>Follow members who allow it. Their public posts will appear here.</p><button className="outline-btn" onClick={() => setSection("Friends")}>Discover people</button></div>}
+          </section>}
+        </div> : section === "Home" ? <>
           <section className="welcome-card"><div><span className="welcome-tag">WELCOME TO YOUR SPACE</span><h2>Connect. Share. Belong.</h2><p>Real community posts from TAMILAN CAREERS members.</p></div><div className="welcome-art"><div className="orb orb-one"/><div className="orb orb-two"/><Users size={54}/></div></section>
           <section className="stories-card"><div className="section-head"><h3>Stories</h3><button onClick={() => notify("Stories will be enabled after its secure data model is reviewed.")}>Coming next</button></div><div className="stories-row"><div className="story"><span className="story-art" style={{ background: "linear-gradient(145deg,#5b8cff,#a855f7)" }}>N</span><b>TC NOVA</b></div><div className="story"><span className="story-art" style={{ background: "linear-gradient(145deg,#36d1dc,#5b86e5)" }}>+</span><b>More soon</b></div></div></section>
           <section className="composer card">
@@ -790,6 +881,7 @@ export default function App() {
                 const request = friendRequests.find(r => r.other_id === m.user_id);
                 return <div className="social-person" key={m.user_id}><div className="avatar">{m.avatar_url ? <img src={m.avatar_url} alt="" /> : m.display_name.slice(0,1).toUpperCase()}</div><div className="social-person-info"><b>{m.display_name}</b><small>{m.bio || "TC NOVA member"}</small></div>
                   {request?.status === "accepted" ? <button className="accept-btn" onClick={() => startDirectChat(m.user_id)}><MessageCircle size={14}/> Message</button> : request?.status === "pending" ? <button className="outline-btn" disabled>{request.sender_id === user.id ? "Request sent" : "Respond above"}</button> : <button className="accept-btn" disabled={busy} onClick={() => sendFriendRequest(m.user_id)}><UserPlus size={14}/> Add friend</button>}
+                  {m.allow_profile_follow ? <button className={followingIds.includes(m.user_id) ? "outline-btn" : "accept-btn"} disabled={busy} onClick={() => void toggleFollow(m.user_id)}>{followingIds.includes(m.user_id) ? "Following" : "Follow"}</button> : <button className="outline-btn" disabled>Follow off</button>}
                 </div>;
               })}
               {!members.length && <p className="muted">No public member profiles available yet.</p>}
