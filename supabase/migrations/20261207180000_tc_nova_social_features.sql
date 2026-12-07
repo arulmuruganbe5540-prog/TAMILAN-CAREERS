@@ -114,12 +114,12 @@ returns boolean language sql stable security definer set search_path = '' as $fu
 $function$;
 drop policy if exists tc_chat_friend_requests_send_self on public.tc_chat_friend_requests;
 create policy tc_chat_friend_requests_send_self on public.tc_chat_friend_requests for insert to authenticated with check (
-  sender_id=(select auth.uid())
-  and not exists(select 1 from public.tc_chat_blocks b where (b.blocker_id=sender_id and b.blocked_id=receiver_id) or (b.blocker_id=receiver_id and b.blocked_id=sender_id))
-  and coalesce((select s.allow_friend_requests from public.tc_chat_settings s where s.user_id=receiver_id),'everyone') <> 'nobody'
+  tc_chat_friend_requests.sender_id=(select auth.uid())
+  and not exists(select 1 from public.tc_chat_blocks b where (b.blocker_id=tc_chat_friend_requests.sender_id and b.blocked_id=tc_chat_friend_requests.receiver_id) or (b.blocker_id=tc_chat_friend_requests.receiver_id and b.blocked_id=tc_chat_friend_requests.sender_id))
+  and coalesce((select s.allow_friend_requests from public.tc_chat_settings s where s.user_id=tc_chat_friend_requests.receiver_id),'everyone') <> 'nobody'
   and (
-    coalesce((select s.allow_friend_requests from public.tc_chat_settings s where s.user_id=receiver_id),'everyone') <> 'friends_of_friends'
-    or exists(select 1 from public.tc_chat_friend_requests f join public.tc_chat_friend_requests mutual on mutual.status='accepted' and ((mutual.sender_id=receiver_id and mutual.receiver_id=case when f.sender_id=sender_id then f.receiver_id else f.sender_id end) or (mutual.receiver_id=receiver_id and mutual.sender_id=case when f.sender_id=sender_id then f.receiver_id else f.sender_id end)) where f.status='accepted' and ((f.sender_id=sender_id and f.receiver_id<>receiver_id) or (f.receiver_id=sender_id and f.sender_id<>receiver_id)))
+    coalesce((select s.allow_friend_requests from public.tc_chat_settings s where s.user_id=tc_chat_friend_requests.receiver_id),'everyone') <> 'friends_of_friends'
+    or exists(select 1 from public.tc_chat_friend_requests f join public.tc_chat_friend_requests mutual on mutual.status='accepted' and ((mutual.sender_id=tc_chat_friend_requests.receiver_id and mutual.receiver_id=case when f.sender_id=tc_chat_friend_requests.sender_id then f.receiver_id else f.sender_id end) or (mutual.receiver_id=tc_chat_friend_requests.receiver_id and mutual.sender_id=case when f.sender_id=tc_chat_friend_requests.sender_id then f.receiver_id else f.sender_id end)) where f.status='accepted' and ((f.sender_id=tc_chat_friend_requests.sender_id and f.receiver_id<>tc_chat_friend_requests.receiver_id) or (f.receiver_id=tc_chat_friend_requests.sender_id and f.sender_id<>tc_chat_friend_requests.receiver_id)))
   )
 );
 
