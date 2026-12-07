@@ -655,7 +655,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   if(error){host.innerHTML='<div class="muted">Following list could not be loaded.</div>';return;}
   const ids=[...new Set((edges||[]).map(x=>x.followed_id))];
   if(!ids.length){host.innerHTML='<div class="tc-chat-empty">You are not following anyone yet. Open Friends and choose Follow on a member profile.</div>';return;}
-  const {data:profiles,error:profileError}=await db.from('tc_chat_profiles').select('user_id,display_name,bio,avatar_url,visible').in('user_id',ids);
+  const {data:profiles,error:profileError}=await db.from('tc_chat_profiles').select('user_id,display_name,bio,avatar_url,visible').in('user_id',ids).eq('visible',true);
   if(profileError){host.innerHTML='<div class="muted">Followed profiles could not be loaded.</div>';return;}
   const map=new Map((profiles||[]).map(p=>[p.user_id,p]));
   host.innerHTML=ids.map(id=>{const p=map.get(id);if(!p||p.visible===false)return '';return '<div class="member-card"><div class="member-card-info"><b>'+safe(p.display_name||'Community member')+'</b><small>'+safe(p.bio||'Career updates from this member')+'</small></div><button type="button" class="follow tc-following-profile" data-user-id="'+safe(id)+'">View profile</button><button type="button" class="follow tc-following-remove" data-following="true" data-user-id="'+safe(id)+'">Unfollow</button></div>';}).join('')||'<div class="tc-chat-empty">No visible followed profiles are available.</div>';
