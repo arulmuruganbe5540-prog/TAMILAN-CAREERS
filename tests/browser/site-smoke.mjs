@@ -171,6 +171,8 @@ try {
   const tcNovaErrors = [];
   page.on("pageerror", (error) => tcNovaErrors.push(error.message));
   await load("messages.html");
+  await page.waitForFunction(() => document.querySelector("#currentStatus")?.textContent.includes("Browse public community updates"));
+  await page.waitForFunction(() => document.querySelector("#tcVoiceRecord")?.disabled === true);
   assert.match(await page.title(), /TC NOVA/i);
   assert.equal(await page.locator(".tc-community-nav [data-tab]").count(), 10, "TC NOVA mobile navigation should expose all ten community sections");
   assert.match(await page.locator(".demo-pill").textContent(), /GUEST PREVIEW/);
