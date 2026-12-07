@@ -232,6 +232,8 @@ try {
   assert.ok(!previewSource.includes("Demo preview only — authentication is not connected."), "Community preview must not leave authentication buttons as demo alerts");
   assert.ok(authPageSource.includes('id="loginForm"') && authPageSource.includes('id="registerForm"') && authPageSource.includes("signInWithPassword") && authPageSource.includes("auth.signUp"), "Community authentication must use the real account sign-in and registration forms");
   assert.ok(authPageSource.includes("params.get('next')==='messages.html'") && authPageSource.includes("location.href=destination"), "Successful Community authentication must return to the Community page using an allowlisted local route");
+  assert.ok(authPageSource.includes("finally{busy=false;$('registerBtn').disabled=false}") && authPageSource.includes("finally{busy=false;$('loginBtn').disabled=false}"), "Login and registration controls must recover after network or server errors");
+  assert.ok(authPageSource.includes("Sign in could not connect") && authPageSource.includes("Registration could not connect"), "Authentication failures should show a useful message instead of silently leaving the form stuck");
   await load("community-preview.html");
   await page.getByRole("button", { name: "Sign in / Join" }).click();
   assert.equal(await page.locator("#communityLoginLink").getAttribute("href"), "job-seeker-auth.html?next=messages.html&mode=login", "Sign in action should open the actual account login page");
