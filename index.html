@@ -106,6 +106,17 @@ footer a.admin-login-link{font-size:11px;opacity:.72}
  .ad-placement ins.adsbygoogle{min-height:90px}
 }
 
+
+/* Career Community homepage feature — kept separate from job listings and ad units */
+.career-community-home{margin:26px 0 24px;padding:22px;border:1px solid #ded8f5;border-radius:14px;background:linear-gradient(135deg,#f7f5ff 0%,#f1fbff 100%);box-shadow:0 4px 14px rgba(35,31,75,.06)}
+.career-community-inner{display:flex;align-items:center;justify-content:space-between;gap:22px;max-width:100%}
+.career-community-copy{min-width:0}.career-community-kicker{display:inline-block;margin-bottom:8px;padding:4px 9px;border-radius:20px;background:#e7e0ff;color:#49318b;font-size:11px;font-weight:800;letter-spacing:.5px}
+.career-community-home h2{margin:0 0 6px;color:#21194d;font-size:23px;line-height:1.3}.career-community-home p{margin:0;color:#59647a;font-size:14px;line-height:1.6}
+.career-community-features{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.career-community-features span{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #e2e5ef;border-radius:20px;background:#fff;color:#34415d;font-size:12px;font-weight:700}
+.career-community-action{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 19px;border-radius:8px;background:#30245f;color:#fff!important;text-decoration:none!important;font-size:14px;font-weight:800;box-shadow:0 3px 9px rgba(48,36,95,.18)}
+.career-community-action:hover,.career-community-action:focus-visible{background:#49378c;outline:3px solid #c7baff;outline-offset:2px}
+@media(max-width:640px){.career-community-home{margin:20px 0;padding:17px}.career-community-inner{align-items:stretch;flex-direction:column;gap:15px}.career-community-home h2{font-size:20px}.career-community-action{width:100%}.career-community-features{gap:6px}.career-community-features span{font-size:11px}}
+
 /* Homepage government job directory */
 .government-directory{padding:22px 0 26px;border-bottom:1px solid var(--line);scroll-margin-top:76px}
 .directory-heading{margin-bottom:16px}
@@ -375,6 +386,20 @@ link.classList.add('is-selected');
 <section class="table-section" id="results"><h2>Government Exam – Results</h2><p>Published government examination results and result-related official announcements.</p><div class="table-scroll"><table><thead><tr><th>Exam / Update</th><th>Department / Source</th><th>Year / Exam Date</th><th>Official Link</th></tr></thead><tbody id="results-body"><tr><td colspan="4" class="empty-cell">Loading updates…</td></tr></tbody></table></div><div class="pager" id="results-pager"></div></section>
 <section class="table-section" id="exam-dates"><h2>Government Exam – Exam Dates</h2><p>Upcoming examination dates from published job notifications and official exam schedule updates.</p><div class="table-scroll"><table><thead><tr><th>Exam / Job</th><th>Department / Source</th><th>Exam Date</th><th>Official Link</th></tr></thead><tbody id="examdate-body"><tr><td colspan="4" class="empty-cell">Loading dates…</td></tr></tbody></table></div><div class="pager" id="examdate-pager"></div></section>
 <section class="table-section" id="admit-cards"><h2>Government Exam – Admit Cards</h2><p>Published admit card and hall ticket announcements with official download links.</p><div class="table-scroll"><table><thead><tr><th>Exam / Update</th><th>Department / Source</th><th>Year / Updated</th><th>Official Download</th></tr></thead><tbody id="admit-body"><tr><td colspan="4" class="empty-cell">Loading updates…</td></tr></tbody></table></div><div class="pager" id="admit-pager"></div></section>
+
+<section class="career-community-home" id="career-community-home" aria-labelledby="career-community-title">
+  <div class="career-community-inner">
+    <div class="career-community-copy">
+      <span class="career-community-kicker">TAMILAN CAREERS COMMUNITY</span>
+      <h2 id="career-community-title">Career Community</h2>
+      <p>Connect with fellow job seekers, exchange exam preparation tips, discuss career opportunities and learn together.</p>
+      <div class="career-community-features" aria-label="Community features">
+        <span>👥 Career Groups</span><span>💬 Public Discussions</span><span>📡 Live Sessions</span>
+      </div>
+    </div>
+    <a class="career-community-action" href="/community-preview.html" aria-label="Explore TAMILAN CAREERS Community">Explore Community <span aria-hidden="true">→</span></a>
+  </div>
+</section>
 
 <!-- Ad placement 3: after the complete Admit Cards table and pagination -->
 <div class="ad-placement" id="ad-home-after-admit-cards" data-ad-placement="home-after-admit-cards" aria-label="Advertisement"></div>
