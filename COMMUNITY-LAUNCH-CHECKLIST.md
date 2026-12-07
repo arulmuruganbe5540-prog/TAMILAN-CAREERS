@@ -39,6 +39,7 @@
 - [x] Compare provider pricing and select LiveKit Cloud Build as the $0 pilot target; document Cloudflare Realtime SFU, Daily Video and self-hosted Jitsi alternatives in `docs/community-live-video-provider-decision.md`.
 - [x] Deploy authenticated LiveKit Edge Function v2 using pinned `@supabase/server@1.10.0` JWKS verification, server-only admin context, five-minute host/approved-member tokens, restriction/block checks, 10-member room cap, and provider-side participant removal/end. LiveKit provider secrets are still not configured.
 - [x] Fix LiveKit auth identity mapping to use normalized `ctx.userClaims.id` (not `ctx.userClaims.sub`) and pin the expected Supabase Auth issuer; redeploy Edge Function v3.
+- [x] Add fail-closed per-user LiveKit token rate limiting (12 requests / 60 seconds); deploy Edge Function v4 and add a browser regression assertion.
 - [x] Route Host End Room through the provider API: disconnect every connected participant, revoke their tokens, delete the LiveKit room and close active participant records.
 - [ ] Configure `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` in Supabase Edge Function Secrets; then verify token issuance/revocation with two real accounts.
 - [x] Add on-demand pinned LiveKit browser SDK loading, host/approved-member Connect Video controls, video tiles, microphone/camera toggles and Leave Video UI; token issuance remains server-gated.
