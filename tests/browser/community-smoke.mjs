@@ -36,7 +36,7 @@ const communitySource = await readFile(resolve(root, "messages.html"), "utf8");
 assert.ok(communitySource.includes('<option value="public">Public — anyone can view session details</option>') && communitySource.includes("tc-live-room-card"), "Hosts should be able to publish public live-session metadata and cards should be rendered safely");
 assert.ok(communitySource.includes("loadLive(),loadMembers(),loadOwnProfile()"), "Guest homepage should load the public live-session directory");
 assert.ok(communitySource.includes("data-live-action") && communitySource.includes(".eq('host_id',user().id)") && communitySource.includes("includes(nextStatus)"), "Live room state controls must be host-owned and restricted to allowed transitions");
-assert.ok(communitySource.includes("Room open · camera not connected"), "Opening a room must not claim that camera streaming is active");
+assert.ok(communitySource.includes("Room opened. The host can now connect video."), "Opening a room must say video connection is a separate action and is not yet active");
 const liveParticipantsMigration = await readFile(resolve(root, "supabase/migrations/20261207040000_community_live_room_participant_requests.sql"), "utf8");
 assert.ok(liveParticipantsMigration.includes("tc_social_live_room_participants") && liveParticipantsMigration.includes("enable row level security"), "Live participant records must use an RLS-protected table");
 assert.ok(liveParticipantsMigration.includes("tc_social_live_request_join") && liveParticipantsMigration.includes("tc_social_live_decide_request") && liveParticipantsMigration.includes("tc_social_live_list_requests"), "Live join requests and host decisions must use guarded RPCs");
