@@ -36,7 +36,8 @@ type SocialGroup = { id:string; name:string; description:string; category:string
 type GroupRequest = { id:string; group_id:string; user_id:string; status:string; created_at:string; member_name:string };
 type SocialPage = {id:string;owner_id:string;name:string;username:string;category:string;about:string;website:string|null;my_role?:string};
 type SocialEvent = {id:string;host_id:string;title:string;description:string;location:string;starts_at:string;ends_at:string|null;visibility:string;my_response?:string};
-type SocialStory = {id:string;author_id:string;media_url:string;caption:string;expires_at:string;author_name:string;avatar_url:string|null};\ntype MarketplaceListing = {id:string;seller_id:string;title:string;description:string;category:string;price_inr:number;condition:string;location:string;image_url:string|null;status:string;seller_name:string};
+type SocialStory = {id:string;author_id:string;media_url:string;caption:string;expires_at:string;author_name:string;avatar_url:string|null};
+type MarketplaceListing = {id:string;seller_id:string;title:string;description:string;category:string;price_inr:number;condition:string;location:string;image_url:string|null;status:string;seller_name:string};
 
 
 const nav: { name: Section; icon: typeof Home; color: string }[] = [
