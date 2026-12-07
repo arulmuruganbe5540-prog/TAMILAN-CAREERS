@@ -27,9 +27,9 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.2;margin:0 0 8px}.hero p{max-wid
 .avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:#dcecf8;color:#16466a;font-weight:800;font-size:20px}
 .callbox .person{flex:1;min-width:0}.callbox .person b{display:block}.callbox .person span{font-size:12px;color:var(--muted)}
 .features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.feature{border:1px solid var(--line);border-radius:10px;padding:12px}.feature b{display:block}.feature span{font-size:12px;color:var(--muted)}
-.note{border-left:4px solid #d18b20;background:#fff8e9;padding:12px 13px;border-radius:7px;color:#684b16;font-size:13px}
+.note{border-left:4px solid #d18b20;background:#fff8e9;padding:12px 13px;border-radius:7px;color:#684b16;font-size:13px}.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.plan-box{border:1px solid var(--line);border-radius:10px;padding:13px;background:#f8fbff}.plan-box b{display:block;color:var(--navy)}.plan-box strong{font-size:22px;color:var(--blue)}.usage-track{height:9px;border-radius:9px;background:#e5edf6;overflow:hidden;margin:9px 0}.usage-track span{display:block;height:100%;width:0;background:var(--green)}
 footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
-@media(max-width:540px){main{margin:14px auto}.hero{padding:23px 16px}.panel{padding:16px}.features{grid-template-columns:1fr}.row .btn{flex:1}}
+@media(max-width:540px){main{margin:14px auto}.hero{padding:23px 16px}.panel{padding:16px}.features,.plan-grid{grid-template-columns:1fr}.row .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -42,7 +42,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 <div id="authStatus" class="status">Checking your sign-in…</div>
 <div id="signedOut" class="hidden"><p>Sign in to your TAMILAN CAREERS account to make and receive calls.</p><a class="btn" href="job-seeker-auth.html?redirect=free-calling.html">Sign in / Create account</a></div>
 <div id="signedIn" class="hidden">
-<p class="small" id="accountLabel"></p>
+<p class="small" id="accountLabel"></p>\n<div class="panel" style="margin:12px 0;padding:14px;background:#f8fbff"><h2 style="font-size:17px">Monthly calling plan</h2><div class="plan-grid"><div class="plan-box"><b>FREE PLAN</b><strong>10 hours</strong><span class="small">Free voice calls every month</span><div class="usage-track"><span id="usageBar"></span></div><div id="usageText" class="small">Loading your monthly usage…</div></div><div class="plan-box"><b>PREMIUM PLAN</b><strong>₹50 <small>/ month</small></strong><span class="small">Continue calling after free hours</span><div id="premiumText" class="small" style="margin-top:8px">Premium activation not enabled yet.</div></div></div><div id="planStatus" class="status">Checking your plan…</div><button id="premiumBtn" class="btn light" type="button" disabled>₹50/month Premium — payment setup pending</button><p class="small">No payment will be taken now. Premium will activate only after a secure payment gateway is connected and payment is verified.</p></div>
 <div class="field"><label for="targetPhone">Enter member Calling ID (with country code)</label><input id="targetPhone" type="tel" inputmode="tel" maxlength="17" autocomplete="tel" value="+91" placeholder="+9196XXXXXXXX"></div><div class="dialpad" aria-label="Phone dial pad"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2<small>ABC</small></button><button type="button" data-digit="3">3<small>DEF</small></button><button type="button" data-digit="4">4<small>GHI</small></button><button type="button" data-digit="5">5<small>JKL</small></button><button type="button" data-digit="6">6<small>MNO</small></button><button type="button" data-digit="7">7<small>PQRS</small></button><button type="button" data-digit="8">8<small>TUV</small></button><button type="button" data-digit="9">9<small>WXYZ</small></button><button type="button" data-digit="*">*</button><button type="button" data-digit="0">0<small>+</small></button><button type="button" data-action="back">⌫</button></div>
 <div class="panel" style="margin-top:12px;padding:14px;background:#f8fbff"><h2 style="font-size:16px">Save a contact</h2><div class="field"><label for="contactName">Contact name</label><input id="contactName" type="text" maxlength="80" placeholder="Friend or family name"></div><div class="field"><label for="contactNumber">Their Calling ID (+country code)</label><input id="contactNumber" type="tel" maxlength="17" placeholder="+9196XXXXXXXX"></div><button id="saveContactBtn" class="btn light" type="button">Save contact</button><div id="contactsList" class="small" style="margin-top:12px">Your saved contacts will appear here.</div></div>
 <div class="row"><button id="callBtn" class="btn green" type="button">☎ Start free call</button><button id="signOutBtn" class="btn light" type="button">Sign out</button></div>
@@ -68,7 +68,7 @@ const SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
 const SUPABASE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let user=null, inbox=null, targetInbox=null, roomChannel=null, pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null;
+let user=null, inbox=null, targetInbox=null, roomChannel=null, pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null, monthlySeconds=0, premiumActive=false, connectedAtMs=0, usageTicker=null;
 const setStatus=(message,type='')=>{$('callStatus').textContent=message;$('callStatus').className='status'+(type?' '+type:'')};
 const show=(id,on)=>$(id).classList.toggle('hidden',!on);
 const safeName=e=>String(e||'').split('@')[0].slice(0,50)||'TAMILAN CAREERS member';
@@ -90,14 +90,14 @@ async function getMedia(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Microphone calling requires a supported browser and HTTPS.');
  return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
 }
-function makePeer(){
+async function refreshPlan(){\n const now=new Date(),monthStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1)).toISOString().slice(0,10);\n const [{data:usage,error:uErr},{data:sub,error:sErr}]=await Promise.all([sb.from('tc_call_monthly_usage').select('seconds_used').eq('user_id',user.id).eq('month_start',monthStart).maybeSingle(),sb.from('tc_call_subscriptions').select('plan_code,status,expires_at').eq('user_id',user.id).maybeSingle()]);\n if(uErr||sErr){$(\'planStatus\').textContent=\'Could not load plan information.\';return;}\n monthlySeconds=Number(usage?.seconds_used||0);premiumActive=!!(sub&&sub.plan_code===\'premium\'&&sub.status===\'active\'&&sub.expires_at&&new Date(sub.expires_at)>new Date());\n const used=Math.min(36000,monthlySeconds),hours=(used/3600).toFixed(1),left=Math.max(0,36000-monthlySeconds);\n $(\'usageText\').textContent=hours+\' of 10.0 free hours used · \'+(left/3600).toFixed(1)+\' hours left\';\n $(\'usageBar\').style.width=Math.min(100,monthlySeconds/36000*100)+\'%\';\n $(\'premiumText\').textContent=premiumActive?\'Active until \'+new Date(sub.expires_at).toLocaleDateString():\'₹50 per month · Payment activation pending\';\n $(\'planStatus\').textContent=premiumActive?\'Premium active. Enjoy continued voice calling.\':(left>0?\'You have 10 free hours per month.\':\'Your free 10 hours are used. Premium payment is not available yet.\');\n $(\'callBtn\').textContent=premiumActive?\'☎ Start call\':(left>0?\'☎ Start free call\':\'Free monthly time used\');\n $(\'callBtn\').disabled=!premiumActive&&left<=0;\n}\nfunction startUsageTicker(){\n if(usageTicker)clearInterval(usageTicker);connectedAtMs=Date.now();\n usageTicker=setInterval(()=>{if(!connectedAtMs||premiumActive)return;const elapsed=Math.floor((Date.now()-connectedAtMs)/1000),remaining=36000-monthlySeconds-elapsed;const shown=Math.max(0,remaining);$(\'callSub\').textContent=\'Connected · Free time left: \'+Math.floor(shown/3600)+\'h \'+Math.floor((shown%3600)/60)+\'m\';if(remaining<=0){endCall(\'Your monthly 10-hour free calling limit is over.\');}},5000);\n}\nfunction makePeer(){
  pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
  localStream.getTracks().forEach(track=>pc.addTrack(track,localStream));
  pc.ontrack=e=>{ $('remoteAudio').srcObject=e.streams[0]; $('remoteAudio').play().catch(()=>{}); };
  pc.onicecandidate=e=>{if(e.candidate&&roomChannel)broadcast(roomChannel,'ice',{candidate:e.candidate.toJSON()}).catch(()=>{});};
  pc.onconnectionstatechange=()=>{
   if(!pc)return;
-  if(pc.connectionState==='connected'){setStatus('Connected. You can talk now.','good');$('callSub').textContent='Connected';}
+  if(pc.connectionState==='connected'){setStatus('Connected. You can talk now.','good');$('callSub').textContent='Connected';if(!connectedAtMs)startUsageTicker();}
   if(['failed','disconnected'].includes(pc.connectionState))setStatus('Connection interrupted. Try ending and calling again.','bad');
  };
 }
@@ -190,13 +190,13 @@ async function endCall(message='Call ended.',status='ended'){
  await cleanupCall(message);
 }
 async function cleanupCall(message){
- if(callTimer)clearTimeout(callTimer);callTimer=null;
+ if(callTimer)clearTimeout(callTimer);callTimer=null;if(usageTicker)clearInterval(usageTicker);usageTicker=null;connectedAtMs=0;
  if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.close();pc=null;}
  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
  if(roomChannel){const ch=roomChannel;roomChannel=null;try{await sb.removeChannel(ch)}catch(e){}}
  if(targetInbox){const ch=targetInbox;targetInbox=null;try{await sb.removeChannel(ch)}catch(e){}}
  $('remoteAudio').srcObject=null;currentRoom=null;role=null;queuedIce=[];incomingInvite=null;
- show('activeCall',false);show('incoming',false);setStatus(message,message.toLowerCase().includes('could not')?'bad':'');
+ show('activeCall',false);show('incoming',false);setStatus(message,message.toLowerCase().includes('could not')?'bad':'');if(user)refreshPlan().catch(()=>{});
 }
 async function loadContacts(){
  const {data,error}=await sb.from('tc_call_contacts').select('id,display_name,calling_number').order('display_name');
