@@ -1,28 +1,37 @@
 # Website member-to-member internet calling
 
 ## Agreed behavior
-- Website-to-website voice calls only. No SIM/PSTN calls and no companion APK.
-- Phone-like call controls: call, accept, reject, hang up and mute.
-- Signed-in members see other signed-in members as Online; disconnected members disappear from Presence and are treated as Offline.
-- Registration stores the user's own mobile contact number in `profiles.phone`. It is private account contact data only; it is not a caller ID or a call-routing key.
-- Calls route by the authenticated member UUID, not by phone number or email.
+- Website-to-website internet voice calls only; no SIM/PSTN, phone dialler/keypad, Calling ID, payments/Premium, contacts, call history, or companion APK.
+- Signed-in members see all active member profiles with Online/Offline status. Only online members have an enabled Call action.
+- Incoming calls offer Answer and Reject. Active calls offer Mute/Unmute and End call.
+- Registration mobile number is stored as private account contact information on the member's own profile. It is not used for call routing and is not returned by the member directory.
+- Calls route by authenticated member UUID. The member directory RPC returns UUID and display name only.
+- Online status uses authenticated Supabase Realtime Presence on the fixed topic `tc-online-members`.
+- Call invitations and WebRTC signalling use private, participant-scoped Realtime channels.
 
-## Current branch work
-Branch: `feature/website-member-calling-v2`
+## Current implementation
+- Branch: `feature/website-member-calling-v3`
+- Draft PR: https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/96
+- `free-calling.html`: online/offline member directory, UUID-based calls, Answer/Reject, Mute/Unmute and End call.
+- `job-seeker-auth.html`: registration phone field is saved to the user's own `profiles.phone`; safe redirect allows `free-calling.html` after sign-in/registration.
+- `supabase/migrations/20261207130000_member_calling_by_user_id.sql`: authenticated UUID call creation and member listing; authenticated Presence policies; legacy email/phone call RPCs revoked; call-history RPC removed.
 
-- `job-seeker-auth.html`: registration requires the user's personal mobile number and saves it to auth metadata, then to the signed-in user's own `profiles.phone` row after portal role setup. The obsolete separate Calling ID fields are removed.
-- `free-calling.html`: simplified the signed-in page to the active-member Online/Offline directory, website voice-call controls, call history, ring toggle, and sign-out. Online status is derived from the authenticated Presence key, not user-supplied metadata. Calls target member UUIDs. Phone-number dialling, SIM calling, Calling ID, saved contacts, and payment UI were removed from this page. Registration mobile numbers remain private in `profiles.phone`.
-- `supabase/migrations/20261207130000_member_calling_by_user_id.sql`: adds authenticated-only `tc_create_call_room_for_member(uuid)` and `tc_list_call_members()` RPCs, plus RLS policies that permit authenticated members to publish/listen to Presence only on `tc-online-members`. The directory RPC returns display names and UUIDs only—never phone numbers or email addresses.
+## Validation and release status
+- Latest previously validated commit: `8fe3641c406752b0ce49baa5693fe04a66fb72e2`.
+- Website Regression Checks, Website Browser Smoke Checks, and Job automation publication-gate tests passed on that commit.
+- The current follow-up changes require fresh CI before merge.
+- Migration remains branch-only and has not been applied to production.
+- PR remains draft and has not been merged or deployed.
+- Two-account voice calls, microphone permissions, online/offline transitions, call accept/reject/end, and mobile browser behavior still require live end-to-end testing.
 
-## Not yet production-ready
-- Migration exists on the feature branch only; it has not been applied to Supabase production.
-- Draft PR is open for review; not merged or deployed.
-- No automated workflow ran for the latest branch commits.
-- Static JavaScript syntax parsing passes and all `$()` DOM references match existing element IDs. Two-account end-to-end calls, Presence join/leave, mic permission, call timeout/accept/reject/end, reconnect and mobile browser behavior remain untested.
-- Existing TURN credentials are not configured, so direct STUN connectivity may fail on some networks.
-- Background browser suspension can interrupt Realtime Presence and incoming-call delivery; keep the page open for reliable calls.
+## Limitations
+- Keep the calling page open to receive calls. Mobile browser background suspension can pause Presence and incoming-call delivery.
+- TURN credentials are not configured. STUN fallback may fail on restrictive networks.
+- Both members need an active signed-in account, internet access, a supported browser, and microphone permission.
+- This feature is not an emergency calling service.
 
 ## Privacy
-- Never publish email addresses or mobile numbers in Presence metadata.
-- Presence metadata contains only internal user UUID and display name.
-- The mobile contact number is saved only on the member's own profile row and is not used to route calls.
+- Do not publish email addresses or mobile numbers in Presence metadata.
+- Presence metadata contains only a display name; the authenticated UUID is the Presence key.
+- The directory RPC returns only member UUIDs and display names.
+- Mobile number is not a caller ID, a routing key, or a field displayed to other members.
