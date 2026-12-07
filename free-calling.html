@@ -325,11 +325,9 @@ async function loadCallHistory(){
   const seconds=Math.max(0,Number(call.call_duration_seconds||0));
   const duration=seconds>=3600?Math.floor(seconds/3600)+'h '+Math.floor(seconds%3600/60)+'m':Math.floor(seconds/60)+'m '+seconds%60+'s';
   const status=call.call_status==='accepted'||call.call_status==='ended'?'Completed':call.call_status==='missed'?'Missed':call.call_status==='rejected'?'Rejected':call.call_status==='ringing'?'Not answered':call.call_status;
-  detail.textContent=(call.other_calling_number||'Calling ID unavailable')+' · '+date.toLocaleString()+' · '+status+' · '+duration;
+  detail.textContent=date.toLocaleString()+' · '+status+' · '+duration;
   person.append(name,detail);
-  const use=document.createElement('button');use.className='btn light';use.type='button';use.textContent='Call again';use.disabled=!call.other_calling_number;
-  use.addEventListener('click',()=>{$('targetPhone').value=call.other_calling_number;setStatus('Calling ID selected. Press Start call when ready.','good');$('targetPhone').scrollIntoView({behavior:'smooth',block:'center'});});
-  row.append(avatar,person,use);list.append(row);
+  row.append(avatar,person);list.append(row);
  });
 }
 async function loadContacts(){
@@ -367,6 +365,10 @@ async function init(){
  $('accountLabel').textContent='Signed in as '+(profile?.full_name||user.user_metadata?.full_name||safeName(user.email));
  $('profilePhone').value=profile?.phone||'';
  await loadCallHistory();
+ const {data:members,error:membersError}=await sb.rpc('tc_list_call_members');
+ if(membersError)throw membersError;
+ memberDirectoryCache=members||[];
+ renderOnlineMembers();
  inbox=sb.channel('tc-user:'+user.id,{config:{private:true,broadcast:{ack:true}}});
  inbox.on('broadcast',{event:'invite'},({payload})=>receiveInvite(payload));
  try{await subscribeChannel(inbox);}catch(e){setStatus(e.message,'bad');}
@@ -378,20 +380,20 @@ async function init(){
    presenceChannel.subscribe(async status=>{
     if(status==='SUBSCRIBED'){
      clearTimeout(timer);
-     await presenceChannel.track({user_id:user.id,display_name:profile?.full_name||user.user_metadata?.full_name||safeName(user.email)});
-     resolve();
+     try{
+      const tracked=await presenceChannel.track({display_name:profile?.full_name||user.user_metadata?.full_name||safeName(user.email)});
+      if(tracked!=='ok')throw new Error('Could not publish online status');
+      resolve();
+     }catch(error){reject(error);}
     }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){clearTimeout(timer);reject(new Error('Online status connection failed'));}
    });
   });
-  const {data:members,error:membersError}=await sb.rpc('tc_list_call_members');
-  if(membersError)throw membersError;
-  memberDirectoryCache=members||[];
-  renderOnlineMembers();setStatus('You are online. Choose a member to call.','good');
- }catch(e){setStatus(e.message,'bad');}
+  renderOnlineMembers();setStatus('You are online. Keep this page open to receive calls.','good');
+ }catch(e){renderOnlineMembers();setStatus(e.message+' Members are shown as offline until the connection returns.','bad');}
 }
 function renderOnlineMembers(){
- if(!presenceChannel||!user)return;
- const list=$('onlineMembersList'),state=presenceChannel.presenceState();
+ if(!user)return;
+ const list=$('onlineMembersList'),state=presenceChannel?presenceChannel.presenceState():{};
  // The Presence key is the authenticated UUID; never trust user_id in client-supplied metadata.
  const onlineIds=new Set(Object.keys(state).filter(id=>id!==user.id));
  $('onlineCount').textContent=onlineIds.size+' online';list.replaceChildren();
