@@ -879,11 +879,11 @@ export default function App() {
     const {data,error}=await supabase.from("tc_social_live_rooms").select("id,host_id,title,topic,room_visibility,status,scheduled_at").in("status",["scheduled","live"]).order("scheduled_at",{ascending:true}).limit(50);
     if(error){notify("Live rooms could not load: "+error.message);setLiveRooms([]);setLiveLoading(false);return;}
     const rows=data??[];const ids=[...new Set(rows.map((r:any)=>r.host_id))];
-    const [{data:profiles},{data:mine}]=await Promise.all([
+    const [{data:profiles},{data:mineRows}]=await Promise.all([
       ids.length?supabase.from("tc_chat_profiles").select("user_id,display_name").in("user_id",ids):Promise.resolve({data:[] as any[]}),
       user&&rows.length?supabase.from("tc_social_live_room_participants").select("room_id,status").eq("user_id",user.id).in("room_id",rows.map((r:any)=>r.id)):Promise.resolve({data:[] as any[]})
     ]);
-    const names=new Map((profiles??[]).map((p:any)=>[p.user_id,p.display_name||"TC NOVA Member"]));const status=new Map((mine.data??[]).map((p:any)=>[p.room_id,p.status]));
+    const names=new Map((profiles??[]).map((p:any)=>[p.user_id,p.display_name||"TC NOVA Member"]));const status=new Map((mineRows??[]).map((p:any)=>[p.room_id,p.status]));
     setLiveRooms(rows.map((r:any)=>({...r,host_name:(names.get(r.host_id) as string)||"TC NOVA Member",my_status:status.get(r.id)})));
     setLiveLoading(false);
   },[user?.id]);
