@@ -172,6 +172,8 @@ try {
     await page.locator("#registerEmail").fill("regression@example.test");
     await page.locator("#registerPassword").fill("StrongPass123");
     await page.locator("#confirmPassword").fill("DifferentPass123");
+    if (await page.locator("#callingCode").count()) await page.locator("#callingCode").fill("+91");
+    if (await page.locator("#callingNumber").count()) await page.locator("#callingNumber").fill("9612345678");
     await page.locator("#registerBtn").click();
     await page.locator("#notice").waitFor({ state: "visible" });
     assert.match(await page.locator("#notice").innerText(), /Passwords do not match/i, portalName + " password mismatch validation should run before any network submission");
