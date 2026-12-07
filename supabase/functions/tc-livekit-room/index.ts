@@ -60,6 +60,19 @@ Deno.serve(withSupabase({ auth: "user", issuer: "https://qkmljuuusfjowexvybvy.su
       return json({ error: "Unsupported action" }, 400, origin);
     }
 
+    if (body.action === "token") {
+      const { data: quota, error: quotaError } = await admin.rpc("consume_edge_function_rate_limit", {
+        p_user_id: userId,
+        p_scope: "community_livekit_token",
+        p_limit: 12,
+        p_window_seconds: 60,
+      });
+      if (quotaError) throw new Error("Live video rate limit is unavailable");
+      if (!quota?.allowed) {
+        return json({ error: "Too many live video connection attempts", retry_after_seconds: quota.retry_after_seconds }, 429, origin);
+      }
+    }
+
     if (body.action === "token" && !providerConfigured) {
       return json({ error: "Live video provider is not configured yet" }, 503, origin);
     }
