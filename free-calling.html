@@ -49,8 +49,8 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 <div class="panel" style="margin-top:12px;padding:14px;background:#f8fbff"><div class="row" style="align-items:center;justify-content:space-between"><h2 style="font-size:16px;margin:0">Call history</h2><button id="refreshHistoryBtn" class="btn light" type="button">Refresh</button></div><div id="callHistoryList" class="small" style="margin-top:12px" aria-live="polite">Loading recent calls…</div></div>
 <div class="row"><button id="callBtn" class="btn green" type="button">☎ Start free call</button><button id="signOutBtn" class="btn light" type="button">Sign out</button></div>
 <div id="incoming" class="callbox hidden" role="alert"><div class="avatar" id="incomingAvatar">?</div><div class="person"><b id="incomingName">Incoming call</b><span>Wants to talk with you</span></div><div class="row"><button id="acceptBtn" class="btn green" type="button">Answer</button><button id="rejectBtn" class="btn red" type="button">Reject</button></div></div>
-<div id="activeCall" class="callbox hidden"><div class="avatar">☎</div><div class="person"><b id="callTitle">Calling…</b><span id="callSub">Connecting securely</span></div><button id="muteBtn" class="btn light" type="button" aria-pressed="false">Mute microphone</button><button id="endBtn" class="btn red" type="button">End call</button></div>
-<div id="callStatus" class="status" aria-live="polite">Ready. You can receive calls while this page stays open.</div>
+<div id="activeCall" class="callbox hidden"><div class="avatar">☎</div><div class="person"><b id="callTitle">Calling…</b><span id="callSub">Connecting securely</span><span id="networkQuality" class="small" aria-live="polite">Network: checking…</span></div><button id="muteBtn" class="btn light" type="button" aria-pressed="false">Mute microphone</button><button id="endBtn" class="btn red" type="button">End call</button></div>
+<div class="row" style="margin-top:10px"><button id="ringToggleBtn" class="btn light" type="button" aria-pressed="false">Enable ring sound</button><span class="small" id="ringHelp">Optional incoming-call tone; enable with one tap.</span></div><div id="callStatus" class="status" aria-live="polite">Ready. You can receive calls while this page stays open.</div>
 </div>
 <audio id="remoteAudio" autoplay playsinline></audio>
 </section>
@@ -70,7 +70,7 @@ const SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
 const SUPABASE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let user=null, inbox=null, targetInbox=null, roomChannel=null, pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null, monthlySeconds=0, premiumActive=false, connectedAtMs=0, usageTicker=null, turnRelayActive=false, microphoneMuted=false;
+let user=null, inbox=null, targetInbox=null, roomChannel=null, pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null, monthlySeconds=0, premiumActive=false, connectedAtMs=0, usageTicker=null, turnRelayActive=false, microphoneMuted=false, audioContext=null, ringTimer=null, ringEnabled=false, qualityTimer=null;
 const setStatus=(message,type='')=>{$('callStatus').textContent=message;$('callStatus').className='status'+(type?' '+type:'')};
 const show=(id,on)=>$(id).classList.toggle('hidden',!on);
 const safeName=e=>String(e||'').split('@')[0].slice(0,50)||'TAMILAN CAREERS member';
@@ -152,6 +152,44 @@ async function getIceServers(){
   return fallback;
  }
 }
+function stopRing(){
+ if(ringTimer){clearInterval(ringTimer);ringTimer=null;}
+}
+function ringOnce(){
+ if(!ringEnabled||!audioContext||audioContext.state!=='running')return;
+ try{
+  const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+  osc.type='sine';osc.frequency.value=880;gain.gain.setValueAtTime(0.0001,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.08,audioContext.currentTime+0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001,audioContext.currentTime+0.28);
+  osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+0.3);
+ }catch(e){}
+}
+function startRing(){
+ stopRing();if(!ringEnabled)return;ringOnce();ringTimer=setInterval(ringOnce,1800);
+}
+function startNetworkQuality(){
+ if(qualityTimer)clearInterval(qualityTimer);
+ $('networkQuality').textContent='Network: checking…';
+ qualityTimer=setInterval(async()=>{
+  if(!pc||!currentRoom)return;
+  try{
+   const stats=await pc.getStats();let rtt=null,jitter=null,lost=0,received=0;
+   stats.forEach(report=>{
+    if(report.type==='candidate-pair'&&report.state==='succeeded'&&report.nominated&&typeof report.currentRoundTripTime==='number')rtt=report.currentRoundTripTime*1000;
+    if(report.type==='remote-inbound-rtp'&&report.kind==='audio'&&typeof report.jitter==='number')jitter=report.jitter*1000;
+    if(report.type==='inbound-rtp'&&report.kind==='audio'){lost+=Number(report.packetsLost||0);received+=Number(report.packetsReceived||0);}
+   });
+   const loss=received+lost>0?lost/(received+lost)*100:null;
+   if(rtt===null&&jitter===null){$('networkQuality').textContent='Network: measuring…';return;}
+   const weak=(rtt!==null&&rtt>300)||(jitter!==null&&jitter>40)||(loss!==null&&loss>5);
+   const fair=(rtt!==null&&rtt>150)||(jitter!==null&&jitter>20)||(loss!==null&&loss>2);
+   const label=weak?'Weak':fair?'Fair':'Good';
+   const metrics=[rtt!==null?'RTT '+Math.round(rtt)+' ms':'',jitter!==null?'jitter '+Math.round(jitter)+' ms':'',loss!==null?'loss '+loss.toFixed(1)+'%':''].filter(Boolean).join(' · ');
+   $('networkQuality').textContent='Network: '+label+(metrics?' · '+metrics:'');
+  }catch(e){$('networkQuality').textContent='Network: unavailable';}
+ },3000);
+}
 function makePeer(iceServers){
  pc=new RTCPeerConnection({iceServers:iceServers||[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
  localStream.getTracks().forEach(track=>pc.addTrack(track,localStream));
@@ -159,7 +197,7 @@ function makePeer(iceServers){
  pc.onicecandidate=e=>{if(e.candidate&&roomChannel)broadcast(roomChannel,'ice',{candidate:e.candidate.toJSON()}).catch(()=>{});};
  pc.onconnectionstatechange=()=>{
   if(!pc)return;
-  if(pc.connectionState==='connected'){setStatus('Connected. You can talk now.','good');$('callSub').textContent='Connected';if(!connectedAtMs)startUsageTicker();}
+  if(pc.connectionState==='connected'){setStatus('Connected. You can talk now.','good');$('callSub').textContent='Connected';if(!connectedAtMs)startUsageTicker();startNetworkQuality();}
   if(['failed','disconnected'].includes(pc.connectionState))setStatus('Connection interrupted. Try ending and calling again.','bad');
  };
 }
@@ -223,10 +261,11 @@ async function receiveInvite(payload){
  incomingInvite={room_id:payload.room_id,caller_id:data.caller_id,caller_name:safeName(payload.caller_name)};
  $('incomingName').textContent=incomingInvite.caller_name;
  $('incomingAvatar').textContent=incomingInvite.caller_name.charAt(0).toUpperCase();
- show('incoming',true);setStatus('Incoming call…');
+ show('incoming',true);startRing();setStatus('Incoming call…');
 }
 async function answerCall(){
  if(!incomingInvite||currentRoom)return;
+ stopRing();
  $('acceptBtn').disabled=true;
  try{
   setStatus('Allow microphone access to answer…');
@@ -243,6 +282,7 @@ async function answerCall(){
 }
 async function rejectCall(){
  if(!incomingInvite)return;
+ stopRing();
  const id=incomingInvite.room_id;
  try{const ch=sb.channel(topic(id),{config:{private:true,broadcast:{ack:true}}});await subscribeChannel(ch);await broadcast(ch,'hangup',{});await sb.removeChannel(ch);}catch(e){}
  const {error:rejectError}=await sb.rpc('tc_finish_call_room',{p_room_id:id,p_status:'rejected'});if(rejectError){setStatus(rejectError.message,'bad');return;}
@@ -256,13 +296,13 @@ async function endCall(message='Call ended.',status='ended'){
  await cleanupCall(message);
 }
 async function cleanupCall(message){
- if(callTimer)clearTimeout(callTimer);callTimer=null;if(usageTicker)clearInterval(usageTicker);usageTicker=null;connectedAtMs=0;
+ if(callTimer)clearTimeout(callTimer);callTimer=null;if(usageTicker)clearInterval(usageTicker);usageTicker=null;if(qualityTimer)clearInterval(qualityTimer);qualityTimer=null;stopRing();connectedAtMs=0;
  if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.close();pc=null;}
  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
  if(roomChannel){const ch=roomChannel;roomChannel=null;try{await sb.removeChannel(ch)}catch(e){}}
  if(targetInbox){const ch=targetInbox;targetInbox=null;try{await sb.removeChannel(ch)}catch(e){}}
  $('remoteAudio').srcObject=null;currentRoom=null;role=null;queuedIce=[];incomingInvite=null;microphoneMuted=false;$('muteBtn').textContent='Mute microphone';$('muteBtn').setAttribute('aria-pressed','false');
- show('activeCall',false);show('incoming',false);setStatus(message,message.toLowerCase().includes('could not')?'bad':'');if(user){refreshPlan().catch(()=>{});loadCallHistory().catch(()=>{});}
+ show('activeCall',false);show('incoming',false);$('networkQuality').textContent='Network: —';setStatus(message,message.toLowerCase().includes('could not')?'bad':'');if(user){refreshPlan().catch(()=>{});loadCallHistory().catch(()=>{});}
 }
 async function loadCallHistory(){
  const list=$('callHistoryList');list.textContent='Loading recent calls…';
@@ -326,6 +366,20 @@ async function init(){
  catch(e){setStatus(e.message,'bad');}
 }
 $('callBtn').addEventListener('click',startCall);
+$('ringToggleBtn').addEventListener('click',async()=>{
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)throw new Error('Ring sound is not supported by this browser.');
+  if(!audioContext)audioContext=new AudioCtx();
+  if(audioContext.state==='suspended')await audioContext.resume();
+  ringEnabled=!ringEnabled;
+  $('ringToggleBtn').textContent=ringEnabled?'Disable ring sound':'Enable ring sound';
+  $('ringToggleBtn').setAttribute('aria-pressed',String(ringEnabled));
+  $('ringHelp').textContent=ringEnabled?'Incoming calls will play a short tone while this page is open.':'Incoming-call sound is off.';
+  if(ringEnabled&&incomingInvite)startRing();else if(!ringEnabled)stopRing();
+  if(ringEnabled)ringOnce();
+ }catch(e){setStatus(e.message||'Could not enable ring sound.','bad');}
+});
 $('premiumBtn').addEventListener('click',buyPremium);
  $('saveContactBtn').addEventListener('click',saveContact);
 $('refreshHistoryBtn').addEventListener('click',loadCallHistory);
