@@ -206,3 +206,21 @@ create policy tc_chat_profiles_read_privacy on public.tc_chat_profiles for selec
     and (profile_visibility=any(array['public','members']::text[]) or (profile_visibility='friends' and private.tc_chat_are_friends(user_id,(select auth.uid()))))
   )
 );
+
+
+-- Locked profiles also hide personal feed posts from non-friends and guests.
+drop policy if exists tc_social_posts_public_guest_read on public.tc_social_posts;
+create policy tc_social_posts_public_guest_read on public.tc_social_posts for select to anon using (
+  group_id is null and post_visibility='public' and (page_id is not null or exists(select 1 from public.tc_chat_profiles p where p.user_id=author_id and p.visible is true and p.profile_visibility='public'))
+);
+drop policy if exists tc_social_posts_read on public.tc_social_posts;
+create policy tc_social_posts_read on public.tc_social_posts for select to authenticated using (
+  author_id=(select auth.uid()) or (
+    not exists(select 1 from public.tc_chat_blocks b where (b.blocker_id=(select auth.uid()) and b.blocked_id=author_id) or (b.blocker_id=author_id and b.blocked_id=(select auth.uid())))
+    and (
+      (group_id is not null and private.tc_chat_is_group_member(group_id,(select auth.uid())))
+      or (group_id is null and (page_id is not null or exists(select 1 from public.tc_chat_profiles p where p.user_id=author_id and p.visible is true and (p.profile_visibility='public' or (p.profile_visibility='members' and (select auth.uid()) is not null) or (p.profile_visibility='friends' and private.tc_chat_are_friends(author_id,(select auth.uid()))))))
+        and (post_visibility='public' or (post_visibility='members' and (select auth.uid()) is not null) or (post_visibility='friends' and private.tc_chat_are_friends(author_id,(select auth.uid())))))
+    )
+  )
+);
