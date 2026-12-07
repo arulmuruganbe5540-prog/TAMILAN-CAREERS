@@ -375,7 +375,7 @@ async function init(){
 $('callBtn').addEventListener('click',startCall);
 $('saveCallingIdBtn').addEventListener('click',async()=>{
  const number=$('myCallingId').value.trim();
- if(!/^\\+[1-9][0-9]{6,14}$/.test(number)){$('callingIdStatus').textContent='Enter a valid international ID, e.g. +9196XXXXXXXX.';return;}
+ if(!/^\+[1-9][0-9]{6,14}$/.test(number)){$('callingIdStatus').textContent='Enter a valid international ID, e.g. +9196XXXXXXXX.';return;}
  const btn=$('saveCallingIdBtn');btn.disabled=true;$('callingIdStatus').textContent='Saving securely…';
  try{
   const {data,error}=await sb.rpc('tc_set_my_calling_number',{p_calling_number:number});
