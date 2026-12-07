@@ -2,10 +2,11 @@
 
 ## Implemented and deployed
 
-- Supabase Edge Function `tc-livekit-room` is ACTIVE, version 3.
+- Supabase Edge Function `tc-livekit-room` is ACTIVE, version 4.
 - The function uses pinned `@supabase/server@1.10.0` user-JWT verification and pins the expected Supabase Auth issuer.
 - Authenticated identity is read from the normalized `ctx.userClaims.id` field. Do not use `ctx.userClaims.sub`; the raw JWT subject is `ctx.jwtClaims.sub`.
 - The server issues room-scoped LiveKit tokens only to the host or a host-approved participant, after rechecking the room status, community restrictions, visibility/friendship and blocks.
+- Token minting is rate-limited per user to 12 requests per 60 seconds using the shared database rate-limit RPC; rate-limit failure is fail-closed.
 - Provider API credentials remain server-side. Tokens have a five-minute TTL, are not logged or stored, and grant only room join, publish and subscribe (data publishing disabled).
 - The LiveKit room is capped at 10 participants. Host removal and room end call provider-side disconnect/token revocation when provider credentials are configured.
 - The browser loads the pinned LiveKit client SDK on demand and provides camera/microphone controls, video tiles and leave controls.
