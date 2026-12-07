@@ -208,7 +208,7 @@ async function cleanupCall(message){
  if(roomChannel){const ch=roomChannel;roomChannel=null;try{await sb.removeChannel(ch)}catch(e){}}
  if(targetInbox){const ch=targetInbox;targetInbox=null;try{await sb.removeChannel(ch)}catch(e){}}
  $('remoteAudio').srcObject=null;currentRoom=null;role=null;queuedIce=[];incomingInvite=null;microphoneMuted=false;$('muteBtn').textContent='Mute microphone';$('muteBtn').setAttribute('aria-pressed','false');
- show('activeCall',false);show('incoming',false);$('networkQuality').textContent='Network: —';setStatus(message,message.toLowerCase().includes('could not')?'bad':'');
+ show('activeCall',false);show('incoming',false);setStatus(message,message.toLowerCase().includes('could not')?'bad':'');
 }
 async function init(){
  const {data:{session}}=await sb.auth.getSession();
