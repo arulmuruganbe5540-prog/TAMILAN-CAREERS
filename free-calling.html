@@ -203,7 +203,6 @@ function showCall(name,sub){$('callTitle').textContent=name;$('callSub').textCon
 async function startCall(targetUserId,targetName){
  if(!user||currentRoom)return;
  if(!targetUserId){setStatus('Choose an online member first.','bad');return;}
- $('callBtn').disabled=true;
  try{
   setStatus('Requesting microphone permission…');
   localStream=await getMedia();
@@ -307,7 +306,6 @@ async function init(){
  monthlySeconds=Number(usage?.seconds_used||0);
  premiumActive=!!(subscription&&subscription.plan_code==='premium'&&subscription.status==='active'&&subscription.expires_at&&new Date(subscription.expires_at)>new Date());
  $('accountLabel').textContent='Signed in as '+(profile?.full_name||user.user_metadata?.full_name||safeName(user.email));
- $('profilePhone').value=profile?.phone||'';
  await loadCallHistory();
  const {data:members,error:membersError}=await sb.rpc('tc_list_call_members');
  if(membersError)throw membersError;
