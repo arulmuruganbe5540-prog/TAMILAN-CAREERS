@@ -228,7 +228,7 @@ const toast=document.getElementById('toast');let toastTimer;
 function notify(msg){toast.textContent=msg;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',2600)}
 document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const f=btn.dataset.filter;document.querySelectorAll('.chatrow').forEach(row=>{row.style.display=(f==='All'||(f==='Groups'&&row.dataset.kind==='group')||(f==='Unread'&&row.querySelector('.unread'))||(f==='Voice'&&row.dataset.name==='Arun Kumar'))?'flex':'none'});}));
 function openCommunityView(view){document.querySelectorAll('[data-community-view]').forEach(el=>el.classList.toggle('community-view-hidden',el.dataset.communityView!==view));document.querySelectorAll('.side-links button,.tc-community-nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===view));const title=document.getElementById('listTitle');if(title)title.textContent=view==='Chats'?'Your conversations':view==='Settings'?'Community settings':view==='Home'?'TC NOVA Home':view;const bell=document.getElementById('tcNotificationPanel');if(bell)bell.hidden=true;const bellButton=document.getElementById('tcNotificationBell');if(bellButton)bellButton.setAttribute('aria-expanded','false');if(view!=='Settings')document.getElementById('tcSettingsPanel').hidden=true;window.dispatchEvent(new CustomEvent('tc-community-tab',{detail:view}));window.scrollTo({top:0,behavior:'smooth'});}
-document.querySelectorAll('.side-links button').forEach(btn=>btn.addEventListener('click',()=>openCommunityView(btn.dataset.tab)));
+document.querySelectorAll('.side-links button,.tc-community-nav button').forEach(btn=>btn.addEventListener('click',()=>openCommunityView(btn.dataset.tab)));
 openCommunityView('Home');
 document.querySelectorAll('.quick a').forEach((link,index)=>link.addEventListener('click',event=>{event.preventDefault();openCommunityView(['Chats','Groups','Friends','Following','Voice Messages'][index]||'Home');}));
 document.getElementById('tcSettingsOpen')?.addEventListener('click',()=>openCommunityView('Settings'));
@@ -240,18 +240,18 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  try{
   const db=window.tcSupabaseClient||(window.tcSupabaseClient=window.supabase.createClient('https://qkmljuuusfjowexvybvy.supabase.co','sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2'));
   const paint=async session=>{
-   const nameEl=document.getElementById('currentName'),statusEl=document.getElementById('currentStatus'),avatar=document.getElementById('currentAvatar'),account=document.getElementById('accountLink');
-   if(!session){nameEl.textContent='Preview member';statusEl.textContent='Demo profile · Sign in to continue';account.textContent='Sign in';account.href='job-seeker-auth.html?next=messages.html&mode=login';return;}
+   const nameEl=document.getElementById('currentName'),statusEl=document.getElementById('currentStatus'),avatar=document.getElementById('currentAvatar'),account=document.getElementById('accountLink'),create=document.getElementById('createAccountLink'),pill=document.querySelector('.demo-pill');
+   if(!session){nameEl.textContent='Guest preview';statusEl.textContent='Browse public community updates · Sign in to connect';avatar.removeAttribute('src');avatar.style.display='none';account.textContent='Sign in';account.href='job-seeker-auth.html?next=messages.html&mode=login';if(create)create.hidden=false;if(pill)pill.textContent='GUEST PREVIEW';return;}
    const user=session.user;let name=user.user_metadata?.full_name||user.user_metadata?.name||'Member';
    const {data:profile}=await db.from('profiles').select('full_name,avatar_url').eq('id',user.id).maybeSingle();
    if(profile?.full_name)name=profile.full_name;
    const photo=profile?.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||null;
    const {error:profileError}=await db.from('tc_chat_profiles').upsert({user_id:user.id,display_name:name,avatar_url:photo},{onConflict:'user_id'});
    if(profileError)console.warn('Community profile sync pending',profileError);
-   nameEl.textContent=name;statusEl.textContent='Signed in · Contact details stay private';
+   nameEl.textContent=name;statusEl.textContent='Signed in · Community details stay private';
    if(photo){avatar.style.display='block';avatar.src=photo;avatar.alt=name+' profile photo';}
    else{avatar.removeAttribute('src');avatar.alt='';avatar.style.display='none';}
-   account.textContent='My Account';account.href='student-dashboard.html';
+   account.textContent='Job Account';account.href='student-dashboard.html';if(create)create.hidden=true;if(pill)pill.textContent='SIGNED IN';
   };
   const {data}=await db.auth.getSession();await paint(data.session);
   db.auth.onAuthStateChange((_event,session)=>{paint(session).catch(()=>{});});
@@ -324,7 +324,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   finally{button.disabled=false;button.textContent='Save settings';}
  }
  $('tcSettingsSave')?.addEventListener('click',saveChatSettings);
- window.addEventListener('tc-community-tab',event=>{if(event.detail==='Settings'){ $('tcSettingsPanel').hidden=false;loadChatSettings();$('tcSettingsPanel').scrollIntoView({behavior:'smooth',block:'start'});}});
+ window.addEventListener('tc-community-tab',event=>{if(event.detail==='Settings'){ $('tcSettingsPanel').hidden=false;loadChatSettings();$('tcSettingsPanel').scrollIntoView({behavior:'smooth',block:'start'});}else if(event.detail==='Following'){loadFollowing();}else if(event.detail==='Voice Messages'){loadVoiceMessages();}else if(event.detail==='Alerts'){updateNotificationBell();}});
  function ensureFriendRequestRealtime(){
   const uid=user()?.id;if(!uid){if(activeFriendChannel){db.removeChannel(activeFriendChannel);activeFriendChannel=null;}friendRealtimeUserId=null;return;}
   if(activeFriendChannel&&friendRealtimeUserId===uid)return;
@@ -347,7 +347,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  const chatInitials=name=>String(name||'M').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
  async function updateNotificationBell(){
   const countEl=$('tcNotificationCount'),items=$('tcNotificationItems');if(!countEl||!items)return;
-  if(!user()){countEl.hidden=true;items.textContent='Sign in to view notifications.';return;}
+  if(!user()){countEl.hidden=true;items.textContent='Sign in to view notifications.';const alerts=$('tcAlertsList');if(alerts)alerts.innerHTML='<div class="muted">Sign in to view your community alerts.</div>';return;}
   const uid=user().id;
   const [{data:systemRows},{data:friendRows},{data:members}]=await Promise.all([
    db.from('tc_notifications').select('id,title,body,is_read,created_at').eq('user_id',uid).eq('is_read',false).order('created_at',{ascending:false}).limit(8),
@@ -361,12 +361,17 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   for(const n of systemRows||[])rows.push('<button type="button" class="tc-notice-item" data-system-notification="'+safe(n.id)+'"><b>'+safe(n.title)+'</b><small>'+safe(n.body||'')+'</small></button>');
   for(const r of friendRows||[])rows.push('<button type="button" class="tc-notice-item" data-friend-request="'+safe(r.id)+'"><b>New friend request</b><small>Open Friend Requests to respond.</small></button>');
   for(const m of unreadThreads)rows.push('<button type="button" class="tc-notice-item" data-notice-thread="'+safe(m.thread_id)+'"><b>New chat message</b><small>'+safe((m.body||'New message').slice(0,90))+'</small></button>');
-  items.innerHTML=rows.join('')||'<div class="muted">You are all caught up.</div>';
-  items.querySelectorAll('[data-notice-thread]').forEach(btn=>btn.addEventListener('click',()=>{$('tcNotificationPanel').hidden=true;$('tcNotificationBell').setAttribute('aria-expanded','false');openChat(btn.dataset.noticeThread);}));
-  items.querySelectorAll('[data-system-notification]').forEach(btn=>btn.addEventListener('click',async()=>{await db.from('tc_notifications').update({is_read:true,read_at:new Date().toISOString()}).eq('id',btn.dataset.systemNotification).eq('user_id',uid);await updateNotificationBell();}));
-  items.querySelectorAll('[data-friend-request]').forEach(btn=>btn.addEventListener('click',()=>{$('tcNotificationPanel').hidden=true;$('tcNotificationBell').setAttribute('aria-expanded','false');$('tcFriendPanel').scrollIntoView({behavior:'smooth',block:'center'});}));
+  const empty='<div class="muted">You are all caught up.</div>';
+  const hosts=[items,$('tcAlertsList')].filter(Boolean);
+  hosts.forEach(host=>{
+   host.innerHTML=rows.join('')||empty;
+   host.querySelectorAll('[data-notice-thread]').forEach(btn=>btn.addEventListener('click',()=>{openCommunityView('Chats');openChat(btn.dataset.noticeThread);}));
+   host.querySelectorAll('[data-system-notification]').forEach(btn=>btn.addEventListener('click',async()=>{await db.from('tc_notifications').update({is_read:true,read_at:new Date().toISOString()}).eq('id',btn.dataset.systemNotification).eq('user_id',uid);await updateNotificationBell();}));
+   host.querySelectorAll('[data-friend-request]').forEach(btn=>btn.addEventListener('click',()=>{openCommunityView('Friends');$('tcFriendPanel').scrollIntoView({behavior:'smooth',block:'center'});}));
+  });
  }
  $('tcNotificationBell').addEventListener('click',async()=>{const panel=$('tcNotificationPanel');panel.hidden=!panel.hidden;$('tcNotificationBell').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)await updateNotificationBell();});
+ $('tcAlertsRefresh')?.addEventListener('click',updateNotificationBell);
  async function loadConversations(){
   const list=$('chatList'),state=$('chatListState');if(!list)return;
   if(!user()){list.innerHTML='<div class="tc-chat-empty">Sign in to view your private conversations.</div>';return;}
@@ -632,6 +637,44 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
    await loadMembers();
   }catch(e){toastMsg(e.message||'Follow செயல்படுத்த முடியவில்லை.');}
   finally{button.disabled=false;}
+ }
+ async function loadFollowing(){
+  const host=$('tcFollowingList');if(!host)return;
+  if(!user()){host.innerHTML='<div class="tc-chat-empty">Sign in to view the members you follow.</div>';return;}
+  host.innerHTML='<div class="muted">Loading followed members…</div>';
+  const {data:edges,error}=await db.from('tc_chat_follows').select('followed_id,created_at').eq('follower_id',user().id).order('created_at',{ascending:false}).limit(100);
+  if(error){host.innerHTML='<div class="muted">Following list could not be loaded.</div>';return;}
+  const ids=[...new Set((edges||[]).map(x=>x.followed_id))];
+  if(!ids.length){host.innerHTML='<div class="tc-chat-empty">You are not following anyone yet. Open Friends and choose Follow on a member profile.</div>';return;}
+  const {data:profiles,error:profileError}=await db.from('tc_chat_profiles').select('user_id,display_name,bio,avatar_url,visible').in('user_id',ids);
+  if(profileError){host.innerHTML='<div class="muted">Followed profiles could not be loaded.</div>';return;}
+  const map=new Map((profiles||[]).map(p=>[p.user_id,p]));
+  host.innerHTML=ids.map(id=>{const p=map.get(id);if(!p||p.visible===false)return '';return '<div class="member-card"><div class="member-card-info"><b>'+safe(p.display_name||'Community member')+'</b><small>'+safe(p.bio||'Career updates from this member')+'</small></div><button type="button" class="follow tc-following-profile" data-user-id="'+safe(id)+'">View profile</button><button type="button" class="follow tc-following-remove" data-user-id="'+safe(id)+'">Unfollow</button></div>';}).join('')||'<div class="tc-chat-empty">No visible followed profiles are available.</div>';
+  host.querySelectorAll('.tc-following-profile').forEach(btn=>btn.addEventListener('click',()=>openMemberProfile(btn.dataset.userId)));
+  host.querySelectorAll('.tc-following-remove').forEach(btn=>btn.addEventListener('click',()=>setFollow(btn.dataset.userId,btn)));
+ }
+ async function loadVoiceMessages(){
+  const host=$('tcVoiceMessageList');if(!host)return;
+  if(!user()){host.innerHTML='<div class="tc-chat-empty">Sign in to view your recent voice notes.</div>';return;}
+  host.innerHTML='<div class="muted">Loading recent voice notes…</div>';
+  const {data:members,error:memberError}=await db.from('tc_chat_members').select('thread_id').eq('user_id',user().id);
+  if(memberError){host.innerHTML='<div class="muted">Voice messages could not be loaded.</div>';return;}
+  const threadIds=[...new Set((members||[]).map(x=>x.thread_id))];
+  if(!threadIds.length){host.innerHTML='<div class="tc-chat-empty">No private conversations yet. Voice notes sent in a chat will appear here for up to 30 minutes.</div>';return;}
+  const cutoff=new Date(Date.now()-30*60*1000).toISOString();
+  const {data:notes,error}=await db.from('tc_chat_messages').select('id,thread_id,sender_id,voice_object_path,voice_duration_seconds,created_at').in('thread_id',threadIds).eq('message_type','voice').gte('created_at',cutoff).order('created_at',{ascending:false}).limit(50);
+  if(error){host.innerHTML='<div class="muted">Recent voice notes could not be loaded.</div>';return;}
+  if(!notes?.length){host.innerHTML='<div class="tc-chat-empty">No recent voice messages. Voice notes automatically expire after 30 minutes.</div>';return;}
+  const senderIds=[...new Set(notes.map(n=>n.sender_id))];
+  const {data:profiles}=await db.from('tc_chat_profiles').select('user_id,display_name').in('user_id',senderIds);
+  const names=new Map((profiles||[]).map(p=>[p.user_id,p.display_name||'Community member']));
+  const cards=[];
+  for(const note of notes){
+   const {data:signed}=await db.storage.from('tc-community-voice').createSignedUrl(note.voice_object_path,300);
+   const duration=Number(note.voice_duration_seconds)||0;
+   cards.push('<div class="feed-item"><div class="feed-meta">'+safe(names.get(note.sender_id)||'Community member')+' · '+safe(chatDate(note.created_at))+'</div><b>Voice note · '+String(Math.floor(duration/60)).padStart(2,'0')+':'+String(duration%60).padStart(2,'0')+'</b>'+(signed?.signedUrl?'<audio controls preload="none" style="display:block;width:100%;margin-top:9px" src="'+safe(signed.signedUrl)+'"></audio>':'<div class="muted">This voice note has expired or is unavailable.</div>')+'</div>');
+  }
+  host.innerHTML=cards.join('');
  }
  async function loadOwnProfile(){
   const u=user(),fields=$('tcOwnProfileFields'),status=$('tcOwnProfileStatus');if(!u){fields.hidden=true;status.textContent='Sign in to edit your community profile.';return;}
