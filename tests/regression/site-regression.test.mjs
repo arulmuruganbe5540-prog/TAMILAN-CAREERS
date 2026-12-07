@@ -788,7 +788,7 @@ test("TC NOVA has isolated views, guest/member states, live Following/Voice/Aler
   includes(html, /GUEST PREVIEW/, "Unauthenticated visitors must be identified as guests");
   includes(html, /SIGNED IN/, "Existing signed-in accounts must be identified as members");
   includes(html, /job-seeker-auth\.html\?next=messages\.html&mode=login/, "Community sign-in must reuse the existing TAMILAN CAREERS account");
-  includes(html, /No video uploads, recordings or replays are stored/, "Live video must remain unrecorded");
+  includes(html, /no video uploads, recordings or replays are stored/i, "Live video must remain unrecorded");
   assert.doesNotMatch(html, /href=["']\/?(?:jobs|alerts|account)\.html/, "Community navigation must not point to missing legacy routes");
   const localLinks = [...html.matchAll(/\bhref=["']([^"'#]+)["']/g)].map(match => match[1]);
   for (const href of localLinks) {
