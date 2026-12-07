@@ -38,6 +38,7 @@
 - [x] Host can view the approved participant list and remove an approved member; members can cancel or leave through guarded RPCs.
 - [x] Compare provider pricing and select LiveKit Cloud Build as the $0 pilot target; document Cloudflare Realtime SFU, Daily Video and self-hosted Jitsi alternatives in `docs/community-live-video-provider-decision.md`.
 - [x] Deploy authenticated LiveKit Edge Function v2 using pinned `@supabase/server@1.10.0` JWKS verification, server-only admin context, five-minute host/approved-member tokens, restriction/block checks, 10-member room cap, and provider-side participant removal/end. LiveKit provider secrets are still not configured.
+- [x] Fix LiveKit auth identity mapping to use normalized `ctx.userClaims.id` (not `ctx.userClaims.sub`) and pin the expected Supabase Auth issuer; redeploy Edge Function v3.
 - [x] Route Host End Room through the provider API: disconnect every connected participant, revoke their tokens, delete the LiveKit room and close active participant records.
 - [ ] Configure `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` in Supabase Edge Function Secrets; then verify token issuance/revocation with two real accounts.
 - [x] Add on-demand pinned LiveKit browser SDK loading, host/approved-member Connect Video controls, video tiles, microphone/camera toggles and Leave Video UI; token issuance remains server-gated.
@@ -45,7 +46,7 @@
 
 - [ ] Complete real two-account join/approve/leave tests and verify participant access on Android Chrome.
 
-- [ ] Live rooms: actual WebRTC/SFU broadcast, participant admission/moderation, secure join tokens, report/end controls; no recording/replay.
+- [ ] Verify real WebRTC/SFU broadcast with configured LiveKit secrets, two authenticated accounts, host disconnect/token revocation and Android Chrome; no recording/replay.
 - [ ] No video file uploads or video messages; only verified image uploads.
 - [ ] No ads in chat, groups, profiles, voice or community-generated content surfaces.
 
