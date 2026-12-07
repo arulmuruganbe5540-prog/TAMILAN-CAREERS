@@ -100,7 +100,7 @@ window.supabase = {
       auth: {
         getSession: async () => ({ data: { session: null }, error: null }),
         getUser: async () => ({ data: { user: null }, error: null }),
-        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+        onAuthStateChange: (callback) => { window.__authCallbacks = window.__authCallbacks || []; window.__authCallbacks.push(callback); return { data: { subscription: { unsubscribe() {} } } }; },
         signOut: async () => ({ error: null })
       },
       from: (table) => {
@@ -116,7 +116,11 @@ window.supabase = {
         });
         return query;
       },
-      rpc: async () => ({ data: null, error: null })
+      rpc: async () => ({ data: null, error: null }),
+      channel: () => { const channel = { on() { return channel; }, subscribe() { return channel; } }; return channel; },
+      removeChannel: async () => ({ error: null }),
+      functions: { invoke: async () => ({ data: { restricted: false }, error: null }) },
+      storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: "https://example.test/voice-note.webm" }, error: null }) }) }
     };
   }
 };
@@ -162,6 +166,68 @@ try {
   assert.match(await page.locator("#communityRegisterLink").getAttribute("href"), /job-seeker-auth\.html\?next=messages\.html&mode=register/);
   await page.locator("#modal .close").click();
   await page.locator("#modal").waitFor({ state: "hidden" });
+
+  // TC NOVA: exercise guest/member states and every community-only navigation view.
+  const tcNovaErrors = [];
+  page.on("pageerror", (error) => tcNovaErrors.push(error.message));
+  await load("messages.html");
+  await page.waitForFunction(() => document.querySelector("#currentStatus")?.textContent.includes("Browse public community updates"));
+  await page.waitForFunction(() => document.querySelector("#tcVoiceRecord")?.disabled === true);
+  assert.match(await page.title(), /TC NOVA/i);
+  assert.equal(await page.locator(".tc-community-nav [data-tab]").count(), 10, "TC NOVA mobile navigation should expose all ten community sections");
+  assert.match(await page.locator(".demo-pill").textContent(), /GUEST PREVIEW/);
+  assert.ok(await page.locator("#createAccountLink").isVisible(), "Guests should see the existing account registration route");
+  assert.ok(await page.locator("#tcPostBody").isHidden(), "Guests must not see the post composer");
+  assert.ok(await page.locator("#tcGuestPostNotice").isVisible(), "Guests should see a clear sign-in prompt");
+  assert.ok(await page.locator("#tcVoiceRecord").isDisabled(), "Guests must not be able to start a voice recording");
+  const nav = page.locator(".tc-community-nav");
+  await nav.locator('[data-tab="Profile"]').click();
+  assert.ok(await page.locator("#tcOwnProfile").isVisible(), "Profile menu should open the community profile panel, not the job account");
+  assert.ok(await page.locator("#tcFeed").isHidden(), "Profile view must not show the Home feed");
+  await nav.locator('[data-tab="Settings"]').click();
+  assert.ok(await page.locator("#tcSettingsPanel").isVisible(), "Settings menu should open the community settings panel");
+  assert.ok(await page.locator("#tcSettingsGuest").isVisible(), "Guest settings should request sign-in");
+  assert.ok(await page.locator("#tcFeed").isHidden(), "Settings view must not show Home content");
+  await nav.locator('[data-tab="Friends"]').click();
+  assert.ok(await page.locator("#tcFriendPanel").isVisible(), "Friends view should show friend requests");
+  assert.ok(await page.locator("#friends").isVisible(), "Friends view should show member discovery");
+  assert.ok(await page.locator("#tcFeed").isHidden(), "Friends view must not show Home content");
+  await nav.locator('[data-tab="Following"]').click();
+  assert.ok(await page.locator("#tcFollowingView").isVisible(), "Following should open its own view");
+  assert.match(await page.locator("#tcFollowingList").innerText(), /Sign in/);
+  await nav.locator('[data-tab="Voice Messages"]').click();
+  assert.ok(await page.locator("#tcVoiceMessagesView").isVisible(), "Voice Messages should open its own view");
+  assert.match(await page.locator("#tcVoiceMessageList").innerText(), /Sign in/);
+  await nav.locator('[data-tab="Alerts"]').click();
+  assert.ok(await page.locator("#tcAlertsView").isVisible(), "Alerts should open its own full-page view");
+  assert.match(await page.locator("#tcAlertsList").innerText(), /Sign in/);
+  await nav.locator('[data-tab="Groups"]').click();
+  assert.ok(await page.locator("#groups").isVisible(), "Groups should open the actual group workspace");
+  assert.ok(await page.locator("#tcGroupName").isHidden(), "Guests must not see group creation controls");
+  await nav.locator('[data-tab="Live"]').click();
+  assert.ok(await page.locator('[data-community-view="Live"]').isVisible(), "Live Video should open its own view");
+  assert.ok(await page.locator("#tcLiveTitle").isHidden(), "Guests must not see live room creation controls");
+  await nav.locator('[data-tab="Chats"]').click();
+  assert.ok(await page.locator("#chatList").isVisible(), "Chats should open the conversation list");
+  await nav.locator('[data-tab="Home"]').click();
+  assert.ok(await page.locator("#tcFeed").isVisible(), "Home should show the community feed");
+  const tcNovaWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(tcNovaWidth.page <= tcNovaWidth.viewport, "TC NOVA navigation should not overflow a 390px mobile viewport");
+
+  // Simulate the existing TAMILAN CAREERS account signing in; no separate Community account is created.
+  await page.evaluate(() => {
+    const session = { user: { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", user_metadata: { full_name: "TC NOVA Test Member" } } };
+    for (const callback of window.__authCallbacks || []) callback("SIGNED_IN", session);
+  });
+  await page.waitForFunction(() => document.querySelector(".demo-pill")?.textContent === "SIGNED IN");
+  assert.ok(await page.locator("#createAccountLink").isHidden(), "Signed-in members should not see Create account");
+  assert.ok(await page.locator("#tcPostBody").isVisible(), "Signed-in members should see the post composer");
+  assert.ok(await page.locator("#tcGuestPostNotice").isHidden(), "Signed-in members should not see guest prompts");
+  await nav.locator('[data-tab="Profile"]').click();
+  await page.waitForFunction(() => !document.querySelector("#tcOwnProfileFields")?.hidden);
+  await nav.locator('[data-tab="Settings"]').click();
+  await page.waitForFunction(() => !document.querySelector("#tcSettingsFields")?.hidden);
+  assert.equal(tcNovaErrors.length, 0, "TC NOVA guest and signed-in navigation should run without uncaught JavaScript errors");
 
   for (const path of [
     "index.html", "government-jobs.html", "private-jobs.html", "international-jobs.html", "free-calling.html",
