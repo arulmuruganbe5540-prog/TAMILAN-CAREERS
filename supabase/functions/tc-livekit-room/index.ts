@@ -20,14 +20,14 @@ const json = (body: unknown, status = 200, origin: string | null = null) =>
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const restrictedTypes = ["temporary_suspension", "permanent_ban", "read_only"];
 
-Deno.serve(withSupabase({ auth: "user" }, async (req: Request, ctx) => {
+Deno.serve(withSupabase({ auth: "user", issuer: "https://qkmljuuusfjowexvybvy.supabase.co/auth/v1" }, async (req: Request, ctx) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
   if (req.method !== "POST") return json({ error: "POST required" }, 405, origin);
   if (origin && !allowedOrigins.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
 
   try {
-    const userId = ctx.userClaims?.sub;
+    const userId = ctx.userClaims?.id;
     if (!userId) return json({ error: "Authentication required" }, 401, origin);
 
     const livekitUrl = Deno.env.get("LIVEKIT_URL") || "";
