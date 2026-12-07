@@ -14,3 +14,12 @@
 
 /* Profile and account settings */
 .account-card{max-width:760px}.account-form{display:flex;flex-direction:column;gap:10px;padding:4px 2px}.account-form>label:not(.account-check){font-size:12px;font-weight:700;color:#53647b;margin-top:7px}.account-form input:not([type=checkbox]),.account-form textarea,.account-form select{width:100%;border:1px solid #dce4ef;border-radius:10px;background:#fbfcfe;padding:12px 13px;font:inherit;color:#26364c;outline:none}.account-form input:focus,.account-form textarea:focus,.account-form select:focus{border-color:#6c9df5;box-shadow:0 0 0 3px #2878f018}.account-form textarea{min-height:100px;resize:vertical}.account-form h3{font-size:15px;margin:18px 0 2px;color:#26364c}.account-check{display:flex;align-items:center;gap:10px;font-size:13px;color:#53647b;padding:7px 2px}.account-check input{width:17px;height:17px;accent-color:#2878f0}.profile-preview{border-radius:15px;overflow:hidden;background:#f5f7fc;display:flex;align-items:center;flex-direction:column;padding-bottom:18px;margin-bottom:10px}.profile-cover{width:100%;height:115px;background:linear-gradient(120deg,#2878f0,#795ee8);background-size:cover;background-position:center}.profile-avatar-large{width:82px;height:82px;border-radius:50%;border:4px solid white;background:linear-gradient(135deg,#2878f0,#8b5ce5);color:white;display:grid;place-items:center;font-size:30px;font-weight:800;margin-top:-42px;overflow:hidden}.profile-avatar-large img{width:100%;height:100%;object-fit:cover}.profile-preview>b{margin-top:7px;font-size:17px}.profile-preview>small{color:#8996a9;margin-top:3px}.signout-btn{align-self:flex-start;margin-top:8px}
+
+
+/* TC NOVA profile photo controls */
+.photo-upload-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 4px}
+.account-photo-preview{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #e7edff;background:#f2f5fb}
+.account-cover-preview{width:min(100%,280px);height:92px;border-radius:12px;object-fit:cover;border:1px solid #e1e8f2;background:#f2f5fb}
+.account-photo-placeholder{display:inline-flex;align-items:center;justify-content:center;min-width:150px;min-height:58px;padding:10px 14px;border:1px dashed #b9c7da;border-radius:12px;color:#6d7b91;background:#f8faff;font-size:13px}
+.photo-upload-label{position:relative;overflow:hidden;cursor:pointer}
+.photo-upload-label input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
