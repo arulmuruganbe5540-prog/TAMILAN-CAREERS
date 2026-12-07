@@ -97,42 +97,6 @@ async function getMedia(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Microphone calling requires a supported browser and HTTPS.');
  return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
 }
-async function refreshPlan(){
- const now=new Date(),monthStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1)).toISOString().slice(0,10);
- const [{data:usage,error:uErr},{data:sub,error:sErr}]=await Promise.all([
-  sb.from('tc_call_monthly_usage').select('seconds_used').eq('user_id',user.id).eq('month_start',monthStart).maybeSingle(),
-  sb.from('tc_call_subscriptions').select('plan_code,status,expires_at').eq('user_id',user.id).maybeSingle()
- ]);
- if(uErr||sErr){$('planStatus').textContent='Could not load plan information.';return;}
- monthlySeconds=Number(usage?.seconds_used||0);
- premiumActive=!!(sub&&sub.plan_code==='premium'&&sub.status==='active'&&sub.expires_at&&new Date(sub.expires_at)>new Date());
- const hours=(Math.min(36000,monthlySeconds)/3600).toFixed(1),left=Math.max(0,36000-monthlySeconds);
- $('usageText').textContent=hours+' of 10.0 free hours used · '+(left/3600).toFixed(1)+' hours left';
- $('usageBar').style.width=Math.min(100,monthlySeconds/36000*100)+'%';
- $('premiumBtn').disabled=true;
- $('premiumBtn').textContent=premiumActive?'Premium active until '+new Date(sub.expires_at).toLocaleDateString():'Premium upgrade unavailable';
- $('premiumText').textContent=premiumActive?'Active until '+new Date(sub.expires_at).toLocaleDateString():'Premium payment setup is not complete yet.';
- $('planStatus').textContent=premiumActive?'Premium active. Enjoy continued voice calling.':(left>0?'You have 10 free hours per month.':'Your free 10 hours are used. Premium payment is not available yet.');
- $('callBtn').textContent=premiumActive?'☎ Start call':(left>0?'☎ Start free call':'Free monthly time used');
- $('callBtn').disabled=!premiumActive&&left<=0;
-}
-async function buyPremium(){
- const btn=$('premiumBtn');if(btn.disabled||premiumActive)return;btn.disabled=true;btn.textContent='Preparing secure payment…';
- try{
-  const {data:order,error}=await sb.functions.invoke('tc-call-premium-payment',{body:{action:'create-order'}});
-  if(error)throw new Error(error.message||'Could not start payment.');
-  if(!order||!order.order_id||!order.key_id)throw new Error(order?.error||'Payment service is not ready.');
-  if(!window.Razorpay){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=resolve;s.onerror=()=>reject(new Error('Could not load secure payment checkout.'));document.head.appendChild(s);});}
-  const checkout=new Razorpay({key:order.key_id,amount:order.amount,currency:order.currency,name:order.name,description:order.description,order_id:order.order_id,prefill:{email:user.email||''},theme:{color:'#176b9e'},handler:async response=>{
-   btn.textContent='Verifying payment…';
-   const {data:verified,error:verifyError}=await sb.functions.invoke('tc-call-premium-payment',{body:{action:'verify-payment',razorpay_order_id:response.razorpay_order_id,razorpay_payment_id:response.razorpay_payment_id,razorpay_signature:response.razorpay_signature}});
-   if(verifyError||!verified?.success){setStatus(verified?.error||verifyError?.message||'Payment verification failed. Please contact support before paying again.','bad');btn.disabled=false;btn.textContent='Retry payment verification';return;}
-   setStatus('Payment verified. Premium calling is active for 30 days.','good');await refreshPlan();btn.disabled=false;
-  },modal:{ondismiss:()=>{btn.disabled=false;btn.textContent='Pay ₹50 for 30 days Premium';}}});
-  checkout.on('payment.failed',response=>{setStatus(response.error?.description||'Payment did not complete. No Premium access was activated.','bad');btn.disabled=false;btn.textContent='Try ₹50 Premium payment again';});
-  checkout.open();
- }catch(e){setStatus(e.message||'Payment service is not configured yet.','bad');btn.disabled=false;btn.textContent='Pay ₹50 for 30 days Premium';}
-}
 function startUsageTicker(){
  if(usageTicker)clearInterval(usageTicker);
  connectedAtMs=Date.now();
@@ -330,38 +294,18 @@ async function loadCallHistory(){
   row.append(avatar,person);list.append(row);
  });
 }
-async function loadContacts(){
- const {data,error}=await sb.from('tc_call_contacts').select('id,display_name,calling_number').order('display_name');
- if(error){$('contactsList').textContent='Could not load saved contacts.';return;}
- $('contactsList').replaceChildren();
- if(!data||!data.length){$('contactsList').textContent='No saved contacts yet.';return;}
- data.forEach(contact=>{
-  const row=document.createElement('div');row.className='callbox';
-  const person=document.createElement('div');person.className='person';
-  const name=document.createElement('b');name.textContent=contact.display_name;
-  const number=document.createElement('span');number.textContent=contact.calling_number;
-  person.append(name,number);
-  const use=document.createElement('button');use.className='btn light';use.type='button';use.textContent='Use';
-  use.addEventListener('click',()=>{$('targetPhone').value=contact.calling_number;setStatus('Calling ID selected: '+contact.display_name);});
-  const del=document.createElement('button');del.className='btn red';del.type='button';del.textContent='Delete';
-  del.addEventListener('click',async()=>{const {error}=await sb.from('tc_call_contacts').delete().eq('id',contact.id);if(error){setStatus('Could not delete contact: '+error.message,'bad');return;}loadContacts();});
-  row.append(person,use,del);$('contactsList').append(row);
- });
-}
-async function saveContact(){
- const name=$('contactName').value.trim(),number=$('contactNumber').value.trim();
- if(!name||!/^\+[1-9][0-9]{6,14}$/.test(number)){setStatus('Enter a contact name and full international Calling ID such as +9196XXXXXXXX.','bad');return;}
- $('saveContactBtn').disabled=true;
- const {error}=await sb.from('tc_call_contacts').insert({user_id:user.id,display_name:name,calling_number:number});
- $('saveContactBtn').disabled=false;
- if(error){setStatus(error.code==='23505'?'This Calling ID is already saved.':error.message,'bad');return;}
- $('contactName').value='';$('contactNumber').value='';setStatus('Contact saved.','good');await loadContacts();
-}
 async function init(){
  const {data:{session}}=await sb.auth.getSession();
  if(!session){$('authStatus').textContent='Sign in required';show('signedOut',true);return;}
  user=session.user;$('authStatus').textContent='Signed in';$('authStatus').className='status good';show('signedIn',true);
  const {data:profile}=await sb.from('profiles').select('full_name,phone').eq('id',user.id).maybeSingle();
+ const monthStart=new Date(Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth(),1)).toISOString().slice(0,10);
+ const [{data:usage},{data:subscription}]=await Promise.all([
+  sb.from('tc_call_monthly_usage').select('seconds_used').eq('user_id',user.id).eq('month_start',monthStart).maybeSingle(),
+  sb.from('tc_call_subscriptions').select('plan_code,status,expires_at').eq('user_id',user.id).maybeSingle()
+ ]);
+ monthlySeconds=Number(usage?.seconds_used||0);
+ premiumActive=!!(subscription&&subscription.plan_code==='premium'&&subscription.status==='active'&&subscription.expires_at&&new Date(subscription.expires_at)>new Date());
  $('accountLabel').textContent='Signed in as '+(profile?.full_name||user.user_metadata?.full_name||safeName(user.email));
  $('profilePhone').value=profile?.phone||'';
  await loadCallHistory();
