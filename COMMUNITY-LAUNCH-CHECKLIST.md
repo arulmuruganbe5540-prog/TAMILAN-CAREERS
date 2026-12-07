@@ -9,6 +9,8 @@
 ## Product experience
 - [ ] Guest home resembles a functioning member home, but exposes only genuinely public content.
 - [ ] Guest actions that require identity prompt sign-in; no guest write actions.
+- [x] Community guest sign-in and Create Account actions open the real job-seeker authentication forms; the requested Community route is restored after successful authentication.
+- [x] Login, registration and confirmation-resend handlers recover from network errors and re-enable their controls; real-account signup, email confirmation and login E2E remain pending.
 - [ ] Member home shows personalized feed, groups, messages, friend/follow activity and notifications.
 - [ ] Profile privacy enforced server-side: public / members / friends / private.
 - [ ] Posts: text/photo, edit/delete, reactions, comments/replies, visibility.\n- [x] Wire feed Like / Unlike, Comment, one-level Reply and comment reporting to the existing Supabase tables; guest actions show the sign-in gate.\n- [ ] Run authenticated end-to-end Like / Comment / Reply tests with real member accounts.
