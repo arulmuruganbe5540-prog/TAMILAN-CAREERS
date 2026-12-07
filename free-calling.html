@@ -44,6 +44,14 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 <div id="signedIn" class="hidden">
 
 <div class="panel" style="margin:12px 0;padding:14px;background:#f8fbff">
+<div class="panel" style="margin:0 0 14px;padding:14px;background:#f8fbff">
+<h2 style="font-size:17px">Call privacy controls</h2>
+<label style="display:flex;gap:10px;align-items:center;font-weight:700"><input id="dndToggle" type="checkbox"> Do Not Disturb — don't let members call me</label>
+<p class="small">Microphone permission is requested only when you place or answer a call. It is stopped when the call ends. This website does not provide call recording.</p>
+<div id="privacyControlStatus" class="small" aria-live="polite"></div>
+<p class="small"><a href="calling-privacy.html">Calling Privacy Policy</a></p>
+<h3 style="font-size:15px;margin:14px 0 6px">Blocked members</h3><div id="blockedMembersList" class="small">Loading…</div>
+</div>
 <div class="row" style="justify-content:space-between;align-items:center"><h2 style="font-size:17px;margin:0">Members</h2><b id="onlineCount">0 online</b></div>
 <p class="small">All active TAMILAN CAREERS members appear here. Online members can be called through this website.</p>
 <div id="onlineMembersList" aria-live="polite">Connecting to online members…</div>
@@ -51,6 +59,11 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 <div id="incoming" class="callbox hidden" role="alert"><div class="avatar" id="incomingAvatar">?</div><div class="person"><b id="incomingName">Incoming call</b><span>Wants to talk with you</span></div><div class="row"><button id="acceptBtn" class="btn green" type="button">Answer</button><button id="rejectBtn" class="btn red" type="button">Reject</button></div></div>
 <div id="activeCall" class="callbox hidden"><div class="avatar">☎</div><div class="person"><b id="callTitle">Calling…</b><span id="callSub">Connecting securely</span></div><button id="muteBtn" class="btn light" type="button" aria-pressed="false">Mute microphone</button><button id="endBtn" class="btn red" type="button">End call</button></div>
 <div id="callStatus" class="status" aria-live="polite">Ready. You can receive calls while this page stays open.</div>
+<div id="reportDialog" class="panel hidden" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+<h2 id="reportTitle">Report member</h2><p class="small">Send a safety report to TAMILAN CAREERS. Do not include passwords or sensitive personal information.</p>
+<div class="field"><label for="reportReason">Reason</label><select id="reportReason"><option value="harassment">Harassment</option><option value="spam">Spam or repeated unwanted calls</option><option value="inappropriate">Inappropriate behaviour</option><option value="impersonation">Impersonation</option><option value="other">Other</option></select></div>
+<div class="field"><label for="reportDetails">Details (optional)</label><textarea id="reportDetails" maxlength="1000" rows="3" style="width:100%;padding:10px;border:1px solid #c5d1df;border-radius:8px;font:inherit"></textarea></div>
+<div class="row"><button id="submitReportBtn" class="btn red" type="button">Submit report</button><button id="cancelReportBtn" class="btn light" type="button">Cancel</button></div></div>
 </div>
 <audio id="remoteAudio" autoplay playsinline></audio>
 </section>
@@ -63,7 +76,7 @@ const SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
 const SUPABASE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let user=null, inbox=null, targetInbox=null, roomChannel=null, presenceChannel=null, memberDirectoryCache=[], pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null, ringTimer=null, ringContext=null, turnRelayActive=false, microphoneMuted=false;
+let user=null, inbox=null, targetInbox=null, roomChannel=null, presenceChannel=null, memberDirectoryCache=[], pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null, ringTimer=null, ringContext=null, turnRelayActive=false, microphoneMuted=false, reportTarget=null;
 const setStatus=(message,type='')=>{$('callStatus').textContent=message;$('callStatus').className='status'+(type?' '+type:'')};
 const show=(id,on)=>$(id).classList.toggle('hidden',!on);
 const safeName=e=>String(e||'').split('@')[0].slice(0,50)||'TAMILAN CAREERS member';
@@ -242,10 +255,8 @@ async function init(){
  user=session.user;$('authStatus').textContent='Signed in';$('authStatus').className='status good';show('signedIn',true);
  const {data:profile}=await sb.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
 
- const {data:members,error:membersError}=await sb.rpc('tc_list_call_members');
- if(membersError)throw membersError;
- memberDirectoryCache=(members||[]).filter(member=>member.member_id!==user.id);
- renderOnlineMembers();
+ const {data:dnd,error:dndError}=await sb.rpc('tc_get_my_call_preferences');if(dndError)throw dndError;
+ $('dndToggle').checked=!!dnd;await loadBlockedMembers();await loadMembers();
  inbox=sb.channel('tc-user:'+user.id,{config:{private:true,broadcast:{ack:true}}});
  inbox.on('broadcast',{event:'invite'},({payload})=>receiveInvite(payload));
  try{await subscribeChannel(inbox);}catch(e){setStatus(e.message,'bad');}
@@ -268,6 +279,38 @@ async function init(){
   renderOnlineMembers();setStatus('You are online. Keep this page open to receive calls.','good');
  }catch(e){renderOnlineMembers();setStatus(e.message+' Members are shown as offline until the connection returns.','bad');}
 }
+async function loadBlockedMembers(){
+ const {data,error}=await sb.rpc('tc_list_my_blocked_call_members');
+ const box=$('blockedMembersList');box.replaceChildren();
+ if(error){box.textContent='Could not load blocked members.';return;}
+ if(!data?.length){box.textContent='No blocked members.';return;}
+ data.forEach(member=>{
+  const row=document.createElement('div');row.className='row';row.style.justifyContent='space-between';row.style.alignItems='center';row.style.margin='6px 0';
+  const name=document.createElement('span');name.textContent=member.display_name||'TAMILAN CAREERS member';
+  const button=document.createElement('button');button.className='btn light';button.type='button';button.textContent='Unblock';
+  button.addEventListener('click',async()=>{button.disabled=true;const {error}=await sb.rpc('tc_unblock_call_member',{p_member_id:member.member_id});if(error){button.disabled=false;$('privacyControlStatus').textContent=error.message;return;}await loadBlockedMembers();await loadMembers();});
+  row.append(name,button);box.append(row);
+ });
+}
+async function loadMembers(){
+ const {data,error}=await sb.rpc('tc_list_call_members');if(error)throw error;
+ memberDirectoryCache=(data||[]).filter(member=>member.member_id!==user.id);renderOnlineMembers();
+}
+async function blockMember(member){
+ if(!window.confirm('Block '+(member.display_name||'this member')+' from calling you?'))return;
+ const {error}=await sb.rpc('tc_block_call_member',{p_member_id:member.member_id});
+ if(error){$('privacyControlStatus').textContent=error.message;return;}
+ $('privacyControlStatus').textContent='Member blocked. Calls between these two accounts are disabled.';
+ await loadBlockedMembers();await loadMembers();
+}
+function openReport(member){reportTarget=member;$('reportTitle').textContent='Report '+(member.display_name||'member');$('reportDetails').value='';show('reportDialog',true);}
+async function submitReport(){
+ if(!reportTarget)return;$('submitReportBtn').disabled=true;
+ const {error}=await sb.rpc('tc_report_call_member',{p_member_id:reportTarget.member_id,p_reason:$('reportReason').value,p_details:$('reportDetails').value.trim()});
+ $('submitReportBtn').disabled=false;
+ if(error){$('privacyControlStatus').textContent=error.message;return;}
+ show('reportDialog',false);reportTarget=null;$('privacyControlStatus').textContent='Your report was submitted for review.';
+}
 function renderOnlineMembers(){
  if(!user)return;
  const list=$('onlineMembersList'),state=presenceChannel?presenceChannel.presenceState():{};
@@ -282,11 +325,23 @@ function renderOnlineMembers(){
   const person=document.createElement('div');person.className='person';
   const name=document.createElement('b');name.textContent=member.display_name||'TAMILAN CAREERS member';
   const status=document.createElement('span');status.textContent=isOnline?'● Online':'○ Offline';status.style.color=isOnline?'#16834a':'#65738b';
-  const call=document.createElement('button');call.className='btn '+(isOnline?'green':'light');call.type='button';call.textContent=isOnline?'Call':'Offline';call.disabled=!isOnline;
+  const isDnd=!!member.do_not_disturb;
+  if(isDnd){status.textContent='● Do not disturb';status.style.color='#b45309';}
+  const call=document.createElement('button');call.className='btn '+(isOnline&&!isDnd?'green':'light');call.type='button';call.textContent=isDnd?'Do not disturb':(isOnline?'Call':'Offline');call.disabled=!isOnline||isDnd;
   call.addEventListener('click',()=>startCall(member.member_id,member.display_name));
-  person.append(name,status);row.append(avatar,person,call);list.append(row);
+  const block=document.createElement('button');block.className='btn light';block.type='button';block.textContent='Block';block.addEventListener('click',()=>blockMember(member));
+  const report=document.createElement('button');report.className='btn light';report.type='button';report.textContent='Report';report.addEventListener('click',()=>openReport(member));
+  person.append(name,status);row.append(avatar,person,call,block,report);list.append(row);
  });
 }
+$('dndToggle').addEventListener('change',async()=>{
+ const desired=$('dndToggle').checked;$('dndToggle').disabled=true;
+ const {error}=await sb.rpc('tc_update_my_call_preferences',{p_do_not_disturb:desired});$('dndToggle').disabled=false;
+ if(error){$('dndToggle').checked=!desired;$('privacyControlStatus').textContent=error.message;return;}
+ $('privacyControlStatus').textContent=desired?'Do Not Disturb is on. New calls are blocked.':'You can receive calls again.';
+});
+$('submitReportBtn').addEventListener('click',submitReport);
+$('cancelReportBtn').addEventListener('click',()=>{show('reportDialog',false);reportTarget=null;});
 $('acceptBtn').addEventListener('click',answerCall);
 $('rejectBtn').addEventListener('click',rejectCall);
 $('endBtn').addEventListener('click',()=>endCall());
