@@ -90,7 +90,35 @@ async function getMedia(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Microphone calling requires a supported browser and HTTPS.');
  return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
 }
-async function refreshPlan(){\n const now=new Date(),monthStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1)).toISOString().slice(0,10);\n const [{data:usage,error:uErr},{data:sub,error:sErr}]=await Promise.all([sb.from('tc_call_monthly_usage').select('seconds_used').eq('user_id',user.id).eq('month_start',monthStart).maybeSingle(),sb.from('tc_call_subscriptions').select('plan_code,status,expires_at').eq('user_id',user.id).maybeSingle()]);\n if(uErr||sErr){$(\'planStatus\').textContent=\'Could not load plan information.\';return;}\n monthlySeconds=Number(usage?.seconds_used||0);premiumActive=!!(sub&&sub.plan_code===\'premium\'&&sub.status===\'active\'&&sub.expires_at&&new Date(sub.expires_at)>new Date());\n const used=Math.min(36000,monthlySeconds),hours=(used/3600).toFixed(1),left=Math.max(0,36000-monthlySeconds);\n $(\'usageText\').textContent=hours+\' of 10.0 free hours used · \'+(left/3600).toFixed(1)+\' hours left\';\n $(\'usageBar\').style.width=Math.min(100,monthlySeconds/36000*100)+\'%\';\n $(\'premiumText\').textContent=premiumActive?\'Active until \'+new Date(sub.expires_at).toLocaleDateString():\'₹50 per month · Payment activation pending\';\n $(\'planStatus\').textContent=premiumActive?\'Premium active. Enjoy continued voice calling.\':(left>0?\'You have 10 free hours per month.\':\'Your free 10 hours are used. Premium payment is not available yet.\');\n $(\'callBtn\').textContent=premiumActive?\'☎ Start call\':(left>0?\'☎ Start free call\':\'Free monthly time used\');\n $(\'callBtn\').disabled=!premiumActive&&left<=0;\n}\nfunction startUsageTicker(){\n if(usageTicker)clearInterval(usageTicker);connectedAtMs=Date.now();\n usageTicker=setInterval(()=>{if(!connectedAtMs||premiumActive)return;const elapsed=Math.floor((Date.now()-connectedAtMs)/1000),remaining=36000-monthlySeconds-elapsed;const shown=Math.max(0,remaining);$(\'callSub\').textContent=\'Connected · Free time left: \'+Math.floor(shown/3600)+\'h \'+Math.floor((shown%3600)/60)+\'m\';if(remaining<=0){endCall(\'Your monthly 10-hour free calling limit is over.\');}},5000);\n}\nfunction makePeer(){
+async function refreshPlan(){
+ const now=new Date(),monthStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1)).toISOString().slice(0,10);
+ const [{data:usage,error:uErr},{data:sub,error:sErr}]=await Promise.all([
+  sb.from('tc_call_monthly_usage').select('seconds_used').eq('user_id',user.id).eq('month_start',monthStart).maybeSingle(),
+  sb.from('tc_call_subscriptions').select('plan_code,status,expires_at').eq('user_id',user.id).maybeSingle()
+ ]);
+ if(uErr||sErr){$('planStatus').textContent='Could not load plan information.';return;}
+ monthlySeconds=Number(usage?.seconds_used||0);
+ premiumActive=!!(sub&&sub.plan_code==='premium'&&sub.status==='active'&&sub.expires_at&&new Date(sub.expires_at)>new Date());
+ const hours=(Math.min(36000,monthlySeconds)/3600).toFixed(1),left=Math.max(0,36000-monthlySeconds);
+ $('usageText').textContent=hours+' of 10.0 free hours used · '+(left/3600).toFixed(1)+' hours left';
+ $('usageBar').style.width=Math.min(100,monthlySeconds/36000*100)+'%';
+ $('premiumText').textContent=premiumActive?'Active until '+new Date(sub.expires_at).toLocaleDateString():'₹50 per month · Payment activation pending';
+ $('planStatus').textContent=premiumActive?'Premium active. Enjoy continued voice calling.':(left>0?'You have 10 free hours per month.':'Your free 10 hours are used. Premium payment is not available yet.');
+ $('callBtn').textContent=premiumActive?'☎ Start call':(left>0?'☎ Start free call':'Free monthly time used');
+ $('callBtn').disabled=!premiumActive&&left<=0;
+}
+function startUsageTicker(){
+ if(usageTicker)clearInterval(usageTicker);
+ connectedAtMs=Date.now();
+ usageTicker=setInterval(()=>{
+  if(!connectedAtMs||premiumActive)return;
+  const elapsed=Math.floor((Date.now()-connectedAtMs)/1000),remaining=36000-monthlySeconds-elapsed;
+  const shown=Math.max(0,remaining);
+  $('callSub').textContent='Connected · Free time left: '+Math.floor(shown/3600)+'h '+Math.floor((shown%3600)/60)+'m';
+  if(remaining<=0)endCall('Your monthly 10-hour free calling limit is over.');
+ },5000);
+}
+function makePeer(){
  pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
  localStream.getTracks().forEach(track=>pc.addTrack(track,localStream));
  pc.ontrack=e=>{ $('remoteAudio').srcObject=e.streams[0]; $('remoteAudio').play().catch(()=>{}); };
@@ -229,7 +257,7 @@ async function init(){
  const {data:{session}}=await sb.auth.getSession();
  if(!session){$('authStatus').textContent='Sign in required';show('signedOut',true);return;}
  user=session.user;$('authStatus').textContent='Signed in and ready for internet calls.';$('authStatus').className='status good';
- $('accountLabel').textContent='Signed in as '+(user.email||'TAMILAN CAREERS member');show('signedIn',true);const {data:myProfile}=await sb.from('profiles').select('calling_number').eq('id',user.id).maybeSingle();if(myProfile&&myProfile.calling_number)$('accountLabel').textContent+=' · Your Calling ID: '+myProfile.calling_number;await loadContacts();
+ $('accountLabel').textContent='Signed in as '+(user.email||'TAMILAN CAREERS member');show('signedIn',true);const {data:myProfile}=await sb.from('profiles').select('calling_number').eq('id',user.id).maybeSingle();if(myProfile&&myProfile.calling_number)$('accountLabel').textContent+=' · Your Calling ID: '+myProfile.calling_number;await loadContacts();await refreshPlan();
  inbox=sb.channel('tc-user:'+user.id,{config:{private:true,broadcast:{ack:true}}});
  inbox.on('broadcast',{event:'invite'},({payload})=>receiveInvite(payload));
  try{await subscribeChannel(inbox);setStatus('Ready. Keep this page open to receive incoming calls.','good');}
