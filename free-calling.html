@@ -154,7 +154,7 @@ async function startCall(targetUserId,targetName){
   showCall('Calling '+(data.callee_name||targetName||'Member'),'Waiting for answer');
   targetInbox=sb.channel('tc-user:'+data.callee_id,{config:{private:true,broadcast:{ack:true}}});
   await subscribeChannel(targetInbox);
-  await broadcast(targetInbox,'invite',{room_id:currentRoom,caller_name:safeName(user.user_metadata?.full_name||user.email)});
+  await broadcast(targetInbox,'invite',{room_id:currentRoom,caller_name:safeName(user.user_metadata?.full_name)});
   setStatus('Calling '+(data.callee_name||targetName||'Member')+'… Keep this page open.');
   callTimer=setTimeout(()=>{if(currentRoom&&role==='caller'&&pc&&pc.connectionState!=='connected')endCall('No answer. The call has ended.','missed');},45000);
  }catch(e){await cleanupCall('Could not start the call: '+(e.message||'Please try again.'));}
@@ -232,7 +232,7 @@ async function init(){
     if(status==='SUBSCRIBED'){
      clearTimeout(timer);
      try{
-      const tracked=await presenceChannel.track({display_name:profile?.full_name||user.user_metadata?.full_name||safeName(user.email)});
+      const tracked=await presenceChannel.track({display_name:profile?.full_name||user.user_metadata?.full_name||'TAMILAN CAREERS member'});
       if(tracked!=='ok')throw new Error('Could not publish online status');
       resolve();
      }catch(error){reject(error);}
