@@ -157,3 +157,33 @@ grant select on public.tc_social_marketplace_listings to anon,authenticated;
 grant insert,update,delete on public.tc_social_marketplace_listings to authenticated;
 alter table public.tc_chat_reports drop constraint if exists tc_chat_reports_target_type_check;
 alter table public.tc_chat_reports add constraint tc_chat_reports_target_type_check check(target_type = any(array['user','message','post','comment','group','marketplace_listing']::text[]));
+
+
+-- The direct-chat creation RPC must honor the recipient's allow_messages setting.
+create or replace function private.tc_chat_start_direct(p_other_user_id uuid)
+returns uuid language plpgsql security definer set search_path = '' as $function$
+declare
+  v_uid uuid := auth.uid();
+  v_thread_id uuid;
+  v_message_policy text;
+  v_are_friends boolean;
+begin
+  if v_uid is null then raise exception 'Authentication required'; end if;
+  if p_other_user_id is null or p_other_user_id=v_uid then raise exception 'Choose another member'; end if;
+  if private.tc_is_user_restricted(v_uid) then raise exception 'Community messaging is restricted for this account'; end if;
+  if private.tc_is_user_restricted(p_other_user_id) then raise exception 'This member is unavailable for messaging'; end if;
+  if exists(select 1 from public.tc_chat_blocks b where (b.blocker_id=v_uid and b.blocked_id=p_other_user_id) or (b.blocker_id=p_other_user_id and b.blocked_id=v_uid)) then raise exception 'Messaging is unavailable'; end if;
+  select coalesce(s.allow_messages,'friends') into v_message_policy from public.tc_chat_settings s where s.user_id=p_other_user_id;
+  if v_message_policy is null then v_message_policy:='friends'; end if;
+  if v_message_policy='nobody' then raise exception 'This member does not accept messages'; end if;
+  select exists(select 1 from public.tc_chat_friend_requests f where f.status='accepted' and ((f.sender_id=v_uid and f.receiver_id=p_other_user_id) or (f.sender_id=p_other_user_id and f.receiver_id=v_uid))) into v_are_friends;
+  if not v_are_friends and v_message_policy<>'everyone' then raise exception 'You can message accepted friends only'; end if;
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(least(v_uid::text,p_other_user_id::text)||':'||greatest(v_uid::text,p_other_user_id::text),0));
+  select t.id into v_thread_id from public.tc_chat_threads t join public.tc_chat_members a on a.thread_id=t.id and a.user_id=v_uid join public.tc_chat_members b on b.thread_id=t.id and b.user_id=p_other_user_id where t.thread_type='direct' limit 1;
+  if v_thread_id is null then
+    insert into public.tc_chat_threads(thread_type,created_by) values('direct',v_uid) returning id into v_thread_id;
+    insert into public.tc_chat_members(thread_id,user_id,member_role) values(v_thread_id,v_uid,'owner'),(v_thread_id,p_other_user_id,'member');
+  end if;
+  return v_thread_id;
+end;
+$function$;
