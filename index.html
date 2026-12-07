@@ -38,7 +38,7 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font:15px Arial,Helvetica,sans-serif}
 .site-header{background:var(--navy);color:#fff;padding:18px max(16px,calc((100% - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
 .site-brand{min-width:0}.header-actions{display:flex;flex:0 0 auto;flex-direction:column;align-items:stretch;gap:5px}.header-account{flex:0 0 auto;display:block;min-width:112px;padding:5px 9px;border-radius:5px;background:transparent;color:#fff;text-align:center;text-decoration:none;border:1px solid rgba(255,255,255,.58);font-size:11px;line-height:1.25;font-weight:700;white-space:nowrap}
-.header-account:hover,.header-account:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.header-account:hover,.header-account:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.calling-header-link{display:flex;align-items:center;justify-content:center;gap:5px;background:#087443;border:1px solid #36a36f;color:#fff}.calling-header-link:hover,.calling-header-link:focus-visible{background:#09643c;outline:2px solid var(--cyan);outline-offset:2px}@media(max-width:520px){.calling-header-link{min-width:104px;padding:5px 7px;font-size:10px}}
 @media(max-width:520px){.header-actions{gap:4px}.header-account{min-width:104px;max-width:38vw;padding:5px 7px;font-size:10px;overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:520px){.site-header{padding:14px 12px;gap:8px}.site-header h1{font-size:19px}.site-header p{font-size:11px}.header-account{padding:5px 7px;font-size:10px}}
 .site-header h1{margin:0;font-size:24px;letter-spacing:.3px}.site-header p{margin:6px 0 0;color:#d6e5f6;font-size:13px}
@@ -309,7 +309,7 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fbff}
 
 </head>
 <body>
-<header class="site-header"><div class="site-brand"><h1 id="siteName">TAMILAN CAREERS</h1><p id="siteHeadline">Government Jobs · Exam Notifications · Career Updates</p><small id="siteSubtitle" style="display:block;max-width:680px;color:inherit;opacity:.82"></small></div><div class="header-actions"><a class="header-account" id="accountNavLink" href="job-seeker-auth.html">Login / Register</a><a class="header-account" id="employerPortalLink" href="employer-auth.html">Employer Portal</a></div></header>
+<header class="site-header"><div class="site-brand"><h1 id="siteName">TAMILAN CAREERS</h1><p id="siteHeadline">Government Jobs · Exam Notifications · Career Updates</p><small id="siteSubtitle" style="display:block;max-width:680px;color:inherit;opacity:.82"></small></div><div class="header-actions"><a class="header-account calling-header-link" href="free-calling.html" aria-label="Open Free Internet Calling"><span aria-hidden="true">☎</span> Calling</a><a class="header-account" id="accountNavLink" href="job-seeker-auth.html">Login / Register</a><a class="header-account" id="employerPortalLink" href="employer-auth.html">Employer Portal</a></div></header>
 <script>
 (function(){
  const title=document.getElementById('siteName');
