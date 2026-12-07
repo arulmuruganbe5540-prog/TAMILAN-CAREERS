@@ -70,6 +70,8 @@ assert.ok(liveKitSource.includes("maxParticipants: 10"), "LiveKit rooms must hav
 assert.ok(!liveKitSource.includes("roomAdmin: true"), "Participant tokens must not grant room administration");
 assert.ok(communitySource.includes("db.functions.invoke('tc-livekit-room'"), "Host removal UI must use the provider-side disconnect endpoint");
 assert.ok(communitySource.includes("livekit-client@2.26.2") && communitySource.includes("new LK.Room"), "LiveKit browser SDK must be pinned and loaded on demand");
+assert.ok(communitySource.includes("Live video uses a secure LiveKit connection") && !communitySource.includes("still need a secure WebRTC/SFU streaming connection"), "Live Video UI must describe the implemented LiveKit integration, not the obsolete pre-provider state");
+assert.ok(communitySource.includes("Live room · connect to watch"), "Live room cards must not claim the camera is disconnected before the user connects");
 assert.ok(communitySource.includes("data-live-connect") && communitySource.includes("setMicrophoneEnabled") && communitySource.includes("setCameraEnabled"), "Approved live-session members must have real video and device controls");
 assert.ok(communitySource.includes("tcLiveLeaveVideo") && communitySource.includes("no recording or replay"), "Live video must have an explicit leave control and no recording/replay UI");
 
