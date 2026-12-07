@@ -122,3 +122,38 @@ create policy tc_chat_friend_requests_send_self on public.tc_chat_friend_request
     or exists(select 1 from public.tc_chat_friend_requests f join public.tc_chat_friend_requests mutual on mutual.status='accepted' and ((mutual.sender_id=receiver_id and mutual.receiver_id=case when f.sender_id=sender_id then f.receiver_id else f.sender_id end) or (mutual.receiver_id=receiver_id and mutual.sender_id=case when f.sender_id=sender_id then f.receiver_id else f.sender_id end)) where f.status='accepted' and ((f.sender_id=sender_id and f.receiver_id<>receiver_id) or (f.receiver_id=sender_id and f.sender_id<>receiver_id)))
   )
 );
+
+
+-- Moderated community Marketplace: only approved listings are public.
+create table if not exists public.tc_social_marketplace_listings (
+  id uuid primary key default gen_random_uuid(),
+  seller_id uuid not null references auth.users(id) on delete cascade,
+  title text not null check(char_length(title) between 3 and 100),
+  description text not null check(char_length(description) between 10 and 2000),
+  category text not null check(category in ('Books','Electronics','Home and furniture','Clothing','Education','Services','Other')),
+  price_inr numeric(12,2) not null check(price_inr >= 0 and price_inr <= 10000000),
+  condition text not null check(condition in ('new','like_new','good','fair','service')),
+  location text not null default '' check(char_length(location)<=160),
+  image_url text,
+  status text not null default 'pending_review' check(status in ('pending_review','active','sold','removed','rejected')),
+  moderation_note text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists tc_social_marketplace_public_idx on public.tc_social_marketplace_listings(status,created_at desc);
+create index if not exists tc_social_marketplace_seller_idx on public.tc_social_marketplace_listings(seller_id,created_at desc);
+alter table public.tc_social_marketplace_listings enable row level security;
+drop policy if exists tc_social_marketplace_read on public.tc_social_marketplace_listings;
+create policy tc_social_marketplace_read on public.tc_social_marketplace_listings for select to anon,authenticated using(status='active' or seller_id=(select auth.uid()) or ((select auth.uid()) is not null and private.is_super_admin()));
+drop policy if exists tc_social_marketplace_insert on public.tc_social_marketplace_listings;
+create policy tc_social_marketplace_insert on public.tc_social_marketplace_listings for insert to authenticated with check(seller_id=(select auth.uid()) and status='pending_review');
+drop policy if exists tc_social_marketplace_owner_update on public.tc_social_marketplace_listings;
+create policy tc_social_marketplace_owner_update on public.tc_social_marketplace_listings for update to authenticated using(seller_id=(select auth.uid()) and status in ('pending_review','active')) with check(seller_id=(select auth.uid()) and status in ('pending_review','sold','removed'));
+drop policy if exists tc_social_marketplace_admin_update on public.tc_social_marketplace_listings;
+create policy tc_social_marketplace_admin_update on public.tc_social_marketplace_listings for update to authenticated using(private.is_super_admin()) with check(private.is_super_admin());
+drop policy if exists tc_social_marketplace_owner_delete on public.tc_social_marketplace_listings;
+create policy tc_social_marketplace_owner_delete on public.tc_social_marketplace_listings for delete to authenticated using(seller_id=(select auth.uid()) and status in ('pending_review','rejected','removed'));
+grant select on public.tc_social_marketplace_listings to anon,authenticated;
+grant insert,update,delete on public.tc_social_marketplace_listings to authenticated;
+alter table public.tc_chat_reports drop constraint if exists tc_chat_reports_target_type_check;
+alter table public.tc_chat_reports add constraint tc_chat_reports_target_type_check check(target_type = any(array['user','message','post','comment','group','marketplace_listing']::text[]));
