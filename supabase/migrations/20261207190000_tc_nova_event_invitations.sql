@@ -33,4 +33,6 @@ create policy tc_social_event_invites_respond on public.tc_social_event_invites
 for update to authenticated
 using (invitee_id = (select auth.uid()) and status = 'pending')
 with check (invitee_id = (select auth.uid()) and status in ('accepted','declined'));
-grant select,insert,update on public.tc_social_event_invites to authenticated;
+grant select,insert on public.tc_social_event_invites to authenticated;
+revoke update on public.tc_social_event_invites from authenticated;
+grant update (status,updated_at) on public.tc_social_event_invites to authenticated;
