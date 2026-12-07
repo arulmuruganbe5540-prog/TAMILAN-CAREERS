@@ -114,7 +114,7 @@
    <input id="tcLiveTopic" maxlength="120" placeholder="Career topic">
    <select id="tcLivePrivacy"><option value="public">Public — anyone can view session details</option><option value="members">All community members</option><option value="friends">Friends only</option><option value="private">Private (host only)</option></select>
    <button class="work-btn" id="tcCreateLive">Create live room</button>
-   <div class="live-note" style="margin-top:10px">Public sessions show only title, topic and status to guests. Live-room scheduling is connected to the database. Actual camera broadcasting and viewer playback still need a secure WebRTC/SFU streaming connection; this button will not falsely mark a room as streaming.</div>
+   <div class="live-note" style="margin-top:10px">Public sessions show only title, topic and status to guests. Live video uses a secure LiveKit connection with short-lived access tokens. The host and approved participants can connect after the LiveKit provider secrets are configured by the site administrator. Sessions are live only while participants are connected; no video uploads, recordings or replays are stored.</div>
    <div id="tcLiveRooms" class="post-feed"></div>
    <div id="tcLiveVideoPanel" class="tc-live-video-panel" hidden>
     <div class="tc-live-video-head"><b id="tcLiveVideoTitle">Live session</b><button class="work-btn secondary" id="tcLiveLeaveVideo">Leave video</button></div>
@@ -680,7 +680,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  async function setLiveRoomStatus(roomId,nextStatus,button){
   if(!user()){toastMsg('முதலில் Login செய்யவும்.');return}
   if(!['live','ended','cancelled'].includes(nextStatus))return;
-  if(!confirm(nextStatus==='live'?'Open this live room? Camera streaming is not connected yet.':nextStatus==='ended'?'End this live room?':'Cancel this scheduled room?'))return;
+  if(!confirm(nextStatus==='live'?'Open this live room for the host and approved participants to connect video?':nextStatus==='ended'?'End this live room?':'Cancel this scheduled room?'))return;
   button.disabled=true;
   try{
    if(nextStatus==='ended'){
@@ -694,7 +694,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
     if(error)throw error;
    }
    await loadLive();
-   toastMsg(nextStatus==='live'?'Room opened. Camera streaming is still not connected.':nextStatus==='ended'?'Live room ended.':'Live room cancelled.');
+   toastMsg(nextStatus==='live'?'Room opened. The host can now connect video.':nextStatus==='ended'?'Live room ended.':'Live room cancelled.');
   }catch(e){toastMsg(e.message||'Live room update failed.');button.disabled=false}
  }
  let liveKitRoom=null,liveKitSdkPromise=null,liveKitMicOn=true,liveKitCameraOn=true,liveKitActiveRoomId=null;
@@ -805,7 +805,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   }
   const cards=await Promise.all(rooms.map(async r=>{
    const own=!!user()&&r.host_id===user().id;
-   const statusLabel=r.status==='live'?'Room open · camera not connected':safe(r.status);
+   const statusLabel=r.status==='live'?'Live room · connect to watch':safe(r.status);
    let controls='';
    if(own){
     controls='<div class="tc-live-host-controls">'+(r.status==='scheduled'?'<button class="work-btn secondary" data-live-action="live" data-room-id="'+safe(r.id)+'">Open room</button><button class="work-btn secondary" data-live-action="cancelled" data-room-id="'+safe(r.id)+'">Cancel</button>':'<button class="work-btn secondary" data-live-action="ended" data-room-id="'+safe(r.id)+'">End room</button>')+'</div>';
