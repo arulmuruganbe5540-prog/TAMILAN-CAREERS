@@ -169,7 +169,7 @@ export default function App() {
       } else {
         setDisplayName("Guest");
       }
-      void refreshFeed(activeUser?.id ?? null);
+      window.setTimeout(() => { if (alive) void refreshFeed(activeUser?.id ?? null); }, 0);
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, [refreshFeed]);
