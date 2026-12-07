@@ -147,6 +147,20 @@ try {
     await page.locator("body").waitFor();
   };
 
+  // Community guest preview: public browsing, sign-in gating, and mobile layout.
+  await load("community-preview.html");
+  assert.match(await page.title(), /Community Preview/i);
+  assert.match(await page.locator("body").innerText(), /Community Feed/i);
+  assert.match(await page.locator("body").innerText(), /Trending discussions/i);
+  assert.match(await page.locator("body").innerText(), /Preview only/i);
+  const communityWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(communityWidth.page <= communityWidth.viewport, "Community preview should not overflow on a 390px mobile viewport");
+  await page.getByRole("button", { name: /Like/i }).first().click();
+  await page.locator("#modal.show").waitFor({ state: "visible" });
+  assert.match(await page.locator("#modal").innerText(), /Sign in or create/i);
+  await page.locator("#modal .close").click();
+  await page.locator("#modal").waitFor({ state: "hidden" });
+
   for (const path of [
     "index.html", "government-jobs.html", "private-jobs.html", "international-jobs.html", "free-calling.html",
     "job-seeker-auth.html", "employer-auth.html", "company-job-portal.html",
