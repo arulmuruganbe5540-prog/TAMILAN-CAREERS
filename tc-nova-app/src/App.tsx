@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Bell, Bookmark, CalendarDays, Compass, Flag, Globe2, Home, Image,
   Menu, MessageCircle, MoreHorizontal, Search, Send, Settings, Shield,
@@ -179,7 +179,7 @@ export default function App() {
     return q ? posts.filter(p => (p.body + " " + p.name).toLowerCase().includes(q)) : posts;
   }, [posts, search]);
 
-  const signIn = async (event: React.FormEvent) => {
+  const signIn = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email: loginEmail.trim(), password: loginPassword });
