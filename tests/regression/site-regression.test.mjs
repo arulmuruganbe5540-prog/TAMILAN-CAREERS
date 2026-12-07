@@ -774,3 +774,26 @@ test("standalone Government, Private and International posting routes keep the f
     includes(html, /location\.hash===['"]#post['"]/, `${file}: #post route must activate standalone mode`);
   }
 });
+
+
+test("TC NOVA has isolated views, guest/member states, live Following/Voice/Alerts pages, and valid local routes", () => {
+  const html = read("messages.html");
+  for (const view of ["Home", "Chats", "Friends", "Following", "Groups", "Voice Messages", "Live", "Alerts", "Profile", "Settings"]) {
+    assert.ok(html.includes('data-tab="' + view + '"'), "TC NOVA navigation must include " + view);
+    assert.ok(html.includes('data-community-view="' + view + '"'), "TC NOVA must have a dedicated " + view + " content view");
+  }
+  includes(html, /async function loadFollowing\(/, "Following must load actual followed profiles");
+  includes(html, /async function loadVoiceMessages\(/, "Voice Messages must load recent private voice notes");
+  includes(html, /id="tcAlertsView"/, "Alerts must have a full-page Community view");
+  includes(html, /GUEST PREVIEW/, "Unauthenticated visitors must be identified as guests");
+  includes(html, /SIGNED IN/, "Existing signed-in accounts must be identified as members");
+  includes(html, /job-seeker-auth\.html\?next=messages\.html&mode=login/, "Community sign-in must reuse the existing TAMILAN CAREERS account");
+  includes(html, /No video uploads, recordings or replays are stored/, "Live video must remain unrecorded");
+  assert.doesNotMatch(html, /href=["']\/?(?:jobs|alerts|account)\.html/, "Community navigation must not point to missing legacy routes");
+  const localLinks = [...html.matchAll(/\bhref=["']([^"'#]+)["']/g)].map(match => match[1]);
+  for (const href of localLinks) {
+    if (/^(?:https?:|mailto:|tel:|javascript:)/i.test(href)) continue;
+    const target = href.split("?")[0].replace(/^\/+/, "");
+    if (target) assert.ok(existsSync(resolve(root, target)), "TC NOVA local link must resolve: " + href);
+  }
+});
