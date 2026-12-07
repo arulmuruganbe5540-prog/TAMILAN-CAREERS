@@ -36,7 +36,7 @@ type SocialGroup = { id:string; name:string; description:string; category:string
 type GroupRequest = { id:string; group_id:string; user_id:string; status:string; created_at:string; member_name:string };
 type SocialPage = {id:string;owner_id:string;name:string;username:string;category:string;about:string;website:string|null;my_role?:string};
 type SocialEvent = {id:string;host_id:string;title:string;description:string;location:string;starts_at:string;ends_at:string|null;visibility:string;my_response?:string};
-type SocialStory = {id:string;author_id:string;media_url:string;caption:string;expires_at:string;author_name:string;avatar_url:string|null};
+type SocialStory = {id:string;author_id:string;media_url:string;caption:string;expires_at:string;author_name:string;avatar_url:string|null};\ntype MarketplaceListing = {id:string;seller_id:string;title:string;description:string;category:string;price_inr:number;condition:string;location:string;image_url:string|null;status:string;seller_name:string};
 
 
 const nav: { name: Section; icon: typeof Home; color: string }[] = [
@@ -143,6 +143,18 @@ export default function App() {
   const [storySaving,setStorySaving] = useState(false);
   const [activeStory,setActiveStory] = useState<SocialStory|null>(null);
   const [blockedMembers,setBlockedMembers] = useState<{id:string;name:string}[]>([]);
+  const [listings,setListings] = useState<MarketplaceListing[]>([]);
+  const [listingsLoading,setListingsLoading] = useState(false);
+  const [listingCreateOpen,setListingCreateOpen] = useState(false);
+  const [listingTitle,setListingTitle] = useState("");
+  const [listingDescription,setListingDescription] = useState("");
+  const [listingCategory,setListingCategory] = useState("Books");
+  const [listingPrice,setListingPrice] = useState("0");
+  const [listingCondition,setListingCondition] = useState("good");
+  const [listingLocation,setListingLocation] = useState("");
+  const [listingPhoto,setListingPhoto] = useState<File|null>(null);
+  const [marketplaceQueue,setMarketplaceQueue] = useState<MarketplaceListing[]>([]);
+
 
 
   const notify = (message: string) => {
@@ -669,7 +681,9 @@ export default function App() {
       if (allowed) {
         const { data: flags } = await supabase.from("tc_nova_feature_flags").select("feature_key,enabled,description").order("feature_key");
         if (alive) setFeatureFlags(flags ?? []);
-      } else setFeatureFlags([]);
+        const {data:queue}=await supabase.from("tc_social_marketplace_listings").select("id,seller_id,title,description,category,price_inr,condition,location,image_url,status").eq("status","pending_review").order("created_at",{ascending:true}).limit(40);
+        if(alive){const ids=[...new Set((queue??[]).map((x:any)=>x.seller_id))];const {data:profiles}=ids.length?await supabase.from("tc_chat_profiles").select("user_id,display_name").in("user_id",ids):{data:[] as any[]};const names=new Map((profiles??[]).map((p:any)=>[p.user_id,p.display_name||"TC NOVA Member"]));setMarketplaceQueue((queue??[]).map((x:any)=>({...x,seller_name:(names.get(x.seller_id) as string)||"TC NOVA Member"})));}
+      } else { setFeatureFlags([]); setMarketplaceQueue([]); }
     };
     void loadAdmin();
     return () => { alive = false; };
@@ -828,6 +842,49 @@ export default function App() {
     if(error){notify("Your event response could not be saved: "+error.message);return;}
     await loadEvents();notify(response==="going"?"You are going.":response==="interested"?"Added to your interested events.":"Response updated.");
   };
+
+  const loadListings=useCallback(async()=>{
+    setListingsLoading(true);
+    const {data,error}=await supabase.from("tc_social_marketplace_listings").select("id,seller_id,title,description,category,price_inr,condition,location,image_url,status").in("status",user?["active","pending_review"]:["active"]).order("created_at",{ascending:false}).limit(80);
+    if(error){notify("Marketplace could not load: "+error.message);setListings([]);setListingsLoading(false);return;}
+    const rows=data??[];const ids=[...new Set(rows.map((x:any)=>x.seller_id))];
+    const {data:profiles}=ids.length?await supabase.from("tc_chat_profiles").select("user_id,display_name").in("user_id",ids):{data:[] as any[]};
+    const names=new Map((profiles??[]).map((p:any)=>[p.user_id,p.display_name||"TC NOVA Member"]));
+    setListings(rows.map((x:any)=>({...x,seller_name:(names.get(x.seller_id) as string)||"TC NOVA Member"})));
+    setListingsLoading(false);
+  },[user?.id]);
+  const createListing=async(event:FormEvent)=>{
+    event.preventDefault();if(!user){setLoginOpen(true);return;}
+    const price=Number(listingPrice);if(!listingTitle.trim()||listingDescription.trim().length<10||!Number.isFinite(price)||price<0){notify("Enter a valid title, description and price.");return;}
+    setBusy(true);let imageUrl:string|null=null;let objectPath:string|null=null;
+    if(listingPhoto){
+      if(!["image/jpeg","image/png","image/webp","image/avif"].includes(listingPhoto.type)||listingPhoto.size>8*1024*1024){setBusy(false);notify("Listing photo must be JPG, PNG, WEBP or AVIF and no larger than 8 MB.");return;}
+      const ext=listingPhoto.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";objectPath=user.id+"/"+crypto.randomUUID()+"."+ext;
+      const {error:uploadError}=await supabase.storage.from("tc-community-photos").upload(objectPath,listingPhoto,{contentType:listingPhoto.type,upsert:false});
+      if(uploadError){setBusy(false);notify("Listing photo upload failed: "+uploadError.message);return;}
+      const {data:signed,error:signedError}=await supabase.storage.from("tc-community-photos").createSignedUrl(objectPath,60*60*24*365);
+      if(signedError||!signed?.signedUrl){await supabase.storage.from("tc-community-photos").remove([objectPath]);setBusy(false);notify("Listing photo preview could not be created.");return;}
+      imageUrl=signed.signedUrl;
+    }
+    const {data,error}=await supabase.from("tc_social_marketplace_listings").insert({seller_id:user.id,title:listingTitle.trim(),description:listingDescription.trim(),category:listingCategory,price_inr:price,condition:listingCondition,location:listingLocation.trim(),image_url:imageUrl,status:"pending_review"}).select("id").single();
+    if(error||!data){if(objectPath)await supabase.storage.from("tc-community-photos").remove([objectPath]);setBusy(false);notify("Listing could not be submitted: "+(error?.message||"Try again."));return;}
+    if(objectPath){const {error:mediaError}=await supabase.from("tc_social_media").insert({owner_id:user.id,bucket_id:"tc-community-photos",object_path:objectPath,media_kind:"post_photo",visibility:"public",context_id:data.id});if(mediaError){await supabase.from("tc_social_marketplace_listings").delete().eq("id",data.id);await supabase.storage.from("tc-community-photos").remove([objectPath]);setBusy(false);notify("Listing photo could not be attached: "+mediaError.message);return;}}
+    setBusy(false);setListingTitle("");setListingDescription("");setListingLocation("");setListingPrice("0");setListingPhoto(null);setListingCreateOpen(false);await loadListings();notify("Listing submitted for Super Admin review. It will appear publicly after approval.");
+  };
+  const reportListing=async(listing:MarketplaceListing)=>{
+    if(!user){setLoginOpen(true);return;}
+    const reason=window.prompt("Why are you reporting this listing?","Potential scam or misleading listing");
+    if(!reason||reason.trim().length<3)return;
+    const {error}=await supabase.from("tc_chat_reports").insert({reporter_id:user.id,reported_user_id:listing.seller_id,target_type:"marketplace_listing",target_id:listing.id,reason:reason.trim().slice(0,1000),status:"open"});
+    if(error)notify("Listing report could not be sent: "+error.message);else notify("Listing reported to the moderation team.");
+  };
+  const moderateListing=async(listing:MarketplaceListing,approve:boolean)=>{
+    if(!isSuperAdmin)return;
+    const {error}=await supabase.from("tc_social_marketplace_listings").update({status:approve?"active":"rejected",moderation_note:approve?null:"Rejected by Super Admin",updated_at:new Date().toISOString()}).eq("id",listing.id);
+    if(error){notify("Moderation update failed: "+error.message);return;}
+    setMarketplaceQueue(v=>v.filter(x=>x.id!==listing.id));await loadListings();notify(approve?"Listing approved and published.":"Listing rejected.");
+  };
+  useEffect(()=>{if(section==="Marketplace")void loadListings();},[section,loadListings]);
 
   const loadStories = useCallback(async () => {
     const {data,error}=await supabase.from("tc_social_stories").select("id,author_id,media_url,caption,expires_at").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(60);
@@ -1042,7 +1099,10 @@ export default function App() {
             {eventCreateOpen&&<form className="group-create-form" onSubmit={createEvent}><label>Event title</label><input value={eventTitle} onChange={e=>setEventTitle(e.target.value)} maxLength={120} required/><label>Description</label><textarea value={eventDescription} onChange={e=>setEventDescription(e.target.value)} maxLength={3000}/><label>Location or online meeting details</label><input value={eventLocation} onChange={e=>setEventLocation(e.target.value)} maxLength={240} placeholder="Place or online"/><label>Start date and time</label><input type="datetime-local" value={eventStartsAt} onChange={e=>setEventStartsAt(e.target.value)} required/><label>Who can see this event?</label><select value={eventVisibility} onChange={e=>setEventVisibility(e.target.value)}><option value="public">Public</option><option value="members">Signed-in members</option><option value="friends">Friends</option></select><div className="group-form-actions"><button type="button" className="outline-btn" onClick={()=>setEventCreateOpen(false)}>Cancel</button><button className="post-btn" disabled={busy}>Create event</button></div></form>}
             {eventsLoading?<p className="muted">Loading events…</p>:events.length?<div className="event-list">{events.map(event=><article className="event-tile" key={event.id}><div className="event-date"><b>{new Date(event.starts_at).toLocaleDateString("en-IN",{day:"2-digit"})}</b><small>{new Date(event.starts_at).toLocaleDateString("en-IN",{month:"short"})}</small></div><div className="event-tile-body"><b>{event.title}</b><small>{new Date(event.starts_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})} · {event.visibility}</small><p>{event.description||"TC NOVA community event"}{event.location?" · "+event.location:""}</p><div className="event-actions"><button className={event.my_response==="going"?"accept-btn":"outline-btn"} onClick={()=>void respondToEvent(event.id,"going")}>Going</button><button className={event.my_response==="interested"?"accept-btn":"outline-btn"} onClick={()=>void respondToEvent(event.id,"interested")}>Interested</button>{event.my_response&&<button className="decline-btn" onClick={()=>void respondToEvent(event.id,"not_going")}>Not going</button>}</div></div></article>)}</div>:<div className="empty-inline"><CalendarDays size={28}/><b>No upcoming events</b><p>Create the first community event.</p></div>}
           </section>
-        </div> : section === "Settings" ? <div className="social-page">
+        </div> : </div> : section === "Marketplace" ? <div className="social-page"><section className="social-card"><div className="social-card-head"><div><h2>Marketplace</h2><p>Community listings · no payments are collected by TC NOVA.</p></div><button className="post-btn" onClick={()=>user?setListingCreateOpen(v=>!v):setLoginOpen(true)}><Store size={15}/> Create listing</button></div>
+          {listingCreateOpen&&<form className="group-create-form" onSubmit={createListing}><label>Listing title</label><input value={listingTitle} onChange={e=>setListingTitle(e.target.value)} maxLength={100} required/><label>Description</label><textarea value={listingDescription} onChange={e=>setListingDescription(e.target.value)} maxLength={2000} minLength={10} required/><div className="group-form-row"><div><label>Category</label><select value={listingCategory} onChange={e=>setListingCategory(e.target.value)}><option>Books</option><option>Electronics</option><option>Home and furniture</option><option>Clothing</option><option>Education</option><option>Services</option><option>Other</option></select></div><div><label>Price (₹)</label><input type="number" min="0" max="10000000" step="0.01" value={listingPrice} onChange={e=>setListingPrice(e.target.value)} required/></div></div><div className="group-form-row"><div><label>Condition</label><select value={listingCondition} onChange={e=>setListingCondition(e.target.value)}><option value="new">New</option><option value="like_new">Like new</option><option value="good">Good</option><option value="fair">Fair</option><option value="service">Service</option></select></div><div><label>Location</label><input value={listingLocation} onChange={e=>setListingLocation(e.target.value)} maxLength={160}/></div></div><label>Listing photo (optional)</label><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>setListingPhoto(e.target.files?.[0]??null)}/><p className="settings-help">Restricted or unlawful goods and misleading listings are not allowed. Every new listing stays private until Super Admin review.</p><div className="group-form-actions"><button type="button" className="outline-btn" onClick={()=>setListingCreateOpen(false)}>Cancel</button><button className="post-btn" disabled={busy}>Submit for review</button></div></form>}
+          {listingsLoading?<p className="muted">Loading listings…</p>:listings.length?<div className="market-grid">{listings.map(item=><article className="market-tile" key={item.id}>{item.image_url?<img src={item.image_url} alt={item.title}/>:<div className="market-placeholder"><Store size={28}/></div>}<div className="market-tile-body"><small>{item.category} · {item.condition.replace(/_/g," ")}</small><b>{item.title}</b><strong>₹{Number(item.price_inr).toLocaleString("en-IN")}</strong><p>{item.description}</p><small>{item.location||"Location not provided"} · Seller: {item.seller_name}</small>{item.status==="pending_review"?<span className="feature-state off">Pending review</span>:<div className="market-actions"><button className="accept-btn" onClick={()=>item.seller_id===user?.id?notify("This is your listing."):void startDirectChat(item.seller_id)}>Message seller</button><button className="outline-btn" onClick={()=>void reportListing(item)}>Report</button></div>}</div></article>)}</div>:<div className="empty-inline"><Store size={28}/><b>No approved listings yet</b><p>New listings appear here only after moderation.</p></div>}
+          </section></div> : section === "Settings" ? <div className="social-page">
           {!user ? <section className="section-placeholder card"><h2>Settings & Privacy</h2><p>Sign in to manage your account privacy and notifications.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></section> : <section className="social-card account-card">
             <div className="social-card-head"><div><h2>Settings & Privacy</h2><p>Choose who can contact you and what information is visible.</p></div><button className="outline-btn" onClick={() => loadAccountData()}><RefreshCw size={15}/> Refresh</button></div>
             {profileLoading ? <p className="muted">Loading settings…</p> : <form className="account-form" onSubmit={saveSettings}>
@@ -1065,6 +1125,7 @@ export default function App() {
             <div className="admin-feature-row"><div><b>Member video uploads</b><p>Currently OFF for every member. The control will be enabled after video processing, storage limits, reporting and moderation are ready.</p></div><span className="feature-state off">OFF · FUTURE</span></div>
             <div className="admin-feature-row"><div><b>Video Network</b><p>Future video discovery and community area. It will remain hidden until the video upload system is released.</p></div><span className="feature-state off">OFF · FUTURE</span></div>
             <div className="admin-feature-note"><Shield size={18}/> Turning video uploads ON later will make the uploader available to all eligible members. It is intentionally not switchable yet, so no incomplete upload feature is exposed.</div>
+            <h3>Marketplace moderation queue</h3>{marketplaceQueue.length?marketplaceQueue.map(item=><div className="admin-feature-row" key={item.id}><div><b>{item.title}</b><p>{item.category} · ₹{Number(item.price_inr).toLocaleString("en-IN")} · {item.seller_name}</p><p>{item.description}</p><div className="social-person-actions"><button className="accept-btn" onClick={()=>void moderateListing(item,true)}>Approve</button><button className="decline-btn" onClick={()=>void moderateListing(item,false)}>Reject</button></div></div><span className="feature-state off">REVIEW</span></div>):<p className="muted">No listings awaiting review.</p>}
             <h3>Feature flag records</h3>{featureFlags.map(flag=><div className="admin-feature-row" key={flag.feature_key}><div><b>{flag.feature_key.replace(/_/g," ")}</b><p>{flag.description}</p></div><span className={flag.enabled?"feature-state on":"feature-state off"}>{flag.enabled?"ON":"OFF"}</span></div>)}
           </>}
         </section> : <section className="section-placeholder card"><div className="placeholder-icon"><Compass size={30}/></div><h2>{section}</h2><p>This area will be connected to its real TC NOVA feature and existing secure data model in the next implementation stage. No sample data or fake actions are shown here.</p><div className="quick-grid">{nav.filter(n => n.name !== section).slice(0, 6).map(n => <button key={n.name} onClick={() => setSection(n.name)}><n.icon size={19}/><span>{n.name}</span></button>)}</div></section>}
