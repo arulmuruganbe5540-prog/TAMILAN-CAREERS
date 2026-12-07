@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
-  Bell, Bookmark, CalendarDays, Compass, Flag, Globe2, Home, Image,
+  Bell, Bookmark, CalendarDays, Check, Compass, Flag, Globe2, Home, Image,
   Menu, MessageCircle, MoreHorizontal, Search, Send, Settings, Shield,
-  Smile, Store, ThumbsUp, Share2, Users, Video, UserRound, X, LogIn
+  Smile, Store, ThumbsUp, Share2, Users, Video, UserRound, X, LogIn, UserPlus, RefreshCw
 } from "lucide-react";
 import { createClient, type User } from "@supabase/supabase-js";
 
@@ -27,6 +27,11 @@ type Post = {
   liked: boolean;
 };
 type Comment = { id: string; author_id: string; body: string; created_at: string; name: string };
+type Member = { user_id: string; display_name: string; avatar_url: string | null; bio: string | null; allow_profile_follow?: boolean };
+type FriendRequest = { id: string; sender_id: string; receiver_id: string; status: string; created_at: string; other_id: string; other_name: string };
+type ChatThread = { id: string; thread_type: string; title: string | null; created_at: string; peer_id: string | null; peer_name: string; preview: string; unread: number };
+type ChatMessage = { id: string; sender_id: string; message_type: string; body: string | null; created_at: string };
+type Notice = { id: string; kind: "system" | "friend" | "message"; title: string; body: string; created_at: string; thread_id?: string };
 
 const nav: { name: Section; icon: typeof Home; color: string }[] = [
   { name: "Home", icon: Home, color: "#2878f0" },
@@ -69,6 +74,17 @@ export default function App() {
   const [comments, setComments] = useState<Comment[]>([]);
   const [commentDraft, setCommentDraft] = useState("");
   const [commentsLoading, setCommentsLoading] = useState(false);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);
+  const [friendsLoading, setFriendsLoading] = useState(false);
+  const [threads, setThreads] = useState<ChatThread[]>([]);
+  const [activeThread, setActiveThread] = useState<ChatThread | null>(null);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatDraft, setChatDraft] = useState("");
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatSending, setChatSending] = useState(false);
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [noticeLoading, setNoticeLoading] = useState(false);
 
   const notify = (message: string) => {
     setToast(message);
@@ -242,6 +258,209 @@ export default function App() {
       await refreshFeed(user.id);
     }
   };
+
+
+  const loadFriends = useCallback(async () => {
+    if (!user) { setMembers([]); setFriendRequests([]); return; }
+    setFriendsLoading(true);
+    const [{ data: profileRows, error: profileError }, { data: requestRows, error: requestError }] = await Promise.all([
+      supabase.from("tc_chat_profiles").select("user_id,display_name,avatar_url,bio,allow_profile_follow").eq("visible", true).order("updated_at", { ascending: false }).limit(60),
+      supabase.from("tc_chat_friend_requests").select("id,sender_id,receiver_id,status,created_at").or("sender_id.eq." + user.id + ",receiver_id.eq." + user.id).order("created_at", { ascending: false }).limit(100)
+    ]);
+    if (profileError || requestError) notify("Friends could not be loaded: " + (profileError?.message || requestError?.message));
+    const requestData = requestRows ?? [];
+    const otherIds = [...new Set(requestData.map((r: any) => r.sender_id === user.id ? r.receiver_id : r.sender_id))];
+    const profileMap = new Map((profileRows ?? []).map((p: any) => [p.user_id, p]));
+    setMembers((profileRows ?? []).filter((p: any) => p.user_id !== user.id).map((p: any) => ({ ...p, display_name: p.display_name || "Community member" })));
+    setFriendRequests(requestData.map((r: any) => ({
+      ...r,
+      other_id: r.sender_id === user.id ? r.receiver_id : r.sender_id,
+      other_name: (profileMap.get(r.sender_id === user.id ? r.receiver_id : r.sender_id) as any)?.display_name || "Community member"
+    })));
+    if (otherIds.length && otherIds.some(id => !profileMap.has(id))) {
+      const { data: moreProfiles } = await supabase.from("tc_chat_profiles").select("user_id,display_name").in("user_id", otherIds);
+      const names = new Map((moreProfiles ?? []).map((p: any) => [p.user_id, p.display_name || "Community member"]));
+      setFriendRequests(requestData.map((r: any) => {
+        const other = r.sender_id === user.id ? r.receiver_id : r.sender_id;
+        return { ...r, other_id: other, other_name: names.get(other) || (profileMap.get(other) as any)?.display_name || "Community member" };
+      }));
+    }
+    setFriendsLoading(false);
+  }, [user?.id]);
+
+  const sendFriendRequest = async (targetId: string) => {
+    if (!user) { setLoginOpen(true); return; }
+    if (targetId === user.id) return;
+    setBusy(true);
+    const { data: existing, error: lookupError } = await supabase.from("tc_chat_friend_requests")
+      .select("id,sender_id,receiver_id,status")
+      .or("and(sender_id.eq." + user.id + ",receiver_id.eq." + targetId + "),and(sender_id.eq." + targetId + ",receiver_id.eq." + user.id + ")")
+      .limit(1).maybeSingle();
+    if (lookupError) { notify("Request check failed: " + lookupError.message); setBusy(false); return; }
+    if (existing?.status === "accepted") { notify("You are already friends."); setBusy(false); return; }
+    if (existing?.status === "pending") { notify(existing.sender_id === user.id ? "Friend request already sent." : "This member has sent you a request."); setBusy(false); return; }
+    if (existing?.status === "declined") {
+      const { error } = await supabase.from("tc_chat_friend_requests").delete().eq("id", existing.id);
+      if (error) { notify("Could not refresh request: " + error.message); setBusy(false); return; }
+    }
+    const { error } = await supabase.from("tc_chat_friend_requests").insert({ sender_id: user.id, receiver_id: targetId, status: "pending" });
+    setBusy(false);
+    if (error) notify("Friend request failed: " + error.message);
+    else { notify("Friend request sent."); await loadFriends(); }
+  };
+
+  const updateFriendRequest = async (request: FriendRequest, action: "accepted" | "declined" | "remove" | "cancel") => {
+    if (!user) { setLoginOpen(true); return; }
+    setBusy(true);
+    const result = action === "accepted" || action === "declined"
+      ? await supabase.from("tc_chat_friend_requests").update({ status: action }).eq("id", request.id).eq("receiver_id", user.id).eq("status", "pending")
+      : await supabase.from("tc_chat_friend_requests").delete().eq("id", request.id).or("sender_id.eq." + user.id + ",receiver_id.eq." + user.id);
+    setBusy(false);
+    if (result.error) notify("Friend request update failed: " + result.error.message);
+    else { notify(action === "accepted" ? "Friend request accepted." : action === "declined" ? "Request declined." : action === "cancel" ? "Request cancelled." : "Friend removed."); await loadFriends(); }
+  };
+
+  const loadConversations = useCallback(async () => {
+    if (!user) { setThreads([]); setActiveThread(null); setChatMessages([]); return; }
+    const { data: myMembers, error } = await supabase.from("tc_chat_members").select("thread_id,last_read_at").eq("user_id", user.id);
+    if (error) { notify("Messages could not load: " + error.message); return; }
+    const ids = [...new Set((myMembers ?? []).map((m: any) => m.thread_id))];
+    if (!ids.length) { setThreads([]); setActiveThread(null); setChatMessages([]); return; }
+    const [{ data: threadRows }, { data: allMembers }, { data: messageRows }] = await Promise.all([
+      supabase.from("tc_chat_threads").select("id,thread_type,title,created_at").in("id", ids).order("created_at", { ascending: false }),
+      supabase.from("tc_chat_members").select("thread_id,user_id,last_read_at").in("thread_id", ids),
+      supabase.from("tc_chat_messages").select("id,thread_id,sender_id,body,message_type,created_at").in("thread_id", ids).order("created_at", { ascending: false }).limit(200)
+    ]);
+    const peerIds = [...new Set((allMembers ?? []).filter((m: any) => m.user_id !== user.id).map((m: any) => m.user_id))];
+    const { data: profileRows } = peerIds.length ? await supabase.from("tc_chat_profiles").select("user_id,display_name").in("user_id", peerIds) : { data: [] as any[] };
+    const names = new Map((profileRows ?? []).map((p: any) => [p.user_id, p.display_name || "Community member"]));
+    const mapped = (threadRows ?? []).map((t: any) => {
+      const peer = (allMembers ?? []).find((m: any) => m.thread_id === t.id && m.user_id !== user.id);
+      const mine = myMembers?.find((m: any) => m.thread_id === t.id);
+      const latest = (messageRows ?? []).find((m: any) => m.thread_id === t.id);
+      const unread = (messageRows ?? []).filter((m: any) => m.thread_id === t.id && m.sender_id !== user.id && (!mine?.last_read_at || new Date(m.created_at) > new Date(mine.last_read_at))).length;
+      return { ...t, peer_id: peer?.user_id ?? null, peer_name: t.thread_type === "group" ? t.title || "Group conversation" : names.get(peer?.user_id) || "Community member", preview: latest ? latest.message_type === "voice" ? "Voice message" : latest.body || "Message" : "Start the conversation", unread };
+    });
+    setThreads(mapped);
+    if (activeThread) {
+      const refreshed = mapped.find((t: any) => t.id === activeThread.id);
+      if (refreshed) setActiveThread(refreshed);
+    }
+  }, [user?.id, activeThread?.id]);
+
+  const openConversation = async (thread: ChatThread) => {
+    if (!user) { setLoginOpen(true); return; }
+    setActiveThread(thread);
+    setChatLoading(true);
+    const { data, error } = await supabase.from("tc_chat_messages")
+      .select("id,sender_id,message_type,body,created_at")
+      .eq("thread_id", thread.id).order("created_at", { ascending: true }).limit(100);
+    if (error) notify("Conversation could not load: " + error.message);
+    setChatMessages(data ?? []);
+    await supabase.from("tc_chat_members").update({ last_read_at: new Date().toISOString() }).eq("thread_id", thread.id).eq("user_id", user.id);
+    setChatLoading(false);
+    void loadConversations();
+  };
+
+  const startDirectChat = async (otherId: string) => {
+    if (!user) { setLoginOpen(true); return; }
+    setBusy(true);
+    const { data: threadId, error } = await supabase.rpc("tc_chat_start_direct", { p_other_user_id: otherId });
+    setBusy(false);
+    if (error || !threadId) { notify("Could not start chat: " + (error?.message || "Conversation unavailable.")); return; }
+    await loadConversations();
+    const { data: thread } = await supabase.from("tc_chat_threads").select("id,thread_type,title,created_at").eq("id", threadId).maybeSingle();
+    if (thread) {
+      const profile = members.find(m => m.user_id === otherId);
+      await openConversation({ ...thread, peer_id: otherId, peer_name: profile?.display_name || "Community member", preview: "Start the conversation", unread: 0 });
+    }
+    setSection("Messages");
+  };
+
+  const sendChatMessage = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!user || !activeThread || !chatDraft.trim() || chatSending) return;
+    const body = chatDraft.trim();
+    if (body.length > 2000) { notify("Message must be 2,000 characters or fewer."); return; }
+    setChatSending(true);
+    const { error } = await supabase.from("tc_chat_messages").insert({
+      thread_id: activeThread.id, sender_id: user.id, message_type: "text", body,
+      expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString()
+    });
+    setChatSending(false);
+    if (error) notify("Message not sent: " + error.message);
+    else { setChatDraft(""); await openConversation(activeThread); await loadConversations(); }
+  };
+
+  const loadNotifications = useCallback(async () => {
+    if (!user) { setNotices([]); return; }
+    setNoticeLoading(true);
+    const [{ data: systemRows, error }, { data: friendRows }, { data: mine }] = await Promise.all([
+      supabase.from("tc_notifications").select("id,title,body,is_read,created_at").eq("user_id", user.id).eq("is_read", false).order("created_at", { ascending: false }).limit(30),
+      supabase.from("tc_chat_friend_requests").select("id,sender_id,receiver_id,status,created_at").eq("receiver_id", user.id).eq("status", "pending").order("created_at", { ascending: false }).limit(20),
+      supabase.from("tc_chat_members").select("thread_id,last_read_at").eq("user_id", user.id)
+    ]);
+    if (error) notify("Notifications could not load: " + error.message);
+    const result: Notice[] = (systemRows ?? []).map((n: any) => ({ id: n.id, kind: "system", title: n.title || "Notification", body: n.body || "", created_at: n.created_at }));
+    (friendRows ?? []).forEach((n: any) => result.push({ id: n.id, kind: "friend", title: "New friend request", body: "Open Friends to respond to this request.", created_at: n.created_at }));
+    const ids = (mine ?? []).map((m: any) => m.thread_id);
+    if (ids.length) {
+      const { data: messages } = await supabase.from("tc_chat_messages").select("id,thread_id,sender_id,body,created_at").in("thread_id", ids).neq("sender_id", user.id).order("created_at", { ascending: false }).limit(100);
+      const seen = new Set<string>();
+      (messages ?? []).forEach((m: any) => {
+        const own = mine?.find((x: any) => x.thread_id === m.thread_id);
+        if ((!own?.last_read_at || new Date(m.created_at) > new Date(own.last_read_at)) && !seen.has(m.thread_id)) {
+          seen.add(m.thread_id);
+          result.push({ id: m.id, kind: "message", title: "New message", body: m.body || "You received a message.", created_at: m.created_at, thread_id: m.thread_id });
+        }
+      });
+    }
+    setNotices(result.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
+    setNoticeLoading(false);
+  }, [user?.id]);
+
+  const markNoticeRead = async (notice: Notice) => {
+    if (!user) return;
+    if (notice.kind === "system") {
+      const { error } = await supabase.from("tc_notifications").update({ is_read: true, read_at: new Date().toISOString() }).eq("id", notice.id).eq("user_id", user.id);
+      if (error) notify("Could not update notification: " + error.message);
+      await loadNotifications();
+    } else if (notice.kind === "friend") {
+      setSection("Friends");
+    } else if (notice.thread_id) {
+      const thread = threads.find(t => t.id === notice.thread_id);
+      if (thread) await openConversation(thread);
+      setSection("Messages");
+    }
+  };
+
+  useEffect(() => {
+    if (!user) return;
+    void loadFriends();
+    const channel = supabase.channel("tc-nova-friends-" + user.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "tc_chat_friend_requests", filter: "sender_id=eq." + user.id }, () => { void loadFriends(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "tc_chat_friend_requests", filter: "receiver_id=eq." + user.id }, () => { void loadFriends(); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [user?.id, loadFriends]);
+
+  useEffect(() => {
+    if (!user) return;
+    void loadConversations();
+    void loadNotifications();
+    const channel = supabase.channel("tc-nova-inbox-" + user.id)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "tc_chat_messages" }, payload => {
+        if ((payload.new as any)?.sender_id !== user.id) {
+          void loadConversations();
+          void loadNotifications();
+          if (activeThread?.id === (payload.new as any)?.thread_id) void openConversation(activeThread);
+        }
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "tc_notifications", filter: "user_id=eq." + user.id }, () => { void loadNotifications(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "tc_chat_friend_requests", filter: "receiver_id=eq." + user.id }, () => { void loadNotifications(); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [user?.id, loadConversations, loadNotifications, activeThread?.id]);
 
   const currentTitle = section === "Home" ? "Home Feed" : section;
   return <div className="app-shell">
