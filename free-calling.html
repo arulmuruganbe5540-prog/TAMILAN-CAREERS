@@ -48,7 +48,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 <div class="panel" style="margin-top:12px;padding:14px;background:#f8fbff"><h2 style="font-size:16px">Save a contact</h2><div class="field"><label for="contactName">Contact name</label><input id="contactName" type="text" maxlength="80" placeholder="Friend or family name"></div><div class="field"><label for="contactNumber">Their Calling ID (+country code)</label><input id="contactNumber" type="tel" maxlength="17" placeholder="+9196XXXXXXXX"></div><button id="saveContactBtn" class="btn light" type="button">Save contact</button><div id="contactsList" class="small" style="margin-top:12px">Your saved contacts will appear here.</div></div>
 <div class="row"><button id="callBtn" class="btn green" type="button">☎ Start free call</button><button id="signOutBtn" class="btn light" type="button">Sign out</button></div>
 <div id="incoming" class="callbox hidden" role="alert"><div class="avatar" id="incomingAvatar">?</div><div class="person"><b id="incomingName">Incoming call</b><span>Wants to talk with you</span></div><div class="row"><button id="acceptBtn" class="btn green" type="button">Answer</button><button id="rejectBtn" class="btn red" type="button">Reject</button></div></div>
-<div id="activeCall" class="callbox hidden"><div class="avatar">☎</div><div class="person"><b id="callTitle">Calling…</b><span id="callSub">Connecting securely</span></div><button id="endBtn" class="btn red" type="button">End call</button></div>
+<div id="activeCall" class="callbox hidden"><div class="avatar">☎</div><div class="person"><b id="callTitle">Calling…</b><span id="callSub">Connecting securely</span></div><button id="muteBtn" class="btn light" type="button" aria-pressed="false">Mute microphone</button><button id="endBtn" class="btn red" type="button">End call</button></div>
 <div id="callStatus" class="status" aria-live="polite">Ready. You can receive calls while this page stays open.</div>
 </div>
 <audio id="remoteAudio" autoplay playsinline></audio>
@@ -69,7 +69,7 @@ const SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
 const SUPABASE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let user=null, inbox=null, targetInbox=null, roomChannel=null, pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null, monthlySeconds=0, premiumActive=false, connectedAtMs=0, usageTicker=null, turnRelayActive=false;
+let user=null, inbox=null, targetInbox=null, roomChannel=null, pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null, monthlySeconds=0, premiumActive=false, connectedAtMs=0, usageTicker=null, turnRelayActive=false, microphoneMuted=false;
 const setStatus=(message,type='')=>{$('callStatus').textContent=message;$('callStatus').className='status'+(type?' '+type:'')};
 const show=(id,on)=>$(id).classList.toggle('hidden',!on);
 const safeName=e=>String(e||'').split('@')[0].slice(0,50)||'TAMILAN CAREERS member';
@@ -260,7 +260,7 @@ async function cleanupCall(message){
  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
  if(roomChannel){const ch=roomChannel;roomChannel=null;try{await sb.removeChannel(ch)}catch(e){}}
  if(targetInbox){const ch=targetInbox;targetInbox=null;try{await sb.removeChannel(ch)}catch(e){}}
- $('remoteAudio').srcObject=null;currentRoom=null;role=null;queuedIce=[];incomingInvite=null;
+ $('remoteAudio').srcObject=null;currentRoom=null;role=null;queuedIce=[];incomingInvite=null;microphoneMuted=false;$('muteBtn').textContent='Mute microphone';$('muteBtn').setAttribute('aria-pressed','false');
  show('activeCall',false);show('incoming',false);setStatus(message,message.toLowerCase().includes('could not')?'bad':'');if(user)refreshPlan().catch(()=>{});
 }
 async function loadContacts(){
@@ -306,6 +306,14 @@ $('premiumBtn').addEventListener('click',buyPremium);
 $('acceptBtn').addEventListener('click',answerCall);
 $('rejectBtn').addEventListener('click',rejectCall);
 $('endBtn').addEventListener('click',()=>endCall());
+$('muteBtn').addEventListener('click',()=>{
+ if(!localStream)return;
+ microphoneMuted=!microphoneMuted;
+ localStream.getAudioTracks().forEach(track=>{track.enabled=!microphoneMuted});
+ $('muteBtn').textContent=microphoneMuted?'Unmute microphone':'Mute microphone';
+ $('muteBtn').setAttribute('aria-pressed',String(microphoneMuted));
+ setStatus(microphoneMuted?'Your microphone is muted.':'Your microphone is on.','good');
+});
 $('signOutBtn').addEventListener('click',async()=>{if(currentRoom)await endCall('Signed out.');if(inbox)await sb.removeChannel(inbox);await sb.auth.signOut();location.href='job-seeker-auth.html';});
 window.addEventListener('pagehide',()=>{if(localStream)localStream.getTracks().forEach(t=>t.stop());if(pc)pc.close();});
 init().catch(e=>{ $('authStatus').textContent='Could not initialise calling: '+e.message;$('authStatus').className='status bad';});
