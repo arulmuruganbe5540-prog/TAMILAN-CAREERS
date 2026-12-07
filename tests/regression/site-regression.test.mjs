@@ -804,3 +804,13 @@ test("service worker invalidates the previous cached website shell", () => {
   includes(worker, /CACHE_NAME = ["']tamilan-careers-shell-v2-tc-nova["']/, "TC NOVA release must advance the service-worker cache version");
   includes(worker, /keys\.filter\(key => key !== CACHE_NAME\)/, "Service worker activation must remove older cached shells");
 });
+
+
+test("homepage Community CTA and legacy preview route both open TC NOVA", () => {
+  const homepage = read("index.html");
+  assert.ok(homepage.includes('href="/messages.html"'), "Homepage Community CTA must open TC NOVA");
+  assert.ok(!homepage.includes("community-preview.html"), "Homepage must not link to the legacy Community Preview");
+  const legacy = read("community-preview.html");
+  assert.ok(legacy.includes('window.location.replace("messages.html"'), "Legacy Community Preview URL must redirect to TC NOVA");
+  assert.ok(legacy.includes('href="messages.html"'), "Legacy Community Preview must provide a fallback link to TC NOVA");
+});
