@@ -337,6 +337,21 @@ export default function App() {
     else await refreshFeed(user.id);
   };
 
+  const reportComment=async(comment:Comment)=>{
+    if(!user){setLoginOpen(true);return;}
+    const reason=window.prompt("Why are you reporting this comment?","Harassment or abusive content");
+    if(!reason||reason.trim().length<3)return;
+    const {error}=await supabase.from("tc_chat_reports").insert({reporter_id:user.id,reported_user_id:comment.author_id,target_type:"comment",target_id:comment.id,reason:reason.trim().slice(0,1000),status:"open"});
+    if(error)notify("Comment report could not be sent: "+error.message);else notify("Comment reported to moderation.");
+  };
+  const deleteComment=async(comment:Comment)=>{
+    if(!user||!commentsFor||comment.author_id!==user.id)return;
+    if(!window.confirm("Delete this comment?"))return;
+    const {error}=await supabase.from("tc_social_post_comments").delete().eq("id",comment.id).eq("author_id",user.id);
+    if(error){notify("Comment could not be deleted: "+error.message);return;}
+    await loadComments(commentsFor);await refreshFeed(user.id);notify("Comment deleted.");
+  };
+
   const publishComment = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!commentsFor || !commentDraft.trim()) return;
@@ -1159,7 +1174,7 @@ export default function App() {
     {activeStory&&<div className="modal-backdrop story-viewer" onClick={()=>setActiveStory(null)}><div className="story-viewer-card" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setActiveStory(null)}><X/></button><div className="story-viewer-head"><b>{activeStory.author_name}</b><small>Story · expires {new Date(activeStory.expires_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}</small></div><img src={activeStory.media_url} alt="Community story"/>{activeStory.caption&&<p>{activeStory.caption}</p>}</div></div>}
     {loginOpen && <div className="modal-backdrop" onClick={() => setLoginOpen(false)}><div className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setLoginOpen(false)} aria-label="Close"><X/></button><h3>Sign in to TC NOVA</h3><p>Use your existing TAMILAN CAREERS Job Seeker account. No new registration is required.</p><form onSubmit={signIn}><label>Email address</label><input type="email" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} autoComplete="username" required/><label>Password</label><input type="password" value={loginPassword} onChange={e => setLoginPassword(e.target.value)} autoComplete="current-password" required/><button className="post-btn" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button></form><p className="muted">New accounts are created only through the existing Job Seeker portal.</p></div></div>}
 
-    {commentsFor && <div className="modal-backdrop" onClick={() => setCommentsFor(null)}><div className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setCommentsFor(null)}><X/></button><h3>Comments</h3><p className="muted">{commentsFor.body}</p><div className="comments-list">{commentsLoading ? <p>Loading comments…</p> : comments.length ? comments.map(c => <div className="comment-row" key={c.id}><b>{c.name}</b><p>{c.body}</p><small>{timeAgo(c.created_at)}</small></div>) : <p>No comments yet. Start the conversation.</p>}</div><form className="comment-input" onSubmit={publishComment}><input value={commentDraft} onChange={e => setCommentDraft(e.target.value)} placeholder={user ? "Write a comment…" : "Sign in to comment"} disabled={!user}/><button type="submit" disabled={busy || !commentDraft.trim()}><Send size={16}/></button></form></div></div>}
+    {commentsFor && <div className="modal-backdrop" onClick={() => setCommentsFor(null)}><div className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setCommentsFor(null)}><X/></button><h3>Comments</h3><p className="muted">{commentsFor.body}</p><div className="comments-list">{commentsLoading ? <p>Loading comments…</p> : comments.length ? comments.map(c => <div className="comment-row" key={c.id}><div className="comment-row-head"><b>{c.name}</b><div>{user&&c.author_id!==user.id&&<button type="button" onClick={()=>void reportComment(c)}>Report</button>}{user?.id===c.author_id&&<button type="button" onClick={()=>void deleteComment(c)}>Delete</button>}</div></div><p>{c.body}</p><small>{timeAgo(c.created_at)}</small></div>) : <p>No comments yet. Start the conversation.</p>}</div><form className="comment-input" onSubmit={publishComment}><input value={commentDraft} onChange={e => setCommentDraft(e.target.value)} placeholder={user ? "Write a comment…" : "Sign in to comment"} disabled={!user}/><button type="submit" disabled={busy || !commentDraft.trim()}><Send size={16}/></button></form></div></div>}
     {toast && <div className="toast">{toast}</div>}
     <nav className="mobile-bottom">{nav.slice(0, 5).map(n => <button key={n.name} className={section === n.name ? "active" : ""} onClick={() => setSection(n.name)}><n.icon size={20}/><small>{n.name}</small></button>)}</nav>
   </div>;
