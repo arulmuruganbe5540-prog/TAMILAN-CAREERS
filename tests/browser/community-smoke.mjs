@@ -226,6 +226,23 @@ try {
     await page.locator("body").waitFor();
   };
 
+  const previewSource = await readFile(resolve(root, "community-preview.html"), "utf8");
+  const authPageSource = await readFile(resolve(root, "job-seeker-auth.html"), "utf8");
+  assert.ok(previewSource.includes('href="job-seeker-auth.html?next=messages.html&amp;mode=login"') && previewSource.includes('href="job-seeker-auth.html?next=messages.html&amp;mode=register"'), "Community preview must offer real sign-in and create-account routes");
+  assert.ok(!previewSource.includes("Demo preview only — authentication is not connected."), "Community preview must not leave authentication buttons as demo alerts");
+  assert.ok(authPageSource.includes('id="loginForm"') && authPageSource.includes('id="registerForm"') && authPageSource.includes("signInWithPassword") && authPageSource.includes("auth.signUp"), "Community authentication must use the real account sign-in and registration forms");
+  assert.ok(authPageSource.includes("params.get('next')==='messages.html'") && authPageSource.includes("location.href=destination"), "Successful Community authentication must return to the Community page using an allowlisted local route");
+  await load("community-preview.html");
+  await page.getByRole("button", { name: "Sign in / Join" }).click();
+  assert.equal(await page.locator("#communityLoginLink").getAttribute("href"), "job-seeker-auth.html?next=messages.html&mode=login", "Sign in action should open the actual account login page");
+  assert.equal(await page.locator("#communityRegisterLink").getAttribute("href"), "job-seeker-auth.html?next=messages.html&mode=register", "Create account action should open the actual registration form");
+  await page.locator("#communityRegisterLink").click();
+  assert.equal(new URL(page.url()).pathname, "/job-seeker-auth.html", "Create account should navigate to the account page");
+  assert.equal(new URL(page.url()).searchParams.get("mode"), "register", "Create account should select registration mode");
+  assert.equal(await page.locator("#registerForm").isVisible(), true, "Registration form should be visible from the Community join action");
+  assert.equal(await page.locator("#loginForm").isVisible(), false, "Login form should be hidden when registration is requested");
+  await page.locator("#loginTab").click();
+  assert.equal(await page.locator("#loginForm").isVisible(), true, "Sign in form should be accessible from the account page");
   await load("messages.html");
   assert.ok((await page.title()).toLowerCase().includes("community"), "Community feed page should identify itself");
   for (const id of ["tcPostBody", "tcPostPhoto", "tcPublishPost", "tcGroupName", "tcCreateGroup", "tcLiveTitle", "tcCreateLive", "tcFeed", "tcGroups", "tcLiveRooms", "tcMemberDirectory"]) {
