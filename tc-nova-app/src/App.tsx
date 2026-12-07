@@ -62,6 +62,9 @@ function timeAgo(value: string) {
 export default function App() {
   const [section, setSection] = useState<Section>("Home");
   const [posts, setPosts] = useState<Post[]>([]);
+  const [savedPosts, setSavedPosts] = useState<Post[]>([]);
+  const [savedPostIds, setSavedPostIds] = useState<string[]>([]);
+  const [savedLoading, setSavedLoading] = useState(false);
   const [draft, setDraft] = useState("");
   const [draftPhotoUrl, setDraftPhotoUrl] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -212,6 +215,14 @@ export default function App() {
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, [refreshFeed]);
 
+  useEffect(() => {
+    if (user) void loadSavedPosts();
+    else {
+      setSavedPosts([]);
+      setSavedPostIds([]);
+    }
+  }, [user?.id, loadSavedPosts]);
+
   const filteredPosts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return q ? posts.filter(p => (p.body + " " + p.name).toLowerCase().includes(q)) : posts;
@@ -280,6 +291,67 @@ export default function App() {
     setBusy(false);
     if (error) notify("Like could not be saved: " + error.message);
     else await refreshFeed(user.id);
+  };
+
+  const loadSavedPosts = useCallback(async () => {
+    if (!user) {
+      setSavedPosts([]);
+      setSavedPostIds([]);
+      return;
+    }
+    setSavedLoading(true);
+    const { data, error } = await supabase
+      .from("tc_social_saved_posts")
+      .select("post_id,created_at,post:tc_social_posts!tc_social_saved_posts_post_id_fkey(id,author_id,body,media_url,post_visibility,created_at,comments_enabled)")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) {
+      notify("Saved posts could not load: " + error.message);
+      setSavedPosts([]);
+      setSavedPostIds([]);
+      setSavedLoading(false);
+      return;
+    }
+    const rows = (data ?? []).map((row: any) => ({
+      postId: row.post_id as string,
+      post: (Array.isArray(row.post) ? row.post[0] : row.post) as any
+    })).filter((row: any) => row.post?.id);
+    const authorIds = [...new Set(rows.map((row: any) => row.post.author_id))];
+    const { data: profiles } = authorIds.length
+      ? await supabase.from("tc_chat_profiles").select("user_id,display_name,avatar_url").in("user_id", authorIds)
+      : { data: [] as any[] };
+    const profileMap = new Map((profiles ?? []).map((p: any) => [p.user_id, p]));
+    setSavedPostIds(rows.map((row: any) => row.postId));
+    setSavedPosts(rows.map((row: any) => {
+      const profile = profileMap.get(row.post.author_id);
+      return {
+        ...row.post,
+        name: profile?.display_name || "TC NOVA Member",
+        avatar_url: profile?.avatar_url ?? null,
+        likes: 0,
+        comments: 0,
+        liked: false
+      };
+    }));
+    setSavedLoading(false);
+  }, [user?.id]);
+
+  const toggleSavePost = async (post: Post) => {
+    if (!user) { setLoginOpen(true); return; }
+    if (busy) return;
+    setBusy(true);
+    const isSaved = savedPostIds.includes(post.id);
+    const { error } = isSaved
+      ? await supabase.from("tc_social_saved_posts").delete().eq("user_id", user.id).eq("post_id", post.id)
+      : await supabase.from("tc_social_saved_posts").insert({ user_id: user.id, post_id: post.id });
+    setBusy(false);
+    if (error) {
+      notify("This post could not be " + (isSaved ? "removed from" : "saved to") + " your saved items: " + error.message);
+      return;
+    }
+    setSavedPostIds(current => isSaved ? current.filter(id => id !== post.id) : [...current, post.id]);
+    notify(isSaved ? "Post removed from Saved." : "Post added to Saved.");
+    if (section === "Saved") await loadSavedPosts();
   };
 
   const publishComment = async (event: React.FormEvent) => {
@@ -699,7 +771,7 @@ export default function App() {
             <p className="post-text">{post.body}</p>
             {post.media_url && <img className="post-image" src={post.media_url} alt="Community post media" loading="lazy"/>}
             <div className="post-stats"><span>💙 {post.likes} likes</span><span>{post.comments} comments</span></div>
-            <div className="post-actions"><button className={post.liked ? "liked" : ""} onClick={() => toggleLike(post)}><ThumbsUp size={18}/> Like</button><button onClick={() => loadComments(post)}><MessageCircle size={18}/> Comment</button><button onClick={() => { void navigator.clipboard?.writeText(location.origin + location.pathname + "?post=" + post.id); notify("Post link copied."); }}><Share2 size={18}/> Share</button><button onClick={() => notify("Saved posts will be enabled after the saved-items table and policies are verified.")}><Bookmark size={18}/> Save</button></div>
+            <div className="post-actions"><button className={post.liked ? "liked" : ""} onClick={() => toggleLike(post)}><ThumbsUp size={18}/> Like</button><button onClick={() => loadComments(post)}><MessageCircle size={18}/> Comment</button><button onClick={() => { void navigator.clipboard?.writeText(location.origin + location.pathname + "?post=" + post.id); notify("Post link copied."); }}><Share2 size={18}/> Share</button><button onClick={() => void toggleSavePost(post)}><Bookmark size={18}/>{savedPostIds.includes(post.id) ? "Saved" : "Save"}</button></div>
           </article>)}
         </> : section === "Friends" ? <div className="social-page">
           {!user ? <section className="section-placeholder card"><h2>Sign in to connect with friends</h2><p>Browse the public feed as a guest. Use your existing Job Seeker account to send or accept friend requests.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></section> : <>
@@ -783,6 +855,16 @@ export default function App() {
               <button className="post-btn" type="submit" disabled={profileSaving}>{profileSaving?"Saving…":"Save settings"}</button>
               <button className="decline-btn signout-btn" type="button" onClick={async()=>{await supabase.auth.signOut();setSection("Home");notify("You have signed out.");}}>Sign out</button>
             </form>}
+          </section>}
+        </div> : section === "Saved" ? <div className="social-page">
+          {!user ? <section className="section-placeholder card"><h2>Your saved posts</h2><p>Sign in with your existing Job Seeker account to view posts you have saved.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></section> : <section className="social-card">
+            <div className="social-card-head"><div><h2>Saved posts</h2><p>Only you can see the posts you save.</p></div><button className="outline-btn" onClick={() => void loadSavedPosts()}><RefreshCw size={15}/> Refresh</button></div>
+            {savedLoading ? <p className="muted">Loading your saved posts…</p> : savedPosts.length ? savedPosts.map(post => <article className="post" key={post.id}>
+              <div className="post-head"><div className="avatar">{post.name.slice(0,1).toUpperCase()}</div><div className="post-author"><b>{post.name}</b><small>{timeAgo(post.created_at)}</small></div></div>
+              {post.body && <p className="post-text">{post.body}</p>}
+              {post.media_url && <img className="post-image" src={post.media_url} alt="Saved post media" loading="lazy"/>}
+              <div className="post-actions"><button onClick={() => void toggleSavePost(post)} disabled={busy}><Bookmark size={18}/> Remove from Saved</button></div>
+            </article>) : <div className="empty-inline"><Bookmark size={28}/><b>No saved posts yet</b><p>Use Save on a feed post to keep it here for later.</p><button className="outline-btn" onClick={() => setSection("Home")}>Explore feed</button></div>}
           </section>}
         </div> : section === "Super Admin" ? <section className="social-card account-card">
           {!isSuperAdmin ? <div className="empty-inline"><Shield size={28}/><b>Super Admin access required</b><p>This control panel is available only to authorized TAMILAN CAREERS Super Admin accounts.</p></div> : <>
