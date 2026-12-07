@@ -453,7 +453,8 @@ export default function App() {
         if ((payload.new as any)?.sender_id !== user.id) {
           void loadConversations();
           void loadNotifications();
-          if (activeThread?.id === (payload.new as any)?.thread_id) void openConversation(activeThread);
+          const currentThread = activeThread;
+          if (currentThread && currentThread.id === (payload.new as any)?.thread_id) void openConversation(currentThread);
         }
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "tc_notifications", filter: "user_id=eq." + user.id }, () => { void loadNotifications(); })
