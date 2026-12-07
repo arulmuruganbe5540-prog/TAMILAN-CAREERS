@@ -47,7 +47,8 @@ const nav: { name: Section; icon: typeof Home; color: string }[] = [
   { name: "Live", icon: Video, color: "#e14d66" },
   { name: "Marketplace", icon: Store, color: "#179b83" },
   { name: "Profile", icon: UserRound, color: "#536dfe" },
-  { name: "Settings", icon: Settings, color: "#65758b" },\n  { name: "Super Admin", icon: Shield, color: "#34445f" }
+  { name: "Settings", icon: Settings, color: "#65758b" },
+  { name: "Super Admin", icon: Shield, color: "#34445f" }
 ];
 
 function timeAgo(value: string) {
@@ -102,7 +103,9 @@ export default function App() {
   const [profile, setProfile] = useState({ display_name: "", bio: "", avatar_url: "", cover_url: "", location: "", workplace: "", education: "", website: "", profile_visibility: "members", visible: true, allow_profile_follow: true });
   const [settings, setSettings] = useState({ profile_visibility: "members", allow_friend_requests: "everyone", allow_messages: "everyone", show_online_status: false, show_last_seen: false, show_profile_photo: true, allow_group_invites: true, allow_search_by_name: true, push_notifications: true, email_notifications: false, mute_unknown_users: false });
   const [profileLoading, setProfileLoading] = useState(false);
-  const [profileSaving, setProfileSaving] = useState(false);\n  const [isSuperAdmin, setIsSuperAdmin] = useState(false);\n  const [featureFlags, setFeatureFlags] = useState<{feature_key:string;enabled:boolean;description:string}[]>([]);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [featureFlags, setFeatureFlags] = useState<{feature_key:string;enabled:boolean;description:string}[]>([]);
 
   const notify = (message: string) => {
     setToast(message);
