@@ -61,3 +61,12 @@
 @media(max-width:760px){.live-room-row{align-items:flex-start;flex-wrap:wrap}.live-room-actions{width:100%;padding-left:54px}}
 
 .video-network-disabled{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:28px 20px;border:1px dashed #dbe3ef;border-radius:14px;background:#f8faff;color:#66758b}.video-network-disabled>svg{color:#d94f6b}.video-network-disabled h3{margin:0;color:#34445d;font-size:17px}.video-network-disabled p{font-size:12px;line-height:1.6;margin:0}.video-network-disabled .outline-btn{margin-top:8px}
+
+
+/* TC NOVA event invitations and Career Challenge */
+.event-invite-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;margin:12px 0;border:1px solid #d9e6ff;border-radius:12px;background:linear-gradient(110deg,#f2f7ff,#fbf8ff)}
+.event-invite-banner>b{color:#315ec7}.event-invite-banner>span{color:#64748b;font-size:13px}.event-invite-banner .event-actions{margin-left:auto}
+.quiz-progress{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;margin:16px 0;border-radius:10px;background:#f2f5fb;color:#53647b;font-size:13px;font-weight:700}
+.quiz-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.quiz-options button{min-height:48px;text-align:left;justify-content:flex-start}
+@media(max-width:600px){.quiz-options{grid-template-columns:1fr}.event-invite-banner .event-actions{width:100%;margin-left:0}}
