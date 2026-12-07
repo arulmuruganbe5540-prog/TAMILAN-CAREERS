@@ -266,28 +266,25 @@ async function cleanupCall(message){
 }
 async function loadCallHistory(){
  const list=$('callHistoryList');list.textContent='Loading recent calls…';
- const {data:rooms,error}=await sb.from('tc_call_rooms').select('id,caller_id,callee_id,status,created_at,connected_at,ended_at,duration_seconds').or('caller_id.eq.'+user.id+',callee_id.eq.'+user.id).order('created_at',{ascending:false}).limit(30);
+ const {data:rooms,error}=await sb.rpc('tc_get_my_call_history',{p_limit:30});
  if(error){list.textContent='Could not load call history: '+error.message;return;}
  if(!rooms||!rooms.length){list.textContent='No calls yet. Your recent incoming and outgoing calls will appear here.';return;}
- const otherIds=[...new Set(rooms.map(r=>r.caller_id===user.id?r.callee_id:r.caller_id))];
- const {data:profiles}=await sb.from('profiles').select('id,full_name,calling_number').in('id',otherIds);
- const byId=new Map((profiles||[]).map(p=>[p.id,p]));
  list.replaceChildren();
  rooms.forEach(call=>{
-  const outgoing=call.caller_id===user.id,other=byId.get(outgoing?call.callee_id:call.caller_id)||{};
+  const outgoing=!!call.is_outgoing;
   const row=document.createElement('div');row.className='callbox';row.style.alignItems='center';
   const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=outgoing?'↗':'↙';
   const person=document.createElement('div');person.className='person';
-  const name=document.createElement('b');name.textContent=(other.full_name||'TAMILAN CAREERS member')+' · '+(outgoing?'Outgoing':'Incoming');
+  const name=document.createElement('b');name.textContent=(call.other_member_name||'TAMILAN CAREERS member')+' · '+(outgoing?'Outgoing':'Incoming');
   const detail=document.createElement('span');
-  const date=new Date(call.created_at);
-  const seconds=Math.max(0,Number(call.duration_seconds||0));
+  const date=new Date(call.call_created_at);
+  const seconds=Math.max(0,Number(call.call_duration_seconds||0));
   const duration=seconds>=3600?Math.floor(seconds/3600)+'h '+Math.floor(seconds%3600/60)+'m':Math.floor(seconds/60)+'m '+seconds%60+'s';
-  const status=call.status==='accepted'||call.status==='ended'?'Completed':call.status==='missed'?'Missed':call.status==='rejected'?'Rejected':call.status==='ringing'?'Not answered':call.status;
-  detail.textContent=(other.calling_number||'Calling ID unavailable')+' · '+date.toLocaleString()+' · '+status+' · '+duration;
+  const status=call.call_status==='accepted'||call.call_status==='ended'?'Completed':call.call_status==='missed'?'Missed':call.call_status==='rejected'?'Rejected':call.call_status==='ringing'?'Not answered':call.call_status;
+  detail.textContent=(call.other_calling_number||'Calling ID unavailable')+' · '+date.toLocaleString()+' · '+status+' · '+duration;
   person.append(name,detail);
-  const use=document.createElement('button');use.className='btn light';use.type='button';use.textContent='Call again';use.disabled=!other.calling_number;
-  use.addEventListener('click',()=>{$('targetPhone').value=other.calling_number;setStatus('Calling ID selected. Press Start call when ready.','good');$('targetPhone').scrollIntoView({behavior:'smooth',block:'center'});});
+  const use=document.createElement('button');use.className='btn light';use.type='button';use.textContent='Call again';use.disabled=!call.other_calling_number;
+  use.addEventListener('click',()=>{$('targetPhone').value=call.other_calling_number;setStatus('Calling ID selected. Press Start call when ready.','good');$('targetPhone').scrollIntoView({behavior:'smooth',block:'center'});});
   row.append(avatar,person,use);list.append(row);
  });
 }
