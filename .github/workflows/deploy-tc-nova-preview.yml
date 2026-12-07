@@ -1,0 +1,66 @@
+name: TC NOVA Preview Build and Deploy
+
+on:
+  pull_request:
+    paths:
+      - "tc-nova-app/**"
+      - ".github/workflows/deploy-tc-nova-preview.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "tc-nova-app/**"
+      - ".github/workflows/deploy-tc-nova-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tc-nova-preview
+  cancel-in-progress: true
+
+jobs:
+  build-check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tc-nova-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tc-nova-app/package.json
+      - run: npm install
+      - run: npm run build
+
+  deploy-preview:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tc-nova-app/package.json
+      - name: Install dependencies
+        working-directory: tc-nova-app
+        run: npm install
+      - name: Build preview into additive site folder
+        working-directory: tc-nova-app
+        run: npm run build
+      - name: Commit generated preview files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A tc-nova-preview
+          if git diff --cached --quiet; then
+            echo "Preview output is already up to date."
+          else
+            git commit -m "Build TC NOVA live preview"
+            git push
+          fi
