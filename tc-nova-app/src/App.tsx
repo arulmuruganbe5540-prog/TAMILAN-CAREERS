@@ -927,7 +927,7 @@ export default function App() {
     setStorySaving(false);if(error){notify("Story could not be published: "+error.message);return;}
     setStoryCaption("");await loadStories();notify("Your photo story is live for 24 hours.");
   };
-  useEffect(()=>{if(user&&section==="Saved")void loadSavedPosts();},[user?.id,section,loadSavedPosts]);
+  useEffect(()=>{if(user)void loadSavedPosts();else{setSavedPosts([]);setSavedPostIds([]);}},[user?.id,loadSavedPosts]);
   useEffect(()=>{if(section==="Pages")void loadPages();},[section,loadPages]);
   useEffect(()=>{if(section==="Events")void loadEvents();},[section,loadEvents]);
   useEffect(()=>{if(section==="Home")void loadStories();},[section,loadStories]);
