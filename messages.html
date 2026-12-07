@@ -650,15 +650,32 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
  async function loadFollowing(){
   const host=$('tcFollowingList');if(!host)return;
   if(!user()){host.innerHTML='<div class="tc-chat-empty">Sign in to view the members you follow.</div>';return;}
-  host.innerHTML='<div class="muted">Loading followed members…</div>';
+  host.innerHTML='<div class="muted">Loading followed members and their recent updates…</div>';
   const {data:edges,error}=await db.from('tc_chat_follows').select('followed_id,created_at').eq('follower_id',user().id).order('created_at',{ascending:false}).limit(100);
   if(error){host.innerHTML='<div class="muted">Following list could not be loaded.</div>';return;}
   const ids=[...new Set((edges||[]).map(x=>x.followed_id))];
   if(!ids.length){host.innerHTML='<div class="tc-chat-empty">You are not following anyone yet. Open Friends and choose Follow on a member profile.</div>';return;}
-  const {data:profiles,error:profileError}=await db.from('tc_chat_profiles').select('user_id,display_name,bio,avatar_url,visible').in('user_id',ids).eq('visible',true);
+  const [{data:profiles,error:profileError},{data:posts,error:postError}]=await Promise.all([
+   db.from('tc_chat_profiles').select('user_id,display_name,bio,avatar_url,visible').in('user_id',ids).eq('visible',true),
+   db.from('tc_social_posts').select('id,author_id,body,media_url,created_at,post_visibility,job_share,comments_enabled').is('group_id',null).in('author_id',ids).order('created_at',{ascending:false}).limit(30)
+  ]);
   if(profileError){host.innerHTML='<div class="muted">Followed profiles could not be loaded.</div>';return;}
   const map=new Map((profiles||[]).map(p=>[p.user_id,p]));
-  host.innerHTML=ids.map(id=>{const p=map.get(id);if(!p||p.visible===false)return '';return '<div class="member-card"><div class="member-card-info"><b>'+safe(p.display_name||'Community member')+'</b><small>'+safe(p.bio||'Career updates from this member')+'</small></div><button type="button" class="follow tc-following-profile" data-user-id="'+safe(id)+'">View profile</button><button type="button" class="follow tc-following-remove" data-following="true" data-user-id="'+safe(id)+'">Unfollow</button></div>';}).join('')||'<div class="tc-chat-empty">No visible followed profiles are available.</div>';
+  const profileHtml=ids.map(id=>{const p=map.get(id);if(!p)return '';return '<div class="member-card"><div class="member-card-info"><b>'+safe(p.display_name||'Community member')+'</b><small>'+safe(p.bio||'Career updates from this member')+'</small></div><button type="button" class="follow tc-following-profile" data-user-id="'+safe(id)+'">View profile</button><button type="button" class="follow tc-following-remove" data-following="true" data-user-id="'+safe(id)+'">Unfollow</button></div>';}).join('')||'<div class="muted">No followed profiles are currently visible.</div>';
+  let postHtml='';
+  if(postError)postHtml='<div class="muted">Recent updates could not be loaded.</div>';
+  else if(!posts?.length)postHtml='<div class="muted">No recent public updates from followed members.</div>';
+  else{
+   const names=new Map((profiles||[]).map(p=>[p.user_id,p.display_name||'Community member']));
+   const cards=[];
+   for(const post of posts){
+    let photo='';
+    if(post.media_url){const {data:signed}=await db.storage.from('tc-community-photos').createSignedUrl(post.media_url,1800);if(signed?.signedUrl)photo='<img loading="lazy" src="'+safe(signed.signedUrl)+'" alt="Community photo">';}
+    cards.push('<article class="feed-item"><div class="feed-meta">'+safe(names.get(post.author_id)||'Community member')+' · '+safe(chatDate(post.created_at))+'</div><div class="feed-body">'+safe(post.body||'')+'</div>'+jobShareCard(post.job_share)+photo+'</article>');
+   }
+   postHtml=cards.join('');
+  }
+  host.innerHTML='<section><h3>Members you follow</h3>'+profileHtml+'</section><section style="margin-top:18px"><h3>Recent updates</h3>'+postHtml+'</section>';
   host.querySelectorAll('.tc-following-profile').forEach(btn=>btn.addEventListener('click',()=>openMemberProfile(btn.dataset.userId)));
   host.querySelectorAll('.tc-following-remove').forEach(btn=>btn.addEventListener('click',()=>setFollow(btn.dataset.userId,btn)));
  }
@@ -962,10 +979,10 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
     $('tcModerationNotice').style.display='block';
     const item=(data.restrictions||[])[0];
     $('tcModerationNoticeText').textContent=item
-      ? 'Reason: '+item.reason+'. '+(item.ends_at?'Restriction ends: '+new Date(item.ends_at).toLocaleString()+'. ':'')+'Your main TAMILAN CAREERS job account remains separate. You may submit an appeal.'
-      : 'Community actions are paused while a moderation decision is active. Your main TAMILAN CAREERS job account remains separate. You may submit an appeal.';
+      ? 'Reason: '+item.reason+'. '+(item.ends_at?'Restriction ends: '+new Date(item.ends_at).toLocaleString()+'. ':'')+'Your main TAMILAN CAREERS job account remains separate. Contact support if you believe this is a mistake.'
+      : 'Community actions are paused while a moderation decision is active. Your main TAMILAN CAREERS job account remains separate. Contact support if you believe this is a mistake.';
     disableCommunityActions(true);
-    $('tcFeed').innerHTML='<div class="muted">Community feed is unavailable during this restriction. Use the appeal page if you believe this is a mistake.</div>';
+    $('tcFeed').innerHTML='<div class="muted">Community feed is unavailable during this restriction. Contact support if you believe this is a mistake.</div>';
     $('tcGroups').innerHTML='';$('tcLiveRooms').innerHTML='';
     return true;
    }
