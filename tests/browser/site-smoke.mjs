@@ -148,7 +148,7 @@ try {
   };
 
   for (const path of [
-    "index.html", "government-jobs.html", "private-jobs.html", "international-jobs.html",
+    "index.html", "government-jobs.html", "private-jobs.html", "international-jobs.html", "free-calling.html",
     "job-seeker-auth.html", "employer-auth.html", "company-job-portal.html",
     "apply-private-job.html", "apply-international-job.html", "mangai-control-center.html"
   ]) {
