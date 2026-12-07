@@ -504,7 +504,7 @@ export default function App() {
             <div className="post-stats"><span>💙 {post.likes} likes</span><span>{post.comments} comments</span></div>
             <div className="post-actions"><button className={post.liked ? "liked" : ""} onClick={() => toggleLike(post)}><ThumbsUp size={18}/> Like</button><button onClick={() => loadComments(post)}><MessageCircle size={18}/> Comment</button><button onClick={() => { void navigator.clipboard?.writeText(location.origin + location.pathname + "?post=" + post.id); notify("Post link copied."); }}><Share2 size={18}/> Share</button><button onClick={() => notify("Saved posts will be enabled after the saved-items table and policies are verified.")}><Bookmark size={18}/> Save</button></div>
           </article>)}
-        </> : {section === "Friends" ? <div className="social-page">
+        </> : section === "Friends" ? <div className="social-page">
           {!user ? <section className="section-placeholder card"><h2>Sign in to connect with friends</h2><p>Browse the public feed as a guest. Use your existing Job Seeker account to send or accept friend requests.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></section> : <>
             <section className="social-card"><div className="social-card-head"><div><h2>Friend Requests</h2><p>Manage incoming and outgoing requests</p></div><button className="outline-btn" onClick={() => loadFriends()}><RefreshCw size={15}/> Refresh</button></div>
               {friendsLoading ? <p className="muted">Loading friend requests…</p> : <>
