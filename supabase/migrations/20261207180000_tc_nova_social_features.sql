@@ -187,3 +187,22 @@ begin
   return v_thread_id;
 end;
 $function$;
+
+
+-- A block must hide both members' public profiles and posts from one another.
+drop policy if exists tc_social_posts_read on public.tc_social_posts;
+create policy tc_social_posts_read on public.tc_social_posts for select to authenticated using (
+  author_id=(select auth.uid()) or (
+    not exists(select 1 from public.tc_chat_blocks b where (b.blocker_id=(select auth.uid()) and b.blocked_id=author_id) or (b.blocker_id=author_id and b.blocked_id=(select auth.uid())))
+    and ((group_id is not null and private.tc_chat_is_group_member(group_id,(select auth.uid())))
+      or (group_id is null and (post_visibility=any(array['public','members']::text[]) or (post_visibility='friends' and private.tc_chat_are_friends(author_id,(select auth.uid()))))))
+  )
+);
+drop policy if exists tc_chat_profiles_read_privacy on public.tc_chat_profiles;
+create policy tc_chat_profiles_read_privacy on public.tc_chat_profiles for select to authenticated using (
+  user_id=(select auth.uid()) or (
+    visible is true
+    and not exists(select 1 from public.tc_chat_blocks b where (b.blocker_id=(select auth.uid()) and b.blocked_id=user_id) or (b.blocker_id=user_id and b.blocked_id=(select auth.uid())))
+    and (profile_visibility=any(array['public','members']::text[]) or (profile_visibility='friends' and private.tc_chat_are_friends(user_id,(select auth.uid()))))
+  )
+);
