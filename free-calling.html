@@ -46,6 +46,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 <div class="panel" style="margin:12px 0;padding:14px;background:#f8fbff"><h2 style="font-size:17px">Monthly calling plan</h2><div class="plan-grid"><div class="plan-box"><b>FREE PLAN</b><strong>10 hours</strong><span class="small">Free voice calls every month</span><div class="usage-track"><span id="usageBar"></span></div><div id="usageText" class="small">Loading your monthly usage…</div></div><div class="plan-box"><b>PREMIUM PLAN</b><strong>₹50 <small>/ month</small></strong><span class="small">Continue calling after free hours</span><div id="premiumText" class="small" style="margin-top:8px">Premium activation not enabled yet.</div></div></div><div id="planStatus" class="status">Checking your plan…</div><button id="premiumBtn" class="btn" type="button">Pay ₹50 for 30 days Premium</button><p class="small">Secure Razorpay checkout. Premium starts only after the payment is verified. This is a 30-day plan; renewal is manual, not automatic.</p></div>
 <div class="field"><label for="targetPhone">Enter member Calling ID (with country code)</label><input id="targetPhone" type="tel" inputmode="tel" maxlength="17" autocomplete="tel" value="+91" placeholder="+9196XXXXXXXX"></div><div class="dialpad" aria-label="Phone dial pad"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2<small>ABC</small></button><button type="button" data-digit="3">3<small>DEF</small></button><button type="button" data-digit="4">4<small>GHI</small></button><button type="button" data-digit="5">5<small>JKL</small></button><button type="button" data-digit="6">6<small>MNO</small></button><button type="button" data-digit="7">7<small>PQRS</small></button><button type="button" data-digit="8">8<small>TUV</small></button><button type="button" data-digit="9">9<small>WXYZ</small></button><button type="button" data-digit="*">*</button><button type="button" data-digit="0">0<small>+</small></button><button type="button" data-action="back">⌫</button></div>
 <div class="panel" style="margin-top:12px;padding:14px;background:#f8fbff"><h2 style="font-size:16px">Save a contact</h2><div class="field"><label for="contactName">Contact name</label><input id="contactName" type="text" maxlength="80" placeholder="Friend or family name"></div><div class="field"><label for="contactNumber">Their Calling ID (+country code)</label><input id="contactNumber" type="tel" maxlength="17" placeholder="+9196XXXXXXXX"></div><button id="saveContactBtn" class="btn light" type="button">Save contact</button><div id="contactsList" class="small" style="margin-top:12px">Your saved contacts will appear here.</div></div>
+<div class="panel" style="margin-top:12px;padding:14px;background:#f8fbff"><div class="row" style="align-items:center;justify-content:space-between"><h2 style="font-size:16px;margin:0">Call history</h2><button id="refreshHistoryBtn" class="btn light" type="button">Refresh</button></div><div id="callHistoryList" class="small" style="margin-top:12px" aria-live="polite">Loading recent calls…</div></div>
 <div class="row"><button id="callBtn" class="btn green" type="button">☎ Start free call</button><button id="signOutBtn" class="btn light" type="button">Sign out</button></div>
 <div id="incoming" class="callbox hidden" role="alert"><div class="avatar" id="incomingAvatar">?</div><div class="person"><b id="incomingName">Incoming call</b><span>Wants to talk with you</span></div><div class="row"><button id="acceptBtn" class="btn green" type="button">Answer</button><button id="rejectBtn" class="btn red" type="button">Reject</button></div></div>
 <div id="activeCall" class="callbox hidden"><div class="avatar">☎</div><div class="person"><b id="callTitle">Calling…</b><span id="callSub">Connecting securely</span></div><button id="muteBtn" class="btn light" type="button" aria-pressed="false">Mute microphone</button><button id="endBtn" class="btn red" type="button">End call</button></div>
@@ -261,7 +262,34 @@ async function cleanupCall(message){
  if(roomChannel){const ch=roomChannel;roomChannel=null;try{await sb.removeChannel(ch)}catch(e){}}
  if(targetInbox){const ch=targetInbox;targetInbox=null;try{await sb.removeChannel(ch)}catch(e){}}
  $('remoteAudio').srcObject=null;currentRoom=null;role=null;queuedIce=[];incomingInvite=null;microphoneMuted=false;$('muteBtn').textContent='Mute microphone';$('muteBtn').setAttribute('aria-pressed','false');
- show('activeCall',false);show('incoming',false);setStatus(message,message.toLowerCase().includes('could not')?'bad':'');if(user)refreshPlan().catch(()=>{});
+ show('activeCall',false);show('incoming',false);setStatus(message,message.toLowerCase().includes('could not')?'bad':'');if(user){refreshPlan().catch(()=>{});loadCallHistory().catch(()=>{});}
+}
+async function loadCallHistory(){
+ const list=$('callHistoryList');list.textContent='Loading recent calls…';
+ const {data:rooms,error}=await sb.from('tc_call_rooms').select('id,caller_id,callee_id,status,created_at,connected_at,ended_at,duration_seconds').or('caller_id.eq.'+user.id+',callee_id.eq.'+user.id).order('created_at',{ascending:false}).limit(30);
+ if(error){list.textContent='Could not load call history: '+error.message;return;}
+ if(!rooms||!rooms.length){list.textContent='No calls yet. Your recent incoming and outgoing calls will appear here.';return;}
+ const otherIds=[...new Set(rooms.map(r=>r.caller_id===user.id?r.callee_id:r.caller_id))];
+ const {data:profiles}=await sb.from('profiles').select('id,full_name,calling_number').in('id',otherIds);
+ const byId=new Map((profiles||[]).map(p=>[p.id,p]));
+ list.replaceChildren();
+ rooms.forEach(call=>{
+  const outgoing=call.caller_id===user.id,other=byId.get(outgoing?call.callee_id:call.caller_id)||{};
+  const row=document.createElement('div');row.className='callbox';row.style.alignItems='center';
+  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=outgoing?'↗':'↙';
+  const person=document.createElement('div');person.className='person';
+  const name=document.createElement('b');name.textContent=(other.full_name||'TAMILAN CAREERS member')+' · '+(outgoing?'Outgoing':'Incoming');
+  const detail=document.createElement('span');
+  const date=new Date(call.created_at);
+  const seconds=Math.max(0,Number(call.duration_seconds||0));
+  const duration=seconds>=3600?Math.floor(seconds/3600)+'h '+Math.floor(seconds%3600/60)+'m':Math.floor(seconds/60)+'m '+seconds%60+'s';
+  const status=call.status==='accepted'||call.status==='ended'?'Completed':call.status==='missed'?'Missed':call.status==='rejected'?'Rejected':call.status==='ringing'?'Not answered':call.status;
+  detail.textContent=(other.calling_number||'Calling ID unavailable')+' · '+date.toLocaleString()+' · '+status+' · '+duration;
+  person.append(name,detail);
+  const use=document.createElement('button');use.className='btn light';use.type='button';use.textContent='Call again';use.disabled=!other.calling_number;
+  use.addEventListener('click',()=>{$('targetPhone').value=other.calling_number;setStatus('Calling ID selected. Press Start call when ready.','good');$('targetPhone').scrollIntoView({behavior:'smooth',block:'center'});});
+  row.append(avatar,person,use);list.append(row);
+ });
 }
 async function loadContacts(){
  const {data,error}=await sb.from('tc_call_contacts').select('id,display_name,calling_number').order('display_name');
@@ -294,7 +322,7 @@ async function init(){
  const {data:{session}}=await sb.auth.getSession();
  if(!session){$('authStatus').textContent='Sign in required';show('signedOut',true);return;}
  user=session.user;$('authStatus').textContent='Signed in and ready for internet calls.';$('authStatus').className='status good';
- $('accountLabel').textContent='Signed in as '+(user.email||'TAMILAN CAREERS member');show('signedIn',true);const {data:myProfile}=await sb.from('profiles').select('calling_number').eq('id',user.id).maybeSingle();if(myProfile&&myProfile.calling_number)$('accountLabel').textContent+=' · Your Calling ID: '+myProfile.calling_number;await loadContacts();await refreshPlan();
+ $('accountLabel').textContent='Signed in as '+(user.email||'TAMILAN CAREERS member');show('signedIn',true);const {data:myProfile}=await sb.from('profiles').select('calling_number').eq('id',user.id).maybeSingle();if(myProfile&&myProfile.calling_number)$('accountLabel').textContent+=' · Your Calling ID: '+myProfile.calling_number;await loadContacts();await loadCallHistory();await refreshPlan();
  inbox=sb.channel('tc-user:'+user.id,{config:{private:true,broadcast:{ack:true}}});
  inbox.on('broadcast',{event:'invite'},({payload})=>receiveInvite(payload));
  try{await subscribeChannel(inbox);setStatus('Ready. Keep this page open to receive incoming calls.','good');}
@@ -303,6 +331,7 @@ async function init(){
 $('callBtn').addEventListener('click',startCall);
 $('premiumBtn').addEventListener('click',buyPremium);
  $('saveContactBtn').addEventListener('click',saveContact);
+$('refreshHistoryBtn').addEventListener('click',loadCallHistory);
 $('acceptBtn').addEventListener('click',answerCall);
 $('rejectBtn').addEventListener('click',rejectCall);
 $('endBtn').addEventListener('click',()=>endCall());
