@@ -78,3 +78,23 @@ $function$;
 
 revoke all on function public.tc_create_call_room_for_member(uuid) from public, anon;
 grant execute on function public.tc_create_call_room_for_member(uuid) to authenticated;
+
+
+-- Only authenticated members may view or publish online-presence metadata.
+create policy "TC signed-in members read online presence"
+on realtime.messages
+for select
+to authenticated
+using (
+  extension = 'presence'
+  and realtime.topic() = 'tc-online-members'
+);
+
+create policy "TC signed-in members publish online presence"
+on realtime.messages
+for insert
+to authenticated
+with check (
+  extension = 'presence'
+  and realtime.topic() = 'tc-online-members'
+);
