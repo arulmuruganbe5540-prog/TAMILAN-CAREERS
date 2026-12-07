@@ -215,14 +215,6 @@ export default function App() {
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, [refreshFeed]);
 
-  useEffect(() => {
-    if (user) void loadSavedPosts();
-    else {
-      setSavedPosts([]);
-      setSavedPostIds([]);
-    }
-  }, [user?.id, loadSavedPosts]);
-
   const filteredPosts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return q ? posts.filter(p => (p.body + " " + p.name).toLowerCase().includes(q)) : posts;
@@ -335,6 +327,14 @@ export default function App() {
     }));
     setSavedLoading(false);
   }, [user?.id]);
+
+  useEffect(() => {
+    if (user) void loadSavedPosts();
+    else {
+      setSavedPosts([]);
+      setSavedPostIds([]);
+    }
+  }, [user?.id, loadSavedPosts]);
 
   const toggleSavePost = async (post: Post) => {
     if (!user) { setLoginOpen(true); return; }
