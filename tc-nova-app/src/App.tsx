@@ -34,6 +34,10 @@ type ChatMessage = { id: string; sender_id: string; message_type: string; body: 
 type Notice = { id: string; kind: "system" | "friend" | "message"; title: string; body: string; created_at: string; thread_id?: string };
 type SocialGroup = { id:string; name:string; description:string; category:string; privacy:"public"|"private"; cover_url:string|null; created_by:string; created_at:string; my_role?:string; my_status?:string };
 type GroupRequest = { id:string; group_id:string; user_id:string; status:string; created_at:string; member_name:string };
+type SocialPage = {id:string;owner_id:string;name:string;username:string;category:string;about:string;website:string|null;my_role?:string};
+type SocialEvent = {id:string;host_id:string;title:string;description:string;location:string;starts_at:string;ends_at:string|null;visibility:string;my_response?:string};
+type SocialStory = {id:string;author_id:string;media_url:string;caption:string;expires_at:string;author_name:string;avatar_url:string|null};
+
 
 const nav: { name: Section; icon: typeof Home; color: string }[] = [
   { name: "Home", icon: Home, color: "#2878f0" },
@@ -107,6 +111,34 @@ export default function App() {
   const [profileSaving, setProfileSaving] = useState(false);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [featureFlags, setFeatureFlags] = useState<{feature_key:string;enabled:boolean;description:string}[]>([]);
+  const [savedPosts,setSavedPosts] = useState<Post[]>([]);
+  const [savedPostIds,setSavedPostIds] = useState<string[]>([]);
+  const [hiddenPostIds,setHiddenPostIds] = useState<string[]>([]);
+  const [openPostMenu,setOpenPostMenu] = useState<string|null>(null);
+  const [reportingPost,setReportingPost] = useState<Post|null>(null);
+  const [reportReason,setReportReason] = useState("Spam or misleading content");
+  const [pages,setPages] = useState<SocialPage[]>([]);
+  const [pagesLoading,setPagesLoading] = useState(false);
+  const [pageCreateOpen,setPageCreateOpen] = useState(false);
+  const [pageName,setPageName] = useState("");
+  const [pageUsername,setPageUsername] = useState("");
+  const [pageCategory,setPageCategory] = useState("Community");
+  const [pageAbout,setPageAbout] = useState("");
+  const [events,setEvents] = useState<SocialEvent[]>([]);
+  const [eventsLoading,setEventsLoading] = useState(false);
+  const [eventCreateOpen,setEventCreateOpen] = useState(false);
+  const [eventTitle,setEventTitle] = useState("");
+  const [eventDescription,setEventDescription] = useState("");
+  const [eventLocation,setEventLocation] = useState("");
+  const [eventStartsAt,setEventStartsAt] = useState("");
+  const [eventVisibility,setEventVisibility] = useState("public");
+  const [stories,setStories] = useState<SocialStory[]>([]);
+  const [storyCaption,setStoryCaption] = useState("");
+  const [storyVisibility,setStoryVisibility] = useState("friends");
+  const [storySaving,setStorySaving] = useState(false);
+  const [activeStory,setActiveStory] = useState<SocialStory|null>(null);
+  const [blockedMembers,setBlockedMembers] = useState<{id:string;name:string}[]>([]);
+
 
   const notify = (message: string) => {
     setToast(message);
@@ -613,6 +645,169 @@ export default function App() {
     void loadAdmin();
     return () => { alive = false; };
   }, [user?.id]);
+
+
+  const loadSavedPosts = useCallback(async () => {
+    if (!user) { setSavedPosts([]); setSavedPostIds([]); return; }
+    const {data:saves,error}=await supabase.from("tc_social_saved_posts").select("post_id,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
+    if(error){notify("Saved posts could not load: "+error.message);return;}
+    const ids=(saves??[]).map((x:any)=>x.post_id);
+    setSavedPostIds(ids);
+    if(!ids.length){setSavedPosts([]);return;}
+    const {data:rows,error:postError}=await supabase.from("tc_social_posts").select("id,author_id,body,media_url,post_visibility,created_at,comments_enabled").in("id",ids).is("group_id",null);
+    if(postError){notify("Saved posts could not load: "+postError.message);return;}
+    const ordered=(rows??[]).sort((a:any,b:any)=>ids.indexOf(a.id)-ids.indexOf(b.id));
+    const authorIds=[...new Set(ordered.map((p:any)=>p.author_id))];
+    const [{data:profiles},{data:reactions},{data:comments}]=await Promise.all([
+      authorIds.length?supabase.from("tc_chat_profiles").select("user_id,display_name,avatar_url").in("user_id",authorIds):Promise.resolve({data:[] as any[]}),
+      supabase.from("tc_social_post_reactions").select("post_id,user_id").in("post_id",ids).eq("reaction","like"),
+      supabase.from("tc_social_post_comments").select("post_id").in("post_id",ids)
+    ]);
+    const profileMap=new Map((profiles??[]).map((p:any)=>[p.user_id,p]));
+    setSavedPosts(ordered.map((p:any)=>{const pr=profileMap.get(p.author_id) as any;return {...p,name:pr?.display_name||"TC NOVA Member",avatar_url:pr?.avatar_url??null,likes:(reactions??[]).filter((r:any)=>r.post_id===p.id).length,comments:(comments??[]).filter((r:any)=>r.post_id===p.id).length,liked:(reactions??[]).some((r:any)=>r.post_id===p.id&&r.user_id===user.id)};}));
+  },[user?.id]);
+
+  const savePost = async (post:Post) => {
+    if(!user){setLoginOpen(true);return;}
+    if(savedPostIds.includes(post.id)){
+      const {error}=await supabase.from("tc_social_saved_posts").delete().eq("user_id",user.id).eq("post_id",post.id);
+      if(error){notify("Could not remove saved post: "+error.message);return;}
+      setSavedPostIds(v=>v.filter(id=>id!==post.id));setSavedPosts(v=>v.filter(p=>p.id!==post.id));notify("Removed from Saved.");
+    }else{
+      const {error}=await supabase.from("tc_social_saved_posts").insert({user_id:user.id,post_id:post.id});
+      if(error){notify("Could not save post: "+error.message);return;}
+      setSavedPostIds(v=>[...v,post.id]);notify("Post saved.");
+    }
+  };
+
+  const hidePost = (post:Post) => {setHiddenPostIds(v=>v.includes(post.id)?v:[...v,post.id]);setOpenPostMenu(null);notify("Post hidden from your feed.");};
+  const deletePost = async (post:Post) => {
+    if(!user||post.author_id!==user.id)return;
+    if(!window.confirm("Delete this post permanently?"))return;
+    const {error}=await supabase.from("tc_social_posts").delete().eq("id",post.id).eq("author_id",user.id);
+    if(error){notify("Post could not be deleted: "+error.message);return;}
+    setPosts(v=>v.filter(p=>p.id!==post.id));setSavedPosts(v=>v.filter(p=>p.id!==post.id));notify("Post deleted.");
+  };
+  const submitPostReport = async (event:FormEvent) => {
+    event.preventDefault();if(!user||!reportingPost)return;
+    const {error}=await supabase.from("tc_chat_reports").insert({reporter_id:user.id,reported_user_id:reportingPost.author_id,target_type:"post",target_id:reportingPost.id,reason:reportReason,status:"open"});
+    if(error){notify("Report could not be sent: "+error.message);return;}
+    setReportingPost(null);notify("Report sent to the moderation team.");
+  };
+  const blockMember = async (memberId:string) => {
+    if(!user||memberId===user.id)return;
+    const {error}=await supabase.from("tc_chat_blocks").insert({blocker_id:user.id,blocked_id:memberId});
+    if(error){notify("Member could not be blocked: "+error.message);return;}
+    setPosts(v=>v.filter(p=>p.author_id!==memberId));setOpenPostMenu(null);notify("Member blocked. Their content is hidden from this feed.");
+  };
+  const loadBlockedMembers = useCallback(async () => {
+    if(!user){setBlockedMembers([]);return;}
+    const {data,error}=await supabase.from("tc_chat_blocks").select("blocked_id").eq("blocker_id",user.id);
+    if(error){notify("Blocked list could not load: "+error.message);return;}
+    const ids=(data??[]).map((r:any)=>r.blocked_id);
+    if(!ids.length){setBlockedMembers([]);return;}
+    const {data:profiles}=await supabase.from("tc_chat_profiles").select("user_id,display_name").in("user_id",ids);
+    const names=new Map((profiles??[]).map((p:any)=>[p.user_id,p.display_name||"TC NOVA Member"]));
+    setBlockedMembers(ids.map((id:string)=>({id,name:(names.get(id) as string)||"TC NOVA Member"})));
+  },[user?.id]);
+  const unblockMember = async (memberId:string) => {
+    if(!user)return;
+    const {error}=await supabase.from("tc_chat_blocks").delete().eq("blocker_id",user.id).eq("blocked_id",memberId);
+    if(error){notify("Could not unblock member: "+error.message);return;}
+    await loadBlockedMembers();notify("Member unblocked.");
+  };
+
+  const loadPages = useCallback(async () => {
+    setPagesLoading(true);
+    const [{data:rows,error},membership]=await Promise.all([
+      supabase.from("tc_social_pages").select("id,owner_id,name,username,category,about,website").order("created_at",{ascending:false}).limit(60),
+      user?supabase.from("tc_social_page_members").select("page_id,role").eq("user_id",user.id):Promise.resolve({data:[] as any[]})
+    ]);
+    if(error)notify("Pages could not load: "+error.message);
+    const roleMap=new Map((membership.data??[]).map((m:any)=>[m.page_id,m.role]));
+    setPages((rows??[]).map((p:any)=>({...p,my_role:roleMap.get(p.id)})));
+    setPagesLoading(false);
+  },[user?.id]);
+  const createPage = async (event:FormEvent) => {
+    event.preventDefault();if(!user){setLoginOpen(true);return;}
+    const username=pageUsername.trim().toLowerCase().replace(/^@/,"");
+    if(!pageName.trim()||!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(username)){notify("Enter a page name and a username with at least 3 letters or numbers.");return;}
+    setBusy(true);
+    const {data,error}=await supabase.from("tc_social_pages").insert({owner_id:user.id,name:pageName.trim(),username,category:pageCategory,about:pageAbout.trim()}).select("id,owner_id,name,username,category,about,website").single();
+    if(error||!data){setBusy(false);notify("Page could not be created: "+(error?.message||"Try again."));return;}
+    const {error:memberError}=await supabase.from("tc_social_page_members").insert({page_id:data.id,user_id:user.id,role:"owner"});
+    setBusy(false);
+    if(memberError){notify("Page created, but owner membership needs attention: "+memberError.message);}
+    setPageName("");setPageUsername("");setPageAbout("");setPageCreateOpen(false);await loadPages();notify("Your Page is ready.");
+  };
+  const togglePageFollow = async (page:SocialPage) => {
+    if(!user){setLoginOpen(true);return;}
+    if(page.my_role==="owner"||page.my_role==="admin"||page.my_role==="editor")return;
+    if(page.my_role==="follower"){
+      const {error}=await supabase.from("tc_social_page_members").delete().eq("page_id",page.id).eq("user_id",user.id);
+      if(error){notify("Could not unfollow Page: "+error.message);return;}
+    }else{
+      const {error}=await supabase.from("tc_social_page_members").insert({page_id:page.id,user_id:user.id,role:"follower"});
+      if(error){notify("Could not follow Page: "+error.message);return;}
+    }
+    await loadPages();
+  };
+
+  const loadEvents = useCallback(async () => {
+    setEventsLoading(true);
+    const {data,error}=await supabase.from("tc_social_events").select("id,host_id,title,description,location,starts_at,ends_at,visibility").gte("starts_at",new Date(Date.now()-86400000).toISOString()).order("starts_at",{ascending:true}).limit(80);
+    if(error)notify("Events could not load: "+error.message);
+    const rows=data??[];
+    const responses=user&&rows.length?await supabase.from("tc_social_event_responses").select("event_id,response").eq("user_id",user.id).in("event_id",rows.map((e:any)=>e.id)):{data:[] as any[]};
+    const responseMap=new Map((responses.data??[]).map((r:any)=>[r.event_id,r.response]));
+    setEvents(rows.map((e:any)=>({...e,my_response:responseMap.get(e.id)})));
+    setEventsLoading(false);
+  },[user?.id]);
+  const createEvent = async (event:FormEvent) => {
+    event.preventDefault();if(!user){setLoginOpen(true);return;}
+    if(!eventTitle.trim()||!eventStartsAt){notify("Enter an event title and start time.");return;}
+    setBusy(true);
+    const {error}=await supabase.from("tc_social_events").insert({host_id:user.id,title:eventTitle.trim(),description:eventDescription.trim(),location:eventLocation.trim(),starts_at:new Date(eventStartsAt).toISOString(),visibility:eventVisibility});
+    setBusy(false);if(error){notify("Event could not be created: "+error.message);return;}
+    setEventTitle("");setEventDescription("");setEventLocation("");setEventStartsAt("");setEventCreateOpen(false);await loadEvents();notify("Event created.");
+  };
+  const respondToEvent = async (eventId:string,response:string) => {
+    if(!user){setLoginOpen(true);return;}
+    const {error}=await supabase.from("tc_social_event_responses").upsert({event_id:eventId,user_id:user.id,response,updated_at:new Date().toISOString()},{onConflict:"event_id,user_id"});
+    if(error){notify("Your event response could not be saved: "+error.message);return;}
+    await loadEvents();notify(response==="going"?"You are going.":response==="interested"?"Added to your interested events.":"Response updated.");
+  };
+
+  const loadStories = useCallback(async () => {
+    const {data,error}=await supabase.from("tc_social_stories").select("id,author_id,media_url,caption,expires_at").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(60);
+    if(error){notify("Stories could not load: "+error.message);setStories([]);return;}
+    const rows=data??[];const ids=[...new Set(rows.map((s:any)=>s.author_id))];
+    const {data:profiles}=ids.length?await supabase.from("tc_chat_profiles").select("user_id,display_name,avatar_url").in("user_id",ids):{data:[] as any[]};
+    const profileMap=new Map((profiles??[]).map((p:any)=>[p.user_id,p]));
+    setStories(rows.map((s:any)=>{const p=profileMap.get(s.author_id) as any;return {...s,author_name:p?.display_name||"TC NOVA Member",avatar_url:p?.avatar_url??null};}));
+  },[]);
+  const uploadStoryPhoto = async (file:File) => {
+    if(!user){setLoginOpen(true);return;}
+    if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)){notify("Choose a JPG, PNG, WEBP or AVIF image.");return;}
+    if(file.size>8*1024*1024){notify("Story photo must be 8 MB or smaller.");return;}
+    setStorySaving(true);
+    const bucket="tc-community-photos";const ext=file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+    const path=user.id+"/"+crypto.randomUUID()+"."+ext;
+    const {error:uploadError}=await supabase.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
+    if(uploadError){setStorySaving(false);notify("Story upload failed: "+uploadError.message);return;}
+    const {error:mediaError}=await supabase.from("tc_social_media").insert({owner_id:user.id,bucket_id:bucket,object_path:path,media_kind:"post_photo",visibility:storyVisibility,context_id:null});
+    if(mediaError){await supabase.storage.from(bucket).remove([path]);setStorySaving(false);notify("Story photo could not be attached: "+mediaError.message);return;}
+    const {data:signed,error:signedError}=await supabase.storage.from(bucket).createSignedUrl(path,60*60*24*365);
+    if(signedError||!signed?.signedUrl){setStorySaving(false);notify("Story photo uploaded but preview failed.");return;}
+    const {error}=await supabase.from("tc_social_stories").insert({author_id:user.id,media_url:signed.signedUrl,caption:storyCaption.trim(),visibility:storyVisibility,expires_at:new Date(Date.now()+86400000).toISOString()});
+    setStorySaving(false);if(error){notify("Story could not be published: "+error.message);return;}
+    setStoryCaption("");await loadStories();notify("Your photo story is live for 24 hours.");
+  };
+  useEffect(()=>{if(user&&section==="Saved")void loadSavedPosts();},[user?.id,section,loadSavedPosts]);
+  useEffect(()=>{if(section==="Pages")void loadPages();},[section,loadPages]);
+  useEffect(()=>{if(section==="Events")void loadEvents();},[section,loadEvents]);
+  useEffect(()=>{if(section==="Home")void loadStories();},[section,loadStories]);
+  useEffect(()=>{if(user&&section==="Settings")void loadBlockedMembers();},[user?.id,section,loadBlockedMembers]);
 
   const markNoticeRead = async (notice: Notice) => {
     if (!user) return;
