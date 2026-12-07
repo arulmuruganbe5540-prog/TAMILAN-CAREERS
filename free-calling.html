@@ -216,7 +216,7 @@ async function answerCall(){
   setStatus('Allow microphone access to answer…');
   localStream=await getMedia();currentRoom=incomingInvite.room_id;role='callee';queuedIce=[];
   makePeer();await openRoom(currentRoom);
-  await sb.from('tc_call_rooms').update({status:'accepted',updated_at:new Date().toISOString()}).eq('id',currentRoom);
+  const {error:acceptError}=await sb.rpc('tc_accept_call_room',{p_room_id:currentRoom});if(acceptError)throw acceptError;
   show('incoming',false);showCall('On a call with '+incomingInvite.caller_name,'Connecting…');
   await broadcast(roomChannel,'ready',{});
   setStatus('Answered. Connecting audio…');
@@ -227,14 +227,14 @@ async function rejectCall(){
  if(!incomingInvite)return;
  const id=incomingInvite.room_id;
  try{const ch=sb.channel(topic(id),{config:{private:true,broadcast:{ack:true}}});await subscribeChannel(ch);await broadcast(ch,'hangup',{});await sb.removeChannel(ch);}catch(e){}
- await sb.from('tc_call_rooms').update({status:'rejected',updated_at:new Date().toISOString(),ended_at:new Date().toISOString()}).eq('id',id);
+ const {error:rejectError}=await sb.rpc('tc_finish_call_room',{p_room_id:id,p_status:'rejected'});if(rejectError){setStatus(rejectError.message,'bad');return;}
  incomingInvite=null;show('incoming',false);setStatus('Call rejected.');
 }
 async function endCall(message='Call ended.',status='ended'){
  if(!currentRoom){await cleanupCall(message);return;}
  const id=currentRoom;
  try{if(roomChannel)await broadcast(roomChannel,'hangup',{});}catch(e){}
- await sb.from('tc_call_rooms').update({status,updated_at:new Date().toISOString(),ended_at:new Date().toISOString()}).eq('id',id);
+ const {error:finishError}=await sb.rpc('tc_finish_call_room',{p_room_id:id,p_status:status});if(finishError)setStatus(finishError.message,'bad');
  await cleanupCall(message);
 }
 async function cleanupCall(message){
