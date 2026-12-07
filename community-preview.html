@@ -37,4 +37,110 @@ function gate(title){document.getElementById('modalTitle').textContent=title;doc
 function closeGate(){document.getElementById('modal').classList.remove('show')}
 function tab(name,el){document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));el.classList.add('active');if(name==='Home')window.scrollTo({top:0,behavior:'smooth'});else gate(name+' preview — sign in to access member features')}
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const root = document.getElementById('feed');
+  if (!root || !window.supabase) return;
+  const status = document.createElement('div');
+  status.className = 'card';
+  status.style.cssText = 'padding:10px 14px;margin:0 0 12px;font-size:12px;color:#53617a';
+  status.textContent = 'Connecting to the live public community…';
+  root.before(status);
+  const sb = window.supabase.createClient(
+    'https://qkmljuuusfjowexvybvy.supabase.co',
+    'sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2'
+  );
+  const el = (tag, cls, value) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  };
+  const fmt = value => {
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? 'Recently' : d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+  };
+  const showEmpty = (host, message) => {
+    host.replaceChildren(el('div','card',message));
+    host.firstChild.style.cssText = 'padding:16px;color:#71809a;font-size:12px';
+  };
+  async function loadPublicContent() {
+    const [postsResult, groupsResult, roomsResult] = await Promise.all([
+      sb.from('tc_social_posts').select('id,author_id,body,media_url,created_at,group_id,post_visibility,comments_enabled')
+        .is('group_id',null).eq('post_visibility','public').order('created_at',{ascending:false}).limit(20),
+      sb.from('tc_social_groups').select('id,name,description,category,privacy,created_at')
+        .eq('privacy','public').order('created_at',{ascending:false}).limit(12),
+      sb.from('tc_social_live_rooms').select('id,title,topic,status,room_visibility,created_at')
+        .eq('room_visibility','public').in('status',['scheduled','live']).order('created_at',{ascending:false}).limit(8)
+    ]);
+    if (postsResult.error || groupsResult.error || roomsResult.error) {
+      status.textContent = 'Live community data is temporarily unavailable. Public sample preview remains visible.';
+      status.style.color = '#9a5b20';
+      return;
+    }
+    const posts = postsResult.data || [];
+    const groups = groupsResult.data || [];
+    const rooms = roomsResult.data || [];
+    const authorIds = [...new Set(posts.map(p=>p.author_id).filter(Boolean))];
+    let profiles = [];
+    if (authorIds.length) {
+      const profileResult = await sb.from('tc_chat_profiles').select('user_id,display_name,avatar_url')
+        .in('user_id',authorIds).eq('visible',true);
+      if (!profileResult.error) profiles = profileResult.data || [];
+    }
+    const names = new Map(profiles.map(p=>[p.user_id,p.display_name]));
+    root.replaceChildren();
+    if (!posts.length) showEmpty(root,'No public community posts yet. Be the first member to start a career-focused discussion after joining.');
+    posts.forEach(post => {
+      const card = el('article','card post');
+      const head = el('div','posthead');
+      const avatar = el('div','avatar',(names.get(post.author_id)||'TC').trim().slice(0,2).toUpperCase());
+      const author = el('div');
+      author.append(el('b','',names.get(post.author_id)||'Community member'));
+      author.append(el('small','', 'Public post · '+fmt(post.created_at)));
+      head.append(avatar,author,el('span','tag','COMMUNITY'));
+      card.append(head,el('p','',post.body));
+      if (post.media_url) {
+        const link=el('a','','Open attached image');
+        link.href=post.media_url; link.target='_blank'; link.rel='noopener noreferrer';
+        card.append(link);
+      }
+      const actions=el('div','postactions');
+      [['♡ Like','Sign in to like this post'],['▢ Comment','Sign in to comment'],['↗ Share','Sign in to share']].forEach(([label,gateText])=>{
+        const b=el('button','',label); b.type='button'; b.addEventListener('click',()=>gate(gateText)); actions.append(b);
+      });
+      card.append(actions); root.append(card);
+    });
+    const groupPanel = [...document.querySelectorAll('.right .panel')].find(p=>p.querySelector('h3')?.textContent.trim()==='Explore groups');
+    if (groupPanel) {
+      groupPanel.replaceChildren(el('h3','','Explore public groups'));
+      if (!groups.length) groupPanel.append(el('p','','No public groups have been created yet.'));
+      groups.forEach(group=>{
+        const row=el('div','group'), icon=el('div','gicon','▦'), copy=el('div');
+        copy.append(el('b','',group.name),el('small','',(group.category||'Career')+' · Public'));
+        const join=el('button','join','Join'); join.type='button'; join.addEventListener('click',()=>gate('Sign in to join '+group.name));
+        row.append(icon,copy,join); groupPanel.append(row);
+      });
+    }
+    const livePanel=[...document.querySelectorAll('.right .panel')].find(p=>p.querySelector('h3')?.textContent.trim()==='Live sessions');
+    if(livePanel) {
+      livePanel.replaceChildren(el('h3','','Public live sessions'));
+      if(!rooms.length) livePanel.append(el('p','','No public live sessions are scheduled right now.'));
+      rooms.forEach(room=>{
+        const box=el('div','live');
+        box.append(el('strong','',room.status==='live'?'● LIVE NOW':'UPCOMING SESSION'));
+        box.append(el('p','',room.title+' · '+(room.topic||'Career discussion')));
+        const action=el('button','join','View session'); action.type='button'; action.addEventListener('click',()=>gate('Sign in to request to join this live session'));
+        box.append(action); livePanel.append(box);
+      });
+    }
+    status.textContent='Connected · Showing public community content only. Private posts, member-only groups and private sessions remain protected.';
+    status.style.color='#176b48';
+  }
+  loadPublicContent().catch(()=>{status.textContent='Could not load live community content. Sample preview remains available.';status.style.color='#9a5b20';});
+})();
+</script>
+
 </body></html>
