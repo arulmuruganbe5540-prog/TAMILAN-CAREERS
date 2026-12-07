@@ -11,7 +11,7 @@ const supabase = createClient(
   "sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2"
 );
 
-type Section = "Home" | "Friends" | "Messages" | "Notifications" | "Groups" | "Pages" | "Events" | "Saved" | "Live" | "Marketplace" | "Profile" | "Settings";
+type Section = "Home" | "Friends" | "Messages" | "Notifications" | "Groups" | "Pages" | "Events" | "Saved" | "Live" | "Marketplace" | "Profile" | "Settings" | "Super Admin";
 type Post = {
   id: string;
   author_id: string;
@@ -47,7 +47,7 @@ const nav: { name: Section; icon: typeof Home; color: string }[] = [
   { name: "Live", icon: Video, color: "#e14d66" },
   { name: "Marketplace", icon: Store, color: "#179b83" },
   { name: "Profile", icon: UserRound, color: "#536dfe" },
-  { name: "Settings", icon: Settings, color: "#65758b" }
+  { name: "Settings", icon: Settings, color: "#65758b" },\n  { name: "Super Admin", icon: Shield, color: "#34445f" }
 ];
 
 function timeAgo(value: string) {
@@ -99,10 +99,10 @@ export default function App() {
   const [groupDescription,setGroupDescription] = useState("");
   const [groupCategory,setGroupCategory] = useState("Career");
   const [groupPrivacy,setGroupPrivacy] = useState<"public"|"private">("public");
-  const [profile, setProfile] = useState({ display_name: "", bio: "", avatar_url: "", cover_url: "", profile_visibility: "members", visible: true, allow_profile_follow: true });
+  const [profile, setProfile] = useState({ display_name: "", bio: "", avatar_url: "", cover_url: "", location: "", workplace: "", education: "", website: "", profile_visibility: "members", visible: true, allow_profile_follow: true });
   const [settings, setSettings] = useState({ profile_visibility: "members", allow_friend_requests: "everyone", allow_messages: "everyone", show_online_status: false, show_last_seen: false, show_profile_photo: true, allow_group_invites: true, allow_search_by_name: true, push_notifications: true, email_notifications: false, mute_unknown_users: false });
   const [profileLoading, setProfileLoading] = useState(false);
-  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);\n  const [isSuperAdmin, setIsSuperAdmin] = useState(false);\n  const [featureFlags, setFeatureFlags] = useState<{feature_key:string;enabled:boolean;description:string}[]>([]);
 
   const notify = (message: string) => {
     setToast(message);
@@ -508,11 +508,11 @@ export default function App() {
     if (!user) return;
     setProfileLoading(true);
     const [{ data: p, error: pe }, { data: s, error: se }] = await Promise.all([
-      supabase.from("tc_chat_profiles").select("display_name,bio,avatar_url,cover_url,profile_visibility,visible,allow_profile_follow").eq("user_id", user.id).maybeSingle(),
+      supabase.from("tc_chat_profiles").select("display_name,bio,avatar_url,cover_url,location,workplace,education,website,profile_visibility,visible,allow_profile_follow").eq("user_id", user.id).maybeSingle(),
       supabase.from("tc_chat_settings").select("profile_visibility,allow_friend_requests,allow_messages,show_online_status,show_last_seen,show_profile_photo,allow_group_invites,allow_search_by_name,push_notifications,email_notifications,mute_unknown_users").eq("user_id", user.id).maybeSingle()
     ]);
     if (pe || se) notify("Account settings could not load: " + (pe?.message || se?.message));
-    if (p) setProfile({ display_name: p.display_name || "", bio: p.bio || "", avatar_url: p.avatar_url || "", cover_url: p.cover_url || "", profile_visibility: p.profile_visibility || "members", visible: p.visible ?? true, allow_profile_follow: p.allow_profile_follow ?? true });
+    if (p) setProfile({ display_name: p.display_name || "", bio: p.bio || "", avatar_url: p.avatar_url || "", cover_url: p.cover_url || "", location: p.location || "", workplace: p.workplace || "", education: p.education || "", website: p.website || "", profile_visibility: p.profile_visibility || "members", visible: p.visible ?? true, allow_profile_follow: p.allow_profile_follow ?? true });
     if (s) setSettings(current => ({ ...current, ...s }));
     setProfileLoading(false);
   }, [user?.id]);
@@ -545,7 +545,7 @@ export default function App() {
     if (!user) { setLoginOpen(true); return; }
     if (!profile.display_name.trim()) { notify("Please enter your display name."); return; }
     setProfileSaving(true);
-    const payload = { user_id: user.id, display_name: profile.display_name.trim().slice(0, 60), bio: profile.bio.trim().slice(0, 300), avatar_url: profile.avatar_url.trim() || null, cover_url: profile.cover_url.trim() || null, profile_visibility: profile.profile_visibility, visible: profile.visible, allow_profile_follow: profile.allow_profile_follow, updated_at: new Date().toISOString() };
+    const payload = { user_id: user.id, display_name: profile.display_name.trim().slice(0, 60), bio: profile.bio.trim().slice(0, 300), avatar_url: profile.avatar_url.trim() || null, cover_url: profile.cover_url.trim() || null, location: profile.location.trim().slice(0, 100) || null, workplace: profile.workplace.trim().slice(0, 120) || null, education: profile.education.trim().slice(0, 120) || null, website: profile.website.trim().slice(0, 200) || null, profile_visibility: profile.profile_visibility, visible: profile.visible, allow_profile_follow: profile.allow_profile_follow, updated_at: new Date().toISOString() };
     const { data: existing } = await supabase.from("tc_chat_profiles").select("user_id").eq("user_id", user.id).maybeSingle();
     const result = existing
       ? await supabase.from("tc_chat_profiles").update(payload).eq("user_id", user.id)
@@ -572,6 +572,23 @@ export default function App() {
   };
 
   useEffect(() => { if (user && (section === "Profile" || section === "Settings")) void loadAccountData(); }, [user?.id, section, loadAccountData]);
+
+  useEffect(() => {
+    let alive = true;
+    const loadAdmin = async () => {
+      if (!user) { setIsSuperAdmin(false); setFeatureFlags([]); return; }
+      const { data, error } = await supabase.rpc("tc_nova_is_super_admin");
+      if (!alive) return;
+      const allowed = !error && data === true;
+      setIsSuperAdmin(allowed);
+      if (allowed) {
+        const { data: flags } = await supabase.from("tc_nova_feature_flags").select("feature_key,enabled,description").order("feature_key");
+        if (alive) setFeatureFlags(flags ?? []);
+      } else setFeatureFlags([]);
+    };
+    void loadAdmin();
+    return () => { alive = false; };
+  }, [user?.id]);
 
   const markNoticeRead = async (notice: Notice) => {
     if (!user) return;
@@ -637,7 +654,7 @@ export default function App() {
       <aside className={mobileMenu ? "left-sidebar show" : "left-sidebar"}>
         <div className="profile-short"><div className="avatar">{displayName.slice(0, 1).toUpperCase()}</div><div><b>{displayName}</b><small>{user ? "Job Seeker account" : "Guest browsing"}</small></div></div>
         <div className="side-label">MENU</div>
-        {nav.map(n => <button key={n.name} className={section === n.name ? "side-link selected" : "side-link"} onClick={() => { setSection(n.name); setMobileMenu(false); }}><span className="side-icon" style={{ background: n.color }}><n.icon size={17}/></span>{n.name}</button>)}
+        {nav.filter(n => n.name !== "Super Admin" || isSuperAdmin).map(n => <button key={n.name} className={section === n.name ? "side-link selected" : "side-link"} onClick={() => { setSection(n.name); setMobileMenu(false); }}><span className="side-icon" style={{ background: n.color }}><n.icon size={17}/></span>{n.name}</button>)}
         <div className="sidebar-footer">TC NOVA · Community</div>
       </aside>
 
@@ -708,7 +725,7 @@ export default function App() {
           {!user ? <section className="section-placeholder card"><h2>Your Profile</h2><p>Sign in with your existing Job Seeker account to view and edit your profile.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></section> : <section className="social-card account-card">
             <div className="social-card-head"><div><h2>Your Profile</h2><p>Manage the information other TC NOVA members can see.</p></div><button className="outline-btn" onClick={() => loadAccountData()}><RefreshCw size={15}/> Refresh</button></div>
             {profileLoading ? <p className="muted">Loading your profile…</p> : <form className="account-form" onSubmit={saveProfile}>
-              <div className="profile-preview"><div className="profile-cover" style={profile.cover_url ? {backgroundImage:"linear-gradient(90deg,rgba(35,55,90,.3),rgba(35,55,90,.05)),url("+profile.cover_url+")"} : {}}/><div className="profile-avatar-large">{profile.avatar_url ? <img src={profile.avatar_url} alt="Profile"/> : profile.display_name.slice(0,1).toUpperCase() || "T"}</div><b>{profile.display_name || "Your name"}</b><small>TC NOVA Member</small></div>
+              <div className="profile-preview"><div className="profile-cover" style={profile.cover_url ? {backgroundImage:"linear-gradient(90deg,rgba(35,55,90,.3),rgba(35,55,90,.05)),url("+profile.cover_url+")"} : {}}/><div className="profile-avatar-large">{profile.avatar_url ? <img src={profile.avatar_url} alt="Profile"/> : profile.display_name.slice(0,1).toUpperCase() || "T"}</div><b>{profile.display_name || "Your name"}</b><small>TC NOVA Member · {profile.profile_visibility === "friends" ? "🔒 Locked profile" : profile.profile_visibility === "public" ? "Public profile" : "Members only"}</small><div className="profile-about-preview">{[profile.bio,profile.location,profile.workplace,profile.education,profile.website].filter(Boolean).map((item,i)=><span key={i}>{item}</span>)}</div></div>
               <label>Display name</label><input value={profile.display_name} maxLength={60} onChange={e=>setProfile(v=>({...v,display_name:e.target.value}))} required/>
               <label>About you</label><textarea value={profile.bio} maxLength={300} onChange={e=>setProfile(v=>({...v,bio:e.target.value}))} placeholder="Write a short introduction…"/>
               <label>Profile photo</label>
@@ -717,6 +734,10 @@ export default function App() {
               <label>Cover photo</label>
               <div className="photo-upload-row">{profile.cover_url ? <img className="account-cover-preview" src={profile.cover_url} alt="Current cover photo"/> : <span className="account-photo-placeholder">No cover photo selected</span>}<label className="outline-btn photo-upload-label">Choose cover<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>{const f=e.target.files?.[0];if(f)void uploadProfileImage(f,"cover");e.currentTarget.value="";}}/></label></div>
               <small className="muted">Choose an image from your device.</small>
+              <label>Location</label><input value={profile.location} maxLength={100} onChange={e=>setProfile(v=>({...v,location:e.target.value}))} placeholder="City or region"/>
+              <label>Workplace</label><input value={profile.workplace} maxLength={120} onChange={e=>setProfile(v=>({...v,workplace:e.target.value}))} placeholder="Where you work"/>
+              <label>Education</label><input value={profile.education} maxLength={120} onChange={e=>setProfile(v=>({...v,education:e.target.value}))} placeholder="School, college or qualification"/>
+              <label>Website</label><input type="url" value={profile.website} maxLength={200} onChange={e=>setProfile(v=>({...v,website:e.target.value}))} placeholder="https://…"/>
               <label>Who can view your profile?</label><select value={profile.profile_visibility} onChange={e=>setProfile(v=>({...v,profile_visibility:e.target.value}))}><option value="public">Everyone</option><option value="members">TC NOVA members</option><option value="friends">Locked profile — friends only</option></select>
               <label className="account-check"><input type="checkbox" checked={profile.visible} onChange={e=>setProfile(v=>({...v,visible:e.target.checked}))}/> Show my profile in member discovery</label>
               <label className="account-check"><input type="checkbox" checked={profile.allow_profile_follow} onChange={e=>setProfile(v=>({...v,allow_profile_follow:e.target.checked}))}/> Allow members to follow my profile</label>
@@ -738,7 +759,16 @@ export default function App() {
               <button className="decline-btn signout-btn" type="button" onClick={async()=>{await supabase.auth.signOut();setSection("Home");notify("You have signed out.");}}>Sign out</button>
             </form>}
           </section>}
-        </div> : <section className="section-placeholder card"><div className="placeholder-icon"><Compass size={30}/></div><h2>{section}</h2><p>This area will be connected to its real TC NOVA feature and existing secure data model in the next implementation stage. No sample data or fake actions are shown here.</p><div className="quick-grid">{nav.filter(n => n.name !== section).slice(0, 6).map(n => <button key={n.name} onClick={() => setSection(n.name)}><n.icon size={19}/><span>{n.name}</span></button>)}</div></section>}
+        </div> : section === "Super Admin" ? <section className="social-card account-card">
+          {!isSuperAdmin ? <div className="empty-inline"><Shield size={28}/><b>Super Admin access required</b><p>This control panel is available only to authorized TAMILAN CAREERS Super Admin accounts.</p></div> : <>
+            <div className="social-card-head"><div><h2>TC NOVA Control Centre</h2><p>Manage feature availability and future rollouts.</p></div><span className="admin-pill">SUPER ADMIN</span></div>
+            <div className="admin-feature-row"><div><b>Photo uploads</b><p>Profile pictures, cover photos and community images.</p></div><span className="feature-state on">ON</span></div>
+            <div className="admin-feature-row"><div><b>Member video uploads</b><p>Currently OFF for every member. The control will be enabled after video processing, storage limits, reporting and moderation are ready.</p></div><span className="feature-state off">OFF · FUTURE</span></div>
+            <div className="admin-feature-row"><div><b>Video Network</b><p>Future video discovery and community area. It will remain hidden until the video upload system is released.</p></div><span className="feature-state off">OFF · FUTURE</span></div>
+            <div className="admin-feature-note"><Shield size={18}/> Turning video uploads ON later will make the uploader available to all eligible members. It is intentionally not switchable yet, so no incomplete upload feature is exposed.</div>
+            <h3>Feature flag records</h3>{featureFlags.map(flag=><div className="admin-feature-row" key={flag.feature_key}><div><b>{flag.feature_key.replaceAll("_"," ")}</b><p>{flag.description}</p></div><span className={flag.enabled?"feature-state on":"feature-state off"}>{flag.enabled?"ON":"OFF"}</span></div>)}
+          </>}
+        </section> : <section className="section-placeholder card"><div className="placeholder-icon"><Compass size={30}/></div><h2>{section}</h2><p>This area will be connected to its real TC NOVA feature and existing secure data model in the next implementation stage. No sample data or fake actions are shown here.</p><div className="quick-grid">{nav.filter(n => n.name !== section).slice(0, 6).map(n => <button key={n.name} onClick={() => setSection(n.name)}><n.icon size={19}/><span>{n.name}</span></button>)}</div></section>}
       </main>
 
       <aside className="right-sidebar">
