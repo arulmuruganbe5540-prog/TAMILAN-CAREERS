@@ -31,7 +31,7 @@ create policy tc_social_pages_owner_update on public.tc_social_pages for update 
 drop policy if exists tc_social_pages_owner_delete on public.tc_social_pages;
 create policy tc_social_pages_owner_delete on public.tc_social_pages for delete to authenticated using((select auth.uid())=owner_id);
 drop policy if exists tc_social_page_members_read on public.tc_social_page_members;
-create policy tc_social_page_members_read on public.tc_social_page_members for select to anon,authenticated using(true);
+create policy tc_social_page_members_read on public.tc_social_page_members for select to authenticated using(user_id=(select auth.uid()) or exists(select 1 from public.tc_social_pages p where p.id=page_id and p.owner_id=(select auth.uid())));
 drop policy if exists tc_social_page_members_self_insert on public.tc_social_page_members;
 create policy tc_social_page_members_self_insert on public.tc_social_page_members for insert to authenticated with check(user_id=(select auth.uid()) and ((role='follower' and exists(select 1 from public.tc_social_pages p where p.id=page_id)) or (role='owner' and exists(select 1 from public.tc_social_pages p where p.id=page_id and p.owner_id=(select auth.uid())))));
 drop policy if exists tc_social_page_members_self_delete on public.tc_social_page_members;
