@@ -62,7 +62,7 @@ function timeAgo(value: string) {
 export default function App() {
   const [section, setSection] = useState<Section>("Home");
   const [posts, setPosts] = useState<Post[]>([]);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState("");\n  const [draftPhotoUrl, setDraftPhotoUrl] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [toast, setToast] = useState("");
   const [search, setSearch] = useState("");
@@ -229,13 +229,33 @@ export default function App() {
     }
   };
 
+  const uploadPostPhoto = async (file: File) => {
+    if (!user) { setLoginOpen(true); return; }
+    if (!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)) { notify("Choose a JPG, PNG, WEBP or AVIF image."); return; }
+    if (file.size > 8 * 1024 * 1024) { notify("Photo must be 8 MB or smaller."); return; }
+    setBusy(true);
+    const bucket = "tc-community-photos";
+    const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const objectPath = user.id + "/" + crypto.randomUUID() + "." + extension;
+    const { error: uploadError } = await supabase.storage.from(bucket).upload(objectPath, file, { contentType: file.type, upsert: false });
+    if (uploadError) { setBusy(false); notify("Photo upload failed: " + uploadError.message); return; }
+    const { error: mediaError } = await supabase.from("tc_social_media").insert({ owner_id: user.id, bucket_id: bucket, object_path: objectPath, media_kind: "post_photo", visibility: "public", context_id: null });
+    if (mediaError) { await supabase.storage.from(bucket).remove([objectPath]); setBusy(false); notify("Photo could not be attached: " + mediaError.message); return; }
+    const { data: signed, error: signedError } = await supabase.storage.from(bucket).createSignedUrl(objectPath, 60 * 60 * 24 * 365);
+    setBusy(false);
+    if (signedError || !signed?.signedUrl) { notify("Photo uploaded, but its preview could not be created."); return; }
+    setDraftPhotoUrl(signed.signedUrl);
+    notify("Photo added to your post. Press Post to share it.");
+  };
+
   const publish = async () => {
     if (!user) { setLoginOpen(true); return; }
-    if (!draft.trim() || busy) return;
+    if ((!draft.trim() && !draftPhotoUrl) || busy) return;
     setBusy(true);
     const { error } = await supabase.from("tc_social_posts").insert({
       author_id: user.id,
       body: draft.trim(),
+      media_url: draftPhotoUrl || null,
       post_visibility: "public",
       comments_enabled: true
     });
@@ -668,8 +688,8 @@ export default function App() {
           <section className="stories-card"><div className="section-head"><h3>Stories</h3><button onClick={() => notify("Stories will be enabled after its secure data model is reviewed.")}>Coming next</button></div><div className="stories-row"><div className="story"><span className="story-art" style={{ background: "linear-gradient(145deg,#5b8cff,#a855f7)" }}>N</span><b>TC NOVA</b></div><div className="story"><span className="story-art" style={{ background: "linear-gradient(145deg,#36d1dc,#5b86e5)" }}>+</span><b>More soon</b></div></div></section>
           <section className="composer card">
             <div className="composer-top"><div className="avatar">{displayName.slice(0, 1).toUpperCase()}</div><button className="composer-input" onClick={() => user ? document.getElementById("post-input")?.focus() : setLoginOpen(true)}>{user ? "What's on your mind?" : "Sign in to share a post"}</button></div>
-            <textarea id="post-input" value={draft} onChange={e => setDraft(e.target.value)} placeholder={user ? "Share something with your community..." : "Sign in with your Job Seeker account to post."} disabled={!user}/>
-            <div className="composer-bottom"><button onClick={() => notify("Photo uploads are being added after storage access review.")}><Image color="#26a269"/> Photo</button><button onClick={() => setSection("Live")}><Video color="#e04f68"/> Live</button><button onClick={() => notify("Feeling tags are planned for the next feed update.")}><Smile color="#e5a32a"/> Feeling</button><button className="post-btn" onClick={publish} disabled={busy || !draft.trim()}><Send size={16}/> Post</button></div>
+            {draftPhotoUrl && <div className="draft-photo-preview"><img src={draftPhotoUrl} alt="Selected post photo"/><button type="button" onClick={()=>setDraftPhotoUrl("")} aria-label="Remove photo"><X size={16}/></button></div>}\n            <textarea id="post-input" value={draft} onChange={e => setDraft(e.target.value)} placeholder={user ? "Share something with your community..." : "Sign in with your Job Seeker account to post."} disabled={!user}/>
+            <div className="composer-bottom"><label className="composer-photo-btn"><Image color="#26a269"/> Photo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={!user||busy} onChange={e=>{const f=e.target.files?.[0];if(f)void uploadPostPhoto(f);e.currentTarget.value="";}}/></label><button onClick={() => setSection("Live")}><Video color="#e04f68"/> Live</button><button onClick={() => notify("Feeling tags are planned for the next feed update.")}><Smile color="#e5a32a"/> Feeling</button><button className="post-btn" onClick={publish} disabled={busy || (!draft.trim() && !draftPhotoUrl)}><Send size={16}/> Post</button></div>
           </section>
           <div className="feed-tabs"><button className="active">Public feed</button><button onClick={() => notify("Following feed is the next integration stage.")}>Following</button><button onClick={() => refreshFeed(user?.id ?? null)}>Refresh</button></div>
           {loading ? <section className="section-placeholder card"><h2>Loading community posts…</h2></section> : filteredPosts.length === 0 ? <section className="section-placeholder card"><h2>No public posts yet</h2><p>New posts from the TC NOVA community will appear here.</p></section> : filteredPosts.map(post => <article className="post card" key={post.id}>
