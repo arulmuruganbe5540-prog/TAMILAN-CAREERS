@@ -36,3 +36,10 @@
 .feature-state.on{background:#e5f8ef;color:#16814d}
 .feature-state.off{background:#f0f2f6;color:#657184}
 .admin-feature-note{display:flex;align-items:flex-start;gap:10px;margin:18px 0;padding:14px;border-radius:12px;background:#f4f7fc;color:#52627a;font-size:13px;line-height:1.55}
+
+
+.composer-photo-btn{position:relative;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.composer-photo-btn input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.draft-photo-preview{position:relative;width:min(100%,300px);margin:12px 0;border-radius:12px;overflow:hidden}
+.draft-photo-preview img{display:block;width:100%;max-height:220px;object-fit:cover}
+.draft-photo-preview button{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:#17243acc;color:white;display:grid;place-items:center}
