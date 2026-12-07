@@ -166,7 +166,7 @@ try {
       assert.ok(await page.locator("#muteBtn").count(), "Calling page should expose an in-call microphone mute control");
       assert.ok(await page.locator("#callHistoryList").count(), "Calling page should expose recent call history");
       assert.ok(inlineScripts.some((script) => script.includes("microphoneMuted") && script.includes("track.enabled=!microphoneMuted")), "Calling page should support muting and unmuting the local microphone");
-      assert.ok(inlineScripts.some((script) => script.includes("async function loadCallHistory") && script.includes("tc_call_rooms")), "Calling page should load recent calls from the caller's own call rooms");
+      assert.ok(inlineScripts.some((script) => script.includes("async function loadCallHistory") && script.includes("tc_get_my_call_history")), "Calling page should load recent calls through the member-scoped history RPC");
       assert.equal(callingPageErrors.length, 0, "Calling page should render without uncaught JavaScript errors");
       page.off("pageerror", captureCallingError);
     }
