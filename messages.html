@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111d3d">
+<title>Job Community | TAMILAN CAREERS</title>
+<meta name="description" content="Connect with job seekers, discuss exams and careers, and learn together in the TAMILAN CAREERS Job Community.">
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--navy:#111d3d;--purple:#6846d9;--blue:#2877dc;--cyan:#4bc7df;--ink:#17233e;--muted:#71809a;--line:#e5eaf3;--bg:#f4f6fb;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer}
+.topbar{height:68px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100% - 1320px)/2));gap:16px}.brand{font-weight:900;letter-spacing:.5px;font-size:17px}.brand small{display:block;color:#b9c8e7;font-size:10px;letter-spacing:2px;margin-top:3px}.top-actions{display:flex;align-items:center;gap:10px}.tc-bell-wrap{position:relative}.tc-bell{position:relative;border:1px solid #7182a6;background:#24365f;color:#fff;border-radius:10px;padding:8px 11px;font-weight:800}.tc-bell-count{display:inline-flex;min-width:18px;height:18px;align-items:center;justify-content:center;margin-left:5px;border-radius:20px;background:#ef5265;color:#fff;font-size:10px}.tc-notice-panel{position:absolute;right:0;top:46px;width:min(340px,calc(100vw - 28px));max-height:390px;overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:13px;box-shadow:0 14px 35px #101d3d30;z-index:30;padding:12px}.tc-notice-panel[hidden]{display:none}.tc-notice-panel h3{margin:2px 4px 10px;font-size:14px}.tc-notice-item{display:block;width:100%;text-align:left;border:0;border-radius:9px;background:#f6f7fc;padding:10px;margin:6px 0;color:var(--ink)}.tc-notice-item b{display:block;font-size:12px}.tc-notice-item small{display:block;color:var(--muted);margin-top:4px}.demo-pill{border:1px solid #7e8db0;color:#dce7ff;padding:6px 10px;border-radius:30px;font-size:11px}.home-link{padding:9px 13px;border:0;border-radius:9px;background:#fff;color:var(--navy);font-weight:800;font-size:12px}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 18px 100px}.hero{background:linear-gradient(112deg,#182b58 0%,#4e3da5 58%,#247da9 100%);border-radius:22px;padding:26px 30px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #ffffff25;border-radius:50%;right:7%;top:-150px;box-shadow:0 0 0 32px #ffffff0b,0 0 0 64px #ffffff08}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:900;color:#c9d8ff}.hero h1{font-size:clamp(25px,4vw,36px);margin:9px 0 8px;letter-spacing:-.8px}.hero p{color:#dbe6ff;margin:0;max-width:620px;line-height:1.6}.hero-stat{position:relative;z-index:1;background:#ffffff18;border:1px solid #ffffff35;border-radius:16px;padding:15px 19px;min-width:135px;text-align:center}.hero-stat strong{display:block;font-size:26px}.hero-stat span{font-size:11px;color:#dbe6ff}
+.quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}.quick a{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;align-items:center;gap:11px;box-shadow:0 5px 16px #1b2c5010;transition:.18s}.quick a:hover{transform:translateY(-2px);border-color:#b6c6ed}.quick i{font-style:normal;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;font-size:18px}.q1{background:#e9eaff;color:#6046d7}.q2{background:#e4f5ff;color:#1476ae}.q3{background:#e8f8f0;color:#138354}.q4{background:#fff1e5;color:#b46a1c}.q5{background:#f5eaff;color:#8c48c9}.quick b{display:block;font-size:13px}.quick small{color:var(--muted);font-size:11px;display:block;margin-top:3px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr) 290px;gap:16px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px #17294d08}.panel-head{padding:17px 17px 12px;display:flex;align-items:center;justify-content:space-between}.panel-head h2{font-size:14px;margin:0}.muted{color:var(--muted);font-size:11px}.profile{display:flex;align-items:center;gap:11px;padding:15px 16px;border-bottom:1px solid var(--line)}.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#e6e9f6;flex:none}.profile b{font-size:13px;display:block}.profile small{color:var(--muted);font-size:11px;display:block;margin-top:4px}.status{width:8px;height:8px;background:#22b978;border-radius:50%;display:inline-block;margin-right:4px}.side-links{padding:8px}.side-links button{width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:9px;color:#53627c;font-weight:650;font-size:12px}.side-links button.active,.side-links button:hover{background:#f0efff;color:#5a43cb}.side-links span{display:inline-block;width:25px}.privacy-note{margin:10px 13px 14px;padding:11px;background:#f2f8ff;border-radius:10px;color:#49617f;font-size:11px;line-height:1.55}
+.center{min-width:0}.tabs{display:flex;gap:6px;padding:12px;border-bottom:1px solid var(--line);overflow:auto}.tabs button{border:0;background:transparent;color:#72809a;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:750;white-space:nowrap}.tabs button.active{background:#eeeaff;color:#5c43cc}.chatlist{padding:4px 10px}.chatrow{display:flex;gap:12px;align-items:center;padding:13px 7px;border-bottom:1px solid #edf0f6;cursor:pointer;border-radius:10px}.chatrow:hover,.chatrow.selected{background:#f7f7ff}.chatrow .avatar{width:46px;height:46px}.chatinfo{min-width:0;flex:1}.chatinfo b{display:block;font-size:13px}.chatinfo p{margin:5px 0 0;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chatmeta{text-align:right;color:#8b96a9;font-size:10px;white-space:nowrap}.unread{display:inline-grid;place-items:center;background:#654bd5;color:white;border-radius:20px;min-width:18px;height:18px;padding:0 5px;margin-top:7px;font-size:10px}
+.tc-chat-empty{padding:18px;text-align:center;color:#8190a6;font-size:12px}.tc-chat-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#eeeaff;color:#5b47bd;font-weight:850;flex:0 0 auto}.tc-chat-start{border:0;border-radius:8px;padding:7px 10px;background:#eeeaff;color:#5140b3;font-weight:800;font-size:11px;cursor:pointer}.tc-chat-time{display:block;margin-top:5px;color:#98a2b3;font-size:10px}.tc-chat-disabled{opacity:.65}
+.conversation{margin-top:14px;overflow:hidden}.conversation-head{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}.conversation-head .avatar{width:38px;height:38px}.conversation-head b{display:block;font-size:13px}.conversation-head small{color:#159568;font-size:10px}.messages{padding:18px;min-height:190px;max-height:260px;overflow:auto;background:linear-gradient(#fbfcff,#fff)}.bubble{max-width:78%;padding:10px 12px;border-radius:13px;margin:8px 0;background:#f0f2f8;color:#34415b;font-size:12px;line-height:1.5}.bubble.mine{margin-left:auto;background:#e9e6ff;color:#4937a8}.bubble time{display:block;color:#8792a6;font-size:9px;margin-top:4px}.composer{padding:12px;display:flex;gap:8px;border-top:1px solid var(--line)}.composer input{min-width:0;flex:1;border:1px solid #dfe5f0;border-radius:10px;padding:11px 12px;outline:none}.composer input:focus{border-color:#8876e5}.send,.mic{border:0;border-radius:10px;padding:0 14px;color:#fff;background:linear-gradient(120deg,#6147d6,#2784d6);font-weight:800}.mic{background:#eff0ff;color:#5c49c9;font-size:17px}.voice-controls{padding:10px 12px;border-top:1px solid #edf0f6;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.voice-controls button{border:0;border-radius:9px;padding:9px 11px;font-size:11px;font-weight:800}.voice-record{background:#f0efff;color:#5845c4}.voice-record.recording{background:#fff0f1;color:#c43b56}.voice-send{background:#e7f7ef;color:#16794d}.voice-cancel{background:#f1f3f7;color:#56647b}.voice-controls audio{width:min(100%,230px);height:34px}.voice-controls small{font-size:10px;color:var(--muted)}.voice-controls button:disabled{opacity:.45;cursor:not-allowed}.expire{text-align:center;color:#9aa4b4;font-size:10px;padding:0 10px 12px}
+.right-card{padding:16px;margin-bottom:13px}.right-card h3{margin:0 0 13px;font-size:13px}.group{display:flex;align-items:center;gap:10px;margin:12px 0}.group-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px}.group b{display:block;font-size:11px}.group small{color:var(--muted);font-size:10px}.join{margin-left:auto;border:1px solid #d9d4fa;background:#f5f2ff;color:#6149ce;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800}.member{display:flex;align-items:center;gap:9px;margin:11px 0}.member .avatar{width:34px;height:34px}.member b{font-size:11px}.member small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.follow{margin-left:auto;border:0;background:#edf6ff;color:#2872b4;border-radius:7px;padding:6px 8px;font-size:10px;font-weight:800}.member-card{display:flex;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid #edf0f6}.member-card:last-child{border-bottom:0}.member-card .avatar{width:38px;height:38px}.member-card-info{min-width:0;flex:1}.member-card-info b{display:block;font-size:11px}.member-card-info small{display:block;color:var(--muted);font-size:10px;line-height:1.4;margin-top:3px}.member-card .follow{white-space:nowrap}
+.tc-friend-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #edf0f6}.tc-friend-info{min-width:0;flex:1}.tc-friend-info b{display:block;font-size:12px}.tc-friend-info small{display:block;font-size:10px;color:#8290a5;margin-top:3px}.tc-friend-actions{display:flex;gap:5px;flex-wrap:wrap}.tc-friend-actions button{border:0;border-radius:7px;padding:6px 8px;font-size:10px;font-weight:800;background:#eef1ff;color:#4d46a9}.tc-friend-actions .accept{background:#e8f8ef;color:#167449}.tc-friend-actions .decline{background:#fff0f0;color:#a33}
+.tc-own-profile{margin-top:14px;padding:12px;border:1px solid #e4e9f3;border-radius:12px;background:#fbfcff}.tc-own-profile h3{font-size:13px;margin:0 0 9px}.tc-own-profile label{display:block;font-size:10px;font-weight:800;color:#68758d;margin:8px 0 4px}.tc-own-profile input,.tc-own-profile textarea,.tc-own-profile select{width:100%;box-sizing:border-box;border:1px solid #dce3ef;border-radius:8px;padding:9px;font:inherit;font-size:12px;background:#fff}.tc-own-profile textarea{min-height:72px;resize:vertical}.tc-own-profile .tc-profile-save{width:100%;margin-top:10px;border:0;border-radius:8px;background:#5144bd;color:white;padding:10px;font-weight:800}.tc-own-profile .tc-profile-help{font-size:10px;color:#7d899e;line-height:1.5;margin-top:7px}
+.tc-profile-open{border:0;background:#eef3ff;color:#355ca8;border-radius:7px;padding:6px 8px;font-size:10px;font-weight:800;white-space:nowrap}
+.tc-profile-modal{position:fixed;inset:0;z-index:30;background:#101a32a8;display:none;align-items:center;justify-content:center;padding:18px}
+.tc-profile-modal[aria-hidden="false"]{display:flex}
+.tc-profile-sheet{width:min(100%,520px);max-height:88vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 20px 70px #07122c55}
+.tc-profile-cover{height:120px;background:linear-gradient(120deg,#243b73,#654bd5,#2991b5);border-radius:18px 18px 0 0;overflow:hidden}
+.tc-profile-cover img{width:100%;height:100%;object-fit:cover}
+.tc-profile-content{padding:0 20px 20px}
+.tc-profile-avatar{width:82px;height:82px;border:4px solid #fff;border-radius:50%;object-fit:cover;background:#e8ebf5;margin-top:-42px;position:relative}
+.tc-profile-name{font-size:19px;font-weight:900;margin:8px 0 3px}
+.tc-profile-bio{font-size:13px;color:#5e6c84;line-height:1.6;white-space:pre-wrap;margin:10px 0}
+.tc-profile-meta{font-size:11px;color:#8b96a9}
+.tc-profile-close{float:right;margin:12px 12px 0 0;border:0;border-radius:8px;padding:8px 11px;background:#fff;color:#293958;font-weight:800;position:relative;z-index:1}
+@media(max-width:680px){.tc-profile-modal{padding:8px}.tc-profile-sheet{max-height:92vh}}
+.bottom-nav{display:none}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17264a;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 8px 25px #0d183344;font-size:12px;display:none;z-index:5}
+@media(max-width:1050px){.layout{grid-template-columns:230px minmax(0,1fr)}.rightcol{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.quick{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){.topbar{height:58px;padding:0 13px}.brand{font-size:14px}.demo-pill{display:none}.wrap{padding:13px 12px 90px}.hero{padding:21px 18px;border-radius:16px}.hero-stat{display:none}.hero h1{font-size:26px}.quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.quick a{padding:11px 9px;gap:8px}.quick i{width:34px;height:34px}.quick a:last-child{grid-column:span 2}.layout{display:flex;flex-direction:column}.leftcol,.center,.rightcol{width:100%}.leftcol{display:none}.rightcol{display:flex;flex-direction:column}.chatlist{padding:3px 9px}.tc-chat-unread{display:inline-flex;min-width:19px;height:19px;align-items:center;justify-content:center;border-radius:20px;background:#6846d9;color:#fff;font-size:10px;padding:0 5px}.conversation{margin-top:10px}.messages{min-height:170px}.bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -5px 18px #1a2a4d0b}.bottom-nav a{font-size:10px;color:#72809a;text-align:center;font-weight:700}.bottom-nav a.active{color:#6249d2}.bottom-nav span{display:block;font-size:17px;margin-bottom:3px}.rightcol{display:grid;grid-template-columns:1fr}.chatrow{padding:11px 5px}}
+
+.community-workspace{margin:18px 0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:14px}
+.workspace-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 5px 18px #17294d08}
+.workspace-card h2{font-size:15px;margin:0 0 12px}.workspace-card p.hint{font-size:11px;color:var(--muted);line-height:1.55;margin:0 0 12px}
+.community-workspace input,.community-workspace textarea,.community-workspace select{width:100%;border:1px solid #dfe5f0;border-radius:10px;padding:10px 11px;margin:0 0 9px;background:#fff;color:var(--ink)}
+.community-workspace textarea{min-height:76px;resize:vertical}.work-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.work-btn{border:0;border-radius:9px;padding:10px 13px;background:linear-gradient(120deg,#6147d6,#2784d6);color:#fff;font-weight:800;font-size:11px}
+.work-btn.secondary{background:#f0efff;color:#5944c4}.work-btn:disabled{opacity:.5;cursor:not-allowed}
+.image-preview{max-width:100%;max-height:190px;border-radius:12px;display:none;margin:8px 0;object-fit:cover}
+.post-feed{display:grid;gap:10px;margin-top:14px}.tc-job-share-card{margin:10px 0;padding:13px;border:1px solid #dbe5f5;border-radius:12px;background:#f7faff}.tc-job-share-card>b{display:block;font-size:14px;color:#172d4d;margin:5px 0}.tc-job-share-label{font-size:9px;font-weight:900;letter-spacing:.08em;color:#6552b8}.tc-job-share-meta{font-size:11px;color:#5c6b82;margin-top:4px}.tc-job-share-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tc-job-share-actions a{font-size:11px;font-weight:800;color:#fff;background:#3b5ccc;text-decoration:none;padding:7px 10px;border-radius:7px}.tc-job-share-actions a+a{background:#12805c}.feed-item{border:1px solid var(--line);border-radius:12px;padding:13px}.feed-item .feed-meta{font-size:11px;color:var(--muted);margin-bottom:7px}.feed-item .feed-body{font-size:13px;line-height:1.55;white-space:pre-wrap}.feed-item img{max-width:100%;max-height:280px;object-fit:cover;border-radius:10px;margin-top:9px}
+.tc-post-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid #edf0f6;color:var(--muted);font-size:11px}
+.tc-post-actions button{border:0;border-radius:8px;padding:7px 10px;background:#f1efff;color:#5944c4;font-size:11px;font-weight:800}
+.tc-post-actions button[data-liked="true"]{background:#fff0f2;color:#d13e62}
+.tc-comments{margin-top:10px;padding-top:8px;border-top:1px solid #edf0f6}
+.tc-comment{padding:8px 0;border-bottom:1px solid #f0f2f7}
+.tc-comment-line{display:flex;gap:8px;align-items:center;font-size:10px}
+.tc-comment-line b{color:#354565}.tc-comment-line span{color:#97a1b2}
+.tc-comment-body{font-size:12px;line-height:1.5;margin-top:4px;white-space:pre-wrap}
+.tc-comment-actions{display:flex;gap:10px;margin-top:4px}
+.tc-comment-actions button{border:0;background:transparent;color:#6754c8;padding:2px 0;font-size:10px;font-weight:750}
+.tc-comment-compose{display:flex;gap:7px;margin-top:9px}
+.tc-comment-compose input{min-width:0;flex:1;border:1px solid #dfe5f0;border-radius:9px;padding:9px 10px;font:inherit}
+.tc-comment-compose .work-btn{padding:8px 11px}
+.tc-post-actions button:focus-visible,.tc-comment-actions button:focus-visible,.tc-comment-compose input:focus-visible{outline:2px solid #6b54d8;outline-offset:2px}
+.live-note{background:#fff4f3;border:1px solid #ffd8d4;border-radius:10px;padding:11px;color:#87443e;font-size:11px;line-height:1.55}.tc-live-host-controls,.tc-live-requests{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.tc-live-requests{display:block;padding:10px;border:1px solid #e5eaf3;border-radius:10px;background:#fafbff}.tc-live-requests>b{display:block;font-size:11px;margin-bottom:7px}.tc-live-request-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #edf0f6;font-size:11px}.tc-live-request-row>div{display:flex;gap:5px}.tc-live-request-row .work-btn,.tc-live-host-controls .work-btn{padding:7px 9px;font-size:10px}.tc-live-join-state{font-size:11px;color:#5e6c84;margin:9px 0}.tc-live-participants{margin-top:8px}.tc-live-participants .tc-live-request-row{border-top-color:#e4edf7}.tc-live-video-panel{margin-top:12px;padding:12px;border:1px solid #dfe6f2;border-radius:14px;background:#f7f9fd}.tc-live-video-panel[hidden]{display:none!important}.tc-live-video-head,.tc-live-video-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.tc-live-video-head{margin-bottom:10px}.tc-live-video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}.tc-live-video-tile{position:relative;overflow:hidden;min-height:130px;border-radius:11px;background:#111827;display:flex;align-items:center;justify-content:center}.tc-live-video-tile video{width:100%;height:100%;min-height:130px;object-fit:cover}.tc-live-video-tile span{position:absolute;left:8px;bottom:7px;color:#fff;background:#0009;border-radius:6px;padding:3px 7px;font-size:10px}.tc-live-video-controls{margin-top:10px;justify-content:flex-start}.tc-live-video-controls span{font-size:11px;color:#56647b}.tc-live-video-controls .work-btn{padding:8px 10px;font-size:11px}@media(max-width:520px){.tc-live-video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-live-video-tile,.tc-live-video-tile video{min-height:115px}}
+.tc-settings-panel{margin-top:14px;overflow:hidden}.tc-settings-body{padding:16px}.tc-settings-intro{font-size:12px;color:#66758e;line-height:1.6;margin:0 0 14px}.tc-settings-section{padding:13px 0;border-top:1px solid #edf0f6}.tc-settings-section h3{font-size:12px;margin:0 0 10px;color:#34415b}.tc-setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 0};scroll-margin-bottom:110px.tc-setting-copy{min-width:0}.tc-setting-copy b{display:block;font-size:12px}.tc-setting-copy small{display:block;color:#8390a4;font-size:10px;line-height:1.45;margin-top:3px}.tc-setting-row input[type=checkbox]{width:18px;height:18px;accent-color:#654bd5;flex:none}.tc-setting-row select{width:min(48%,220px);border:1px solid #dfe5f0;border-radius:8px;padding:9px;background:#fff;color:var(--ink);font-size:11px}.tc-settings-save{border:0;border-radius:9px;padding:11px 16px;background:linear-gradient(120deg,#6147d6,#2784d6);color:#fff;font-weight:800;font-size:12px}.tc-push-device{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:8px 0 12px}.tc-push-device small{flex-basis:100%;color:#75839a;font-size:10px;line-height:1.45}.tc-push-remove{border:1px solid #dce3ef;border-radius:9px;padding:10px 13px;background:#fff;color:#53627c;font-weight:700;font-size:11px}.tc-settings-status{font-size:11px;color:#61718b;line-height:1.5;margin-left:10px}.tc-settings-note{padding:10px 12px;border-radius:10px;background:#f4f7fc;color:#66758e;font-size:10px;line-height:1.55;margin:10px 0}
+@media(max-width:680px){body{padding-bottom:82px}.leftcol{display:contents}.leftcol>.profile,.leftcol>.side-links,.leftcol>.privacy-note{display:none}.leftcol>.tc-own-profile{display:block;order:0;width:100%;margin:12px 0}.center{order:1}.rightcol{order:2;padding-bottom:90px}.tc-message-member,.tc-friend-send{scroll-margin-bottom:100px}.community-workspace{grid-template-columns:1fr}.workspace-card{padding:14px}}
+
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/">TAMILAN CAREERS<small>JOB COMMUNITY</small></a><div class="top-actions"><span class="demo-pill">PREVIEW · SAMPLE DATA</span><div class="tc-bell-wrap"><button type="button" class="tc-bell" id="tcNotificationBell" aria-expanded="false" aria-controls="tcNotificationPanel">♧ Alerts <span class="tc-bell-count" id="tcNotificationCount" hidden>0</span></button><section class="tc-notice-panel" id="tcNotificationPanel" hidden><h3>Notifications</h3><div id="tcNotificationItems" class="muted">Sign in to view notifications.</div></section></div><button type="button" class="home-link" id="tcSettingsOpen">Settings</button><a class="home-link" id="accountLink" href="job-seeker-auth.html?next=messages.html&amp;mode=login">Sign in</a><a class="home-link" id="createAccountLink" href="job-seeker-auth.html?next=messages.html&amp;mode=register">Create account</a></div></header>
+<main class="wrap">
+<section class="hero"><div><div class="eyebrow">YOUR CAREER NETWORK</div><h1>Connect. Learn. Succeed.</h1><p>Meet job seekers, discuss exams, share useful guidance and grow together — in one focused community.</p></div><div class="hero-stat"><strong>24/7</strong><span>Learn together</span></div></section>
+<section class="quick" aria-label="Community shortcuts">
+<a href="#chats"><i class="q1">▤</i><div><b>Chats</b><small>Private conversations</small></div></a>
+<a href="#groups"><i class="q2">♧</i><div><b>Groups</b><small>Learn together</small></div></a>
+<a href="#friends"><i class="q3">♡</i><div><b>Friends</b><small>Your connections</small></div></a>
+<a href="#friends"><i class="q4">◎</i><div><b>Following</b><small>Career updates</small></div></a>
+<a href="#voice"><i class="q5">♫</i><div><b>Voice Messages</b><small>Quick voice notes</small></div></a>
+</section>
+
+<div id="tcModerationNotice" role="status" style="display:none;margin:14px 0;padding:16px 18px;border:1px solid #f1d4a6;border-radius:14px;background:#fff8eb;color:#6e4a16">
+ <strong>Community account temporarily restricted</strong>
+ <p id="tcModerationNoticeText" style="margin:7px 0 10px;line-height:1.6">Community actions are paused while a moderation decision is active. Your main TAMILAN CAREERS job account remains separate.</p>
+ <a href="community-appeal.html" style="display:inline-block;color:#4f3bc5;font-weight:800">Review restriction / submit an appeal →</a>
+</div>
+<section class="community-workspace" aria-label="Community tools">
+ <div class="workspace-card">
+  <h2>Community Feed</h2>
+  <p class="hint">Share career guidance, exam preparation updates and job-related discussions. Photos only — video uploads are not available.</p>
+  <textarea id="tcPostBody" maxlength="3000" placeholder="What would you like to share with the job community?"></textarea>
+  <div class="work-actions" style="gap:8px;flex-wrap:wrap">
+   <select id="tcPostVisibility" aria-label="Post visibility"><option value="public">Public post</option><option value="members">Community members</option><option value="friends">Friends only</option><option value="private">Only me</option></select>
+   <input id="tcPostPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+  </div>
+  <img id="tcPostPreview" class="image-preview" alt="Selected photo preview">
+  <div class="work-actions"><button class="work-btn" id="tcPublishPost">Publish post</button><span class="muted">Photo limit: 8 MB</span></div>
+  <div id="tcFeed" class="post-feed"><div class="muted">Sign in to load the community feed.</div></div>
+ </div>
+ <div style="display:grid;gap:14px;align-content:start">
+  <div class="workspace-card">
+   <h2>Create a Group</h2>
+   <p class="hint">Create a public or private career-learning group. Private groups require approval to join.</p>
+   <input id="tcGroupName" maxlength="80" placeholder="Group name">
+   <input id="tcGroupCategory" maxlength="50" placeholder="Category (e.g. TNPSC, Banking)">
+   <textarea id="tcGroupDescription" maxlength="500" placeholder="What is this group about?"></textarea>
+   <select id="tcGroupPrivacy"><option value="public">Public group</option><option value="private">Private group</option></select>
+   <button class="work-btn secondary" id="tcCreateGroup">Create group</button>
+   <div id="tcGroups" class="post-feed"><div class="muted">Sign in to view groups.</div></div>
+  </div>
+  <div class="workspace-card">
+   <h2>Live Video</h2>
+   <p class="hint">Live video is separate from photo storage. No video files, recorded replays or video messages will be stored.</p>
+   <input id="tcLiveTitle" maxlength="100" placeholder="Live session title">
+   <input id="tcLiveTopic" maxlength="120" placeholder="Career topic">
+   <select id="tcLivePrivacy"><option value="public">Public — anyone can view session details</option><option value="members">All community members</option><option value="friends">Friends only</option><option value="private">Private (host only)</option></select>
+   <button class="work-btn" id="tcCreateLive">Create live room</button>
+   <div class="live-note" style="margin-top:10px">Public sessions show only title, topic and status to guests. Live video uses a secure LiveKit connection with short-lived access tokens. The host and approved participants can connect after the LiveKit provider secrets are configured by the site administrator. Sessions are live only while participants are connected; no video uploads, recordings or replays are stored.</div>
+   <div id="tcLiveRooms" class="post-feed"></div>
+   <div id="tcLiveVideoPanel" class="tc-live-video-panel" hidden>
+    <div class="tc-live-video-head"><b id="tcLiveVideoTitle">Live session</b><button class="work-btn secondary" id="tcLiveLeaveVideo">Leave video</button></div>
+    <div id="tcLiveVideoGrid" class="tc-live-video-grid"></div>
+    <div class="tc-live-video-controls"><button class="work-btn secondary" id="tcLiveMicToggle">Mute microphone</button><button class="work-btn secondary" id="tcLiveCameraToggle">Turn camera off</button><span id="tcLiveVideoStatus" aria-live="polite">Connecting…</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="layout">
+<aside class="leftcol panel">
+<div class="profile"><img class="avatar" id="currentAvatar" src="https://i.pravatar.cc/100?img=12" alt="Sample profile"><div><b id="currentName">Preview member</b><small id="currentStatus">Demo profile · Sign in to continue</small></div></div>
+<div class="side-links"><button class="active" data-tab="Chats"><span>▤</span>Dashboard / Chats</button><button data-tab="Groups"><span>♧</span>Groups</button><button data-tab="Friends"><span>♡</span>Friends</button><button data-tab="Following"><span>◎</span>Following</button><button data-tab="Voice Messages"><span>♫</span>Voice Messages</button><button data-tab="Settings"><span>⚙</span>Settings</button></div>
+<div class="tc-own-profile" id="tcOwnProfile"><h3>My Community Profile</h3><div id="tcOwnProfileStatus" class="tc-profile-help">Sign in to edit your community profile.</div><div id="tcOwnProfileFields" hidden><label for="tcOwnDisplayName">Display name</label><input id="tcOwnDisplayName" maxlength="60" autocomplete="nickname"><label for="tcOwnBio">Career bio</label><textarea id="tcOwnBio" maxlength="300" placeholder="Your education, skills or career interests"></textarea><label for="tcOwnVisibility">Profile visibility</label><select id="tcOwnVisibility"><option value="public">Public — everyone</option><option value="members">Members — signed-in members</option><option value="friends">Friends only</option><option value="private">Private — only me</option></select><label><input type="checkbox" id="tcOwnVisible" style="width:auto"> Show me in member discovery</label><label><input type="checkbox" id="tcOwnFollow" style="width:auto"> Allow members to follow me</label><label for="tcOwnAvatar">Profile photo (image only, max 5 MB)</label><input type="file" id="tcOwnAvatar" accept="image/jpeg,image/png,image/webp,image/avif"><label for="tcOwnCover">Cover photo (image only, max 5 MB)</label><input type="file" id="tcOwnCover" accept="image/jpeg,image/png,image/webp,image/avif"><button type="button" class="tc-profile-save" id="tcOwnProfileSave">Save profile</button><div class="tc-profile-help">Email and phone are never displayed. Private profiles do not appear in member discovery.</div></div></div><div class="privacy-note">🔒 Your email address and phone number are private. They are not shown to other community members.</div>
+</aside>
+<section class="center" id="chats">
+<div class="panel">
+<div class="panel-head"><h2 id="listTitle">Your conversations</h2><span class="muted">Job-related only</span></div>
+<div class="tabs"><button class="active" data-filter="All">All</button><button data-filter="Unread">Unread</button><button data-filter="Groups">Groups</button><button data-filter="Voice">Voice</button></div>
+<div class="chatlist" id="chatList"><div class="muted" id="chatListState">Login to view your private conversations.</div></div>
+</div>
+<div class="panel conversation" id="tcConversation">
+<div class="conversation-head"><div class="avatar" aria-hidden="true">✉</div><div><b id="chatName">Choose a conversation</b><small id="chatStatus">Private messages are visible only to participants</small></div></div>
+<div class="messages" id="messageArea"><div class="muted">உங்கள் நண்பருடன் உரையாடலைத் தொடங்கவும்.</div></div>
+<div class="composer"><input id="messageInput" type="text" placeholder="Write a job-related message…" maxlength="2000" disabled><button class="send" id="sendBtn" disabled>Send</button></div>
+<div class="voice-controls" id="tcVoiceControls">
+ <button type="button" class="voice-record" id="tcVoiceRecord">🎙 Record voice</button>
+ <small id="tcVoiceTimer" aria-live="off">00:00 / 01:00</small>
+ <audio id="tcVoicePreview" controls preload="none" hidden></audio>
+ <button type="button" class="voice-send" id="tcVoiceSend" hidden disabled>Send voice</button>
+ <button type="button" class="voice-cancel" id="tcVoiceCancel" hidden>Cancel</button>
+ <small id="tcVoiceStatus" role="status" aria-live="polite">Audio only · Max 60 seconds · 5 MB</small>
+</div>
+<div class="expire">Text messages are hidden after 1 hour. Voice notes are hidden after 30 minutes. Expired voice files are scheduled for secure cleanup every 5 minutes.</div>
+</div>
+<div class="panel tc-settings-panel" id="tcSettingsPanel" hidden>
+ <div class="panel-head"><h2>Community settings</h2><span class="muted">Your account · Private</span></div>
+ <div class="tc-settings-body">
+  <p class="tc-settings-intro">Control who can discover or contact you and save your notification preferences. These settings apply only to the Job Community, not your main TAMILAN CAREERS job account.</p>
+  <div id="tcSettingsGuest" class="tc-settings-note" hidden>Sign in to view and save your personal settings.</div>
+  <div id="tcSettingsFields" hidden>
+   <div class="tc-settings-section"><h3>Notifications</h3>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Push notification preference</b><small>Save your preference for future device push delivery. Push delivery is not activated yet.</small></span><input id="tcSettingPush" type="checkbox"></label>
+    <div class="tc-push-device"><button type="button" class="tc-settings-save" id="tcPushEnable">Enable on this device</button><button type="button" class="tc-push-remove" id="tcPushDisable">Disable on this device</button><small id="tcPushStatus" role="status" aria-live="polite">Push delivery is not configured yet. Device registration will be enabled after server-side VAPID keys are securely installed.</small></div>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Email notification preference</b><small>Save your preference for future email alerts. Email delivery is not activated yet.</small></span><input id="tcSettingEmail" type="checkbox"></label>
+   </div>
+   <div class="tc-settings-section"><h3>Privacy & discovery</h3>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Profile visibility</b><small>Choose who can view your community profile.</small></span><select id="tcSettingVisibility"><option value="everyone">Everyone</option><option value="members">Members</option><option value="friends">Friends</option><option value="private">Private</option></select></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Show my online status</b><small>Allow other eligible members to see when you are online.</small></span><input id="tcSettingOnline" type="checkbox"></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Show last seen</b><small>Display your recent activity time.</small></span><input id="tcSettingLastSeen" type="checkbox"></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Show profile photo</b><small>Allow your profile photo to appear in community views.</small></span><input id="tcSettingPhoto" type="checkbox"></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Allow search by name</b><small>Let members find your profile by display name.</small></span><input id="tcSettingSearch" type="checkbox"></label>
+   </div>
+   <div class="tc-settings-section"><h3>Who can contact you</h3>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Friend requests</b><small>Choose who may send you a request.</small></span><select id="tcSettingFriend"><option value="everyone">Everyone</option><option value="friends_of_friends">Friends of friends</option><option value="nobody">Nobody</option></select></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Direct messages</b><small>Choose who may start a conversation with you.</small></span><select id="tcSettingMessages"><option value="everyone">Everyone</option><option value="friends">Friends only</option><option value="nobody">Nobody</option></select></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Allow group invitations</b><small>Allow members to invite you to groups.</small></span><input id="tcSettingInvites" type="checkbox"></label>
+    <label class="tc-setting-row"><span class="tc-setting-copy"><b>Mute unknown members</b><small>Reduce interactions from people you do not know.</small></span><input id="tcSettingMuteUnknown" type="checkbox"></label>
+   </div>
+   <div class="tc-settings-note">Your email address and phone number remain private. The in-app Alerts bell continues to show supported community notifications. Push notifications are not active yet. Device registration will be enabled after the matching VAPID public/private key pair and secure sender are configured. Email delivery also depends on its provider configuration. Some contact and privacy preferences also need end-to-end enforcement checks before public launch.</div>
+   <button type="button" class="tc-settings-save" id="tcSettingsSave">Save settings</button><span class="tc-settings-status" id="tcSettingsStatus" role="status" aria-live="polite"></span>
+  </div>
+ </div>
+</div>
+</section>
+<aside class="rightcol">
+<div class="panel right-card" id="groups"><h3>Popular job groups <span class="muted">· Explore</span></h3>
+<div class="group"><div class="group-icon" style="background:#eeeaff">📘</div><div><b>TNPSC Aspirants</b><small>2.4k members</small></div><button class="join">Join</button></div>
+<div class="group"><div class="group-icon" style="background:#e7f5ff">🚆</div><div><b>Railway Jobs</b><small>1.8k members</small></div><button class="join">Join</button></div>
+<div class="group"><div class="group-icon" style="background:#e8f8ef">🏦</div><div><b>Banking Jobs</b><small>980 members</small></div><button class="join">Join</button></div>
+<div class="group"><div class="group-icon" style="background:#fff0e5">💼</div><div><b>Private Jobs</b><small>760 members</small></div><button class="join">Join</button></div>
+</div>
+<div class="panel right-card" id="tcFriendPanel"><h3>Friend Requests <span class="muted" id="tcFriendCount"></span></h3><div id="tcFriendRequests"><div class="muted">Sign in to view friend requests.</div></div></div>
+<div class="panel right-card" id="friends"><h3>Discover Members</h3><p class="muted">Profiles shown here follow each member's privacy settings.</p><div id="tcMemberDirectory"><div class="muted">Loading public profiles…</div></div></div>
+<div class="panel right-card" id="voice"><h3>Privacy & community rules</h3><div class="muted" style="line-height:1.7">• Keep discussions job and career related.<br>• Block or report inappropriate accounts.<br>• Profile photo visibility is controlled by the member.<br>• Never share passwords, OTPs or private contact details.</div></div>
+</aside>
+</section>
+</main>
+<nav class="bottom-nav"><a href="/"><span>⌂</span>Home</a><a href="/jobs.html"><span>▤</span>Jobs</a><a class="active" href="messages.html"><span>◉</span>Messages</a><a href="/alerts.html"><span>♢</span>Alerts</a><a href="/account.html"><span>♙</span>Account</a></nav>
+<div class="tc-profile-modal" id="tcProfileModal" aria-hidden="true"><section class="tc-profile-sheet" role="dialog" aria-modal="true" aria-labelledby="tcProfileName"><div class="tc-profile-cover" id="tcProfileCover"></div><button type="button" class="tc-profile-close" id="tcProfileClose">Close ✕</button><div class="tc-profile-content"><img class="tc-profile-avatar" id="tcProfileAvatar" alt="Member profile photo" hidden><div class="tc-profile-name" id="tcProfileName">Member profile</div><div class="tc-profile-meta" id="tcProfileVisibility"></div><p class="tc-profile-bio" id="tcProfileBio"></p><div class="tc-profile-meta" id="tcProfileUpdated"></div></div></section></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const toast=document.getElementById('toast');let toastTimer;
+function notify(msg){toast.textContent=msg;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',2600)}
+document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const f=btn.dataset.filter;document.querySelectorAll('.chatrow').forEach(row=>{row.style.display=(f==='All'||(f==='Groups'&&row.dataset.kind==='group')||(f==='Unread'&&row.querySelector('.unread'))||(f==='Voice'&&row.dataset.name==='Arun Kumar'))?'flex':'none'});}));
+document.querySelectorAll('.side-links button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.side-links button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('listTitle').textContent=btn.dataset.tab==='Settings'?'Community settings':btn.dataset.tab==='Chats'?'Your conversations':btn.dataset.tab;if(btn.dataset.tab==='Settings'){window.dispatchEvent(new CustomEvent('tc-community-tab',{detail:'Settings'}));return;}notify(btn.dataset.tab+' preview — this section is being connected.');}));
+document.getElementById('tcSettingsOpen')?.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('tc-community-tab',{detail:'Settings'})));
+document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>notify('Sign in and open a group to join.')));
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async()=>{
+ try{
+  const db=window.tcSupabaseClient||(window.tcSupabaseClient=window.supabase.createClient('https://qkmljuuusfjowexvybvy.supabase.co','sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2'));
+  const paint=async session=>{
+   const nameEl=document.getElementById('currentName'),statusEl=document.getElementById('currentStatus'),avatar=document.getElementById('currentAvatar'),account=document.getElementById('accountLink');
+   if(!session){nameEl.textContent='Preview member';statusEl.textContent='Demo profile · Sign in to continue';account.textContent='Sign in';account.href='job-seeker-auth.html?next=messages.html&mode=login';return;}
+   const user=session.user;let name=user.user_metadata?.full_name||user.user_metadata?.name||'Member';
+   const {data:profile}=await db.from('profiles').select('full_name,avatar_url').eq('id',user.id).maybeSingle();
+   if(profile?.full_name)name=profile.full_name;
+   const photo=profile?.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||null;
+   const {error:profileError}=await db.from('tc_chat_profiles').upsert({user_id:user.id,display_name:name,avatar_url:photo},{onConflict:'user_id'});
+   if(profileError)console.warn('Community profile sync pending',profileError);
+   nameEl.textContent=name;statusEl.textContent='Signed in · Contact details stay private';
+   if(photo){avatar.style.display='block';avatar.src=photo;avatar.alt=name+' profile photo';}
+   else{avatar.removeAttribute('src');avatar.alt='';avatar.style.display='none';}
+   account.textContent='My Account';account.href='student-dashboard.html';
+  };
+  const {data}=await db.auth.getSession();await paint(data.session);
+  db.auth.onAuthStateChange((_event,session)=>{paint(session).catch(()=>{});});
+ }catch(error){console.warn('Community account preview unavailable',error);}
+})();
+</script>
+
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const toastMsg=msg=>{if(typeof notify==='function')notify(msg);else alert(msg)};
+ const supabaseUrl='https://qkmljuuusfjowexvybvy.supabase.co';
+ const supabaseKey='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
+ const db=window.tcSupabaseClient||(window.tcSupabaseClient=window.supabase.createClient(supabaseUrl,supabaseKey));
+ let session=null, selectedPhoto=null;
+ const safe=(s)=>String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const safeJobUrl=(value)=>{try{const u=new URL(String(value||''),location.origin);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(e){return ''}};
+ const jobShareCard=(j)=>{if(!j)return '';const details=safeJobUrl(j.details_url),apply=safeJobUrl(j.apply_url),deadline=j.deadline?new Date(j.deadline).toLocaleDateString():'';return '<section class="tc-job-share-card"><div class="tc-job-share-label">'+safe(String(j.job_type||'').toUpperCase())+' JOB OPPORTUNITY</div><b>'+safe(j.title||'Job opportunity')+'</b><div class="tc-job-share-meta">'+safe(j.employer||'')+' · '+safe(j.location||'')+'</div>'+(j.qualification?'<div class="tc-job-share-meta">Qualification: '+safe(j.qualification)+'</div>':'')+(deadline?'<div class="tc-job-share-meta">Deadline: '+safe(deadline)+'</div>':'')+'<div class="tc-job-share-actions">'+(details?'<a href="'+safe(details)+'" target="_blank" rel="noopener noreferrer">View job details</a>':'')+(apply?'<a href="'+safe(apply)+'" target="_blank" rel="noopener noreferrer">Apply / Official Link ↗</a>':'')+'</div></section>'};
+ const user=()=>session?.user||null;
+ let activeThreadId=null,activeChatChannel=null,activeFriendChannel=null,activeInboxChannel=null,friendRealtimeUserId=null,chatLoading=false;
+ const settingsDefaults={profile_visibility:'members',allow_friend_requests:'everyone',allow_messages:'everyone',show_online_status:false,show_last_seen:false,show_profile_photo:true,allow_group_invites:true,allow_search_by_name:true,push_notifications:true,email_notifications:false,mute_unknown_users:false};
+ const settingFields={push_notifications:'tcSettingPush',email_notifications:'tcSettingEmail',show_online_status:'tcSettingOnline',show_last_seen:'tcSettingLastSeen',show_profile_photo:'tcSettingPhoto',allow_search_by_name:'tcSettingSearch',allow_group_invites:'tcSettingInvites',mute_unknown_users:'tcSettingMuteUnknown'};
+ function paintSettings(values){for(const [key,id] of Object.entries(settingFields))$(id).checked=!!values[key];$('tcSettingVisibility').value=values.profile_visibility||settingsDefaults.profile_visibility;$('tcSettingFriend').value=values.allow_friend_requests||settingsDefaults.allow_friend_requests;$('tcSettingMessages').value=values.allow_messages||settingsDefaults.allow_messages;}
+ async function loadChatSettings(){
+  const fields=$('tcSettingsFields'),guest=$('tcSettingsGuest'),status=$('tcSettingsStatus');
+  if(!user()){fields.hidden=true;guest.hidden=false;return;}
+  guest.hidden=true;fields.hidden=false;status.textContent='Loading settings…';
+  const {data,error}=await db.from('tc_chat_settings').select('profile_visibility,allow_friend_requests,allow_messages,show_online_status,show_last_seen,show_profile_photo,allow_group_invites,allow_search_by_name,push_notifications,email_notifications,mute_unknown_users').eq('user_id',user().id).maybeSingle();
+  if(error){status.textContent='Settings could not be loaded. Please try again.';console.warn('Community settings load',error);return;}
+  paintSettings({...settingsDefaults,...(data||{})});status.textContent=data?'Your saved settings are loaded.':'Default settings are ready. Save to create your settings record.';
+ }
+ const tcPushPublicKey=''; // Configure only with the matching server-held VAPID key.
+ function tcUrlBase64ToUint8Array(value){const padding='='.repeat((4-value.length%4)%4);const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+ async function enableCommunityPush(){
+  const status=$('tcPushStatus');if(!user()){status.textContent='Sign in to enable device notifications.';return;}
+  if(!tcPushPublicKey){status.textContent='Push delivery is not configured on the server yet. Please try again later.';return;}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){status.textContent='This browser does not support Web Push notifications.';return;}
+  if(!window.isSecureContext){status.textContent='Push notifications require a secure HTTPS connection.';return;}
+  try{
+   status.textContent='Requesting notification permission…';
+   const permission=await Notification.requestPermission();if(permission!=='granted'){status.textContent='Notification permission was not granted.';return;}
+   const registration=await navigator.serviceWorker.register('/service-worker.js',{scope:'/'});
+   await navigator.serviceWorker.ready;
+   let subscription=await registration.pushManager.getSubscription();
+   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:tcUrlBase64ToUint8Array(tcPushPublicKey)});
+   const data=subscription.toJSON();if(!data.endpoint||!data.keys?.p256dh||!data.keys?.auth)throw new Error('Browser returned an incomplete push subscription.');
+   const {error}=await db.from('tc_push_subscriptions').upsert({user_id:user().id,endpoint:data.endpoint,p256dh:data.keys.p256dh,auth:data.keys.auth,expiration_time:data.expirationTime??null,updated_at:new Date().toISOString()},{onConflict:'endpoint'});
+   if(error)throw error;
+   status.textContent='This device is registered. Push delivery will start after the server sender is configured.';
+   toastMsg('இந்த சாதனம் Push-க்கு பதிவு செய்யப்பட்டது.');
+  }catch(error){console.warn('Community push registration',error);status.textContent='Could not register this device. Please try again.';}
+ }
+ async function disableCommunityPush(){
+  const status=$('tcPushStatus');if(!user()){status.textContent='Sign in to manage device notifications.';return;}
+  try{
+   const registration=await navigator.serviceWorker.getRegistration('/');
+   const subscription=registration?await registration.pushManager.getSubscription():null;
+   if(subscription){const endpoint=subscription.endpoint;await subscription.unsubscribe();const {error}=await db.from('tc_push_subscriptions').delete().eq('user_id',user().id).eq('endpoint',endpoint);if(error)throw error;}
+   status.textContent='Push notifications are disabled on this device.';
+  }catch(error){console.warn('Community push removal',error);status.textContent='Could not disable this device right now.';}
+ }
+ $('tcPushEnable')?.addEventListener('click',enableCommunityPush);
+ $('tcPushDisable')?.addEventListener('click',disableCommunityPush);
+ async function saveChatSettings(){
+  if(!user()){toastMsg('Settings சேமிக்க Login செய்யவும்.');return;}
+  const button=$('tcSettingsSave'),status=$('tcSettingsStatus');button.disabled=true;button.textContent='Saving…';status.textContent='';
+  const payload={user_id:user().id,profile_visibility:$('tcSettingVisibility').value,allow_friend_requests:$('tcSettingFriend').value,allow_messages:$('tcSettingMessages').value,show_online_status:$('tcSettingOnline').checked,show_last_seen:$('tcSettingLastSeen').checked,show_profile_photo:$('tcSettingPhoto').checked,allow_group_invites:$('tcSettingInvites').checked,allow_search_by_name:$('tcSettingSearch').checked,push_notifications:$('tcSettingPush').checked,email_notifications:$('tcSettingEmail').checked,mute_unknown_users:$('tcSettingMuteUnknown').checked,updated_at:new Date().toISOString()};
+  try{const {error}=await db.from('tc_chat_settings').upsert(payload,{onConflict:'user_id'});if(error)throw error;const {error:emailPreferenceError}=await db.from('tc_email_notification_preferences').upsert({user_id:user().id,email_enabled:payload.email_notifications,updated_at:payload.updated_at},{onConflict:'user_id'});if(emailPreferenceError)throw emailPreferenceError;status.textContent='Saved successfully. Email preference is synced with the delivery queue; actual delivery still depends on the email provider configuration.';toastMsg('Community settings சேமிக்கப்பட்டது.');}
+  catch(e){status.textContent='Could not save. Please check your account permissions and try again.';toastMsg(e.message||'Settings save failed.');}
+  finally{button.disabled=false;button.textContent='Save settings';}
+ }
+ $('tcSettingsSave')?.addEventListener('click',saveChatSettings);
+ window.addEventListener('tc-community-tab',event=>{if(event.detail==='Settings'){ $('tcSettingsPanel').hidden=false;loadChatSettings();$('tcSettingsPanel').scrollIntoView({behavior:'smooth',block:'start'});}});
+ function ensureFriendRequestRealtime(){
+  const uid=user()?.id;if(!uid){if(activeFriendChannel){db.removeChannel(activeFriendChannel);activeFriendChannel=null;}friendRealtimeUserId=null;return;}
+  if(activeFriendChannel&&friendRealtimeUserId===uid)return;
+  if(activeFriendChannel)db.removeChannel(activeFriendChannel);
+  friendRealtimeUserId=uid;
+  const refresh=payload=>{loadFriendRequests();loadMembers();if(payload?.eventType==='INSERT'&&payload.new?.receiver_id===uid)toastMsg('உங்களுக்கு புதிய Friend Request வந்துள்ளது.');};
+  activeFriendChannel=db.channel('tc-friends-'+uid)
+   .on('postgres_changes',{event:'*',schema:'public',table:'tc_chat_friend_requests',filter:'sender_id=eq.'+uid},refresh)
+   .on('postgres_changes',{event:'*',schema:'public',table:'tc_chat_friend_requests',filter:'receiver_id=eq.'+uid},refresh)
+   .subscribe();
+ }
+ function ensureInboxRealtime(){
+  const uid=user()?.id;if(!uid){if(activeInboxChannel){db.removeChannel(activeInboxChannel);activeInboxChannel=null;}return;}
+  if(activeInboxChannel)return;
+  activeInboxChannel=db.channel('tc-inbox-'+uid)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'tc_chat_messages'},payload=>{if(payload.new?.sender_id===uid)return;loadConversations();updateNotificationBell();})
+   .subscribe();
+ }
+ const chatDate=v=>{try{return new Date(v).toLocaleString([],{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}catch(e){return ''}};
+ const chatInitials=name=>String(name||'M').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+ async function updateNotificationBell(){
+  const countEl=$('tcNotificationCount'),items=$('tcNotificationItems');if(!countEl||!items)return;
+  if(!user()){countEl.hidden=true;items.textContent='Sign in to view notifications.';return;}
+  const uid=user().id;
+  const [{data:systemRows},{data:friendRows},{data:members}]=await Promise.all([
+   db.from('tc_notifications').select('id,title,body,is_read,created_at').eq('user_id',uid).eq('is_read',false).order('created_at',{ascending:false}).limit(8),
+   db.from('tc_chat_friend_requests').select('id,sender_id,receiver_id,status,created_at').eq('receiver_id',uid).eq('status','pending').order('created_at',{ascending:false}).limit(8),
+   db.from('tc_chat_members').select('thread_id,last_read_at').eq('user_id',uid)
+  ]);
+  const threadIds=(members||[]).map(x=>x.thread_id);let unreadThreads=[];
+  if(threadIds.length){const {data:allMessages}=await db.from('tc_chat_messages').select('id,thread_id,sender_id,body,created_at').in('thread_id',threadIds).neq('sender_id',uid).order('created_at',{ascending:false}).limit(100);for(const m of allMessages||[]){const own=(members||[]).find(x=>x.thread_id===m.thread_id);if(!own?.last_read_at||new Date(m.created_at)>new Date(own.last_read_at)){if(!unreadThreads.some(x=>x.thread_id===m.thread_id))unreadThreads.push(m);}}}
+  const total=(systemRows||[]).length+(friendRows||[]).length+unreadThreads.length;countEl.textContent=total>99?'99+':String(total);countEl.hidden=!total;
+  const rows=[];
+  for(const n of systemRows||[])rows.push('<button type="button" class="tc-notice-item" data-system-notification="'+safe(n.id)+'"><b>'+safe(n.title)+'</b><small>'+safe(n.body||'')+'</small></button>');
+  for(const r of friendRows||[])rows.push('<button type="button" class="tc-notice-item" data-friend-request="'+safe(r.id)+'"><b>New friend request</b><small>Open Friend Requests to respond.</small></button>');
+  for(const m of unreadThreads)rows.push('<button type="button" class="tc-notice-item" data-notice-thread="'+safe(m.thread_id)+'"><b>New chat message</b><small>'+safe((m.body||'New message').slice(0,90))+'</small></button>');
+  items.innerHTML=rows.join('')||'<div class="muted">You are all caught up.</div>';
+  items.querySelectorAll('[data-notice-thread]').forEach(btn=>btn.addEventListener('click',()=>{$('tcNotificationPanel').hidden=true;$('tcNotificationBell').setAttribute('aria-expanded','false');openChat(btn.dataset.noticeThread);}));
+  items.querySelectorAll('[data-system-notification]').forEach(btn=>btn.addEventListener('click',async()=>{await db.from('tc_notifications').update({is_read:true,read_at:new Date().toISOString()}).eq('id',btn.dataset.systemNotification).eq('user_id',uid);await updateNotificationBell();}));
+  items.querySelectorAll('[data-friend-request]').forEach(btn=>btn.addEventListener('click',()=>{$('tcNotificationPanel').hidden=true;$('tcNotificationBell').setAttribute('aria-expanded','false');$('tcFriendPanel').scrollIntoView({behavior:'smooth',block:'center'});}));
+ }
+ $('tcNotificationBell').addEventListener('click',async()=>{const panel=$('tcNotificationPanel');panel.hidden=!panel.hidden;$('tcNotificationBell').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)await updateNotificationBell();});
+ async function loadConversations(){
+  const list=$('chatList'),state=$('chatListState');if(!list)return;
+  if(!user()){list.innerHTML='<div class="tc-chat-empty">Sign in to view your private conversations.</div>';return;}
+  const uid=user().id;const {data:members,error}=await db.from('tc_chat_members').select('thread_id').eq('user_id',uid);
+  if(error){list.innerHTML='<div class="tc-chat-empty">Conversations could not be loaded.</div>';return;}
+  const ids=[...new Set((members||[]).map(x=>x.thread_id))];if(!ids.length){list.innerHTML='<div class="tc-chat-empty">இன்னும் உரையாடல்கள் இல்லை. Friend பட்டியலில் இருந்து Message அழுத்துங்கள்.</div>';return;}
+  const {data:threads,error:threadError}=await db.from('tc_chat_threads').select('id,thread_type,title,created_at').in('id',ids).order('created_at',{ascending:false});
+  if(threadError){list.innerHTML='<div class="tc-chat-empty">Conversations could not be loaded.</div>';return;}
+  const [{data:allMembers},{data:messages}]=await Promise.all([
+   db.from('tc_chat_members').select('thread_id,user_id,last_read_at').in('thread_id',ids),
+   db.from('tc_chat_messages').select('thread_id,body,message_type,created_at,sender_id').in('thread_id',ids).order('created_at',{ascending:false}).limit(100)
+  ]);
+  const unreadCounts=new Map();
+  await Promise.all((threads||[]).map(async t=>{const mine=(allMembers||[]).find(x=>x.thread_id===t.id&&x.user_id===uid);let q=db.from('tc_chat_messages').select('id',{count:'exact',head:true}).eq('thread_id',t.id).neq('sender_id',uid);if(mine?.last_read_at)q=q.gt('created_at',mine.last_read_at);const {count,error}=await q;if(!error&&count)unreadCounts.set(t.id,count);}));
+
+  const peerIds=[...new Set((allMembers||[]).filter(x=>x.user_id!==uid).map(x=>x.user_id))];let profiles=new Map();
+  if(peerIds.length){const {data:ps}=await db.from('tc_chat_profiles').select('user_id,display_name').in('user_id',peerIds);profiles=new Map((ps||[]).map(p=>[p.user_id,p.display_name||'Community member']));}
+  const latest=new Map();for(const m of messages||[])if(!latest.has(m.thread_id))latest.set(m.thread_id,m);
+  list.innerHTML=(threads||[]).map(t=>{const peer=(allMembers||[]).find(x=>x.thread_id===t.id&&x.user_id!==uid),name=t.thread_type==='group'?(t.title||'Group conversation'):(profiles.get(peer?.user_id)||'Community member'),last=latest.get(t.id),unread=unreadCounts.get(t.id)||0,preview=last?(last.message_type==='voice'?'Voice message':last.body||'Message'):'Start the conversation';return '<button type="button" class="chatrow'+(activeThreadId===t.id?' selected':'')+'" data-thread-id="'+safe(t.id)+'" style="width:100%;border:0;background:transparent;text-align:left"><span class="tc-chat-avatar">'+safe(chatInitials(name))+'</span><span class="chatinfo"><b>'+safe(name)+'</b><p>'+safe(preview)+'</p></span><span class="chatmeta">'+(unread?'<b class="tc-chat-unread">'+unread+'</b> ':'')+safe(last?chatDate(last.created_at):'New')+'</span></button>';}).join('');
+  list.querySelectorAll('[data-thread-id]').forEach(btn=>btn.addEventListener('click',()=>openChat(btn.dataset.threadId,btn.querySelector('b')?.textContent||'Conversation')));
+  updateNotificationBell();
+  if(!activeThreadId&&threads?.length)await openChat(threads[0].id);
+ }
+ async function openChat(threadId,knownName){
+  if(!user())return;activeThreadId=threadId;
+  if(activeChatChannel){await db.removeChannel(activeChatChannel);activeChatChannel=null;}
+  const {data:members}=await db.from('tc_chat_members').select('user_id').eq('thread_id',threadId);
+  const peer= (members||[]).find(x=>x.user_id!==user().id);let name=knownName||'Conversation';
+  if(peer){const {data:p}=await db.from('tc_chat_profiles').select('display_name').eq('user_id',peer.user_id).maybeSingle();name=p?.display_name||name;}
+  discardVoiceDraft();$('chatName').textContent=name;$('chatStatus').textContent='Private conversation · Text 1 hour · Voice 30 minutes';$('messageInput').disabled=false;$('sendBtn').disabled=false;$('tcVoiceRecord').disabled=false;
+  await loadMessages(threadId);
+  await db.from('tc_chat_members').update({last_read_at:new Date().toISOString()}).eq('thread_id',threadId).eq('user_id',user().id);
+  await loadConversations();
+  activeChatChannel=db.channel('tc-chat-'+threadId).on('postgres_changes',{event:'INSERT',schema:'public',table:'tc_chat_messages',filter:'thread_id=eq.'+threadId},async payload=>{if(payload.new?.sender_id!==user()?.id){await db.from('tc_chat_members').update({last_read_at:new Date().toISOString()}).eq('thread_id',threadId).eq('user_id',user().id);await loadMessages(threadId);}loadConversations();updateNotificationBell();}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'tc_chat_members',filter:'thread_id=eq.'+threadId},()=>{loadMessages(threadId);loadConversations();}).subscribe();
+  document.querySelectorAll('.chatrow').forEach(x=>x.classList.toggle('selected',x.dataset.threadId===threadId));
+ }
+ async function loadMessages(threadId){
+  if(!user()||!threadId)return;const area=$('messageArea');const [{data,error},{data:members}]=await Promise.all([db.from('tc_chat_messages').select('id,sender_id,message_type,body,voice_object_path,voice_duration_seconds,created_at').eq('thread_id',threadId).order('created_at',{ascending:true}).limit(100),db.from('tc_chat_members').select('user_id,last_read_at').eq('thread_id',threadId)]);
+  if(error){area.innerHTML='<div class="tc-chat-empty">Messages could not be loaded.</div>';return;}
+  const peerReadAt=(members||[]).find(x=>x.user_id!==user().id)?.last_read_at;
+  area.replaceChildren();if(!data?.length){area.innerHTML='<div class="tc-chat-empty">வணக்கம்! வேலைவாய்ப்பு மற்றும் தொழில் தொடர்பான உரையாடலைத் தொடங்குங்கள்.</div>';return;}
+  for(const m of data){
+   const mine=m.sender_id===user().id,bubble=document.createElement('div');bubble.className='bubble'+(mine?' mine':'');
+   if(m.message_type==='voice'&&m.voice_object_path){
+    const label=document.createElement('div');const seconds=Number(m.voice_duration_seconds)||0;label.textContent='🎙 Voice message · '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');bubble.appendChild(label);
+    const {data:signed,error:signedError}=await db.storage.from('tc-community-voice').createSignedUrl(m.voice_object_path,300);
+    if(signed?.signedUrl){const player=document.createElement('audio');player.controls=true;player.preload='none';player.src=signed.signedUrl;player.style.display='block';player.style.maxWidth='100%';player.style.marginTop='8px';player.addEventListener('error',async()=>{const fresh=await db.storage.from('tc-community-voice').createSignedUrl(m.voice_object_path,300);if(fresh.data?.signedUrl)player.src=fresh.data.signedUrl;});bubble.appendChild(player);}
+    else{const unavailable=document.createElement('small');unavailable.textContent=signedError?'Voice note unavailable or expired.':'Voice note unavailable.';bubble.appendChild(unavailable);}
+   }else{bubble.textContent=m.body||'';}
+   const time=document.createElement('time');time.className='tc-chat-time';time.textContent=chatDate(m.created_at)+(mine&&peerReadAt&&new Date(peerReadAt)>=new Date(m.created_at)?' · Seen':'');bubble.appendChild(time);area.appendChild(bubble);
+  }area.scrollTop=area.scrollHeight;
+ }
+ async function startDirectChat(otherId){
+  if(!user()){toastMsg('Message அனுப்ப Login செய்யவும்.');return;}
+  try{const {data:threadId,error}=await db.rpc('tc_chat_start_direct',{p_other_user_id:otherId});if(error)throw error;if(!threadId)throw new Error('Conversation could not be started.');await loadConversations();await openChat(threadId);}catch(e){toastMsg(e.message||'Message தொடங்க முடியவில்லை.');}
+ }
+ async function sendChatMessage(){
+  if(!user()||!activeThreadId)return;const input=$('messageInput'),body=input.value.trim();if(!body)return;if(body.length>2000){toastMsg('Message 2000 எழுத்துகளுக்குள் இருக்க வேண்டும்.');return;}
+  $('sendBtn').disabled=true;try{const {error}=await db.from('tc_chat_messages').insert({thread_id:activeThreadId,sender_id:user().id,message_type:'text',body,expires_at:new Date(Date.now()+60*60*1000).toISOString()});if(error)throw error;input.value='';await loadMessages(activeThreadId);await loadConversations();}catch(e){toastMsg(e.message||'Message அனுப்ப முடியவில்லை.');}finally{$('sendBtn').disabled=false;input.focus();}
+ }
+ let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceBlob=null,voiceDuration=0,voiceStartedAt=0,voiceTimer=null,voicePreviewUrl=null;
+ function stopVoiceTracks(){if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null;}}
+ function clearVoiceTimer(){if(voiceTimer){clearInterval(voiceTimer);voiceTimer=null;}}
+ function discardVoiceDraft(){
+  if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.onstop=null;voiceRecorder.stop();}
+  voiceRecorder=null;stopVoiceTracks();clearVoiceTimer();voiceChunks=[];voiceBlob=null;voiceDuration=0;
+  if(voicePreviewUrl){URL.revokeObjectURL(voicePreviewUrl);voicePreviewUrl=null;}
+  const preview=$('tcVoicePreview');preview.pause();preview.removeAttribute('src');preview.hidden=true;
+  $('tcVoiceRecord').textContent='🎙 Record voice';$('tcVoiceRecord').classList.remove('recording');$('tcVoiceRecord').disabled=!user()||!activeThreadId;
+  $('tcVoiceSend').hidden=true;$('tcVoiceSend').disabled=true;$('tcVoiceCancel').hidden=true;$('tcVoiceTimer').textContent='00:00 / 01:00';$('tcVoiceStatus').textContent='Audio only · Max 60 seconds · 5 MB';
+ }
+ async function startVoiceRecording(){
+  if(!user()||!activeThreadId){toastMsg('முதலில் ஒரு தனிப்பட்ட Chat திறக்கவும்.');return;}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toastMsg('இந்த Browser-ல் Voice Recording ஆதரவு இல்லை. Chrome-ல் முயற்சிக்கவும்.');return;}
+  const mimeType=['audio/webm;codecs=opus','audio/webm'].find(type=>MediaRecorder.isTypeSupported(type));
+  if(!mimeType){toastMsg('இந்த Browser WebM audio recording ஆதரிக்கவில்லை.');return;}
+  try{
+   voiceStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+   if(voiceStream.getVideoTracks().length||!voiceStream.getAudioTracks().length)throw new Error('Audio-only recording could not be started.');
+   voiceChunks=[];voiceBlob=null;voiceDuration=0;voiceStartedAt=Date.now();
+   voiceRecorder=new MediaRecorder(voiceStream,{mimeType});
+   voiceRecorder.ondataavailable=e=>{if(e.data?.size)voiceChunks.push(e.data);};
+   voiceRecorder.onerror=()=>{discardVoiceDraft();toastMsg('Voice recording failed. மீண்டும் முயற்சிக்கவும்.');};
+   voiceRecorder.onstop=()=>{
+    clearVoiceTimer();stopVoiceTracks();voiceDuration=Math.max(1,Math.min(60,Math.ceil((Date.now()-voiceStartedAt)/1000)));
+    voiceBlob=new Blob(voiceChunks,{type:'audio/webm'});
+    if(voiceBlob.size>5*1024*1024){discardVoiceDraft();toastMsg('Voice note 5 MB-ஐ விட அதிகமாக உள்ளது.');return;}
+    if(voiceBlob.size<64){discardVoiceDraft();toastMsg('குரல் பதிவு கிடைக்கவில்லை. மீண்டும் பதிவு செய்யவும்.');return;}
+    voicePreviewUrl=URL.createObjectURL(voiceBlob);$('tcVoicePreview').src=voicePreviewUrl;$('tcVoicePreview').hidden=false;
+    $('tcVoiceRecord').textContent='🎙 Record again';$('tcVoiceRecord').classList.remove('recording');$('tcVoiceRecord').disabled=false;
+    $('tcVoiceSend').hidden=false;$('tcVoiceSend').disabled=false;$('tcVoiceCancel').hidden=false;
+    $('tcVoiceTimer').textContent=String(Math.floor(voiceDuration/60)).padStart(2,'0')+':'+String(voiceDuration%60).padStart(2,'0')+' / 01:00';
+    $('tcVoiceStatus').textContent='Preview your voice note before sending.';
+   };
+   voiceRecorder.start(250);$('tcVoiceRecord').textContent='■ Stop recording';$('tcVoiceRecord').classList.add('recording');
+   $('tcVoiceStatus').textContent='Recording… microphone active';$('tcVoiceCancel').hidden=false;
+   voiceTimer=setInterval(()=>{const seconds=Math.min(60,Math.floor((Date.now()-voiceStartedAt)/1000));$('tcVoiceTimer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+' / 01:00';if(seconds>=60&&voiceRecorder?.state==='recording')voiceRecorder.stop();},250);
+  }catch(error){stopVoiceTracks();clearVoiceTimer();toastMsg(error.message||'Microphone permission denied or unavailable.');}
+ }
+ $('tcVoiceRecord').addEventListener('click',async()=>{
+  if(!user()){toastMsg('Voice message அனுப்ப Login / Register செய்யவும்.');return;}
+  if(!activeThreadId){toastMsg('முதலில் ஒரு Chat திறக்கவும்.');return;}
+  if(voiceRecorder?.state==='recording'){voiceRecorder.stop();return;}
+  if(voiceBlob)discardVoiceDraft();
+  await startVoiceRecording();
+ });
+ $('tcVoiceCancel').addEventListener('click',discardVoiceDraft);
+ $('tcVoiceSend').addEventListener('click',async()=>{
+  if(!user()||!activeThreadId||!voiceBlob)return;
+  if(voiceBlob.size>5*1024*1024){toastMsg('Voice note 5 MB-க்குள் இருக்க வேண்டும்.');return;}
+  const btn=$('tcVoiceSend');btn.disabled=true;$('tcVoiceStatus').textContent='Sending securely…';
+  try{
+   const form=new FormData();form.append('thread_id',activeThreadId);form.append('duration_seconds',String(voiceDuration));form.append('voice',voiceBlob,'voice-note.webm');
+   const response=await fetch(supabaseUrl+'/functions/v1/tc-chat-voice',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:supabaseKey},body:form});
+   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Voice note could not be sent.');
+   discardVoiceDraft();await loadMessages(activeThreadId);await loadConversations();toastMsg('Voice message அனுப்பப்பட்டது.');
+  }catch(error){$('tcVoiceStatus').textContent='Send failed. You can retry or cancel.';toastMsg(error.message||'Voice message அனுப்ப முடியவில்லை.');}
+  finally{btn.disabled=false;}
+ });
+ $('sendBtn').addEventListener('click',sendChatMessage);$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChatMessage();});
+
+ $('tcPostPhoto').addEventListener('change',e=>{
+  const file=e.target.files?.[0];selectedPhoto=null;
+  if(!file){$('tcPostPreview').style.display='none';return}
+  if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)){e.target.value='';toastMsg('புகைப்படங்கள் மட்டும் அனுமதி. வீடியோ Upload தடை.');return}
+  if(file.size>8*1024*1024){e.target.value='';toastMsg('புகைப்படம் 8 MB-க்குள் இருக்க வேண்டும்.');return}
+  selectedPhoto=file;$('tcPostPreview').src=URL.createObjectURL(file);$('tcPostPreview').style.display='block';
+ });
+ async function uploadPhoto(file,kind,bucket){
+  const u=user();if(!u)throw new Error('முதலில் Login செய்யவும்.');
+  const ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'})[file.type];
+  if(!ext)throw new Error('புகைப்பட வடிவம் ஆதரிக்கப்படவில்லை.');
+  const path=u.id+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
+  const {error:upErr}=await db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
+  if(upErr)throw upErr;
+  const {error:rowErr}=await db.from('tc_social_media').insert({owner_id:u.id,bucket_id:bucket,object_path:path,media_kind:kind,visibility:'members'});
+  if(rowErr){await db.storage.from(bucket).remove([path]);throw rowErr}
+  return path;
+ }
+ function renderComment(comment, children, depth, profileNames){
+  const who=safe(profileNames.get(comment.author_id)||'Community member');
+  const replies=(children||[]).map(reply=>renderComment(reply,[],depth+1,profileNames)).join('');
+  return '<div class="tc-comment" style="margin-left:'+(depth?18:0)+'px"><div class="tc-comment-line"><b>'+who+'</b><span>'+new Date(comment.created_at).toLocaleString()+'</span></div><div class="tc-comment-body">'+safe(comment.body)+'</div><div class="tc-comment-actions">'+(depth===0?'<button class="tc-reply-comment" data-comment-id="'+safe(comment.id)+'" data-author-id="'+safe(comment.author_id)+'">Reply</button>':'')+'<button class="tc-report-comment" data-comment-id="'+safe(comment.id)+'" data-author-id="'+safe(comment.author_id)+'">Report</button></div>'+replies+'</div>';
+ }
+ async function togglePostLike(postId,button){
+  if(!user()){toastMsg('Like செய்ய Login / Register செய்யவும்.');return}
+  button.disabled=true;
+  try{
+   if(button.dataset.liked==='true'){
+    const {error}=await db.from('tc_social_post_reactions').delete().eq('post_id',postId).eq('user_id',user().id).eq('reaction','like');
+    if(error)throw error;
+   }else{
+    const {error}=await db.from('tc_social_post_reactions').insert({post_id:postId,user_id:user().id,reaction:'like'});
+    if(error)throw error;
+   }
+   await loadFeed();
+  }catch(e){toastMsg(e.message||'Like update failed.');}
+  finally{button.disabled=false;}
+ }
+ async function addPostComment(postId,body,parentId=null){
+  if(!user()){toastMsg('Comment செய்ய Login / Register செய்யவும்.');return}
+  const text=String(body||'').trim();
+  if(!text){toastMsg('Comment எழுதவும்.');return}
+  if(text.length>1000){toastMsg('Comment 1000 எழுத்துகளுக்குள் இருக்க வேண்டும்.');return}
+  const row={post_id:postId,author_id:user().id,body:text};
+  if(parentId)row.parent_comment_id=parentId;
+  const {error}=await db.from('tc_social_post_comments').insert(row);
+  if(error)throw error;
+  await loadFeed();
+  toastMsg(parentId?'Reply posted.':'Comment posted.');
+ }
+ async function loadFeed(){
+  const {data,error}=await db.from('tc_social_posts').select('id,author_id,body,media_url,created_at,post_visibility,job_share,comments_enabled').is('group_id',null).order('created_at',{ascending:false}).limit(20);
+  if(error){$('tcFeed').innerHTML='<div class="muted">Feed could not be loaded. Check sign-in and community permissions.</div>';return}
+  if(!data?.length){$('tcFeed').innerHTML='<div class="muted">No posts yet. Be the first to share a useful career update.</div>';return}
+  const postIds=data.map(x=>x.id);
+  const [{data:comments},{data:reactions}]=await Promise.all([
+   db.from('tc_social_post_comments').select('id,post_id,author_id,body,parent_comment_id,created_at').in('post_id',postIds).order('created_at',{ascending:true}),
+   db.from('tc_social_post_reactions').select('post_id,user_id,reaction').in('post_id',postIds).eq('reaction','like')
+  ]);
+  const ids=[...new Set([...data.map(x=>x.author_id),...(comments||[]).map(x=>x.author_id)])];
+  const {data:profiles}=await db.from('tc_chat_profiles').select('user_id,display_name,avatar_url').in('user_id',ids);
+  const names=new Map((profiles||[]).map(p=>[p.user_id,p.display_name]));
+  const commentGroups=new Map();
+  for(const c of (comments||[])){if(!commentGroups.has(c.post_id))commentGroups.set(c.post_id,[]);commentGroups.get(c.post_id).push(c);}
+  const likeGroups=new Map();
+  for(const r of (reactions||[])){if(!likeGroups.has(r.post_id))likeGroups.set(r.post_id,[]);likeGroups.get(r.post_id).push(r);}
+  const html=[];
+  for(const p of data){
+   let photo='';
+   if(p.media_url){const {data:signed}=await db.storage.from('tc-community-photos').createSignedUrl(p.media_url,1800);if(signed?.signedUrl)photo='<img loading="lazy" src="'+safe(signed.signedUrl)+'" alt="Community photo">'}
+   const postComments=commentGroups.get(p.id)||[];
+   const roots=postComments.filter(c=>!c.parent_comment_id);
+   const children=new Map();
+   for(const c of postComments.filter(c=>c.parent_comment_id)){if(!children.has(c.parent_comment_id))children.set(c.parent_comment_id,[]);children.get(c.parent_comment_id).push(c);}
+   const commentHtml=roots.map(c=>renderComment(c,children.get(c.id)||[],0,names)).join('');
+   const likes=likeGroups.get(p.id)||[],liked=!!user()&&likes.some(r=>r.user_id===user().id);
+   html.push('<article class="feed-item"><div class="feed-meta">'+safe(names.get(p.author_id)||'Community member')+' · '+new Date(p.created_at).toLocaleString()+'</div><div class="feed-body">'+safe(p.body)+'</div>'+jobShareCard(p.job_share)+photo+
+    '<div class="tc-post-actions"><button class="tc-like-post" data-post-id="'+safe(p.id)+'" data-liked="'+(liked?'true':'false')+'">'+(liked?'♥ Liked':'♡ Like')+' · '+likes.length+'</button><span>'+postComments.length+' comments</span><button class="work-btn secondary tc-report-post" data-post-id="'+safe(p.id)+'" data-author-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report post</button><button class="work-btn secondary tc-report-member" data-user-id="'+safe(p.author_id)+'" style="padding:6px 9px">Report member</button></div>'+
+    '<div class="tc-comments"><div class="tc-comments-list">'+(commentHtml||'<span class="muted">No comments yet.</span>')+'</div>'+(p.comments_enabled?'<div class="tc-comment-compose"><input class="tc-comment-input" maxlength="1000" placeholder="Write a comment…"><button class="work-btn tc-add-comment" data-post-id="'+safe(p.id)+'">Comment</button></div>':'<div class="muted">Comments are turned off.</div>')+'</div></article>');
+  }
+  $('tcFeed').innerHTML=html.join('');
+  $('tcFeed').querySelectorAll('.tc-report-post').forEach(btn=>btn.addEventListener('click',()=>reportPost(btn.dataset.postId,btn.dataset.authorId,btn)));
+  $('tcFeed').querySelectorAll('.tc-report-member').forEach(btn=>btn.addEventListener('click',()=>reportMember(btn.dataset.userId,btn)));
+  $('tcFeed').querySelectorAll('.tc-like-post').forEach(btn=>btn.addEventListener('click',()=>togglePostLike(btn.dataset.postId,btn)));
+  $('tcFeed').querySelectorAll('.tc-add-comment').forEach(btn=>btn.addEventListener('click',async()=>{const input=btn.parentElement.querySelector('.tc-comment-input');btn.disabled=true;try{await addPostComment(btn.dataset.postId,input.value); }catch(e){toastMsg(e.message||'Comment failed.');}finally{btn.disabled=false;}}));
+  $('tcFeed').querySelectorAll('.tc-reply-comment').forEach(btn=>btn.addEventListener('click',async()=>{if(!user()){toastMsg('Reply செய்ய Login / Register செய்யவும்.');return}const body=window.prompt('உங்கள் Reply:');if(body===null)return;btn.disabled=true;try{const card=btn.closest('.feed-item');const postId=card.querySelector('.tc-like-post').dataset.postId;await addPostComment(postId,body,btn.dataset.commentId);}catch(e){toastMsg(e.message||'Reply failed.');}finally{btn.disabled=false;}}));
+  $('tcFeed').querySelectorAll('.tc-report-comment').forEach(btn=>btn.addEventListener('click',()=>submitCommunityReport('comment',btn.dataset.commentId,btn.dataset.authorId,btn)));
+ }
+ async function submitCommunityReport(targetType,targetId,reportedUserId,button){
+  if(!user()){toastMsg('புகார் அளிக்க Login செய்யவும்.');return}
+  if(reportedUserId===user().id){toastMsg('உங்கள் சொந்த கணக்கை Report செய்ய முடியாது.');return}
+  const reason=window.prompt('புகாருக்கான காரணம்: Spam / Fake job / Scam / Harassment / Impersonation / Other');
+  if(!reason||!reason.trim())return;
+  button.disabled=true;
+  try{
+   const {data,error}=await db.from('tc_chat_reports').insert({reporter_id:user().id,reported_user_id:reportedUserId,target_type:targetType,target_id:targetId,reason:reason.trim().slice(0,1000),status:'open'}).select('id').single();
+   if(error)throw error;
+   const {data:scan,error:scanError}=await db.functions.invoke('tc-moderation-scan',{body:{report_id:data.id}});
+   if(scanError){console.warn('Moderation scan deferred to queue',scanError);toastMsg('புகார் பதிவு செய்யப்பட்டது. தானியங்கி ஸ்கேன் Queue-க்கு அனுப்பப்பட்டது.');}
+   else{
+    toastMsg(scan?.action==='temporary_suspension_24h'?'கடுமையான விதிமீறல் கண்டறியப்பட்டது; Community அணுகல் தற்காலிகமாக நிறுத்தப்பட்டது.':'புகார் பதிவு செய்து தானாக ஸ்கேன் செய்யப்பட்டது.');
+    if(scan?.action==='temporary_suspension_24h'||scan?.action==='temporary_suspension_already_active')await checkCommunityRestriction();
+   }
+  }catch(e){toastMsg(e.message||'புகார் பதிவு செய்ய முடியவில்லை.');}
+  finally{button.disabled=false;}
+ }
+ async function reportPost(postId,authorId,button){return submitCommunityReport('post',postId,authorId,button);}
+ async function reportMember(userId,button){return submitCommunityReport('user',userId,userId,button);}
+ async function reportGroup(groupId,ownerId,button){return submitCommunityReport('group',groupId,ownerId,button);}
+ async function joinGroup(groupId,button){
+  if(!user()){toastMsg('Group-ல் சேர Login செய்யவும்.');return}
+  button.disabled=true;
+  try{
+   const {data,error}=await db.rpc('tc_social_join_group',{p_group_id:groupId});
+   if(error)throw error;
+   toastMsg(data==='joined'?'Group-ல் வெற்றிகரமாக இணைந்துவிட்டீர்கள்.':data==='request_sent'?'Private Group அனுமதி கோரிக்கை அனுப்பப்பட்டது.':'Group கோரிக்கை செயல்படுத்தப்பட்டது.');
+   await loadGroups();
+  }catch(e){toastMsg(e.message||'Group-ல் இணைய முடியவில்லை.');}
+  finally{button.disabled=false;}
+ }
+ async function loadGroups(){
+  const {data,error}=await db.from('tc_social_groups').select('id,name,description,category,privacy,created_by,created_at').order('created_at',{ascending:false}).limit(12);
+  if(error){$('tcGroups').innerHTML='<div class="muted">Groups could not be loaded.</div>';return}
+  $('tcGroups').innerHTML=(data||[]).map(g=>'<div class="feed-item"><b>'+safe(g.name)+'</b><div class="feed-meta">'+safe(g.category)+' · '+(g.privacy==='private'?'Private':'Public')+'</div><div class="muted">'+safe(g.description)+'</div><div class="work-actions" style="margin-top:9px"><button class="work-btn secondary tc-join-group" data-group-id="'+safe(g.id)+'" style="padding:6px 9px">Join group</button><button class="work-btn secondary tc-report-group" data-group-id="'+safe(g.id)+'" data-owner-id="'+safe(g.created_by)+'" style="padding:6px 9px">Report group</button></div></div>').join('')||'<div class="muted">No public groups yet.</div>';
+  $('tcGroups').querySelectorAll('.tc-report-group').forEach(btn=>btn.addEventListener('click',()=>reportGroup(btn.dataset.groupId,btn.dataset.ownerId,btn)));
+  $('tcGroups').querySelectorAll('.tc-join-group').forEach(btn=>btn.addEventListener('click',()=>joinGroup(btn.dataset.groupId,btn)));
+ }
+ async function setFollow(targetId,button){
+  if(!user()){toastMsg('Follow செய்ய Login / Register செய்யவும்.');return}
+  if(targetId===user().id)return;
+  button.disabled=true;
+  try{
+   if(button.dataset.following==='true'){
+    const {error}=await db.from('tc_chat_follows').delete().eq('follower_id',user().id).eq('followed_id',targetId);
+    if(error)throw error;
+    toastMsg('Follow நீக்கப்பட்டது.');
+   }else{
+    const {error}=await db.from('tc_chat_follows').insert({follower_id:user().id,followed_id:targetId});
+    if(error)throw error;
+    toastMsg('Member-ஐ Follow செய்துவிட்டீர்கள்.');
+   }
+   await loadMembers();
+  }catch(e){toastMsg(e.message||'Follow செயல்படுத்த முடியவில்லை.');}
+  finally{button.disabled=false;}
+ }
+ async function loadOwnProfile(){
+  const u=user(),fields=$('tcOwnProfileFields'),status=$('tcOwnProfileStatus');if(!u){fields.hidden=true;status.textContent='Sign in to edit your community profile.';return;}
+  status.textContent='Loading your profile…';const {data:p,error}=await db.from('tc_chat_profiles').select('display_name,bio,avatar_url,cover_url,profile_visibility,visible,allow_profile_follow').eq('user_id',u.id).maybeSingle();
+  if(error){status.textContent='Profile could not be loaded. Check your account permissions.';return;}
+  $('tcOwnDisplayName').value=p?.display_name||u.user_metadata?.full_name||u.user_metadata?.name||'';$('tcOwnBio').value=p?.bio||'';$('tcOwnVisibility').value=p?.profile_visibility||'public';$('tcOwnVisible').checked=p?.visible??true;$('tcOwnFollow').checked=p?.allow_profile_follow??true;fields.hidden=false;status.textContent='Edit the details shown on your Community profile.';
+ }
+ for(const id of ['tcOwnAvatar','tcOwnCover'])$(id)?.addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)||file.size>5*1024*1024){e.target.value='';toastMsg('JPG, PNG, WebP அல்லது AVIF புகைப்படம் மட்டும்; அதிகபட்சம் 5 MB.');}});
+ $('tcOwnProfileSave')?.addEventListener('click',async()=>{
+  if(!user()){toastMsg('Profile மாற்ற Login செய்யவும்.');return;}const name=$('tcOwnDisplayName').value.trim(),bio=$('tcOwnBio').value.trim();if(name.length<2){toastMsg('Display name குறைந்தது 2 எழுத்துகள் இருக்க வேண்டும்.');return;}if(bio.length>300){toastMsg('Bio 300 எழுத்துகளுக்குள் இருக்க வேண்டும்.');return;}
+  const btn=$('tcOwnProfileSave');btn.disabled=true;btn.textContent='Saving…';
+  try{const {data:old,error:readErr}=await db.from('tc_chat_profiles').select('avatar_url,cover_url').eq('user_id',user().id).maybeSingle();if(readErr)throw readErr;const patch={display_name:name,bio,profile_visibility:$('tcOwnVisibility').value,visible:$('tcOwnVisible').checked,allow_profile_follow:$('tcOwnFollow').checked,updated_at:new Date().toISOString()};
+   for(const [input,field,kind] of [['tcOwnAvatar','avatar_url','profile_photo'],['tcOwnCover','cover_url','profile_photo']]){const file=$(input).files?.[0];if(file){if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)||file.size>5*1024*1024)throw new Error('புகைப்படம் 5 MB-க்குள் இருக்க வேண்டும்.');patch[field]=await uploadPhoto(file,kind,'tc-community-avatars');}}
+   const {error}=await db.from('tc_chat_profiles').update(patch).eq('user_id',user().id);if(error)throw error;
+   $('tcOwnAvatar').value='';$('tcOwnCover').value='';$('currentName').textContent=name;await Promise.all([loadOwnProfile(),loadMembers()]);toastMsg('Community Profile சேமிக்கப்பட்டது.');
+  }catch(e){toastMsg(e.message||'Profile save failed.');}finally{btn.disabled=false;btn.textContent='Save profile';}
+ });
+ async function profileImageUrl(value,bucket){
+  if(!value)return '';
+  if(/^https:\/\//i.test(value))return value;
+  const {data,error}=await db.storage.from(bucket).createSignedUrl(value,900);
+  return error?'':(data?.signedUrl||'');
+ }
+ async function openMemberProfile(memberId){
+  const modal=$('tcProfileModal');if(!modal)return;
+  modal.setAttribute('aria-hidden','false');$('tcProfileName').textContent='Loading profile…';$('tcProfileBio').textContent='';$('tcProfileVisibility').textContent='';$('tcProfileUpdated').textContent='';$('tcProfileAvatar').hidden=true;$('tcProfileCover').replaceChildren();
+  const {data:profile,error}=await db.from('tc_chat_profiles').select('user_id,display_name,bio,avatar_url,cover_url,profile_visibility,updated_at').eq('user_id',memberId).maybeSingle();
+  if(error||!profile){$('tcProfileName').textContent='Profile unavailable';$('tcProfileBio').textContent='இந்த உறுப்பினரின் Profile-ஐ அவர்களின் Privacy அமைப்பின் காரணமாக பார்க்க முடியவில்லை.';return;}
+  $('tcProfileName').textContent=profile.display_name||'Community member';$('tcProfileBio').textContent=profile.bio||'இந்த உறுப்பினர் இன்னும் Bio சேர்க்கவில்லை.';$('tcProfileVisibility').textContent='Visibility: '+String(profile.profile_visibility||'private').replace(/^./,c=>c.toUpperCase());$('tcProfileUpdated').textContent='Updated '+new Date(profile.updated_at).toLocaleDateString();
+  const avatar=await profileImageUrl(profile.avatar_url,'tc-community-avatars');if(avatar){$('tcProfileAvatar').src=avatar;$('tcProfileAvatar').hidden=false;}
+  const cover=await profileImageUrl(profile.cover_url,'tc-community-avatars');if(cover){const img=document.createElement('img');img.alt='';img.src=cover;$('tcProfileCover').append(img);}
+ }
+ $('tcProfileClose')?.addEventListener('click',()=>{$('tcProfileModal').setAttribute('aria-hidden','true')});
+ $('tcProfileModal')?.addEventListener('click',e=>{if(e.target===$('tcProfileModal'))$('tcProfileModal').setAttribute('aria-hidden','true')});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('tcProfileModal')?.getAttribute('aria-hidden')==='false')$('tcProfileModal').setAttribute('aria-hidden','true')});
+ async function loadFriendRequests(){
+  ensureFriendRequestRealtime();
+  const host=$('tcFriendRequests'),count=$('tcFriendCount');if(!host)return;if(!user()){host.innerHTML='<div class="muted">Login to send, accept and manage friend requests.</div>';count.textContent='';return;}
+  const uid=user().id;const {data:rows,error}=await db.from('tc_chat_friend_requests').select('id,sender_id,receiver_id,status,created_at').or('sender_id.eq.'+uid+',receiver_id.eq.'+uid).order('created_at',{ascending:false}).limit(50);if(error){host.innerHTML='<div class="muted">Friend requests could not be loaded.</div>';return;}
+  const all=rows||[],pending=all.filter(x=>x.status==='pending'),incoming=pending.filter(x=>x.receiver_id===uid),outgoing=pending.filter(x=>x.sender_id===uid),accepted=all.filter(x=>x.status==='accepted');count.textContent=pending.length?'· '+pending.length+' pending':'';
+  const ids=[...new Set(all.map(x=>x.sender_id===uid?x.receiver_id:x.sender_id))];let names=new Map();if(ids.length){const {data:ps}=await db.from('tc_chat_profiles').select('user_id,display_name').in('user_id',ids);names=new Map((ps||[]).map(p=>[p.user_id,p.display_name||'Community member']));}
+  const render=(r,type)=>{const other=r.sender_id===uid?r.receiver_id:r.sender_id,actions=type==='incoming'?'<button class="accept" data-action="accept" data-request-id="'+safe(r.id)+'">Accept</button><button class="decline" data-action="decline" data-request-id="'+safe(r.id)+'">Decline</button>':type==='outgoing'?'<button data-action="cancel" data-request-id="'+safe(r.id)+'">Cancel</button>':'<button data-action="message" data-user-id="'+safe(other)+'">Message</button><button data-action="remove" data-request-id="'+safe(r.id)+'">Remove</button>';return '<div class="tc-friend-row"><div class="tc-friend-info"><b>'+safe(names.get(other)||'Community member')+'</b><small>'+(type==='incoming'?'Sent you a friend request':type==='outgoing'?'Request sent':'Friends')+'</small></div><div class="tc-friend-actions">'+actions+'</div></div>';};
+  host.innerHTML=(incoming.length?'<b class="muted">Incoming</b>'+incoming.map(r=>render(r,'incoming')).join(''):'')+outgoing.map(r=>render(r,'outgoing')).join('')+(accepted.length?'<b class="muted" style="display:block;margin-top:12px">Your friends</b>'+accepted.map(r=>render(r,'accepted')).join(''):'')+(!pending.length&&!accepted.length?'<div class="muted">No friend requests yet. Discover members and connect.</div>':'');host.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',()=>btn.dataset.action==='message'?startDirectChat(btn.dataset.userId):updateFriendRequest(btn.dataset.requestId,btn.dataset.action,btn)));
+ }
+ async function updateFriendRequest(id,action,button){if(!user())return;button.disabled=true;try{let res;if(action==='accept'||action==='decline')res=await db.from('tc_chat_friend_requests').update({status:action==='accept'?'accepted':'declined'}).eq('id',id).eq('receiver_id',user().id).eq('status','pending');else res=await db.from('tc_chat_friend_requests').delete().eq('id',id).or('sender_id.eq.'+user().id+',receiver_id.eq.'+user().id);if(res.error)throw res.error;toastMsg(action==='accept'?'Friend request accepted.':action==='decline'?'Friend request declined.':action==='cancel'?'Friend request cancelled.':'Friend removed.');await Promise.all([loadFriendRequests(),loadMembers()]);}catch(e){toastMsg(e.message||'Friend request update failed.');}finally{button.disabled=false;}}
+ async function sendFriendRequest(targetId,button){if(!user()){toastMsg('Friend request அனுப்ப Login செய்யவும்.');return;}if(targetId===user().id)return;button.disabled=true;try{const uid=user().id;const {data:existing,error}=await db.from('tc_chat_friend_requests').select('id,sender_id,receiver_id,status').or('and(sender_id.eq.'+uid+',receiver_id.eq.'+targetId+'),and(sender_id.eq.'+targetId+',receiver_id.eq.'+uid+')').limit(1).maybeSingle();if(error)throw error;if(existing?.status==='accepted'){toastMsg('நீங்கள் ஏற்கனவே Friends.');return;}if(existing?.status==='pending'){toastMsg(existing.sender_id===uid?'Friend request ஏற்கனவே அனுப்பப்பட்டுள்ளது.':'இந்த உறுப்பினர் உங்களுக்கு Friend Request அனுப்பியுள்ளார்.');await loadFriendRequests();return;}if(existing?.status==='declined'){const {error:delError}=await db.from('tc_chat_friend_requests').delete().eq('id',existing.id);if(delError)throw delError;}const {error:insertError}=await db.from('tc_chat_friend_requests').insert({sender_id:uid,receiver_id:targetId,status:'pending'});if(insertError)throw insertError;toastMsg('Friend request அனுப்பப்பட்டது.');await Promise.all([loadFriendRequests(),loadMembers()]);}catch(e){toastMsg(e.message||'Friend request அனுப்ப முடியவில்லை.');}finally{button.disabled=false;}}
+ async function loadMembers(){
+  const host=$('tcMemberDirectory');
+  if(!host)return;
+  const {data:profiles,error}=await db.from('tc_chat_profiles').select('user_id,display_name,avatar_url,bio,allow_profile_follow').eq('visible',true).order('updated_at',{ascending:false}).limit(12);
+  let friendRows=[];if(user()){const {data}=await db.from('tc_chat_friend_requests').select('id,sender_id,receiver_id,status').or('sender_id.eq.'+user().id+',receiver_id.eq.'+user().id);friendRows=data||[];}
+  if(error){host.innerHTML='<div class="muted">Member directory unavailable.</div>';return;}
+  const members=(profiles||[]).filter(p=>p.user_id!==user()?.id);
+  if(!members.length){host.innerHTML='<div class="muted">No public member profiles yet.</div>';return;}
+  let followed=new Set();
+  if(user()){
+   const {data:edges}=await db.from('tc_chat_follows').select('followed_id').eq('follower_id',user().id);
+   followed=new Set((edges||[]).map(x=>x.followed_id));
+  }
+  host.innerHTML=members.map(p=>{
+   const isFollowing=followed.has(p.user_id),canFollow=!!p.allow_profile_follow;
+   const fr=friendRows.find(x=>(x.sender_id===user()?.id&&x.receiver_id===p.user_id)||(x.receiver_id===user()?.id&&x.sender_id===p.user_id));
+   const friendButton=!user()?'<button class="follow tc-friend-send" data-user-id="'+safe(p.user_id)+'">Add friend</button>':(fr?.status==='accepted'?'<button class="follow tc-message-member" data-user-id="'+safe(p.user_id)+'">Message</button>':fr?.status==='pending'?(fr.sender_id===user().id?'<button class="follow" disabled>Request sent</button>':'<button class="follow tc-friend-view">View request</button>'):'<button class="follow tc-friend-send" data-user-id="'+safe(p.user_id)+'">Add friend</button>');
+   const button=user()&&(canFollow||isFollowing)?'<button class="follow tc-follow-toggle" data-user-id="'+safe(p.user_id)+'" data-following="'+(isFollowing?'true':'false')+'">'+(isFollowing?'Following':'Follow')+'</button>':(!user()?'<button class="follow tc-follow-toggle" data-user-id="'+safe(p.user_id)+'">Follow</button>':'');
+   const photo=p.avatar_url?safe(p.avatar_url):'';
+   const image=photo?'<img class="avatar" src="'+photo+'" alt="Profile photo">':'<span class="avatar" aria-hidden="true"></span>';
+   return '<div class="member-card">'+image+'<div class="member-card-info"><b>'+safe(p.display_name||'Community member')+'</b><small>'+safe(p.bio||'Job community member')+'</small></div><button class="tc-profile-open" data-user-id="'+safe(p.user_id)+'">View profile</button>'+friendButton+button+'</div>';
+  }).join('');
+  host.querySelectorAll('.tc-profile-open').forEach(btn=>btn.addEventListener('click',()=>openMemberProfile(btn.dataset.userId)));
+  host.querySelectorAll('.tc-friend-send').forEach(btn=>btn.addEventListener('click',()=>sendFriendRequest(btn.dataset.userId,btn)));
+  host.querySelectorAll('.tc-message-member').forEach(btn=>btn.addEventListener('click',()=>startDirectChat(btn.dataset.userId)));
+  host.querySelectorAll('.tc-friend-view').forEach(btn=>btn.addEventListener('click',()=>{$('tcFriendPanel').scrollIntoView({behavior:'smooth',block:'center'});$('tcFriendRequests').focus?.();}));
+  host.querySelectorAll('.tc-follow-toggle').forEach(btn=>btn.addEventListener('click',()=>setFollow(btn.dataset.userId,btn)));
+ }
+ async function setLiveRoomStatus(roomId,nextStatus,button){
+  if(!user()){toastMsg('முதலில் Login செய்யவும்.');return}
+  if(!['live','ended','cancelled'].includes(nextStatus))return;
+  if(!confirm(nextStatus==='live'?'Open this live room for the host and approved participants to connect video?':nextStatus==='ended'?'End this live room?':'Cancel this scheduled room?'))return;
+  button.disabled=true;
+  try{
+   if(nextStatus==='ended'){
+    const {data,error}=await db.functions.invoke('tc-livekit-room',{body:{action:'end',roomId,nextStatus:'ended'}});
+    if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Live room could not be ended safely.');
+   }else{
+    const patch={status:nextStatus};
+    if(nextStatus==='live')patch.started_at=new Date().toISOString();
+    if(nextStatus==='cancelled')patch.ended_at=new Date().toISOString();
+    const {error}=await db.from('tc_social_live_rooms').update(patch).eq('id',roomId).eq('host_id',user().id);
+    if(error)throw error;
+   }
+   await loadLive();
+   toastMsg(nextStatus==='live'?'Room opened. The host can now connect video.':nextStatus==='ended'?'Live room ended.':'Live room cancelled.');
+  }catch(e){toastMsg(e.message||'Live room update failed.');button.disabled=false}
+ }
+ let liveKitRoom=null,liveKitSdkPromise=null,liveKitMicOn=true,liveKitCameraOn=true,liveKitActiveRoomId=null;
+ async function loadLiveKitSdk(){
+  if(window.LivekitClient)return window.LivekitClient;
+  if(!liveKitSdkPromise)liveKitSdkPromise=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.min.js';
+   script.async=true;script.onload=()=>window.LivekitClient?resolve(window.LivekitClient):reject(new Error('Live video SDK did not load.'));
+   script.onerror=()=>reject(new Error('Could not load the live video SDK.'));
+   document.head.appendChild(script);
+  });
+  return await liveKitSdkPromise;
+ }
+ function attachLiveKitTrack(track,isLocal){
+  const grid=$('tcLiveVideoGrid');
+  if(grid.querySelector('[data-live-track="'+CSS.escape(track.sid)+'"]'))return;
+  if(track.kind==='audio'){
+   const audio=track.attach(document.createElement('audio'));audio.autoplay=true;audio.playsInline=true;audio.dataset.liveTrack=track.sid;grid.appendChild(audio);return;
+  }
+  const tile=document.createElement('div');tile.className='tc-live-video-tile';tile.dataset.liveTrack=track.sid;
+  const video=track.attach(document.createElement('video'));video.autoplay=true;video.playsInline=true;video.muted=!!isLocal;
+  const label=document.createElement('span');label.textContent=isLocal?'You':'Community participant';
+  tile.appendChild(video);tile.appendChild(label);grid.appendChild(tile);
+ }
+ function detachLiveKitTrack(track){
+  try{track.detach().forEach(el=>el.remove())}catch{}
+  $('tcLiveVideoGrid').querySelectorAll('[data-live-track="'+CSS.escape(track.sid)+'"]').forEach(el=>el.remove());
+ }
+ async function connectLiveVideo(roomId,button){
+  if(!user()){toastMsg('Live video-வில் சேர Login / Register செய்யவும்.');return}
+  if(liveKitRoom){toastMsg('முதலில் நடப்பிலுள்ள Live Video-வை Leave செய்யவும்.');return}
+  button.disabled=true;
+  try{
+   $('tcLiveVideoStatus').textContent='Checking host approval…';
+   const {data,error}=await db.functions.invoke('tc-livekit-room',{body:{action:'token',roomId}});
+   if(error)throw error;
+   if(!data?.ok||!data.token||!data.serverUrl)throw new Error(data?.error||'Secure video token is not available.');
+   const LK=await loadLiveKitSdk();
+   const room=new LK.Room({adaptiveStream:true,dynacast:true});
+   liveKitRoom=room;liveKitActiveRoomId=roomId;liveKitMicOn=true;liveKitCameraOn=true;
+   $('tcLiveVideoGrid').innerHTML='';$('tcLiveVideoTitle').textContent='Live session';$('tcLiveVideoPanel').hidden=false;
+   $('tcLiveVideoStatus').textContent='Connecting securely…';
+   room.on(LK.RoomEvent.TrackSubscribed,(track)=>attachLiveKitTrack(track,false));
+   room.on(LK.RoomEvent.TrackUnsubscribed,(track)=>detachLiveKitTrack(track));
+   room.on(LK.RoomEvent.Disconnected,()=>{if(liveKitRoom===room){liveKitRoom=null;liveKitActiveRoomId=null;$('tcLiveVideoGrid').innerHTML='';$('tcLiveVideoPanel').hidden=true;$('tcLiveVideoStatus').textContent='Disconnected';}});
+   await room.connect(data.serverUrl,data.token);
+   await room.localParticipant.setMicrophoneEnabled(true);
+   await room.localParticipant.setCameraEnabled(true);
+   for(const pub of room.localParticipant.videoTrackPublications.values())if(pub.track)attachLiveKitTrack(pub.track,true);
+   for(const participant of room.remoteParticipants.values())for(const pub of participant.trackPublications.values())if(pub.track)attachLiveKitTrack(pub.track,false);
+   $('tcLiveMicToggle').textContent='Mute microphone';$('tcLiveCameraToggle').textContent='Turn camera off';
+   $('tcLiveVideoStatus').textContent='Connected · no recording or replay';
+  }catch(e){
+   if(liveKitRoom){try{await liveKitRoom.disconnect()}catch{}liveKitRoom=null;liveKitActiveRoomId=null;}
+   $('tcLiveVideoPanel').hidden=true;
+   toastMsg(e.message||'Could not connect live video.');
+  }finally{button.disabled=false}
+ }
+ async function leaveLiveVideo(){
+  const room=liveKitRoom;liveKitRoom=null;liveKitActiveRoomId=null;
+  if(room){try{await room.disconnect()}catch{}}
+  $('tcLiveVideoGrid').innerHTML='';$('tcLiveVideoPanel').hidden=true;
+  $('tcLiveVideoStatus').textContent='Disconnected';
+ }
+ async function toggleLiveKitMic(){
+  if(!liveKitRoom)return;
+  liveKitMicOn=!liveKitMicOn;await liveKitRoom.localParticipant.setMicrophoneEnabled(liveKitMicOn);
+  $('tcLiveMicToggle').textContent=liveKitMicOn?'Mute microphone':'Unmute microphone';
+ }
+ async function toggleLiveKitCamera(){
+  if(!liveKitRoom)return;
+  liveKitCameraOn=!liveKitCameraOn;await liveKitRoom.localParticipant.setCameraEnabled(liveKitCameraOn);
+  $('tcLiveCameraToggle').textContent=liveKitCameraOn?'Turn camera off':'Turn camera on';
+ }
+ async function setLiveRoomJoin(roomId,button){
+  if(!user()){toastMsg('Live session request செய்ய Login / Register செய்யவும்.');return}
+  button.disabled=true;
+  try{const {data,error}=await db.rpc('tc_social_live_request_join',{p_room_id:roomId});if(error)throw error;toastMsg(data==='approved'?'Join request already approved.':data==='requested'?'Join request sent to the host.':'Join status: '+data);await loadLive();}
+  catch(e){toastMsg(e.message||'Join request failed.');button.disabled=false}
+ }
+ async function setLiveRoomDecision(roomId,participantId,decision,button){
+  if(!user())return;button.disabled=true;
+  try{const {data,error}=await db.rpc('tc_social_live_decide_request',{p_room_id:roomId,p_participant_id:participantId,p_decision:decision});if(error)throw error;toastMsg(data==='approved'?'Participant approved.':'Join request declined.');await loadLive();}
+  catch(e){toastMsg(e.message||'Could not update join request.');button.disabled=false}
+ }
+ async function leaveLiveRoom(roomId,button){
+  if(!user())return;button.disabled=true;
+  try{if(liveKitRoom&&liveKitActiveRoomId===roomId)await leaveLiveVideo();const {error}=await db.rpc('tc_social_live_leave',{p_room_id:roomId});if(error)throw error;toastMsg('Live session request / participation cancelled.');await loadLive();}
+  catch(e){toastMsg(e.message||'Could not leave session.');button.disabled=false}
+ }
+ async function removeLiveParticipant(roomId,participantId,button){
+  if(!user())return;
+  if(!confirm('Remove this approved participant from the session?'))return;
+  button.disabled=true;
+  try{const {data,error}=await db.functions.invoke('tc-livekit-room',{body:{action:'remove',roomId,participantId}});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Participant could not be disconnected.');toastMsg('Participant disconnected and removed from the session.');await loadLive();}
+  catch(e){toastMsg(e.message||'Could not remove participant.');button.disabled=false}
+ }
+ async function loadLive(){
+  const columns='id,title,topic,status,room_visibility,created_at'+(user()?',host_id':'');
+  const {data,error}=await db.from('tc_social_live_rooms').select(columns).in('status',['scheduled','live']).order('created_at',{ascending:false}).limit(8);
+  if(error){$('tcLiveRooms').innerHTML='<div class="muted">Live rooms unavailable.</div>';return}
+  const rooms=data||[];
+  const participation=new Map();
+  if(user()&&rooms.length){
+   const {data:mine,error:mineError}=await db.from('tc_social_live_room_participants').select('room_id,status').eq('user_id',user().id).in('room_id',rooms.map(r=>r.id));
+   if(!mineError)(mine||[]).forEach(p=>participation.set(p.room_id,p.status));
+  }
+  const cards=await Promise.all(rooms.map(async r=>{
+   const own=!!user()&&r.host_id===user().id;
+   const statusLabel=r.status==='live'?'Live room · connect to watch':safe(r.status);
+   let controls='';
+   if(own){
+    controls='<div class="tc-live-host-controls">'+(r.status==='scheduled'?'<button class="work-btn secondary" data-live-action="live" data-room-id="'+safe(r.id)+'">Open room</button><button class="work-btn secondary" data-live-action="cancelled" data-room-id="'+safe(r.id)+'">Cancel</button>':'<button class="work-btn secondary" data-live-action="ended" data-room-id="'+safe(r.id)+'">End room</button>')+'</div>';
+    if(r.status==='live')controls+='<button class="work-btn secondary" data-live-connect="'+safe(r.id)+'">Connect video</button>';
+    const {data:requests,error:requestError}=await db.rpc('tc_social_live_list_requests',{p_room_id:r.id});
+    if(!requestError&&Array.isArray(requests)&&requests.length){
+     controls+='<div class="tc-live-requests"><b>Pending join requests</b>'+requests.map(p=>'<div class="tc-live-request-row"><span>'+safe(p.display_name||'Community member')+'</span><div><button class="work-btn secondary" data-live-decision="approved" data-room-id="'+safe(r.id)+'" data-participant-id="'+safe(p.participant_id)+'">Approve</button><button class="work-btn secondary" data-live-decision="rejected" data-room-id="'+safe(r.id)+'" data-participant-id="'+safe(p.participant_id)+'">Decline</button></div></div>').join('')+'</div>';
+    }
+    const {data:participants,error:participantsError}=await db.rpc('tc_social_live_list_participants',{p_room_id:r.id});
+    if(!participantsError&&Array.isArray(participants)&&participants.length){
+     controls+='<div class="tc-live-requests tc-live-participants"><b>Approved participants ('+participants.length+')</b>'+participants.map(p=>'<div class="tc-live-request-row"><span>'+safe(p.display_name||'Community member')+'</span><button class="work-btn secondary" data-live-remove="1" data-room-id="'+safe(r.id)+'" data-participant-id="'+safe(p.participant_id)+'">Remove</button></div>').join('')+'</div>';
+    }
+   }else if(user()){
+    const mine=participation.get(r.id);
+    if(mine==='requested')controls='<div class="tc-live-join-state">Join request pending · waiting for host</div><button class="work-btn secondary" data-live-leave="'+safe(r.id)+'">Cancel request</button>';
+    else if(mine==='approved')controls='<div class="tc-live-join-state">Approved participant · ready to connect</div>'+(r.status==='live'?'<button class="work-btn secondary" data-live-connect="'+safe(r.id)+'">Connect video</button>':'')+'<button class="work-btn secondary" data-live-leave="'+safe(r.id)+'">Leave session</button>';
+    else controls='<button class="work-btn secondary tc-live-join" data-live-join="'+safe(r.id)+'">Request to join</button>';
+   }else{
+    controls='<button class="work-btn secondary tc-live-join" data-live-join="'+safe(r.id)+'">Sign in to request to join</button>';
+   }
+   return '<div class="feed-item tc-live-room-card"><b>'+safe(r.title)+'</b><div class="feed-meta">'+safe(r.topic)+' · '+statusLabel+' · '+(r.room_visibility==='public'?'Public session':safe(r.room_visibility))+'</div>'+controls+'</div>';
+  }));
+  $('tcLiveRooms').innerHTML=cards.join('')||'<div class="muted">No public or accessible live sessions scheduled.</div>';
+  $('tcLiveRooms').querySelectorAll('[data-live-action]').forEach(btn=>btn.addEventListener('click',()=>setLiveRoomStatus(btn.dataset.roomId,btn.dataset.liveAction,btn)));
+  $('tcLiveRooms').querySelectorAll('[data-live-join]').forEach(btn=>btn.addEventListener('click',()=>setLiveRoomJoin(btn.dataset.liveJoin,btn)));
+  $('tcLiveRooms').querySelectorAll('[data-live-leave]').forEach(btn=>btn.addEventListener('click',()=>leaveLiveRoom(btn.dataset.liveLeave,btn)));
+  $('tcLiveRooms').querySelectorAll('[data-live-decision]').forEach(btn=>btn.addEventListener('click',()=>setLiveRoomDecision(btn.dataset.roomId,btn.dataset.participantId,btn.dataset.liveDecision,btn)));
+  $('tcLiveRooms').querySelectorAll('[data-live-remove]').forEach(btn=>btn.addEventListener('click',()=>removeLiveParticipant(btn.dataset.roomId,btn.dataset.participantId,btn)));
+  $('tcLiveRooms').querySelectorAll('[data-live-connect]').forEach(btn=>btn.addEventListener('click',()=>connectLiveVideo(btn.dataset.liveConnect,btn)));
+ }
+ $('tcLiveLeaveVideo').addEventListener('click',leaveLiveVideo);
+ $('tcLiveMicToggle').addEventListener('click',()=>toggleLiveKitMic().catch(e=>toastMsg(e.message||'Microphone control failed.')));
+ $('tcLiveCameraToggle').addEventListener('click',()=>toggleLiveKitCamera().catch(e=>toastMsg(e.message||'Camera control failed.')));
+ window.addEventListener('beforeunload',()=>{if(liveKitRoom)liveKitRoom.disconnect();});
+ $('tcPublishPost').addEventListener('click',async()=>{
+  if(!user()){toastMsg('Community பயன்படுத்த Login செய்யவும்.');return}
+  const body=$('tcPostBody').value.trim();if(!body&&!selectedPhoto){toastMsg('ஒரு செய்தி அல்லது புகைப்படம் சேர்க்கவும்.');return}
+  $('tcPublishPost').disabled=true;
+  try{
+   let path=null;if(selectedPhoto)path=await uploadPhoto(selectedPhoto,'post_photo','tc-community-photos');
+   const {error}=await db.from('tc_social_posts').insert({author_id:user().id,body:body||' ',media_url:path,post_visibility:$('tcPostVisibility').value,comments_enabled:true});
+   if(error)throw error;
+   $('tcPostBody').value='';$('tcPostPhoto').value='';$('tcPostPreview').style.display='none';selectedPhoto=null;await loadFeed();toastMsg('Post published.');
+  }catch(e){toastMsg(e.message||'Post publish failed.')}
+  finally{$('tcPublishPost').disabled=false}
+ });
+ $('tcCreateGroup').addEventListener('click',async()=>{
+  if(!user()){toastMsg('முதலில் Login செய்யவும்.');return}
+  const name=$('tcGroupName').value.trim(),description=$('tcGroupDescription').value.trim(),category=$('tcGroupCategory').value.trim()||'Career';
+  if(!name||!description){toastMsg('Group பெயர் மற்றும் விளக்கம் தேவை.');return}
+  $('tcCreateGroup').disabled=true;
+  try{const {error}=await db.from('tc_social_groups').insert({name,description,category,privacy:$('tcGroupPrivacy').value,created_by:user().id});if(error)throw error;$('tcGroupName').value='';$('tcGroupDescription').value='';await loadGroups();toastMsg('Group created.')}
+  catch(e){toastMsg(e.message||'Group create failed.')}finally{$('tcCreateGroup').disabled=false}
+ });
+ $('tcCreateLive').addEventListener('click',async()=>{
+  if(!user()){toastMsg('முதலில் Login செய்யவும்.');return}
+  const title=$('tcLiveTitle').value.trim(),topic=$('tcLiveTopic').value.trim();
+  if(!title||!topic){toastMsg('Live title மற்றும் topic தேவை.');return}
+  $('tcCreateLive').disabled=true;
+  try{const {error}=await db.from('tc_social_live_rooms').insert({host_id:user().id,title,topic,room_visibility:$('tcLivePrivacy').value,status:'scheduled'});if(error)throw error;$('tcLiveTitle').value='';$('tcLiveTopic').value='';await loadLive();toastMsg('Live room schedule created. Camera streaming is not enabled yet.')}
+  catch(e){toastMsg(e.message||'Live room create failed.')}finally{$('tcCreateLive').disabled=false}
+ });
+ function disableCommunityActions(disabled){
+  ['tcPostBody','tcPostPhoto','tcPublishPost','tcGroupName','tcGroupCategory','tcGroupDescription','tcGroupPrivacy','tcCreateGroup','tcLiveTitle','tcLiveTopic','tcLivePrivacy','tcCreateLive'].forEach(id=>{const el=$(id);if(el)el.disabled=disabled;});
+ }
+ async function checkCommunityRestriction(){
+  if(!user())return false;
+  try{
+   const {data,error}=await db.functions.invoke('tc-moderation-appeal',{body:{action:'status'}});
+   if(error||!data)return false;
+   if(data.restricted){
+    if(liveKitRoom)await leaveLiveVideo();
+    $('tcModerationNotice').style.display='block';
+    const item=(data.restrictions||[])[0];
+    $('tcModerationNoticeText').textContent=item
+      ? 'Reason: '+item.reason+'. '+(item.ends_at?'Restriction ends: '+new Date(item.ends_at).toLocaleString()+'. ':'')+'Your main TAMILAN CAREERS job account remains separate. You may submit an appeal.'
+      : 'Community actions are paused while a moderation decision is active. Your main TAMILAN CAREERS job account remains separate. You may submit an appeal.';
+    disableCommunityActions(true);
+    $('tcFeed').innerHTML='<div class="muted">Community feed is unavailable during this restriction. Use the appeal page if you believe this is a mistake.</div>';
+    $('tcGroups').innerHTML='';$('tcLiveRooms').innerHTML='';
+    return true;
+   }
+   $('tcModerationNotice').style.display='none';disableCommunityActions(false);return false;
+  }catch(e){console.warn('Community restriction check',e);return false;}
+ }
+ async function start(){
+  try{const {data}=await db.auth.getSession();session=data.session;
+   if(session){ensureInboxRealtime();
+    const restricted=await checkCommunityRestriction();
+    if(!restricted)await Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations(),updateNotificationBell()]);
+   }else{await Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations(),updateNotificationBell()]);}
+   db.auth.onAuthStateChange((_e,s)=>{session=s;if(s){ensureInboxRealtime();checkCommunityRestriction().then(restricted=>{if(!restricted)Promise.all([loadFeed(),loadGroups(),loadLive(),loadMembers(),loadOwnProfile(),loadFriendRequests(),loadConversations()]);});}else{ensureInboxRealtime();if(liveKitRoom)leaveLiveVideo();discardVoiceDraft();$('tcVoiceRecord').disabled=false;$('tcVoiceStatus').textContent='Sign in to record a voice note.';disableCommunityActions(false);$('tcModerationNotice').style.display='none';loadOwnProfile();loadFriendRequests();loadConversations();}});
+  }catch(e){console.warn('Community module',e)}
+ }
+ start();
+})();
+</script>
+
+</body>
+</html>

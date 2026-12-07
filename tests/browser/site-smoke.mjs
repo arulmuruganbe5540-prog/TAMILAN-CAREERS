@@ -152,12 +152,14 @@ try {
   assert.match(await page.title(), /Community Preview/i);
   assert.match(await page.locator("body").innerText(), /Grow your career, together[.]/i);
   assert.match(await page.locator("body").innerText(), /Trending discussions/i);
-  assert.match(await page.locator("body").innerText(), /Preview only/i);
+  assert.match(await page.locator("body").innerText(), /Preview mode|Preview only/i);
   const communityWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
   assert.ok(communityWidth.page <= communityWidth.viewport, "Community preview should not overflow on a 390px mobile viewport");
-  await page.getByRole("button", { name: /Like/i }).first().click();
+  await page.getByRole("button", { name: /Sign in \/ Join/i }).click();
   await page.locator("#modal.show").waitFor({ state: "visible" });
   assert.match(await page.locator("#modal").innerText(), /Sign in or create/i);
+  assert.match(await page.locator("#communityLoginLink").getAttribute("href"), /job-seeker-auth\.html\?next=messages\.html&mode=login/);
+  assert.match(await page.locator("#communityRegisterLink").getAttribute("href"), /job-seeker-auth\.html\?next=messages\.html&mode=register/);
   await page.locator("#modal .close").click();
   await page.locator("#modal").waitFor({ state: "hidden" });
 
