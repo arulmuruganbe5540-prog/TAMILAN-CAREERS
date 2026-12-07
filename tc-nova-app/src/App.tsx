@@ -70,6 +70,8 @@ function timeAgo(value: string) {
 export default function App() {
   const [section, setSection] = useState<Section>("Home");
   const [posts, setPosts] = useState<Post[]>([]);
+  const [feedMode, setFeedMode] = useState<"public"|"following">("public");
+  const [followingIds, setFollowingIds] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const [draftPhotoUrl, setDraftPhotoUrl] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -193,6 +195,11 @@ export default function App() {
       return;
     }
     const rows = data ?? [];
+    if (viewerId) {
+      const { data: follows, error: followsError } = await supabase.from("tc_chat_follows").select("followed_id").eq("follower_id", viewerId);
+      if (followsError) notify("Following list could not load: " + followsError.message);
+      setFollowingIds((follows ?? []).map((f: any) => f.followed_id));
+    } else setFollowingIds([]);
     const ids = [...new Set(rows.map((p: any) => p.author_id))];
     const postIds = rows.map((p: any) => p.id);
     const [{ data: profiles }, { data: reactions }, { data: commentRows }] = await Promise.all([
@@ -281,6 +288,24 @@ export default function App() {
     const q = search.trim().toLowerCase();
     return q ? posts.filter(p => (p.body + " " + p.name).toLowerCase().includes(q)) : posts;
   }, [posts, search]);
+  const visibleFeedPosts = useMemo(() => {
+    const source = feedMode === "following" ? filteredPosts.filter(p => followingIds.includes(p.author_id)) : filteredPosts;
+    return source.filter(p => !hiddenPostIds.includes(p.id));
+  }, [feedMode, filteredPosts, followingIds, hiddenPostIds]);
+
+  const followProfile = async (targetId: string) => {
+    if (!user) { setLoginOpen(true); return; }
+    if (targetId === user.id) return;
+    const alreadyFollowing = followingIds.includes(targetId);
+    setBusy(true);
+    const result = alreadyFollowing
+      ? await supabase.from("tc_chat_follows").delete().eq("follower_id", user.id).eq("followed_id", targetId)
+      : await supabase.from("tc_chat_follows").insert({ follower_id: user.id, followed_id: targetId });
+    setBusy(false);
+    if (result.error) { notify((alreadyFollowing ? "Unfollow" : "Follow") + " failed: " + result.error.message); return; }
+    setFollowingIds(current => alreadyFollowing ? current.filter(id => id !== targetId) : [...current, targetId]);
+    notify(alreadyFollowing ? "You unfollowed this member." : "You are now following this member.");
+  };
 
   const signIn = async (event: FormEvent) => {
     event.preventDefault();
@@ -1087,8 +1112,8 @@ export default function App() {
             <textarea id="post-input" value={draft} onChange={e => setDraft(e.target.value)} placeholder={user ? "Share something with your community..." : "Sign in with your Job Seeker account to post."} disabled={!user}/>
             <div className="composer-bottom"><label className="composer-photo-btn"><Image color="#26a269"/> Photo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={!user||busy} onChange={e=>{const f=e.target.files?.[0];if(f)void uploadPostPhoto(f);e.currentTarget.value="";}}/></label><button onClick={() => setSection("Live")}><Video color="#e04f68"/> Live</button><button onClick={() => notify("Feeling tags are planned for the next feed update.")}><Smile color="#e5a32a"/> Feeling</button><button className="post-btn" onClick={publish} disabled={busy || (!draft.trim() && !draftPhotoUrl)}><Send size={16}/> Post</button></div>
           </section>
-          <div className="feed-tabs"><button className="active">Public feed</button><button onClick={()=>{if(!user){setLoginOpen(true);return;}setSection("Friends");}}>Friends</button><button onClick={() => refreshFeed(user?.id ?? null)}>Refresh</button></div>
-          {loading ? <section className="section-placeholder card"><h2>Loading community posts…</h2></section> : filteredPosts.filter(p=>!hiddenPostIds.includes(p.id)).length === 0 ? <section className="section-placeholder card"><h2>No public posts yet</h2><p>New posts from the TC NOVA community will appear here.</p></section> : filteredPosts.filter(p=>!hiddenPostIds.includes(p.id)).map(post => <article className="post card" key={post.id}>
+          <div className="feed-tabs"><button className={feedMode === "public" ? "active" : ""} onClick={()=>setFeedMode("public")}>Public feed</button><button className={feedMode === "following" ? "active" : ""} onClick={()=>{if(!user){setLoginOpen(true);return;}setFeedMode("following");}}>Following</button><button onClick={() => refreshFeed(user?.id ?? null)}>Refresh</button></div>
+          {loading ? <section className="section-placeholder card"><h2>Loading TC NOVA posts…</h2></section> : visibleFeedPosts.length === 0 ? <section className="section-placeholder card"><h2>{feedMode === "following" ? "No posts from followed members yet" : "No public posts yet"}</h2><p>{feedMode === "following" ? "Follow members from Discover People to see their public posts here." : "New posts from TC NOVA members will appear here."}</p></section> : visibleFeedPosts.map(post => <article className="post card" key={post.id}>
             <div className="post-head"><div className="avatar">{post.avatar_url?<img src={post.avatar_url} alt=""/>:post.name.slice(0,1).toUpperCase()}</div><div className="post-author"><b>{post.name}</b><small>{timeAgo(post.created_at)} · {post.post_visibility==="friends"?"Friends":post.post_visibility==="members"?"Members":"Public"}</small></div><div className="post-menu-wrap"><button className="icon-plain" onClick={()=>setOpenPostMenu(v=>v===post.id?null:post.id)} aria-label="Post options"><MoreHorizontal/></button>{openPostMenu===post.id&&<div className="post-menu"><button onClick={()=>{void savePost(post);setOpenPostMenu(null);}}><Bookmark size={15}/>{savedPostIds.includes(post.id)?"Remove saved":"Save post"}</button><button onClick={()=>hidePost(post)}>Hide post</button>{user&&post.author_id!==user.id&&<><button onClick={()=>{setReportingPost(post);setOpenPostMenu(null);}}>Report post</button><button onClick={()=>void blockMember(post.author_id)}>Block {post.name}</button></>}{user?.id===post.author_id&&<button className="danger-menu" onClick={()=>{setOpenPostMenu(null);void deletePost(post);}}>Delete post</button>}</div>}</div></div>
             <p className="post-text">{post.body}</p>
             {post.media_url && <img className="post-image" src={post.media_url} alt="Community post media" loading="lazy"/>}
@@ -1111,6 +1136,7 @@ export default function App() {
               {members.filter(m => (m.display_name + " " + (m.bio || "")).toLowerCase().includes(search.toLowerCase())).map(m => {
                 const request = friendRequests.find(r => r.other_id === m.user_id);
                 return <div className="social-person" key={m.user_id}><div className="avatar">{m.avatar_url ? <img src={m.avatar_url} alt="" /> : m.display_name.slice(0,1).toUpperCase()}</div><div className="social-person-info"><b>{m.display_name}</b><small>{m.bio || "TC NOVA member"}</small></div>
+                  {m.allow_profile_follow !== false && <button className={followingIds.includes(m.user_id) ? "outline-btn" : "accept-btn"} disabled={busy} onClick={() => void followProfile(m.user_id)}>{followingIds.includes(m.user_id) ? "Following · Unfollow" : "Follow"}</button>}
                   {request?.status === "accepted" ? <button className="accept-btn" onClick={() => startDirectChat(m.user_id)}><MessageCircle size={14}/> Message</button> : request?.status === "pending" ? <button className="outline-btn" disabled>{request.sender_id === user.id ? "Request sent" : "Respond above"}</button> : <button className="accept-btn" disabled={busy} onClick={() => sendFriendRequest(m.user_id)}><UserPlus size={14}/> Add friend</button>}
                 </div>;
               })}
