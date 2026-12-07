@@ -1,0 +1,167 @@
+/* TAMILAN CAREERS + TC NOVA reference styling layer. Existing data and handlers are untouched. */
+:root{--tc-ref-navy:#101b38;--tc-ref-blue:#176bce;--tc-ref-cyan:#35b9e8;--tc-ref-orange:#f39a24;--tc-ref-green:#15966b}
+body{background:#f4f7fb}
+.site-header{background:linear-gradient(110deg,#101d3a,#183d69)}
+.nav-wrap{background:#14294c;border-bottom:2px solid #35b9e8}
+.featured-links a:nth-child(1){background:#176bce}
+.featured-links a:nth-child(2){background:#15966b}
+.featured-links a:nth-child(3){background:#d97706}
+.intro{background:#f5f8fc}
+.section-nav a{border-radius:7px}
+.home-job-card,.premium-job-card{border:1px solid #dce5f0;border-radius:12px;box-shadow:0 4px 14px #10284a0c}
+.home-job-card:hover,.premium-job-card:hover{border-color:#70a8e4;box-shadow:0 8px 22px #10284a18}
+.career-community-home{border-radius:14px;background:linear-gradient(110deg,#102d62,#176bce)}
+/* TC NOVA – dark social dashboard reference palette */
+body:has(.topbar){background:#0b142b;color:#e8efff}
+.topbar{background:#101b38;color:#fff;border-bottom:1px solid #263b69;box-shadow:0 5px 20px #050b1c66}
+.wrap{background:transparent}
+.hero{background:linear-gradient(112deg,#102d62 0%,#254cb0 52%,#5737a5 100%);box-shadow:0 12px 28px #02081766}
+.panel,.right-card,.workspace-card,.conversation,.tc-profile-sheet{background:#142344;border-color:#263b65;color:#e8efff;box-shadow:0 7px 22px #02081755}
+.panel-head,.profile,.conversation-head,.chatrow,.member-card,.tc-friend-row{border-color:#263b65}
+.profile small,.muted,.chatinfo p,.chatmeta,.right-card small,.member-card-info small,.hint{color:#a9b9d7}
+.side-links button{color:#d3def5}
+.side-links button.active,.side-links button:hover,.chatrow:hover,.chatrow.selected{background:#203968;color:#fff}
+.quick a{background:#162849;border-color:#2a416d;color:#fff;box-shadow:0 7px 20px #02081755}
+.quick small{color:#a9b9d7}
+.tabs{border-color:#263b65}.tabs button{color:#a9b9d7}.tabs button.active{background:#2b3470;color:#fff}
+.chatrow{border-color:#263b65}.conversation .messages{background:#101d3a}
+.bubble{background:#26385c;color:#eef3ff}.bubble.mine{background:#3159b0;color:#fff}
+.composer{border-color:#263b65}.composer input,.tc-comment-input{background:#0f1c38;border-color:#334a75;color:#fff}
+.privacy-note,.tc-settings-note{background:#1a3157;color:#c7d7f4}
+.group-icon,.tc-chat-avatar,.avatar{background:#273d70;color:#dce8ff}
+.join,.follow,.tc-chat-start,.tc-join-group{background:#253d70;color:#dce8ff;border-color:#3b568b}
+.primary,.send,.tc-profile-save,.tc-settings-save{background:linear-gradient(110deg,#176bce,#6747d5);color:#fff}
+.secondary{background:#20365d;border-color:#3a5078;color:#e2ebff}
+.tc-own-profile,.tc-settings-panel,.tc-settings-body{background:#101d3a;border-color:#2c416b;color:#e8efff}
+.tc-own-profile input,.tc-own-profile textarea,.tc-own-profile select,.composer input{background:#0d1932;border-color:#344b76;color:#fff}
+.feed-item{background:#142344;border-color:#263b65;color:#e8efff}
+.feed-meta,.feed-body{color:#d5e0f7}
+.tc-notice-panel{background:#142344;color:#e8efff;border-color:#30466f}
+.tc-notice-item{background:#1b3156;color:#e8efff}
+.bottom-nav{background:#101b38;border-color:#263b65;color:#e8efff}
+@media(max-width:760px){.wrap{padding:14px 10px 80px}}
+
+
+/* Reference match refinement: compact, clear job-portal homepage */
+.site-header{min-height:82px;padding-top:15px;padding-bottom:15px}
+.site-brand h1{font-size:clamp(20px,2.2vw,27px);font-weight:850;letter-spacing:.55px}
+.featured-links{background:#fff;border-bottom:1px solid #e1e8f1;padding:12px 16px}
+.featured-links a{min-width:168px;border-radius:7px;padding:11px 18px;box-shadow:0 3px 9px #14294c1c}
+.nav-wrap{box-shadow:0 3px 10px #10294a18}
+nav{gap:7px;padding-top:9px;padding-bottom:9px}
+nav a{border-radius:5px;padding:10px 14px}
+.announcement{background:#fff8e9;border-bottom-color:#f2dfb9;color:#78500e}
+main{max-width:1200px;padding-top:22px}
+.intro{background:#fff;padding:7px 0 15px}
+.intro h2{font-size:23px;font-weight:800;color:#14294c}
+.intro p{max-width:900px}
+.section-nav{border-bottom:1px solid #dce5ef;padding:11px 0 17px}
+.section-nav a{padding:7px 10px;background:#edf4fb;color:#175a91;text-decoration:none}
+.section-nav a:hover{background:#dceeff}
+.home-job-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.home-job-card,.premium-job-card{background:#fff;padding:16px;border-radius:9px;box-shadow:0 2px 8px #18365a0d}
+.home-job-card-head,.premium-job-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.home-job-card h3,.premium-job-card h3{font-size:16px;line-height:1.4;color:#16345b;margin:0 0 8px}
+.home-job-meta,.premium-job-facts{display:flex;flex-wrap:wrap;gap:7px 13px;color:#5f6f84;font-size:12px}
+.home-job-badges{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.home-job-type,.home-job-new,.premium-job-category,.premium-job-fresh{display:inline-flex;align-items:center;border-radius:4px;padding:4px 8px;font-size:10px;font-weight:800}
+.home-job-type{background:#e7f1ff;color:#155b9b}
+.home-job-new,.premium-job-fresh{background:#fff1d8;color:#935b0c}
+.home-job-card-foot,.premium-job-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #e8edf4}
+.home-job-card-foot a,.premium-job-view{display:inline-flex;align-items:center;justify-content:center;background:#176b9e;color:white;border-radius:5px;padding:8px 12px;text-decoration:none;font-size:12px;font-weight:800}
+.home-job-department,.home-job-location,.premium-job-department,.premium-job-deadline{font-size:11px;color:#66758b}
+.fresh-jobs{background:#f7faff;border-color:#d8e5f2;border-radius:9px}
+.table-section{padding:20px 0}
+.table-section h2{font-size:20px;border-left:4px solid #176b9e;padding-left:10px}
+.table-scroll{border-radius:7px;box-shadow:0 2px 8px #14294c0a}
+th{background:#eaf1f9;color:#17395e}
+tbody tr:nth-child(even){background:#fbfdff}
+.qualification-tag{border-radius:7px;min-height:68px}
+.career-community-home{background:linear-gradient(110deg,#12345f,#176b9e);border:0;color:#fff}
+.career-community-home h2,.career-community-home p{color:#fff}
+.career-community-kicker{background:#ffffff22;color:#fff}
+.career-community-features span{background:#ffffff16;color:#fff;border-color:#ffffff35}
+.career-community-action{background:#fff;color:#145487;border-radius:6px;padding:11px 16px;font-weight:800}
+footer{background:#101d3a}
+
+/* TC NOVA: dark social network dashboard with distinct navigation, feed and side rails */
+body:has(.topbar){background:#0a1227!important;color:#e8efff!important}
+.topbar{height:66px;padding-left:max(16px,calc((100% - 1320px)/2));padding-right:max(16px,calc((100% - 1320px)/2))}
+.brand{font-size:17px;letter-spacing:.7px}
+.brand small{color:#8fb8f5}
+.demo-pill{background:#1b3158;border-color:#3b5a91;color:#c8dcff}
+.home-link{background:#20365e;color:#edf4ff;border:1px solid #3a5684}
+.wrap{max-width:1360px;padding-top:20px}
+.hero{border:1px solid #35599a;border-radius:15px;padding:25px 28px}
+.hero h1{font-weight:850}
+.hero-stat{background:#0b1d42aa;border-color:#6689c4}
+.quick{gap:10px;margin:15px 0}
+.quick a{border-radius:11px;padding:13px}
+.quick i{border-radius:9px}
+.layout{grid-template-columns:250px minmax(0,1fr) 275px;gap:14px}
+.panel,.right-card,.workspace-card,.conversation,.tc-profile-sheet{border-radius:12px}
+.panel-head{padding:15px 15px 11px}
+.profile{padding:13px 14px}
+.side-links{padding:7px}
+.side-links button{border-radius:7px;padding:10px 11px}
+.side-links button.active{box-shadow:inset 3px 0 #48b9ff;background:#1b3767}
+.privacy-note{border:1px solid #2b4c7b;border-radius:8px}
+.tabs{padding:10px;gap:4px}
+.tabs button{border-radius:7px;padding:9px 11px}
+.chatlist{padding:4px 9px}
+.chatrow{padding:12px 7px}
+.chatrow.selected{box-shadow:inset 3px 0 #4bb9ff}
+.conversation{overflow:hidden}
+.conversation-head{background:#172b50}
+.messages{background:#0e1a35!important}
+.bubble{border:1px solid #344c76;border-radius:12px}
+.bubble.mine{background:linear-gradient(120deg,#2457a4,#5141a3);border-color:#5267bd}
+.composer{background:#142344}
+.composer input,.tc-comment-input{border-radius:8px}
+.send{border-radius:8px}
+.right-card{padding:15px}
+.group,.member{padding:4px 0}
+.group-icon{border:1px solid #3a5688}
+.follow,.join{border-radius:6px}
+.feed-item{border-radius:12px;padding:15px;margin:12px 0}
+.feed-meta{color:#a9bde0}
+.feed-body{color:#e0e9fa;line-height:1.6}
+.tc-post-actions button,.tc-comment-actions button,.work-btn{border-radius:7px}
+.tc-own-profile{border-radius:10px}
+.tc-settings-panel,.tc-settings-body{border-radius:10px}
+.tc-notice-panel{box-shadow:0 14px 35px #02081799}
+.tc-notice-item{border:1px solid #2c456e;border-radius:8px}
+.bottom-nav{box-shadow:0 -5px 22px #02081766}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #53c5ff;outline-offset:2px}
+@media(max-width:1050px){.layout{grid-template-columns:220px minmax(0,1fr)}.rightcol{display:none}.quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ .site-header{min-height:72px}
+ .featured-links a{min-width:145px}
+ main{padding:14px 12px 30px}
+ .home-job-grid{grid-template-columns:1fr}
+ .qualification-tag-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .leftcol{order:2}.center{order:1}.rightcol{display:block;order:3}
+ .quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .quick a{padding:11px;gap:8px}
+ .quick i{width:34px;height:34px}
+ .hero{padding:20px 18px;border-radius:12px}
+ .hero-stat{min-width:90px;padding:10px}
+ .hero-stat strong{font-size:21px}
+ .wrap{padding:12px 10px 88px}
+ .topbar{height:auto;min-height:60px;padding:10px 12px;gap:8px}
+ .top-actions{gap:5px;flex-wrap:wrap;justify-content:flex-end}
+ .home-link{padding:7px 9px;font-size:10px}
+ .brand{font-size:14px}
+ .brand small{font-size:9px;letter-spacing:1.4px}
+ .rightcol{display:block}
+}
+@media(max-width:420px){
+ .hero{align-items:flex-start}
+ .hero-stat{min-width:75px}
+ .hero-stat strong{font-size:18px}
+ .quick a{align-items:flex-start}
+ .quick b{font-size:12px}
+ .quick small{font-size:10px}
+ .rightcol{display:none}
+}
