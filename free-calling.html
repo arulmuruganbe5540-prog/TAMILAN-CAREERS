@@ -378,8 +378,6 @@ $('ringToggleBtn').addEventListener('click',async()=>{
   if(ringEnabled)ringOnce();
  }catch(e){setStatus(e.message||'Could not enable ring sound.','bad');}
 });
-$('premiumBtn').addEventListener('click',buyPremium);
- $('saveContactBtn').addEventListener('click',saveContact);
 $('refreshHistoryBtn').addEventListener('click',loadCallHistory);
 $('acceptBtn').addEventListener('click',answerCall);
 $('rejectBtn').addEventListener('click',rejectCall);
