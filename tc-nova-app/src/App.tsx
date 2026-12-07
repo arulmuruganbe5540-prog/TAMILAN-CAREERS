@@ -53,7 +53,9 @@ const nav: { name: Section; icon: typeof Home; color: string }[] = [
   { name: "Marketplace", icon: Store, color: "#179b83" },
   { name: "Profile", icon: UserRound, color: "#536dfe" },
   { name: "Settings", icon: Settings, color: "#65758b" },
-  { name: "Super Admin", icon: Shield, color: "#34445f" },\n  { name: "Memories", icon: CalendarDays, color: "#8a62d6" },\n  { name: "Help & Safety", icon: Shield, color: "#287f86" }
+  { name: "Super Admin", icon: Shield, color: "#34445f" },
+  { name: "Memories", icon: CalendarDays, color: "#8a62d6" },
+  { name: "Help & Safety", icon: Shield, color: "#287f86" }
 ];
 
 function timeAgo(value: string) {
@@ -154,7 +156,9 @@ export default function App() {
   const [listingCondition,setListingCondition] = useState("good");
   const [listingLocation,setListingLocation] = useState("");
   const [listingPhoto,setListingPhoto] = useState<File|null>(null);
-  const [marketplaceQueue,setMarketplaceQueue] = useState<MarketplaceListing[]>([]);\n  const [memories,setMemories] = useState<Post[]>([]);\n  const [memoriesLoading,setMemoriesLoading] = useState(false);
+  const [marketplaceQueue,setMarketplaceQueue] = useState<MarketplaceListing[]>([]);
+  const [memories,setMemories] = useState<Post[]>([]);
+  const [memoriesLoading,setMemoriesLoading] = useState(false);
 
 
 
