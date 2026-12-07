@@ -667,7 +667,7 @@ export default function App() {
       : await supabase.from("tc_chat_settings").insert(payload);
     setProfileSaving(false);
     if (result.error) { notify("Settings were not saved: " + result.error.message); return; }
-    const {error:profilePrivacyError}=await supabase.from("tc_chat_profiles").update({profile_visibility:settings.profile_visibility,updated_at:new Date().toISOString()}).eq("user_id",user.id);
+    const {error:profilePrivacyError}=await supabase.from("tc_chat_profiles").upsert({user_id:user.id,display_name:profile.display_name.trim()||displayName,bio:profile.bio||"",avatar_url:profile.avatar_url||null,cover_url:profile.cover_url||null,location:profile.location||null,workplace:profile.workplace||null,education:profile.education||null,website:profile.website||null,visible:profile.visible,allow_profile_follow:profile.allow_profile_follow,profile_visibility:settings.profile_visibility,updated_at:new Date().toISOString()},{onConflict:"user_id"});
     if(profilePrivacyError){notify("Settings saved, but profile privacy could not be synced: "+profilePrivacyError.message);return;}
     setProfile(v=>({...v,profile_visibility:settings.profile_visibility}));
     notify(settings.profile_visibility==="friends"?"Locked profile enabled. Only accepted friends can view it.":"Privacy and notification settings saved.");
