@@ -31,7 +31,7 @@ type Member = { user_id: string; display_name: string; avatar_url: string | null
 type FriendRequest = { id: string; sender_id: string; receiver_id: string; status: string; created_at: string; other_id: string; other_name: string };
 type ChatThread = { id: string; thread_type: string; title: string | null; created_at: string; peer_id: string | null; peer_name: string; preview: string; unread: number };
 type ChatMessage = { id: string; sender_id: string; message_type: string; body: string | null; created_at: string };
-type Notice = { id: string; kind: "system" | "friend" | "message"; title: string; body: string; created_at: string; thread_id?: string };
+type Notice = { id: string; kind: "system" | "friend" | "message" | "event"; title: string; body: string; created_at: string; thread_id?: string; event_id?: string };
 type SocialGroup = { id:string; name:string; description:string; category:string; privacy:"public"|"private"; cover_url:string|null; created_by:string; created_at:string; my_role?:string; my_status?:string };
 type GroupRequest = { id:string; group_id:string; user_id:string; status:string; created_at:string; member_name:string };
 type SocialPage = {id:string;owner_id:string;name:string;username:string;category:string;about:string;website:string|null;my_role?:string};
@@ -551,14 +551,22 @@ export default function App() {
   const loadNotifications = useCallback(async () => {
     if (!user) { setNotices([]); return; }
     setNoticeLoading(true);
-    const [{ data: systemRows, error }, { data: friendRows }, { data: mine }] = await Promise.all([
+    const [{ data: systemRows, error }, { data: friendRows }, { data: mine }, { data: eventInvites }] = await Promise.all([
       supabase.from("tc_notifications").select("id,title,body,is_read,created_at").eq("user_id", user.id).eq("is_read", false).order("created_at", { ascending: false }).limit(30),
       supabase.from("tc_chat_friend_requests").select("id,sender_id,receiver_id,status,created_at").eq("receiver_id", user.id).eq("status", "pending").order("created_at", { ascending: false }).limit(20),
-      supabase.from("tc_chat_members").select("thread_id,last_read_at").eq("user_id", user.id)
+      supabase.from("tc_chat_members").select("thread_id,last_read_at").eq("user_id", user.id),
+      supabase.from("tc_social_event_invites").select("id,event_id,inviter_id,created_at").eq("invitee_id",user.id).eq("status","pending").order("created_at",{ascending:false}).limit(20)
     ]);
     if (error) notify("Notifications could not load: " + error.message);
     const result: Notice[] = (systemRows ?? []).map((n: any) => ({ id: n.id, kind: "system", title: n.title || "Notification", body: n.body || "", created_at: n.created_at }));
     (friendRows ?? []).forEach((n: any) => result.push({ id: n.id, kind: "friend", title: "New friend request", body: "Open Friends to respond to this request.", created_at: n.created_at }));
+    const inviteRows=eventInvites??[];
+    if(inviteRows.length){
+      const inviterIds=[...new Set(inviteRows.map((n:any)=>n.inviter_id))];
+      const {data:inviterProfiles}=await supabase.from("tc_chat_profiles").select("user_id,display_name").in("user_id",inviterIds);
+      const inviterMap=new Map((inviterProfiles??[]).map((p:any)=>[p.user_id,p.display_name||"A friend"]));
+      inviteRows.forEach((n:any)=>result.push({id:n.id,kind:"event",title:"Event invitation",body:(inviterMap.get(n.inviter_id)||"A friend")+" invited you to an event. Open Events to respond.",created_at:n.created_at,event_id:n.event_id}));
+    }
     const ids = (mine ?? []).map((m: any) => m.thread_id);
     if (ids.length) {
       const { data: messages } = await supabase.from("tc_chat_messages").select("id,thread_id,sender_id,body,created_at").in("thread_id", ids).neq("sender_id", user.id).order("created_at", { ascending: false }).limit(100);
@@ -1085,6 +1093,9 @@ export default function App() {
       await loadNotifications();
     } else if (notice.kind === "friend") {
       setSection("Friends");
+    } else if (notice.kind === "event") {
+      setSection("Events");
+      await loadEvents();
     } else if (notice.thread_id) {
       const thread = threads.find(t => t.id === notice.thread_id);
       if (thread) await openConversation(thread);
@@ -1215,8 +1226,8 @@ export default function App() {
               <div className="social-subtitle">Group posts</div>{groupPostsLoading?<div className="empty-inline">Loading group posts…</div>:groupPosts.length?groupPosts.map(post=><article className="group-post" key={post.id}><div className="post-head"><div className="avatar">{post.name.slice(0,1).toUpperCase()}</div><div className="post-author"><b>{post.name}</b><small>{timeAgo(post.created_at)}</small></div></div><p className="post-text">{post.body}</p></article>):<div className="empty-inline"><MessageCircle size={25}/><b>No posts in this group yet</b><p>Start the conversation with the first post.</p></div>}</>:<div className="empty-inline"><Shield size={27}/><b>{selectedGroup.my_status==="pending"?"Your join request is waiting for approval":"Join this group to view member posts"}</b><p>{selectedGroup.privacy==="private"?"Private group posts are visible only to approved members.":"Become a member to post and join discussions."}</p>{selectedGroup.my_status!=="pending"&&<button className="post-btn" onClick={()=>joinGroup(selectedGroup)} disabled={busy}>Join group</button>}</div>}
           </section>}
         </div> : section === "Notifications" ? <section className="social-card notification-page">
-          <div className="social-card-head"><div><h2>Notifications</h2><p>Friend requests, messages and account notifications</p></div><button className="outline-btn" onClick={() => loadNotifications()}><RefreshCw size={15}/> Refresh</button></div>
-          {!user ? <div className="empty-inline"><Bell size={26}/><p>Sign in to view your personal notifications.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></div> : noticeLoading ? <p className="muted">Loading notifications…</p> : notices.length ? notices.map(n => <button className="notice-row" key={n.kind + n.id} onClick={() => markNoticeRead(n)}><span className={"notice-icon " + n.kind}>{n.kind === "friend" ? <Users size={18}/> : n.kind === "message" ? <MessageCircle size={18}/> : <Bell size={18}/>}</span><span><b>{n.title}</b><small>{n.body}</small><i>{timeAgo(n.created_at)}</i></span><span className="notice-dot"/></button>) : <div className="empty-inline"><Check size={26}/><b>You're all caught up</b><p>New notifications will appear here.</p></div>}
+          <div className="social-card-head"><div><h2>Notifications</h2><p>Friend requests, event invitations, messages and account notifications</p></div><button className="outline-btn" onClick={() => loadNotifications()}><RefreshCw size={15}/> Refresh</button></div>
+          {!user ? <div className="empty-inline"><Bell size={26}/><p>Sign in to view your personal notifications.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></div> : noticeLoading ? <p className="muted">Loading notifications…</p> : notices.length ? notices.map(n => <button className="notice-row" key={n.kind + n.id} onClick={() => markNoticeRead(n)}><span className={"notice-icon " + n.kind}>{n.kind === "friend" ? <Users size={18}/> : n.kind === "message" ? <MessageCircle size={18}/> : n.kind === "event" ? <CalendarDays size={18}/> : <Bell size={18}/>}</span><span><b>{n.title}</b><small>{n.body}</small><i>{timeAgo(n.created_at)}</i></span><span className="notice-dot"/></button>) : <div className="empty-inline"><Check size={26}/><b>You're all caught up</b><p>New notifications will appear here.</p></div>}
         </section> : section === "Profile" ? <div className="social-page">
           {!user ? <section className="section-placeholder card"><h2>Your Profile</h2><p>Sign in with your existing Job Seeker account to view and edit your profile.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></section> : <section className="social-card account-card">
             <div className="social-card-head"><div><h2>Your Profile</h2><p>Manage the information other TC NOVA members can see.</p></div><button className="outline-btn" onClick={() => loadAccountData()}><RefreshCw size={15}/> Refresh</button></div>
