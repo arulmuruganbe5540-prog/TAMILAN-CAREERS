@@ -11,3 +11,35 @@
 
 .group-create-form{display:grid;gap:8px;background:#f7f8fc;border:1px solid #e9edf5;border-radius:12px;padding:15px;margin:12px 0 18px}.group-create-form label{font-size:11px;font-weight:800;color:#61718a}.group-create-form input,.group-create-form textarea,.group-create-form select{width:100%;border:1px solid #dce4ef;border-radius:9px;background:#fff;padding:10px;font:inherit;font-size:12px;color:#35445c;min-width:0}.group-create-form textarea{min-height:72px;resize:vertical}.group-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.group-form-row>div{display:grid;gap:7px;min-width:0}.group-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}.group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:14px}.group-tile{border:1px solid #e8edf4;border-radius:14px;overflow:hidden;background:#fff;min-width:0}.group-cover{height:82px;background:linear-gradient(120deg,#2878f0,#725be2 65%,#a45fc8);display:flex;align-items:center;justify-content:space-between;padding:16px;color:#fff}.group-cover span{font-size:27px}.group-cover small{background:#ffffff2b;border:1px solid #ffffff55;border-radius:20px;padding:5px 9px;font-size:10px}.group-tile-body{padding:13px}.group-tile-body>b{font-size:14px;color:#2b3951}.group-tile-body p{font-size:11px;color:#74839a;line-height:1.5;min-height:34px;margin:7px 0}.group-tile-body>small{font-size:10px;color:#8b97a8}.group-tile-actions{display:flex;gap:7px;margin-top:12px}.group-tile-actions button{flex:1}.group-detail{margin-top:3px}.group-post-form{display:grid;gap:9px;background:#f7f8fc;border:1px solid #e9edf5;border-radius:12px;padding:12px}.group-post-form textarea{width:100%;min-height:72px;resize:vertical;border:0;outline:0;background:transparent;font:inherit;font-size:13px}.group-post-form button{justify-self:end}.group-requests{margin-top:17px;padding:12px;border:1px solid #eee8ff;background:#faf9ff;border-radius:12px}.group-requests h3{font-size:13px;margin:2px 0 8px}.group-post{padding:15px 4px;border-bottom:1px solid #edf0f5}.group-post:last-child{border-bottom:0}.group-post .post-text{margin-bottom:3px;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:760px){.group-grid{grid-template-columns:1fr}.group-form-row{grid-template-columns:1fr}.group-tile-body p{min-height:0}.group-detail .social-card-head{flex-direction:column}.group-detail .social-card-head>div:last-child{width:100%}}
+
+/* Profile and account settings */
+.account-card{max-width:760px}.account-form{display:flex;flex-direction:column;gap:10px;padding:4px 2px}.account-form>label:not(.account-check){font-size:12px;font-weight:700;color:#53647b;margin-top:7px}.account-form input:not([type=checkbox]),.account-form textarea,.account-form select{width:100%;border:1px solid #dce4ef;border-radius:10px;background:#fbfcfe;padding:12px 13px;font:inherit;color:#26364c;outline:none}.account-form input:focus,.account-form textarea:focus,.account-form select:focus{border-color:#6c9df5;box-shadow:0 0 0 3px #2878f018}.account-form textarea{min-height:100px;resize:vertical}.account-form h3{font-size:15px;margin:18px 0 2px;color:#26364c}.account-check{display:flex;align-items:center;gap:10px;font-size:13px;color:#53647b;padding:7px 2px}.account-check input{width:17px;height:17px;accent-color:#2878f0}.profile-preview{border-radius:15px;overflow:hidden;background:#f5f7fc;display:flex;align-items:center;flex-direction:column;padding-bottom:18px;margin-bottom:10px}.profile-cover{width:100%;height:115px;background:linear-gradient(120deg,#2878f0,#795ee8);background-size:cover;background-position:center}.profile-avatar-large{width:82px;height:82px;border-radius:50%;border:4px solid white;background:linear-gradient(135deg,#2878f0,#8b5ce5);color:white;display:grid;place-items:center;font-size:30px;font-weight:800;margin-top:-42px;overflow:hidden}.profile-avatar-large img{width:100%;height:100%;object-fit:cover}.profile-preview>b{margin-top:7px;font-size:17px}.profile-preview>small{color:#8996a9;margin-top:3px}.signout-btn{align-self:flex-start;margin-top:8px}
+
+
+/* TC NOVA profile photo controls */
+.photo-upload-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 4px}
+.account-photo-preview{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #e7edff;background:#f2f5fb}
+.account-cover-preview{width:min(100%,280px);height:92px;border-radius:12px;object-fit:cover;border:1px solid #e1e8f2;background:#f2f5fb}
+.account-photo-placeholder{display:inline-flex;align-items:center;justify-content:center;min-width:150px;min-height:58px;padding:10px 14px;border:1px dashed #b9c7da;border-radius:12px;color:#6d7b91;background:#f8faff;font-size:13px}
+.photo-upload-label{position:relative;overflow:hidden;cursor:pointer}
+.photo-upload-label input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+
+/* TC NOVA about details and Super Admin controls */
+.profile-about-preview{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:10px;max-width:520px}
+.profile-about-preview span{font-size:12px;color:#56647a;background:#f1f5fc;border:1px solid #e4eaf4;border-radius:20px;padding:5px 9px;overflow-wrap:anywhere}
+.admin-pill{display:inline-flex;align-items:center;border-radius:20px;padding:7px 11px;background:#e9eefb;color:#354c82;font-size:11px;font-weight:800;letter-spacing:.08em}
+.admin-feature-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 4px;border-bottom:1px solid #edf0f5}
+.admin-feature-row b{text-transform:capitalize;color:#233047}
+.admin-feature-row p{margin:5px 0 0;color:#6d7b91;font-size:13px;line-height:1.5;max-width:620px}
+.feature-state{flex:none;border-radius:20px;padding:6px 11px;font-size:11px;font-weight:800;letter-spacing:.04em}
+.feature-state.on{background:#e5f8ef;color:#16814d}
+.feature-state.off{background:#f0f2f6;color:#657184}
+.admin-feature-note{display:flex;align-items:flex-start;gap:10px;margin:18px 0;padding:14px;border-radius:12px;background:#f4f7fc;color:#52627a;font-size:13px;line-height:1.55}
+
+
+.composer-photo-btn{position:relative;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.composer-photo-btn input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.draft-photo-preview{position:relative;width:min(100%,300px);margin:12px 0;border-radius:12px;overflow:hidden}
+.draft-photo-preview img{display:block;width:100%;max-height:220px;object-fit:cover}
+.draft-photo-preview button{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:#17243acc;color:white;display:grid;place-items:center}
