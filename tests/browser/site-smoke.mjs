@@ -163,6 +163,8 @@ try {
     if (path === "free-calling.html") {
       const inlineScripts = await page.locator("script").allTextContents();
       assert.ok(inlineScripts.some((script) => script.includes("tc-call-turn-credentials")), "Calling page should request short-lived TURN credentials");
+      assert.ok(await page.locator("#muteBtn").count(), "Calling page should expose an in-call microphone mute control");
+      assert.ok(inlineScripts.some((script) => script.includes("microphoneMuted") && script.includes("track.enabled=!microphoneMuted")), "Calling page should support muting and unmuting the local microphone");
       assert.equal(callingPageErrors.length, 0, "Calling page should render without uncaught JavaScript errors");
       page.off("pageerror", captureCallingError);
     }
