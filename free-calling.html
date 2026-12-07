@@ -107,7 +107,24 @@ async function refreshPlan(){
  $('callBtn').textContent=premiumActive?'☎ Start call':(left>0?'☎ Start free call':'Free monthly time used');
  $('callBtn').disabled=!premiumActive&&left<=0;
 }
-async function buyPremium(){\n const btn=$('premiumBtn');if(btn.disabled||premiumActive)return;btn.disabled=true;btn.textContent='Preparing secure payment…';\n try{\n  const {data:order,error}=await sb.functions.invoke('tc-call-premium-payment',{body:{action:'create-order'}});\n  if(error)throw new Error(error.message||'Could not start payment.');\n  if(!order||!order.order_id||!order.key_id)throw new Error(order?.error||'Payment service is not ready.');\n  if(!window.Razorpay){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=resolve;s.onerror=()=>reject(new Error('Could not load secure payment checkout.'));document.head.appendChild(s);});}\n  const checkout=new Razorpay({key:order.key_id,amount:order.amount,currency:order.currency,name:order.name,description:order.description,order_id:order.order_id,prefill:{email:user.email||''},theme:{color:'#176b9e'},handler:async response=>{\n   btn.textContent='Verifying payment…';\n   const {data:verified,error:verifyError}=await sb.functions.invoke('tc-call-premium-payment',{body:{action:'verify-payment',razorpay_order_id:response.razorpay_order_id,razorpay_payment_id:response.razorpay_payment_id,razorpay_signature:response.razorpay_signature}});\n   if(verifyError||!verified?.success){setStatus(verified?.error||verifyError?.message||'Payment verification failed. Please contact support before paying again.','bad');btn.disabled=false;btn.textContent='Retry payment verification';return;}\n   setStatus('Payment verified. Premium calling is active for 30 days.','good');await refreshPlan();btn.disabled=false;\n  },modal:{ondismiss:()=>{btn.disabled=false;btn.textContent='Pay ₹50 for 30 days Premium';}}});\n  checkout.on('payment.failed',response=>{setStatus(response.error?.description||'Payment did not complete. No Premium access was activated.','bad');btn.disabled=false;btn.textContent='Try ₹50 Premium payment again';});\n  checkout.open();\n }catch(e){setStatus(e.message||'Payment service is not configured yet.','bad');btn.disabled=false;btn.textContent='Pay ₹50 for 30 days Premium';}\n}\nfunction startUsageTicker(){
+async function buyPremium(){
+ const btn=$('premiumBtn');if(btn.disabled||premiumActive)return;btn.disabled=true;btn.textContent='Preparing secure payment…';
+ try{
+  const {data:order,error}=await sb.functions.invoke('tc-call-premium-payment',{body:{action:'create-order'}});
+  if(error)throw new Error(error.message||'Could not start payment.');
+  if(!order||!order.order_id||!order.key_id)throw new Error(order?.error||'Payment service is not ready.');
+  if(!window.Razorpay){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=resolve;s.onerror=()=>reject(new Error('Could not load secure payment checkout.'));document.head.appendChild(s);});}
+  const checkout=new Razorpay({key:order.key_id,amount:order.amount,currency:order.currency,name:order.name,description:order.description,order_id:order.order_id,prefill:{email:user.email||''},theme:{color:'#176b9e'},handler:async response=>{
+   btn.textContent='Verifying payment…';
+   const {data:verified,error:verifyError}=await sb.functions.invoke('tc-call-premium-payment',{body:{action:'verify-payment',razorpay_order_id:response.razorpay_order_id,razorpay_payment_id:response.razorpay_payment_id,razorpay_signature:response.razorpay_signature}});
+   if(verifyError||!verified?.success){setStatus(verified?.error||verifyError?.message||'Payment verification failed. Please contact support before paying again.','bad');btn.disabled=false;btn.textContent='Retry payment verification';return;}
+   setStatus('Payment verified. Premium calling is active for 30 days.','good');await refreshPlan();btn.disabled=false;
+  },modal:{ondismiss:()=>{btn.disabled=false;btn.textContent='Pay ₹50 for 30 days Premium';}}});
+  checkout.on('payment.failed',response=>{setStatus(response.error?.description||'Payment did not complete. No Premium access was activated.','bad');btn.disabled=false;btn.textContent='Try ₹50 Premium payment again';});
+  checkout.open();
+ }catch(e){setStatus(e.message||'Payment service is not configured yet.','bad');btn.disabled=false;btn.textContent='Pay ₹50 for 30 days Premium';}
+}
+function startUsageTicker(){
  if(usageTicker)clearInterval(usageTicker);
  connectedAtMs=Date.now();
  usageTicker=setInterval(()=>{
