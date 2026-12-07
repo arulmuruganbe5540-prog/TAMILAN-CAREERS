@@ -65,3 +65,31 @@ grant select,insert,update,delete on public.tc_social_events to authenticated;
 grant select,insert,update,delete on public.tc_social_event_responses to authenticated;
 grant select,insert,delete on public.tc_social_stories to authenticated;
 grant select on public.tc_social_pages,public.tc_social_events,public.tc_social_stories to anon;
+
+-- Page posts are owned and moderated by Page administrators.
+alter table public.tc_social_posts add column if not exists page_id uuid references public.tc_social_pages(id) on delete cascade;
+create index if not exists tc_social_posts_page_created_idx on public.tc_social_posts(page_id,created_at desc) where page_id is not null;
+drop policy if exists tc_social_posts_create on public.tc_social_posts;
+create policy tc_social_posts_create on public.tc_social_posts for insert to authenticated with check (
+  author_id=(select auth.uid()) and (
+    (group_id is null and page_id is null) or
+    (group_id is not null and private.tc_chat_is_group_member(group_id,(select auth.uid()))) or
+    (page_id is not null and exists(select 1 from public.tc_social_page_members m where m.page_id=tc_social_posts.page_id and m.user_id=(select auth.uid()) and m.role in ('owner','admin','editor')))
+  )
+);
+drop policy if exists tc_social_posts_update on public.tc_social_posts;
+create policy tc_social_posts_update on public.tc_social_posts for update to authenticated using (
+  author_id=(select auth.uid()) or
+  (group_id is not null and private.tc_chat_is_group_admin(group_id,(select auth.uid()))) or
+  (page_id is not null and exists(select 1 from public.tc_social_page_members m where m.page_id=tc_social_posts.page_id and m.user_id=(select auth.uid()) and m.role in ('owner','admin','editor')))
+) with check (
+  author_id=(select auth.uid()) or
+  (group_id is not null and private.tc_chat_is_group_admin(group_id,(select auth.uid()))) or
+  (page_id is not null and exists(select 1 from public.tc_social_page_members m where m.page_id=tc_social_posts.page_id and m.user_id=(select auth.uid()) and m.role in ('owner','admin','editor')))
+);
+drop policy if exists tc_social_posts_delete on public.tc_social_posts;
+create policy tc_social_posts_delete on public.tc_social_posts for delete to authenticated using (
+  author_id=(select auth.uid()) or
+  (group_id is not null and private.tc_chat_is_group_admin(group_id,(select auth.uid()))) or
+  (page_id is not null and exists(select 1 from public.tc_social_page_members m where m.page_id=tc_social_posts.page_id and m.user_id=(select auth.uid()) and m.role in ('owner','admin','editor')))
+);
