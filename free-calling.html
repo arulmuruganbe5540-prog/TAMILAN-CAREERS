@@ -381,7 +381,7 @@ async function init(){
  inbox=sb.channel('tc-user:'+user.id,{config:{private:true,broadcast:{ack:true}}});
  inbox.on('broadcast',{event:'invite'},({payload})=>receiveInvite(payload));
  try{await subscribeChannel(inbox);}catch(e){setStatus(e.message,'bad');}
- presenceChannel=sb.channel('tc-online-members',{config:{presence:{key:user.id}}});
+ presenceChannel=sb.channel('tc-online-members',{config:{private:true,presence:{key:user.id}}});
  presenceChannel.on('presence',{event:'sync'},renderOnlineMembers);
  try{
   await new Promise((resolve,reject)=>{
