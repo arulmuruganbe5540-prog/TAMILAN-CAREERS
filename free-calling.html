@@ -1,71 +1,216 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101d3a">
-<meta name="description" content="TAMILAN CAREERS free internet calling service information. App-to-app internet calls are planned; ordinary mobile network calls are not free through this page.">
+<meta name="description" content="Free TAMILAN CAREERS account-to-account internet voice calling.">
 <link rel="canonical" href="https://tamilancareers.in/free-calling.html">
 <title>Free Internet Calling | TAMILAN CAREERS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#101d3a;--blue:#176b9e;--cyan:#54c8ff;--ink:#14213d;--muted:#65738b;--line:#dce4ef;--bg:#f3f6fb}
+:root{--navy:#101d3a;--blue:#176b9e;--cyan:#54c8ff;--ink:#14213d;--muted:#65738b;--line:#dce4ef;--bg:#f3f6fb;--green:#16834a;--red:#b42318}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Arial,Helvetica,sans-serif}
-header{background:var(--navy);color:#fff;padding:17px max(16px,calc((100% - 980px)/2))}
-header a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.3px}
-nav{background:#14294c;padding:9px max(16px,calc((100% - 980px)/2));display:flex;gap:18px;flex-wrap:wrap}
-nav a{color:#fff;font-size:13px;font-weight:700;text-decoration:none}
-main{width:min(920px,100%);margin:28px auto;padding:0 16px 40px}
-.hero{background:linear-gradient(130deg,#10264b,#176b9e);color:#fff;border-radius:18px;padding:30px 24px;text-align:center;box-shadow:0 8px 24px #10264b20}
-.mark{width:66px;height:66px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#ffffff1c;border:1px solid #ffffff55;font-size:30px}
-h1{font-size:clamp(25px,5vw,36px);line-height:1.2;margin:0 0 8px}.hero p{max-width:620px;margin:0 auto;color:#e3f2ff}
-.status{display:inline-block;margin-top:17px;padding:6px 12px;border-radius:30px;background:#fff2d8;color:#805000;font-size:12px;font-weight:800}
-.panel{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 3px 12px #10264b0b}
+header{background:var(--navy);color:#fff;padding:17px max(16px,calc((100% - 980px)/2))}header a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.3px}
+nav{background:#14294c;padding:9px max(16px,calc((100% - 980px)/2));display:flex;gap:18px;flex-wrap:wrap}nav a{color:#fff;font-size:13px;font-weight:700;text-decoration:none}
+main{width:min(760px,100%);margin:24px auto;padding:0 16px 40px}
+.hero{background:linear-gradient(130deg,#10264b,#176b9e);color:#fff;border-radius:18px;padding:27px 22px;text-align:center;box-shadow:0 8px 24px #10264b20}
+.mark{width:60px;height:60px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:#ffffff1c;border:1px solid #ffffff55;font-size:28px}
+h1{font-size:clamp(25px,5vw,34px);line-height:1.2;margin:0 0 8px}.hero p{max-width:600px;margin:0 auto;color:#e3f2ff}
+.panel{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 3px 12px #10264b0b}
 .panel h2{font-size:19px;margin:0 0 12px;color:var(--navy)}
-.features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.feature{border:1px solid var(--line);border-radius:11px;padding:14px;min-width:0}
-.feature b{display:block;margin-bottom:4px}.feature span{color:var(--muted);font-size:13px}
-.note{border-left:4px solid #d18b20;background:#fff8e9;padding:13px 14px;border-radius:7px;color:#684b16;font-size:14px}
-.steps{padding-left:20px;margin:0}.steps li{margin:7px 0}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.button{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:10px 16px;border-radius:8px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700}
-.button.secondary{background:#edf4fa;color:#16466a;border:1px solid #cbdceb}
+.status{padding:11px 13px;border-radius:8px;background:#eef5fb;color:#16466a;font-size:14px;margin:12px 0}
+.status.good{background:#eaf8ef;color:#17613b}.status.bad{background:#fff0ef;color:#98251e}
+.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.field input{width:100%;padding:12px;border:1px solid #c5d1df;border-radius:8px;font:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:0;border-radius:8px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;cursor:pointer}.btn:disabled{opacity:.55;cursor:not-allowed}.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.light{background:#edf4fa;color:#16466a;border:1px solid #cbdceb}
+.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}
+.callbox{display:flex;align-items:center;gap:14px;padding:14px;background:#f5f8fc;border:1px solid var(--line);border-radius:11px;margin-top:12px}
+.avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:#dcecf8;color:#16466a;font-weight:800;font-size:20px}
+.callbox .person{flex:1;min-width:0}.callbox .person b{display:block}.callbox .person span{font-size:12px;color:var(--muted)}
+.features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.feature{border:1px solid var(--line);border-radius:10px;padding:12px}.feature b{display:block}.feature span{font-size:12px;color:var(--muted)}
+.note{border-left:4px solid #d18b20;background:#fff8e9;padding:12px 13px;border-radius:7px;color:#684b16;font-size:13px}
 footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
-@media(max-width:560px){main{margin:16px auto}.hero{padding:25px 17px}.features{grid-template-columns:1fr}.panel{padding:16px}}
+@media(max-width:540px){main{margin:14px auto}.hero{padding:23px 16px}.panel{padding:16px}.features{grid-template-columns:1fr}.row .btn{flex:1}}
 </style>
 </head>
 <body>
 <header><a href="index.html">WWW.TAMILANCAREERS.IN</a></header>
 <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="government-jobs.html">Government Jobs</a><a href="contact-us.html">Contact</a></nav>
 <main>
-<section class="hero">
-<div class="mark" aria-hidden="true">☎</div>
-<h1>Free Internet Calling</h1>
-<p>Stay connected with TAMILAN CAREERS. Our planned calling service is designed for internet calls between participating users.</p>
-<div class="status">Service setup in progress</div>
-</section>
+<section class="hero"><div class="mark" aria-hidden="true">☎</div><h1>Free Internet Calling</h1><p>Make voice calls to another signed-in TAMILAN CAREERS member using an internet connection.</p></section>
 <section class="panel">
-<h2>What this service is planned to offer</h2>
-<div class="features">
-<div class="feature"><b>Free app-to-app voice calls</b><span>Talk to another participating user over an internet connection.</span></div>
-<div class="feature"><b>Android and iPhone support</b><span>Designed for modern smartphones and compatible browsers.</span></div>
-<div class="feature"><b>Private call controls</b><span>Call permission, mute and end-call controls will be required.</span></div>
-<div class="feature"><b>No recharge for internet calls</b><span>No per-minute phone-call charge from this service; your internet provider may charge for data.</span></div>
+<h2>Your calling account</h2>
+<div id="authStatus" class="status">Checking your sign-in…</div>
+<div id="signedOut" class="hidden"><p>Sign in to your TAMILAN CAREERS account to make and receive calls.</p><a class="btn" href="job-seeker-auth.html?redirect=free-calling.html">Sign in / Create account</a></div>
+<div id="signedIn" class="hidden">
+<p class="small" id="accountLabel"></p>
+<div class="field"><label for="targetEmail">Call another member by registered email</label><input id="targetEmail" type="email" maxlength="254" autocomplete="email" placeholder="member@example.com"></div>
+<div class="row"><button id="callBtn" class="btn green" type="button">☎ Start free call</button><button id="signOutBtn" class="btn light" type="button">Sign out</button></div>
+<div id="incoming" class="callbox hidden" role="alert"><div class="avatar" id="incomingAvatar">?</div><div class="person"><b id="incomingName">Incoming call</b><span>Wants to talk with you</span></div><div class="row"><button id="acceptBtn" class="btn green" type="button">Answer</button><button id="rejectBtn" class="btn red" type="button">Reject</button></div></div>
+<div id="activeCall" class="callbox hidden"><div class="avatar">☎</div><div class="person"><b id="callTitle">Calling…</b><span id="callSub">Connecting securely</span></div><button id="endBtn" class="btn red" type="button">End call</button></div>
+<div id="callStatus" class="status" aria-live="polite">Ready. You can receive calls while this page stays open.</div>
 </div>
+<audio id="remoteAudio" autoplay playsinline></audio>
 </section>
-<section class="panel">
-<h2>How it will work</h2>
-<ol class="steps">
-<li>Both people open TAMILAN CAREERS and sign in.</li>
-<li>The person receiving the call accepts the incoming call.</li>
-<li>Voice is carried over the internet between the two participants.</li>
-</ol>
-</section>
-<section class="panel">
-<h2>Important calling limits</h2>
-<div class="note"><b>This page does not place phone calls yet.</b> The calling service is not activated. Free calls to ordinary mobile numbers (including keypad phones) without internet or a mobile recharge cannot be provided just by adding a website button. Calling regular phone numbers would require an authorised telecom/voice provider and may involve charges.</div>
-<div class="actions"><a class="button secondary" href="index.html">Back to TAMILAN CAREERS</a></div>
-</section>
+<section class="panel"><h2>How it works</h2><div class="features">
+<div class="feature"><b>Member-to-member</b><span>Both people need a TAMILAN CAREERS account and internet access.</span></div>
+<div class="feature"><b>Live voice</b><span>Uses your browser microphone and WebRTC audio.</span></div>
+<div class="feature"><b>Permission required</b><span>Allow microphone access when your browser asks.</span></div>
+<div class="feature"><b>Keep this page open</b><span>Incoming calls ring only while you are signed in with this page open.</span></div>
+</div></section>
+<section class="panel"><h2>Important limitations</h2><div class="note"><b>This is internet calling, not a free SIM phone service.</b> It cannot call ordinary mobile or keypad-phone numbers. Your internet provider may charge for data. Browser-to-browser calling can fail on some restrictive networks because this first version has no paid TURN relay. Do not use it for emergency calls or share sensitive information.</div></section>
 </main>
-<footer>© TAMILAN CAREERS · Free Internet Calling information</footer>
-</body>
-</html>
+<footer>© TAMILAN CAREERS · Internet calling</footer>
+<script>
+(function(){
+'use strict';
+const SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
+const SUPABASE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let user=null, inbox=null, roomChannel=null, pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null;
+const setStatus=(message,type='')=>{$('callStatus').textContent=message;$('callStatus').className='status'+(type?' '+type:'')};
+const show=(id,on)=>$(id).classList.toggle('hidden',!on);
+const safeName=e=>String(e||'').split('@')[0].slice(0,50)||'TAMILAN CAREERS member';
+const topic=id=>'tc-call:'+id;
+async function subscribeChannel(channel){
+ return await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(new Error('Realtime connection timed out. Please refresh and try again.')),12000);
+  channel.subscribe(status=>{
+   if(status==='SUBSCRIBED'){clearTimeout(timer);resolve(channel)}
+   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){clearTimeout(timer);reject(new Error('Calling connection unavailable. Check Realtime private-channel settings and try again.'))}
+  });
+ });
+}
+async function broadcast(channel,event,payload){
+ const result=await channel.send({type:'broadcast',event,payload});
+ if(result!=='ok')throw new Error('Could not send call signal.');
+}
+async function getMedia(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Microphone calling requires a supported browser and HTTPS.');
+ return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+}
+function makePeer(){
+ pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
+ localStream.getTracks().forEach(track=>pc.addTrack(track,localStream));
+ pc.ontrack=e=>{ $('remoteAudio').srcObject=e.streams[0]; $('remoteAudio').play().catch(()=>{}); };
+ pc.onicecandidate=e=>{if(e.candidate&&roomChannel)broadcast(roomChannel,'ice',{candidate:e.candidate.toJSON()}).catch(()=>{});};
+ pc.onconnectionstatechange=()=>{
+  if(!pc)return;
+  if(pc.connectionState==='connected'){setStatus('Connected. You can talk now.','good');$('callSub').textContent='Connected';}
+  if(['failed','disconnected'].includes(pc.connectionState))setStatus('Connection interrupted. Try ending and calling again.','bad');
+ };
+}
+async function flushIce(){
+ if(!pc||!pc.remoteDescription)return;
+ for(const candidate of queuedIce.splice(0)){try{await pc.addIceCandidate(candidate)}catch(e){}}
+}
+function attachRoomHandlers(){
+ roomChannel
+ .on('broadcast',{event:'ready'},async()=>{
+  if(role!=='caller'||!pc)return;
+  try{const offer=await pc.createOffer();await pc.setLocalDescription(offer);await broadcast(roomChannel,'offer',{sdp:pc.localDescription});setStatus('Ringing… waiting for the other person to answer.');}catch(e){setStatus(e.message,'bad');}
+ })
+ .on('broadcast',{event:'offer'},async({payload})=>{
+  if(role!=='callee'||!pc||!payload||!payload.sdp)return;
+  try{await pc.setRemoteDescription(payload.sdp);await flushIce();const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await broadcast(roomChannel,'answer',{sdp:pc.localDescription});setStatus('Connecting your call…');}catch(e){setStatus('Could not answer this call: '+e.message,'bad');}
+ })
+ .on('broadcast',{event:'answer'},async({payload})=>{
+  if(role!=='caller'||!pc||!payload||!payload.sdp)return;
+  try{await pc.setRemoteDescription(payload.sdp);await flushIce();setStatus('Call answered. Connecting audio…','good');}catch(e){setStatus('Could not connect the call: '+e.message,'bad');}
+ })
+ .on('broadcast',{event:'ice'},async({payload})=>{
+  if(!pc||!payload||!payload.candidate)return;
+  try{const candidate=new RTCIceCandidate(payload.candidate);if(pc.remoteDescription)await pc.addIceCandidate(candidate);else queuedIce.push(candidate);}catch(e){}
+ })
+ .on('broadcast',{event:'hangup'},()=>cleanupCall('The other person ended the call.'));
+}
+async function openRoom(roomId){
+ roomChannel=sb.channel(topic(roomId),{config:{private:true,broadcast:{ack:true}}});
+ attachRoomHandlers();
+ await subscribeChannel(roomChannel);
+}
+function showCall(name,sub){$('callTitle').textContent=name;$('callSub').textContent=sub;show('activeCall',true);}
+async function startCall(){
+ if(!user||currentRoom)return;
+ const email=$('targetEmail').value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setStatus('Enter the other member’s registered email address.','bad');return;}
+ $('callBtn').disabled=true;
+ try{
+  setStatus('Requesting microphone permission…');
+  localStream=await getMedia();
+  setStatus('Creating a secure call invitation…');
+  const {data,error}=await sb.rpc('tc_create_call_room',{p_target_email:email});
+  if(error)throw error;
+  currentRoom=data.room_id;role='caller';queuedIce=[];
+  makePeer();await openRoom(currentRoom);
+  showCall('Calling '+(data.callee_name||email),'Waiting for answer');
+  await broadcast(inbox,'invite',{room_id:currentRoom,caller_name:safeName(user.email)});
+  setStatus('Calling '+(data.callee_name||email)+'… Keep this page open.');
+  callTimer=setTimeout(()=>{if(currentRoom&&role==='caller'&&pc&&pc.connectionState!=='connected')endCall('No answer. The call has ended.','missed');},45000);
+ }catch(e){await cleanupCall('Could not start the call: '+(e.message||'Please try again.'));}finally{$('callBtn').disabled=false;}
+}
+async function receiveInvite(payload){
+ if(!payload||!payload.room_id||currentRoom||incomingInvite)return;
+ const {data,error}=await sb.from('tc_call_rooms').select('id,caller_id,status').eq('id',payload.room_id).maybeSingle();
+ if(error||!data||data.status!=='ringing')return;
+ incomingInvite={room_id:payload.room_id,caller_id:data.caller_id,caller_name:safeName(payload.caller_name)};
+ $('incomingName').textContent=incomingInvite.caller_name;
+ $('incomingAvatar').textContent=incomingInvite.caller_name.charAt(0).toUpperCase();
+ show('incoming',true);setStatus('Incoming call…');
+}
+async function answerCall(){
+ if(!incomingInvite||currentRoom)return;
+ $('acceptBtn').disabled=true;
+ try{
+  setStatus('Allow microphone access to answer…');
+  localStream=await getMedia();currentRoom=incomingInvite.room_id;role='callee';queuedIce=[];
+  makePeer();await openRoom(currentRoom);
+  await sb.from('tc_call_rooms').update({status:'accepted',updated_at:new Date().toISOString()}).eq('id',currentRoom);
+  show('incoming',false);showCall('On a call with '+incomingInvite.caller_name,'Connecting…');
+  await broadcast(roomChannel,'ready',{});
+  setStatus('Answered. Connecting audio…');
+  incomingInvite=null;
+ }catch(e){await cleanupCall('Could not answer: '+(e.message||'Please try again.'));}finally{$('acceptBtn').disabled=false;}
+}
+async function rejectCall(){
+ if(!incomingInvite)return;
+ const id=incomingInvite.room_id;
+ try{const ch=sb.channel(topic(id),{config:{private:true,broadcast:{ack:true}}});await subscribeChannel(ch);await broadcast(ch,'hangup',{});await sb.removeChannel(ch);}catch(e){}
+ await sb.from('tc_call_rooms').update({status:'rejected',updated_at:new Date().toISOString(),ended_at:new Date().toISOString()}).eq('id',id);
+ incomingInvite=null;show('incoming',false);setStatus('Call rejected.');
+}
+async function endCall(message='Call ended.',status='ended'){
+ if(!currentRoom){await cleanupCall(message);return;}
+ const id=currentRoom;
+ try{if(roomChannel)await broadcast(roomChannel,'hangup',{});}catch(e){}
+ await sb.from('tc_call_rooms').update({status,updated_at:new Date().toISOString(),ended_at:new Date().toISOString()}).eq('id',id);
+ await cleanupCall(message);
+}
+async function cleanupCall(message){
+ if(callTimer)clearTimeout(callTimer);callTimer=null;
+ if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.close();pc=null;}
+ if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
+ if(roomChannel){const ch=roomChannel;roomChannel=null;try{await sb.removeChannel(ch)}catch(e){}}
+ $('remoteAudio').srcObject=null;currentRoom=null;role=null;queuedIce=[];incomingInvite=null;
+ show('activeCall',false);show('incoming',false);setStatus(message,message.toLowerCase().includes('could not')?'bad':'');
+}
+async function init(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){$('authStatus').textContent='Sign in required';show('signedOut',true);return;}
+ user=session.user;$('authStatus').textContent='Signed in and ready for internet calls.';$('authStatus').className='status good';
+ $('accountLabel').textContent='Signed in as '+(user.email||'TAMILAN CAREERS member');show('signedIn',true);
+ inbox=sb.channel('tc-user:'+user.id,{config:{private:true,broadcast:{ack:true}}});
+ inbox.on('broadcast',{event:'invite'},({payload})=>receiveInvite(payload));
+ try{await subscribeChannel(inbox);setStatus('Ready. Keep this page open to receive incoming calls.','good');}
+ catch(e){setStatus(e.message,'bad');}
+}
+$('callBtn').addEventListener('click',startCall);
+$('acceptBtn').addEventListener('click',answerCall);
+$('rejectBtn').addEventListener('click',rejectCall);
+$('endBtn').addEventListener('click',()=>endCall());
+$('signOutBtn').addEventListener('click',async()=>{if(currentRoom)await endCall('Signed out.');if(inbox)await sb.removeChannel(inbox);await sb.auth.signOut();location.href='job-seeker-auth.html';});
+window.addEventListener('pagehide',()=>{if(localStream)localStream.getTracks().forEach(t=>t.stop());if(pc)pc.close();});
+init().catch(e=>{ $('authStatus').textContent='Could not initialise calling: '+e.message;$('authStatus').className='status bad';});
+})();
+</script>
+</body></html>
