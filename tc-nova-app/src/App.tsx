@@ -443,8 +443,9 @@ export default function App() {
     if(error)notify("Groups could not load: "+error.message);
     const memberships=memberResult.data??[];
     const roleMap=new Map(memberships.map((m:any)=>[m.group_id,m]));
-    setGroups((rows??[]).map((g:any)=>({...g,my_role:roleMap.get(g.id)?.role,my_status:roleMap.get(g.id)?.status})));
     const requests=requestResult.data??[];
+    const pendingSet=new Set(requests.filter((r:any)=>r.user_id===user?.id).map((r:any)=>r.group_id));
+    setGroups((rows??[]).map((g:any)=>({...g,my_role:roleMap.get(g.id)?.role,my_status:roleMap.get(g.id)?.status||(pendingSet.has(g.id)?"pending":undefined)})));
     const ids=[...new Set(requests.map((r:any)=>r.user_id))];
     const {data:profiles}=ids.length?await supabase.from("tc_chat_profiles").select("user_id,display_name").in("user_id",ids):{data:[] as any[]};
     const names=new Map((profiles??[]).map((p:any)=>[p.user_id,p.display_name||"Community member"]));
@@ -467,7 +468,9 @@ export default function App() {
     if(!user){setLoginOpen(true);return;}setBusy(true);
     const {data,error}=await supabase.rpc("tc_social_join_group",{p_group_id:group.id});setBusy(false);
     if(error){notify("Could not join group: "+error.message);return;}
-    notify(data==="joined"?"You joined the group.":"Join request sent to the group admins.");await loadGroups();
+    notify(data==="joined"?"You joined the group.":"Join request sent to the group admins.");
+    setSelectedGroup(current=>current?.id===group.id?{...current,my_status:data==="joined"?"active":"pending",my_role:current.my_role}:current);
+    await loadGroups();
   };
 
   const createGroup=async(event:FormEvent)=>{
