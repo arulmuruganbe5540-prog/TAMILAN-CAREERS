@@ -96,8 +96,7 @@ begin
   from public.profiles p
   where p.id <> auth.uid()
     and coalesce(p.account_status, 'active') = 'active'
-  order by coalesce(nullif(btrim(p.full_name), ''), 'TAMILAN CAREERS member')
-  limit 200;
+  order by coalesce(nullif(btrim(p.full_name), ''), 'TAMILAN CAREERS member');
 end;
 $function$;
 
