@@ -173,7 +173,7 @@ try {
   await load("messages.html");
   assert.match(await page.title(), /TC NOVA/i);
   assert.equal(await page.locator(".tc-community-nav [data-tab]").count(), 10, "TC NOVA mobile navigation should expose all ten community sections");
-  assert.match(await page.locator(".demo-pill").innerText(), /GUEST PREVIEW/);
+  assert.match(await page.locator(".demo-pill").textContent(), /GUEST PREVIEW/);
   assert.ok(await page.locator("#createAccountLink").isVisible(), "Guests should see the existing account registration route");
   assert.ok(await page.locator("#tcPostBody").isHidden(), "Guests must not see the post composer");
   assert.ok(await page.locator("#tcGuestPostNotice").isVisible(), "Guests should see a clear sign-in prompt");
