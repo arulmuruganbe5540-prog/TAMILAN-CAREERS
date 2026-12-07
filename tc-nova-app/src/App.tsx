@@ -557,7 +557,7 @@ export default function App() {
   };
 
   const createGroup=async(event:FormEvent)=>{
-    event.preventDefault();if(!user){setLoginOpen(true);return;}if(!groupName.trim()||busy)return;setBusy(true);
+    event.preventDefault();if(!user){setLoginOpen(true);return;}if(!groupName.trim()||busy)return;if(groupCoverFile&&(!["image/jpeg","image/png","image/webp","image/avif"].includes(groupCoverFile.type)||groupCoverFile.size>8*1024*1024)){notify("Group cover must be JPG, PNG, WEBP or AVIF and no larger than 8 MB.");return;}setBusy(true);
     const {data,error}=await supabase.from("tc_social_groups").insert({name:groupName.trim(),description:groupDescription.trim(),category:groupCategory,privacy:groupPrivacy,created_by:user.id}).select("id,name,description,category,privacy,cover_url,created_by,created_at").single();
     if(error||!data){setBusy(false);notify("Group could not be created: "+(error?.message||"Please try again."));return;}
     let groupData=data;
@@ -565,7 +565,7 @@ export default function App() {
       const file=groupCoverFile;const ext=file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=user.id+"/"+crypto.randomUUID()+"."+ext;
       const {error:upErr}=await supabase.storage.from("tc-community-photos").upload(path,file,{contentType:file.type,upsert:false});
       if(!upErr){
-        const {data:signed}=await supabase.storage.from("tc-community-photos").createSignedUrl(path,60*60*24*365);
+        const {data:signed}=await supabase.storage.from("tc-community-photos").createSignedUrl(path,60*60*25);
         if(signed?.signedUrl){
           const visibility=groupPrivacy==="private"?"group":"public";
           const {error:mediaErr}=await supabase.from("tc_social_media").insert({owner_id:user.id,bucket_id:"tc-community-photos",object_path:path,media_kind:"group_photo",visibility,context_id:data.id});
