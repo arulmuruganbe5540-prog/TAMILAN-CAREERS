@@ -296,6 +296,7 @@ export default function App() {
     if (error) notify("Post was not published: " + error.message);
     else {
       setDraft("");
+      setDraftPhotoUrl("");
       notify("Your post is now published.");
       await refreshFeed(user.id);
     }
@@ -971,7 +972,7 @@ export default function App() {
               <button className="post-btn" type="submit" disabled={profileSaving}>{profileSaving?"Saving…":"Save profile"}</button>
             </form>}
           </section>}
-        </div> : </div> : section === "Saved" ? <div className="social-page">
+        </div> : section === "Saved" ? <div className="social-page">
           {!user?<section className="section-placeholder card"><h2>Saved posts</h2><p>Sign in to keep posts you want to revisit.</p><button className="post-btn" onClick={()=>setLoginOpen(true)}>Sign in</button></section>:<section className="social-card"><div className="social-card-head"><div><h2>Saved posts</h2><p>Only you can see the posts you save.</p></div><button className="outline-btn" onClick={()=>void loadSavedPosts()}><RefreshCw size={15}/> Refresh</button></div>{savedPosts.length?savedPosts.map(post=><article className="saved-post-row" key={post.id}><div><b>{post.name}</b><small>{timeAgo(post.created_at)}</small><p>{post.body}</p>{post.media_url&&<img className="saved-post-image" src={post.media_url} alt="Saved post"/>}</div><button className="decline-btn" onClick={()=>void savePost(post)}>Remove</button></article>):<div className="empty-inline"><Bookmark size={28}/><b>No saved posts yet</b><p>Use Save on any feed post to keep it here.</p></div>}</section>}
         </div> : section === "Pages" ? <div className="social-page">
           <section className="social-card"><div className="social-card-head"><div><h2>Pages</h2><p>Discover public organizations, communities and creator pages.</p></div><button className="post-btn" onClick={()=>user?setPageCreateOpen(v=>!v):setLoginOpen(true)}><Flag size={15}/> Create Page</button></div>
