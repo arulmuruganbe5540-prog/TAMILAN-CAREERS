@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import {
   Bell, Bookmark, CalendarDays, Check, Compass, Flag, Globe2, Home, Image,
   Menu, MessageCircle, MoreHorizontal, Search, Send, Settings, Shield,
-  Smile, Store, ThumbsUp, Share2, Users, Video, UserRound, X, LogIn, UserPlus, RefreshCw
+  Smile, Store, ThumbsUp, Share2, Users, Video, UserRound, X, LogIn, UserPlus, RefreshCw, Gamepad2
 } from "lucide-react";
 import { createClient, type User } from "@supabase/supabase-js";
 
@@ -11,7 +11,7 @@ const supabase = createClient(
   "sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2"
 );
 
-type Section = "Home" | "Friends" | "Messages" | "Notifications" | "Groups" | "Pages" | "Events" | "Saved" | "Live" | "Marketplace" | "Profile" | "Settings" | "Super Admin" | "Memories" | "Help & Safety" | "Watch";
+type Section = "Home" | "Friends" | "Messages" | "Notifications" | "Groups" | "Pages" | "Events" | "Saved" | "Live" | "Marketplace" | "Profile" | "Settings" | "Super Admin" | "Memories" | "Help & Safety" | "Watch" | "Gaming";
 type Post = {
   id: string;
   author_id: string;
@@ -35,7 +35,7 @@ type Notice = { id: string; kind: "system" | "friend" | "message"; title: string
 type SocialGroup = { id:string; name:string; description:string; category:string; privacy:"public"|"private"; cover_url:string|null; created_by:string; created_at:string; my_role?:string; my_status?:string };
 type GroupRequest = { id:string; group_id:string; user_id:string; status:string; created_at:string; member_name:string };
 type SocialPage = {id:string;owner_id:string;name:string;username:string;category:string;about:string;website:string|null;my_role?:string};
-type SocialEvent = {id:string;host_id:string;title:string;description:string;location:string;starts_at:string;ends_at:string|null;visibility:string;my_response?:string};
+type SocialEvent = {id:string;host_id:string;title:string;description:string;location:string;starts_at:string;ends_at:string|null;visibility:string;my_response?:string;my_invite_id?:string;my_invite_status?:string;inviter_id?:string};
 type SocialStory = {id:string;author_id:string;media_url:string;caption:string;expires_at:string;author_name:string;avatar_url:string|null};
 type MarketplaceListing = {id:string;seller_id:string;title:string;description:string;category:string;price_inr:number;condition:string;location:string;image_url:string|null;status:string;seller_name:string};
 
@@ -56,7 +56,8 @@ const nav: { name: Section; icon: typeof Home; color: string }[] = [
   { name: "Super Admin", icon: Shield, color: "#34445f" },
   { name: "Memories", icon: CalendarDays, color: "#8a62d6" },
   { name: "Help & Safety", icon: Shield, color: "#287f86" },
-  { name: "Watch", icon: Video, color: "#d94f6b" }
+  { name: "Watch", icon: Video, color: "#d94f6b" },
+  { name: "Gaming", icon: Gamepad2, color: "#7b61d1" }
 ];
 
 function timeAgo(value: string) {
@@ -136,6 +137,13 @@ export default function App() {
   const [pagePostsLoading,setPagePostsLoading] = useState(false);
   const [groupCoverFile,setGroupCoverFile] = useState<File|null>(null);
   const [events,setEvents] = useState<SocialEvent[]>([]);
+  const [eventManageFor,setEventManageFor] = useState<string|null>(null);
+  const [eventInviteRows,setEventInviteRows] = useState<{id:string;invitee_id:string;status:string;invitee_name:string;created_at:string}[]>([]);
+  const [eventRsvpRows,setEventRsvpRows] = useState<{user_id:string;response:string;display_name:string;updated_at:string}[]>([]);
+  const [quizIndex,setQuizIndex] = useState(0);
+  const [quizScore,setQuizScore] = useState(0);
+  const [quizDone,setQuizDone] = useState(false);
+  const [quizAnswer,setQuizAnswer] = useState<number|null>(null);
   const [eventsLoading,setEventsLoading] = useState(false);
   const [eventCreateOpen,setEventCreateOpen] = useState(false);
   const [eventTitle,setEventTitle] = useState("");
@@ -876,12 +884,28 @@ export default function App() {
 
   const loadEvents = useCallback(async () => {
     setEventsLoading(true);
-    const {data,error}=await supabase.from("tc_social_events").select("id,host_id,title,description,location,starts_at,ends_at,visibility").gte("starts_at",new Date(Date.now()-86400000).toISOString()).order("starts_at",{ascending:true}).limit(80);
+    const since=new Date(Date.now()-86400000).toISOString();
+    const [{data:visibleRows,error},invitesResult]=await Promise.all([
+      supabase.from("tc_social_events").select("id,host_id,title,description,location,starts_at,ends_at,visibility").gte("starts_at",since).order("starts_at",{ascending:true}).limit(80),
+      user?supabase.from("tc_social_event_invites").select("id,event_id,status,inviter_id").eq("invitee_id",user.id).eq("status","pending").limit(80):Promise.resolve({data:[] as any[],error:null})
+    ]);
     if(error)notify("Events could not load: "+error.message);
-    const rows=data??[];
-    const responses=user&&rows.length?await supabase.from("tc_social_event_responses").select("event_id,response").eq("user_id",user.id).in("event_id",rows.map((e:any)=>e.id)):{data:[] as any[]};
+    let rows=visibleRows??[];
+    const pendingInvites=invitesResult.data??[];
+    const missingIds=pendingInvites.map((i:any)=>i.event_id).filter((id:string)=>!rows.some((e:any)=>e.id===id));
+    if(missingIds.length){const {data:invitedEvents}=await supabase.from("tc_social_events").select("id,host_id,title,description,location,starts_at,ends_at,visibility").in("id",missingIds);rows=[...rows,...(invitedEvents??[])];}
+    const eventIds=rows.map((e:any)=>e.id);
+    const [responses,profiles]=await Promise.all([
+      user&&eventIds.length?supabase.from("tc_social_event_responses").select("event_id,response").eq("user_id",user.id).in("event_id",eventIds):Promise.resolve({data:[] as any[]}),
+      pendingInvites.length?supabase.from("tc_chat_profiles").select("user_id,display_name").in("user_id",pendingInvites.map((i:any)=>i.inviter_id)):Promise.resolve({data:[] as any[]})
+    ]);
     const responseMap=new Map((responses.data??[]).map((r:any)=>[r.event_id,r.response]));
-    setEvents(rows.map((e:any)=>({...e,my_response:responseMap.get(e.id)})));
+    const inviteMap=new Map(pendingInvites.map((i:any)=>[i.event_id,i]));
+    const inviterNames=new Map((profiles.data??[]).map((p:any)=>[p.user_id,p.display_name||"TC NOVA member"]));
+    setEvents(rows.sort((a:any,b:any)=>new Date(a.starts_at).getTime()-new Date(b.starts_at).getTime()).map((e:any)=>{
+      const invite=inviteMap.get(e.id) as any;
+      return {...e,my_response:responseMap.get(e.id),my_invite_id:invite?.id,my_invite_status:invite?.status,inviter_id:invite?.inviter_id,inviter_name:invite?inviterNames.get(invite.inviter_id):undefined};
+    }));
     setEventsLoading(false);
   },[user?.id]);
   const createEvent = async (event:FormEvent) => {
@@ -897,6 +921,33 @@ export default function App() {
     const {error}=await supabase.from("tc_social_event_responses").upsert({event_id:eventId,user_id:user.id,response,updated_at:new Date().toISOString()},{onConflict:"event_id,user_id"});
     if(error){notify("Your event response could not be saved: "+error.message);return;}
     await loadEvents();notify(response==="going"?"You are going.":response==="interested"?"Added to your interested events.":"Response updated.");
+  };
+
+  const loadEventManagement=async(eventId:string)=>{
+    if(!user)return;setEventManageFor(eventId);
+    const [{data:invites,error:inviteError},{data:responses,error:responseError}]=await Promise.all([
+      supabase.from("tc_social_event_invites").select("id,invitee_id,status,created_at").eq("event_id",eventId).order("created_at",{ascending:false}),
+      supabase.from("tc_social_event_responses").select("user_id,response,updated_at").eq("event_id",eventId).order("updated_at",{ascending:false})
+    ]);
+    if(inviteError||responseError){notify("Guest list could not load: "+(inviteError?.message||responseError?.message));return;}
+    const ids=[...new Set([...(invites??[]).map((x:any)=>x.invitee_id),...(responses??[]).map((x:any)=>x.user_id)])];
+    const {data:profiles}=ids.length?await supabase.from("tc_chat_profiles").select("user_id,display_name").in("user_id",ids):{data:[] as any[]};
+    const names=new Map((profiles??[]).map((p:any)=>[p.user_id,p.display_name||"TC NOVA member"]));
+    setEventInviteRows((invites??[]).map((x:any)=>({...x,invitee_name:names.get(x.invitee_id)||"TC NOVA member"})));
+    setEventRsvpRows((responses??[]).map((x:any)=>({...x,display_name:names.get(x.user_id)||"TC NOVA member"})));
+  };
+  const inviteFriendToEvent=async(eventId:string,friendId:string)=>{
+    if(!user){setLoginOpen(true);return;}
+    const {error}=await supabase.from("tc_social_event_invites").insert({event_id:eventId,inviter_id:user.id,invitee_id:friendId});
+    if(error){notify(error.code==="23505"?"This friend has already been invited.":"Invitation could not be sent: "+error.message);return;}
+    notify("Event invitation sent.");await loadEventManagement(eventId);
+  };
+  const respondToEventInvite=async(inviteId:string,eventId:string,response:"accepted"|"declined")=>{
+    if(!user)return;
+    const {error}=await supabase.from("tc_social_event_invites").update({status:response,updated_at:new Date().toISOString()}).eq("id",inviteId).eq("invitee_id",user.id);
+    if(error){notify("Invitation response could not be saved: "+error.message);return;}
+    if(response==="accepted")await supabase.from("tc_social_event_responses").upsert({event_id:eventId,user_id:user.id,response:"going",updated_at:new Date().toISOString()},{onConflict:"event_id,user_id"});
+    notify(response==="accepted"?"Invitation accepted — you are going.":"Invitation declined.");await loadEvents();
   };
 
   const loadLiveRooms=useCallback(async()=>{
@@ -1207,9 +1258,17 @@ export default function App() {
         </div> : section === "Events" ? <div className="social-page">
           <section className="social-card"><div className="social-card-head"><div><h2>Events</h2><p>Create events, invite your community and respond to upcoming events.</p></div><button className="post-btn" onClick={()=>user?setEventCreateOpen(v=>!v):setLoginOpen(true)}><CalendarDays size={15}/> Create event</button></div>
             {eventCreateOpen&&<form className="group-create-form" onSubmit={createEvent}><label>Event title</label><input value={eventTitle} onChange={e=>setEventTitle(e.target.value)} maxLength={120} required/><label>Description</label><textarea value={eventDescription} onChange={e=>setEventDescription(e.target.value)} maxLength={3000}/><label>Location or online meeting details</label><input value={eventLocation} onChange={e=>setEventLocation(e.target.value)} maxLength={240} placeholder="Place or online"/><label>Start date and time</label><input type="datetime-local" value={eventStartsAt} onChange={e=>setEventStartsAt(e.target.value)} required/><label>Who can see this event?</label><select value={eventVisibility} onChange={e=>setEventVisibility(e.target.value)}><option value="public">Public</option><option value="members">Signed-in members</option><option value="friends">Friends</option></select><div className="group-form-actions"><button type="button" className="outline-btn" onClick={()=>setEventCreateOpen(false)}>Cancel</button><button className="post-btn" disabled={busy}>Create event</button></div></form>}
-            {eventsLoading?<p className="muted">Loading events…</p>:events.length?<div className="event-list">{events.map(event=><article className="event-tile" key={event.id}><div className="event-date"><b>{new Date(event.starts_at).toLocaleDateString("en-IN",{day:"2-digit"})}</b><small>{new Date(event.starts_at).toLocaleDateString("en-IN",{month:"short"})}</small></div><div className="event-tile-body"><b>{event.title}</b><small>{new Date(event.starts_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})} · {event.visibility}</small><p>{event.description||"TC NOVA community event"}{event.location?" · "+event.location:""}</p><div className="event-actions"><button className={event.my_response==="going"?"accept-btn":"outline-btn"} onClick={()=>void respondToEvent(event.id,"going")}>Going</button><button className={event.my_response==="interested"?"accept-btn":"outline-btn"} onClick={()=>void respondToEvent(event.id,"interested")}>Interested</button>{event.my_response&&<button className="decline-btn" onClick={()=>void respondToEvent(event.id,"not_going")}>Not going</button>}</div></div></article>)}</div>:<div className="empty-inline"><CalendarDays size={28}/><b>No upcoming events</b><p>Create the first community event.</p></div>}
+            {eventsLoading?<p className="muted">Loading events…</p>:events.length?<div className="event-list">{events.map(event=><article className="event-tile" key={event.id}><div className="event-date"><b>{new Date(event.starts_at).toLocaleDateString("en-IN",{day:"2-digit"})}</b><small>{new Date(event.starts_at).toLocaleDateString("en-IN",{month:"short"})}</small></div><div className="event-tile-body"><b>{event.title}</b><small>{new Date(event.starts_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})} · {event.visibility}</small><p>{event.description||"TC NOVA community event"}{event.location?" · "+event.location:""}</p>
+              {event.my_invite_id&&<div className="event-invite-banner"><b>You're invited</b><span>Invitation from {(event as any).inviter_name||"a friend"}</span><div className="event-actions"><button className="accept-btn" onClick={()=>void respondToEventInvite(event.my_invite_id!,event.id,"accepted")}>Accept invitation</button><button className="decline-btn" onClick={()=>void respondToEventInvite(event.my_invite_id!,event.id,"declined")}>Decline</button></div></div>}
+              <div className="event-actions"><button className={event.my_response==="going"?"accept-btn":"outline-btn"} onClick={()=>void respondToEvent(event.id,"going")}>Going</button><button className={event.my_response==="interested"?"accept-btn":"outline-btn"} onClick={()=>void respondToEvent(event.id,"interested")}>Interested</button>{event.my_response&&<button className="decline-btn" onClick={()=>void respondToEvent(event.id,"not_going")}>Not going</button>}{user?.id===event.host_id&&<button className="outline-btn" onClick={()=>void loadEventManagement(event.id)}>Manage guests & invite</button>}</div>
+              {eventManageFor===event.id&&<div className="group-requests"><div className="social-card-head"><h3>Guest management</h3><button className="outline-btn" onClick={()=>setEventManageFor(null)}>Close</button></div><p className="settings-help">Invite accepted friends. Only the event host can send invitations and view the guest list.</p>
+                <div className="social-subtitle">Invite friends</div>{friendRequests.filter(r=>r.status==="accepted").length?friendRequests.filter(r=>r.status==="accepted").map(friend=><div className="social-person" key={friend.other_id}><div className="social-person-info"><b>{friend.other_name}</b><small>Friend</small></div><button className="accept-btn" onClick={()=>void inviteFriendToEvent(event.id,friend.other_id)} disabled={eventInviteRows.some(i=>i.invitee_id===friend.other_id)}>Invite</button></div>):<p className="muted">Add friends before inviting people to this event.</p>}
+                <div className="social-subtitle">Invitations</div>{eventInviteRows.length?eventInviteRows.map(inv=><div className="social-person" key={inv.id}><div className="social-person-info"><b>{inv.invitee_name}</b><small>{inv.status} · {timeAgo(inv.created_at)}</small></div></div>):<p className="muted">No invitations sent yet.</p>}
+                <div className="social-subtitle">Guest responses</div>{eventRsvpRows.length?eventRsvpRows.map(guest=><div className="social-person" key={guest.user_id}><div className="social-person-info"><b>{guest.display_name}</b><small>{guest.response.replace("_"," ")} · {timeAgo(guest.updated_at)}</small></div></div>):<p className="muted">No guest responses yet.</p>}
+              </div>}
+            </div></article>)}</div>:<div className="empty-inline"><CalendarDays size={28}/><b>No upcoming events</b><p>Create the first community event.</p></div>}
           </section>
-        </div> : section === "Watch" ? <div className="social-page"><section className="social-card"><div className="social-card-head"><div><h2>TC NOVA Watch</h2><p>Video Network</p></div><span className="feature-state off">OFF · FUTURE</span></div><div className="video-network-disabled"><Video size={38}/><h3>Video Network is being prepared</h3><p>Video uploading and playback are disabled for every member right now. This keeps incomplete media handling, copyright checks and moderation out of the public app.</p><ul className="safety-list"><li>Photo posts and photo stories are available.</li><li>Video upload is disabled for all members.</li><li>No Live replays or saved Live recordings are created.</li><li>Super Admin will be able to enable the Video Network after secure processing, storage limits, reporting and content review are ready.</li></ul><button className="outline-btn" onClick={()=>setSection("Super Admin")}>View Super Admin controls</button></div></section></div> : section === "Live" ? <div className="social-page"><section className="social-card"><div className="social-card-head"><div><h2>Live Rooms</h2><p>Schedule a room, manage access requests and prepare your broadcast.</p></div><button className="post-btn" onClick={()=>user?setLiveCreateOpen(v=>!v):setLoginOpen(true)}><Video size={15}/> Schedule live</button></div>
+        </div> : section === "Gaming" ? <div className="social-page"><section className="social-card"><div className="social-card-head"><div><h2>TC NOVA Career Challenge</h2><p>Play a quick knowledge quiz and test your career awareness.</p></div><Gamepad2 size={24}/></div>{!quizDone?<><div className="quiz-progress"><span>Question {quizIndex+1} of 5</span><span>Score: {quizScore}</span></div><h3>{(["Which Indian body conducts the Civil Services Examination?","What does SSC commonly stand for in Indian recruitment?","Which document usually confirms a government job application submission?","What is the safest place to verify a recruitment notification?","What should you check before submitting an online application?"] as string[])[quizIndex]}</h3><div className="quiz-options">{([[["UPSC","RBI","NTA","SSC"],[0]],[["Staff Selection Commission","State Service Council","Student Selection Centre","Staff Salary Committee"],[0]],[["Application/registration number or receipt","Social media post","Browser history only","A phone screenshot"],[0]],[["Official recruiting department website","Forwarded message","Unknown job portal","Unverified social post"],[0]],[["Eligibility, dates, fee and official instructions","Only the job title","Only the salary","Only the advertisement image"],[0]]] as any[])[quizIndex][0].map((option:string,index:number)=><button key={option} className={quizAnswer===index?"accept-btn":"outline-btn"} onClick={()=>setQuizAnswer(index)}>{option}</button>)}</div><button className="post-btn" disabled={quizAnswer===null} onClick={()=>{if(quizAnswer===0)setQuizScore(v=>v+1);if(quizIndex===4)setQuizDone(true);else setQuizIndex(v=>v+1);setQuizAnswer(null);}}>Submit answer</button></>:<div className="empty-inline"><Gamepad2 size={30}/><h3>Challenge complete</h3><b>Your score: {quizScore} / 5</b><p>This score is shown only in this session and is not stored publicly.</p><button className="post-btn" onClick={()=>{setQuizIndex(0);setQuizScore(0);setQuizAnswer(null);setQuizDone(false);}}>Play again</button></div>}</section></div> : section === "Watch" ? <div className="social-page"><section className="social-card"><div className="social-card-head"><div><h2>TC NOVA Watch</h2><p>Video Network</p></div><span className="feature-state off">OFF · FUTURE</span></div><div className="video-network-disabled"><Video size={38}/><h3>Video Network is being prepared</h3><p>Video uploading and playback are disabled for every member right now. This keeps incomplete media handling, copyright checks and moderation out of the public app.</p><ul className="safety-list"><li>Photo posts and photo stories are available.</li><li>Video upload is disabled for all members.</li><li>No Live replays or saved Live recordings are created.</li><li>Super Admin will be able to enable the Video Network after secure processing, storage limits, reporting and content review are ready.</li></ul><button className="outline-btn" onClick={()=>setSection("Super Admin")}>View Super Admin controls</button></div></section></div> : section === "Live" ? <div className="social-page"><section className="social-card"><div className="social-card-head"><div><h2>Live Rooms</h2><p>Schedule a room, manage access requests and prepare your broadcast.</p></div><button className="post-btn" onClick={()=>user?setLiveCreateOpen(v=>!v):setLoginOpen(true)}><Video size={15}/> Schedule live</button></div>
           <div className="live-provider-notice"><Video size={18}/><div><b>Broadcasting is not enabled yet</b><p>Room scheduling and host approvals work now. Live audio/video broadcasting will be switched on only after the secure media provider and access-token service are configured.</p></div></div>
           {liveCreateOpen&&<form className="group-create-form" onSubmit={createLiveRoom}><label>Room title</label><input value={liveTitle} onChange={e=>setLiveTitle(e.target.value)} maxLength={100} required placeholder="What will this live session be about?"/><label>Topic</label><input value={liveTopic} onChange={e=>setLiveTopic(e.target.value)} maxLength={120}/><label>Who can see the room?</label><select value={liveVisibility} onChange={e=>setLiveVisibility(e.target.value)}><option value="public">Public</option><option value="members">Signed-in members</option><option value="friends">Friends</option><option value="private">Private</option></select><label>Schedule time (optional)</label><input type="datetime-local" value={liveScheduledAt} onChange={e=>setLiveScheduledAt(e.target.value)}/><div className="group-form-actions"><button type="button" className="outline-btn" onClick={()=>setLiveCreateOpen(false)}>Cancel</button><button className="post-btn">Schedule room</button></div></form>}
           {liveLoading?<p className="muted">Loading live rooms…</p>:liveRooms.length?liveRooms.map(room=><article className="live-room-row" key={room.id}><div className="live-room-icon"><Video size={21}/></div><div className="live-room-info"><b>{room.title}</b><small>{room.host_name} · {room.topic}</small><small>{room.scheduled_at?new Date(room.scheduled_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"Time to be announced"} · {room.room_visibility}</small><span className="feature-state off">{room.status==="live"?"LIVE ROOM · STREAM DISABLED":"SCHEDULED"}</span>{room.my_status&&<small>Your access: {room.my_status}</small>}</div><div className="live-room-actions">{room.host_id===user?.id?<><button className="outline-btn" onClick={()=>void loadLiveRequests(room.id)}>Requests</button><button className="decline-btn" onClick={()=>void cancelLiveRoom(room.id)}>Cancel</button></>:<button className="accept-btn" disabled={!user||room.my_status==="requested"||room.my_status==="approved"} onClick={()=>void requestLiveRoom(room.id)}>{room.my_status==="approved"?"Approved":room.my_status==="requested"?"Requested":"Request access"}</button>}</div></article>):<div className="empty-inline"><Video size={28}/><b>No upcoming live rooms</b><p>Schedule a room for your community. The video broadcast connection is still pending.</p></div>}
