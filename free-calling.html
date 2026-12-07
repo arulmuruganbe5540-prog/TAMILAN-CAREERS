@@ -219,7 +219,7 @@ async function startCall(targetUserId,targetName){
   setStatus('Calling '+(data.callee_name||targetName||'Member')+'… Keep this page open.');
   callTimer=setTimeout(()=>{if(currentRoom&&role==='caller'&&pc&&pc.connectionState!=='connected')endCall('No answer. The call has ended.','missed');},45000);
  }catch(e){await cleanupCall('Could not start the call: '+(e.message||'Please try again.'));}
- finally{$('callBtn').disabled=false;}
+
 }
 async function receiveInvite(payload){
  if(!payload||!payload.room_id||currentRoom||incomingInvite)return;
@@ -391,14 +391,6 @@ $('muteBtn').addEventListener('click',()=>{
  $('muteBtn').textContent=microphoneMuted?'Unmute microphone':'Mute microphone';
  $('muteBtn').setAttribute('aria-pressed',String(microphoneMuted));
  setStatus(microphoneMuted?'Your microphone is muted.':'Your microphone is on.','good');
-});
-$('savePhoneBtn').addEventListener('click',async()=>{
- const number=$('profilePhone').value.trim();
- if(number&&!/^\+?[0-9 ()-]{7,20}$/.test(number)){$('phoneSaveStatus').textContent='Enter a valid phone number.';return;}
- $('savePhoneBtn').disabled=true;
- const {error}=await sb.from('profiles').update({phone:number||null}).eq('id',user.id);
- $('savePhoneBtn').disabled=false;
- $('phoneSaveStatus').textContent=error?'Could not save number: '+error.message:'Your number is saved privately to your account.';
 });
 $('signOutBtn').addEventListener('click',async()=>{if(currentRoom)await endCall('Signed out.');if(inbox)await sb.removeChannel(inbox);if(presenceChannel){try{await presenceChannel.untrack();await sb.removeChannel(presenceChannel);}catch(e){}}await sb.auth.signOut();location.href='job-seeker-auth.html';});
 window.addEventListener('pagehide',()=>{
