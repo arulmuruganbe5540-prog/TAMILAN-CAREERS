@@ -77,6 +77,11 @@ $function$;
 revoke all on function public.tc_list_call_members() from public, anon;
 grant execute on function public.tc_list_call_members() to authenticated;
 
+-- Retire legacy email/phone calling endpoints. Member calls now use authenticated UUIDs only.
+revoke all on function public.tc_create_call_room(text) from public, anon, authenticated;
+revoke all on function public.tc_create_call_room_by_phone(text) from public, anon, authenticated;
+revoke all on function public.tc_set_my_calling_number(text) from public, anon, authenticated;
+
 -- Call-history RPC is intentionally not exposed in this website-only calling feature.
 drop function if exists public.tc_get_my_call_history(integer);
 
