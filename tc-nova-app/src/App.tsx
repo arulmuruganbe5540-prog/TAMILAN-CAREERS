@@ -613,6 +613,13 @@ export default function App() {
     notify("Profile saved.");
   };
 
+  const sendPasswordReset = async () => {
+    if(!user?.email){notify("No sign-in email is available for this account.");return;}
+    const {error}=await supabase.auth.resetPasswordForEmail(user.email,{redirectTo:window.location.origin+window.location.pathname});
+    if(error)notify("Password reset email could not be sent: "+error.message);
+    else notify("If email delivery is configured, a password reset link has been sent.");
+  };
+
   const saveSettings = async (event: FormEvent) => {
     event.preventDefault();
     if (!user) { setLoginOpen(true); return; }
@@ -625,7 +632,10 @@ export default function App() {
       : await supabase.from("tc_chat_settings").insert(payload);
     setProfileSaving(false);
     if (result.error) { notify("Settings were not saved: " + result.error.message); return; }
-    notify("Privacy and notification settings saved.");
+    const {error:profilePrivacyError}=await supabase.from("tc_chat_profiles").update({profile_visibility:settings.profile_visibility,updated_at:new Date().toISOString()}).eq("user_id",user.id);
+    if(profilePrivacyError){notify("Settings saved, but profile privacy could not be synced: "+profilePrivacyError.message);return;}
+    setProfile(v=>({...v,profile_visibility:settings.profile_visibility}));
+    notify(settings.profile_visibility==="friends"?"Locked profile enabled. Only accepted friends can view it.":"Privacy and notification settings saved.");
   };
 
   useEffect(() => { if (user && (section === "Profile" || section === "Settings")) void loadAccountData(); }, [user?.id, section, loadAccountData]);
@@ -969,6 +979,11 @@ export default function App() {
               <label>Who can view your profile?</label><select value={profile.profile_visibility} onChange={e=>setProfile(v=>({...v,profile_visibility:e.target.value}))}><option value="public">Everyone</option><option value="members">TC NOVA members</option><option value="friends">Locked profile — friends only</option></select>
               <label className="account-check"><input type="checkbox" checked={profile.visible} onChange={e=>setProfile(v=>({...v,visible:e.target.checked}))}/> Show my profile in member discovery</label>
               <label className="account-check"><input type="checkbox" checked={profile.allow_profile_follow} onChange={e=>setProfile(v=>({...v,allow_profile_follow:e.target.checked}))}/> Allow members to follow my profile</label>
+              <h3>Blocked members</h3><p className="settings-help">Blocked members cannot contact you through supported TC NOVA social actions. You can unblock them here.</p>
+              {blockedMembers.length?blockedMembers.map(member=><div className="blocked-member-row" key={member.id}><span>{member.name}</span><button type="button" className="outline-btn" onClick={()=>void unblockMember(member.id)}>Unblock</button></div>):<p className="muted">You have not blocked anyone.</p>}
+              <h3>Account security</h3><p className="settings-help">Keep your Job Seeker account password private. Password recovery uses the existing account email.</p><button type="button" className="outline-btn security-action" onClick={()=>void sendPasswordReset()}>Send password reset email</button>
+              <h3>Advertising and privacy</h3><p className="settings-help">TC NOVA does not place advertisements inside private messages or private conversations. Any future advertising on public content will be clearly labelled and kept separate from navigation, posts and action buttons.</p>
+              <h3>Account access</h3>
               <button className="post-btn" type="submit" disabled={profileSaving}>{profileSaving?"Saving…":"Save profile"}</button>
             </form>}
           </section>}
@@ -988,7 +1003,8 @@ export default function App() {
           {!user ? <section className="section-placeholder card"><h2>Settings & Privacy</h2><p>Sign in to manage your account privacy and notifications.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></section> : <section className="social-card account-card">
             <div className="social-card-head"><div><h2>Settings & Privacy</h2><p>Choose who can contact you and what information is visible.</p></div><button className="outline-btn" onClick={() => loadAccountData()}><RefreshCw size={15}/> Refresh</button></div>
             {profileLoading ? <p className="muted">Loading settings…</p> : <form className="account-form" onSubmit={saveSettings}>
-              <h3>Privacy</h3><label>Profile visibility</label><select value={settings.profile_visibility} onChange={e=>setSettings(v=>({...v,profile_visibility:e.target.value}))}><option value="public">Everyone</option><option value="members">Members only</option><option value="friends">Friends only</option></select>
+              <h3>Account and profile privacy</h3><p className="settings-help">These controls apply to your TC NOVA profile and member interactions.</p>
+              <h3>Privacy</h3><label>Profile visibility</label><select value={settings.profile_visibility} onChange={e=>setSettings(v=>({...v,profile_visibility:e.target.value}))}><option value="public">Everyone</option><option value="members">Members only</option><option value="friends">Locked profile — friends only</option></select>
               <label>Who can send friend requests?</label><select value={settings.allow_friend_requests} onChange={e=>setSettings(v=>({...v,allow_friend_requests:e.target.value}))}><option value="everyone">Everyone</option><option value="friends_of_friends">Friends of friends</option><option value="nobody">Nobody</option></select>
               <label>Who can message you?</label><select value={settings.allow_messages} onChange={e=>setSettings(v=>({...v,allow_messages:e.target.value}))}><option value="everyone">Everyone</option><option value="friends">Friends only</option><option value="nobody">Nobody</option></select>
               <h3>Visibility controls</h3>
