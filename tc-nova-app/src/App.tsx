@@ -99,6 +99,10 @@ export default function App() {
   const [groupDescription,setGroupDescription] = useState("");
   const [groupCategory,setGroupCategory] = useState("Career");
   const [groupPrivacy,setGroupPrivacy] = useState<"public"|"private">("public");
+  const [profile, setProfile] = useState({ display_name: "", bio: "", avatar_url: "", cover_url: "", profile_visibility: "members", visible: true, allow_profile_follow: true });
+  const [settings, setSettings] = useState({ profile_visibility: "members", allow_friend_requests: "everyone", allow_messages: "everyone", show_online_status: false, show_last_seen: false, show_profile_photo: true, allow_group_invites: true, allow_search_by_name: true, push_notifications: true, email_notifications: false, mute_unknown_users: false });
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
 
   const notify = (message: string) => {
     setToast(message);
@@ -500,6 +504,52 @@ export default function App() {
   useEffect(()=>{if(section==="Groups")void loadGroups();},[section,loadGroups]);
   useEffect(()=>{if(section==="Groups"&&selectedGroup?.my_status==="active")void loadGroupPosts(selectedGroup);else setGroupPosts([]);},[section,selectedGroup?.id,selectedGroup?.my_status,loadGroupPosts]);
 
+  const loadAccountData = useCallback(async () => {
+    if (!user) return;
+    setProfileLoading(true);
+    const [{ data: p, error: pe }, { data: s, error: se }] = await Promise.all([
+      supabase.from("tc_chat_profiles").select("display_name,bio,avatar_url,cover_url,profile_visibility,visible,allow_profile_follow").eq("user_id", user.id).maybeSingle(),
+      supabase.from("tc_chat_settings").select("profile_visibility,allow_friend_requests,allow_messages,show_online_status,show_last_seen,show_profile_photo,allow_group_invites,allow_search_by_name,push_notifications,email_notifications,mute_unknown_users").eq("user_id", user.id).maybeSingle()
+    ]);
+    if (pe || se) notify("Account settings could not load: " + (pe?.message || se?.message));
+    if (p) setProfile({ display_name: p.display_name || "", bio: p.bio || "", avatar_url: p.avatar_url || "", cover_url: p.cover_url || "", profile_visibility: p.profile_visibility || "members", visible: p.visible ?? true, allow_profile_follow: p.allow_profile_follow ?? true });
+    if (s) setSettings(current => ({ ...current, ...s }));
+    setProfileLoading(false);
+  }, [user?.id]);
+
+  const saveProfile = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!user) { setLoginOpen(true); return; }
+    if (!profile.display_name.trim()) { notify("Please enter your display name."); return; }
+    setProfileSaving(true);
+    const payload = { user_id: user.id, display_name: profile.display_name.trim().slice(0, 60), bio: profile.bio.trim().slice(0, 300), avatar_url: profile.avatar_url.trim() || null, cover_url: profile.cover_url.trim() || null, profile_visibility: profile.profile_visibility, visible: profile.visible, allow_profile_follow: profile.allow_profile_follow, updated_at: new Date().toISOString() };
+    const { data: existing } = await supabase.from("tc_chat_profiles").select("user_id").eq("user_id", user.id).maybeSingle();
+    const result = existing
+      ? await supabase.from("tc_chat_profiles").update(payload).eq("user_id", user.id)
+      : await supabase.from("tc_chat_profiles").insert(payload);
+    setProfileSaving(false);
+    if (result.error) { notify("Profile was not saved: " + result.error.message); return; }
+    setDisplayName(payload.display_name);
+    notify("Profile saved.");
+  };
+
+  const saveSettings = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!user) { setLoginOpen(true); return; }
+    setProfileSaving(true);
+    const payload = { user_id: user.id, ...settings, updated_at: new Date().toISOString() };
+    const { data: existing, error: lookupError } = await supabase.from("tc_chat_settings").select("user_id").eq("user_id", user.id).maybeSingle();
+    if (lookupError) { setProfileSaving(false); notify("Settings could not be checked: " + lookupError.message); return; }
+    const result = existing
+      ? await supabase.from("tc_chat_settings").update(payload).eq("user_id", user.id)
+      : await supabase.from("tc_chat_settings").insert(payload);
+    setProfileSaving(false);
+    if (result.error) { notify("Settings were not saved: " + result.error.message); return; }
+    notify("Privacy and notification settings saved.");
+  };
+
+  useEffect(() => { if (user && (section === "Profile" || section === "Settings")) void loadAccountData(); }, [user?.id, section, loadAccountData]);
+
   const markNoticeRead = async (notice: Notice) => {
     if (!user) return;
     if (notice.kind === "system") {
@@ -631,7 +681,37 @@ export default function App() {
         </div> : section === "Notifications" ? <section className="social-card notification-page">
           <div className="social-card-head"><div><h2>Notifications</h2><p>Friend requests, messages and account notifications</p></div><button className="outline-btn" onClick={() => loadNotifications()}><RefreshCw size={15}/> Refresh</button></div>
           {!user ? <div className="empty-inline"><Bell size={26}/><p>Sign in to view your personal notifications.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></div> : noticeLoading ? <p className="muted">Loading notifications…</p> : notices.length ? notices.map(n => <button className="notice-row" key={n.kind + n.id} onClick={() => markNoticeRead(n)}><span className={"notice-icon " + n.kind}>{n.kind === "friend" ? <Users size={18}/> : n.kind === "message" ? <MessageCircle size={18}/> : <Bell size={18}/>}</span><span><b>{n.title}</b><small>{n.body}</small><i>{timeAgo(n.created_at)}</i></span><span className="notice-dot"/></button>) : <div className="empty-inline"><Check size={26}/><b>You're all caught up</b><p>New notifications will appear here.</p></div>}
-        </section> : <section className="section-placeholder card"><div className="placeholder-icon"><Compass size={30}/></div><h2>{section}</h2><p>This area will be connected to its real TC NOVA feature and existing secure data model in the next implementation stage. No sample data or fake actions are shown here.</p><div className="quick-grid">{nav.filter(n => n.name !== section).slice(0, 6).map(n => <button key={n.name} onClick={() => setSection(n.name)}><n.icon size={19}/><span>{n.name}</span></button>)}</div></section>}
+        </section> : section === "Profile" ? <div className="social-page">
+          {!user ? <section className="section-placeholder card"><h2>Your Profile</h2><p>Sign in with your existing Job Seeker account to view and edit your profile.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></section> : <section className="social-card account-card">
+            <div className="social-card-head"><div><h2>Your Profile</h2><p>Manage the information other TC NOVA members can see.</p></div><button className="outline-btn" onClick={() => loadAccountData()}><RefreshCw size={15}/> Refresh</button></div>
+            {profileLoading ? <p className="muted">Loading your profile…</p> : <form className="account-form" onSubmit={saveProfile}>
+              <div className="profile-preview"><div className="profile-cover" style={profile.cover_url ? {backgroundImage:"linear-gradient(90deg,rgba(35,55,90,.3),rgba(35,55,90,.05)),url("+profile.cover_url+")"} : {}}/><div className="profile-avatar-large">{profile.avatar_url ? <img src={profile.avatar_url} alt="Profile"/> : profile.display_name.slice(0,1).toUpperCase() || "T"}</div><b>{profile.display_name || "Your name"}</b><small>TC NOVA Member</small></div>
+              <label>Display name</label><input value={profile.display_name} maxLength={60} onChange={e=>setProfile(v=>({...v,display_name:e.target.value}))} required/>
+              <label>About you</label><textarea value={profile.bio} maxLength={300} onChange={e=>setProfile(v=>({...v,bio:e.target.value}))} placeholder="Write a short introduction…"/>
+              <label>Profile photo URL</label><input type="url" value={profile.avatar_url} onChange={e=>setProfile(v=>({...v,avatar_url:e.target.value}))} placeholder="https://…"/>
+              <label>Cover photo URL</label><input type="url" value={profile.cover_url} onChange={e=>setProfile(v=>({...v,cover_url:e.target.value}))} placeholder="https://…"/>
+              <label>Who can view your profile?</label><select value={profile.profile_visibility} onChange={e=>setProfile(v=>({...v,profile_visibility:e.target.value}))}><option value="public">Everyone</option><option value="members">TC NOVA members</option><option value="friends">Friends only</option></select>
+              <label className="account-check"><input type="checkbox" checked={profile.visible} onChange={e=>setProfile(v=>({...v,visible:e.target.checked}))}/> Show my profile in member discovery</label>
+              <label className="account-check"><input type="checkbox" checked={profile.allow_profile_follow} onChange={e=>setProfile(v=>({...v,allow_profile_follow:e.target.checked}))}/> Allow members to follow my profile</label>
+              <button className="post-btn" type="submit" disabled={profileSaving}>{profileSaving?"Saving…":"Save profile"}</button>
+            </form>}
+          </section>}
+        </div> : section === "Settings" ? <div className="social-page">
+          {!user ? <section className="section-placeholder card"><h2>Settings & Privacy</h2><p>Sign in to manage your account privacy and notifications.</p><button className="post-btn" onClick={() => setLoginOpen(true)}>Sign in</button></section> : <section className="social-card account-card">
+            <div className="social-card-head"><div><h2>Settings & Privacy</h2><p>Choose who can contact you and what information is visible.</p></div><button className="outline-btn" onClick={() => loadAccountData()}><RefreshCw size={15}/> Refresh</button></div>
+            {profileLoading ? <p className="muted">Loading settings…</p> : <form className="account-form" onSubmit={saveSettings}>
+              <h3>Privacy</h3><label>Profile visibility</label><select value={settings.profile_visibility} onChange={e=>setSettings(v=>({...v,profile_visibility:e.target.value}))}><option value="public">Everyone</option><option value="members">Members only</option><option value="friends">Friends only</option></select>
+              <label>Who can send friend requests?</label><select value={settings.allow_friend_requests} onChange={e=>setSettings(v=>({...v,allow_friend_requests:e.target.value}))}><option value="everyone">Everyone</option><option value="friends_of_friends">Friends of friends</option><option value="nobody">Nobody</option></select>
+              <label>Who can message you?</label><select value={settings.allow_messages} onChange={e=>setSettings(v=>({...v,allow_messages:e.target.value}))}><option value="everyone">Everyone</option><option value="friends">Friends only</option><option value="nobody">Nobody</option></select>
+              <h3>Visibility controls</h3>
+              {([["show_online_status","Show online status"],["show_last_seen","Show last seen"],["show_profile_photo","Show profile photo"],["allow_group_invites","Allow group invitations"],["allow_search_by_name","Allow people to find me by name"],["mute_unknown_users","Mute messages from unknown users"]] as const).map(([key,label])=><label className="account-check" key={key}><input type="checkbox" checked={settings[key]} onChange={e=>setSettings(v=>({...v,[key]:e.target.checked}))}/>{label}</label>)}
+              <h3>Notifications</h3>
+              {([["push_notifications","Push notifications"],["email_notifications","Email notifications"]] as const).map(([key,label])=><label className="account-check" key={key}><input type="checkbox" checked={settings[key]} onChange={e=>setSettings(v=>({...v,[key]:e.target.checked}))}/>{label}</label>)}
+              <button className="post-btn" type="submit" disabled={profileSaving}>{profileSaving?"Saving…":"Save settings"}</button>
+              <button className="decline-btn signout-btn" type="button" onClick={async()=>{await supabase.auth.signOut();setSection("Home");notify("You have signed out.");}}>Sign out</button>
+            </form>}
+          </section>}
+        </div> : <section className="section-placeholder card"><div className="placeholder-icon"><Compass size={30}/></div><h2>{section}</h2><p>This area will be connected to its real TC NOVA feature and existing secure data model in the next implementation stage. No sample data or fake actions are shown here.</p><div className="quick-grid">{nav.filter(n => n.name !== section).slice(0, 6).map(n => <button key={n.name} onClick={() => setSection(n.name)}><n.icon size={19}/><span>{n.name}</span></button>)}</div></section>}
       </main>
 
       <aside className="right-sidebar">
