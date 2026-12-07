@@ -152,11 +152,20 @@ try {
     "job-seeker-auth.html", "employer-auth.html", "company-job-portal.html",
     "apply-private-job.html", "apply-international-job.html", "mangai-control-center.html"
   ]) {
+    const callingPageErrors = [];
+    const captureCallingError = (error) => callingPageErrors.push(error.message);
+    if (path === "free-calling.html") page.on("pageerror", captureCallingError);
     await load(path);
     const title = await page.title();
     assert.ok(title.length > 0, path + " should have a page title");
     const viewport = await page.locator('meta[name="viewport"]').getAttribute("content");
     assert.match(viewport || "", /width=device-width/i, path + " should declare a mobile viewport");
+    if (path === "free-calling.html") {
+      const inlineScripts = await page.locator("script").allTextContents();
+      assert.ok(inlineScripts.some((script) => script.includes("tc-call-turn-credentials")), "Calling page should request short-lived TURN credentials");
+      assert.equal(callingPageErrors.length, 0, "Calling page should render without uncaught JavaScript errors");
+      page.off("pageerror", captureCallingError);
+    }
   }
 
   for (const [path, portalName] of [
