@@ -67,7 +67,7 @@
 </style>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="/">TAMILAN CAREERS<small>JOB COMMUNITY</small></a><div class="top-actions"><span class="demo-pill">PREVIEW · SAMPLE DATA</span><div class="tc-bell-wrap"><button type="button" class="tc-bell" id="tcNotificationBell" aria-expanded="false" aria-controls="tcNotificationPanel">♧ Alerts <span class="tc-bell-count" id="tcNotificationCount" hidden>0</span></button><section class="tc-notice-panel" id="tcNotificationPanel" hidden><h3>Notifications</h3><div id="tcNotificationItems" class="muted">Sign in to view notifications.</div></section></div><button type="button" class="home-link" id="tcSettingsOpen">Settings</button><a class="home-link" id="accountLink" href="job-seeker-auth.html">Sign in</a></div></header>
+<header class="topbar"><a class="brand" href="/">TAMILAN CAREERS<small>JOB COMMUNITY</small></a><div class="top-actions"><span class="demo-pill">PREVIEW · SAMPLE DATA</span><div class="tc-bell-wrap"><button type="button" class="tc-bell" id="tcNotificationBell" aria-expanded="false" aria-controls="tcNotificationPanel">♧ Alerts <span class="tc-bell-count" id="tcNotificationCount" hidden>0</span></button><section class="tc-notice-panel" id="tcNotificationPanel" hidden><h3>Notifications</h3><div id="tcNotificationItems" class="muted">Sign in to view notifications.</div></section></div><button type="button" class="home-link" id="tcSettingsOpen">Settings</button><a class="home-link" id="accountLink" href="job-seeker-auth.html?next=messages.html&amp;mode=login">Sign in</a><a class="home-link" id="createAccountLink" href="job-seeker-auth.html?next=messages.html&amp;mode=register">Create account</a></div></header>
 <main class="wrap">
 <section class="hero"><div><div class="eyebrow">YOUR CAREER NETWORK</div><h1>Connect. Learn. Succeed.</h1><p>Meet job seekers, discuss exams, share useful guidance and grow together — in one focused community.</p></div><div class="hero-stat"><strong>24/7</strong><span>Learn together</span></div></section>
 <section class="quick" aria-label="Community shortcuts">
@@ -212,7 +212,7 @@ document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>not
   const db=window.tcSupabaseClient||(window.tcSupabaseClient=window.supabase.createClient('https://qkmljuuusfjowexvybvy.supabase.co','sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2'));
   const paint=async session=>{
    const nameEl=document.getElementById('currentName'),statusEl=document.getElementById('currentStatus'),avatar=document.getElementById('currentAvatar'),account=document.getElementById('accountLink');
-   if(!session){nameEl.textContent='Preview member';statusEl.textContent='Demo profile · Sign in to continue';account.textContent='Sign in';account.href='job-seeker-auth.html';return;}
+   if(!session){nameEl.textContent='Preview member';statusEl.textContent='Demo profile · Sign in to continue';account.textContent='Sign in';account.href='job-seeker-auth.html?next=messages.html&mode=login';return;}
    const user=session.user;let name=user.user_metadata?.full_name||user.user_metadata?.name||'Member';
    const {data:profile}=await db.from('profiles').select('full_name,avatar_url').eq('id',user.id).maybeSingle();
    if(profile?.full_name)name=profile.full_name;
