@@ -180,9 +180,12 @@ try {
       const inlineScripts = await page.locator("script").allTextContents();
       assert.ok(inlineScripts.some((script) => script.includes("tc-call-turn-credentials")), "Calling page should request short-lived TURN credentials");
       assert.ok(await page.locator("#muteBtn").count(), "Calling page should expose an in-call microphone mute control");
-      assert.ok(await page.locator("#callHistoryList").count(), "Calling page should expose recent call history");
+      assert.equal(await page.locator("#callHistoryList").count(), 0, "Calling page should not expose call history in the simplified phone-like UI");
       assert.ok(inlineScripts.some((script) => script.includes("microphoneMuted") && script.includes("track.enabled=!microphoneMuted")), "Calling page should support muting and unmuting the local microphone");
-      assert.ok(inlineScripts.some((script) => script.includes("async function loadCallHistory") && script.includes("tc_get_my_call_history")), "Calling page should load recent calls through the member-scoped history RPC");
+      assert.ok(await page.locator("#acceptBtn").count(), "Calling page should expose an Answer action for incoming calls");
+      assert.ok(await page.locator("#rejectBtn").count(), "Calling page should expose a Reject action for incoming calls");
+      assert.ok(await page.locator("#endBtn").count(), "Calling page should expose an End call action");
+      assert.ok(await page.locator("#muteBtn").count(), "Calling page should expose a Mute action during calls");
       assert.equal(callingPageErrors.length, 0, "Calling page should render without uncaught JavaScript errors");
       page.off("pageerror", captureCallingError);
     }
@@ -199,6 +202,7 @@ try {
     await page.locator("#loginForm").waitFor({ state: "hidden" });
     await page.locator("#fullName").fill("Regression Test");
     await page.locator("#registerEmail").fill("regression@example.test");
+    if (await page.locator("#phone").count()) await page.locator("#phone").fill("+91 98765 43210");
     await page.locator("#registerPassword").fill("StrongPass123");
     await page.locator("#confirmPassword").fill("DifferentPass123");
     if (await page.locator("#callingCode").count()) await page.locator("#callingCode").fill("+91");
