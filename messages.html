@@ -35,7 +35,7 @@
 @media(max-width:680px){.tc-profile-modal{padding:8px}.tc-profile-sheet{max-height:92vh}}
 .bottom-nav{display:none}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17264a;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 8px 25px #0d183344;font-size:12px;display:none;z-index:5}
 @media(max-width:1050px){.layout{grid-template-columns:230px minmax(0,1fr)}.rightcol{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.quick{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:680px){.topbar{height:58px;padding:0 13px}.brand{font-size:14px}.demo-pill{display:none}.wrap{padding:13px 12px 90px}.hero{padding:21px 18px;border-radius:16px}.hero-stat{display:none}.hero h1{font-size:26px}.quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.quick a{padding:11px 9px;gap:8px}.quick i{width:34px;height:34px}.quick a:last-child{grid-column:span 2}.layout{display:flex;flex-direction:column}.leftcol,.center,.rightcol{width:100%}.leftcol{display:none}.rightcol{display:flex;flex-direction:column}.chatlist{padding:3px 9px}.tc-chat-unread{display:inline-flex;min-width:19px;height:19px;align-items:center;justify-content:center;border-radius:20px;background:#6846d9;color:#fff;font-size:10px;padding:0 5px}.conversation{margin-top:10px}.messages{min-height:170px}.bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -5px 18px #1a2a4d0b}.bottom-nav a{font-size:10px;color:#72809a;text-align:center;font-weight:700}.bottom-nav a.active,.bottom-nav button.active{color:#6249d2}.bottom-nav button{border:0;background:transparent;padding:0 4px;color:#72809a;text-align:center;font:inherit;font-size:10px;font-weight:700}.bottom-nav span{display:block;font-size:17px;margin-bottom:3px}.rightcol{display:grid;grid-template-columns:1fr}.chatrow{padding:11px 5px}}
+@media(max-width:680px){.topbar{height:auto;min-height:58px;padding:8px 13px;flex-wrap:wrap;row-gap:6px}.brand{font-size:13px}.top-actions{gap:6px;flex-wrap:wrap;justify-content:flex-end}.home-link{padding:7px 8px;font-size:10px}.demo-pill{display:none}.wrap{padding:13px 12px 90px}.hero{padding:21px 18px;border-radius:16px}.hero-stat{display:none}.hero h1{font-size:26px}.quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.quick a{padding:11px 9px;gap:8px}.quick i{width:34px;height:34px}.quick a:last-child{grid-column:span 2}.layout{display:flex;flex-direction:column}.leftcol,.center,.rightcol{width:100%}.leftcol{display:none}.rightcol{display:flex;flex-direction:column}.chatlist{padding:3px 9px}.tc-chat-unread{display:inline-flex;min-width:19px;height:19px;align-items:center;justify-content:center;border-radius:20px;background:#6846d9;color:#fff;font-size:10px;padding:0 5px}.conversation{margin-top:10px}.messages{min-height:170px}.bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -5px 18px #1a2a4d0b}.bottom-nav a{font-size:10px;color:#72809a;text-align:center;font-weight:700}.bottom-nav a.active,.bottom-nav button.active{color:#6249d2}.bottom-nav button{border:0;background:transparent;padding:0 4px;color:#72809a;text-align:center;font:inherit;font-size:10px;font-weight:700}.bottom-nav span{display:block;font-size:17px;margin-bottom:3px}.rightcol{display:grid;grid-template-columns:1fr}.chatrow{padding:11px 5px}}
 
 .community-workspace{margin:18px 0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:14px}
 .workspace-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 5px 18px #17294d08}
@@ -80,6 +80,13 @@
  body[data-tc-view="Groups"] .community-workspace,
  body[data-tc-view="Live"] .community-workspace{grid-template-columns:1fr}
 }
+body[data-tc-view="Chats"] .community-workspace,
+body[data-tc-view="Friends"] .community-workspace,
+body[data-tc-view="Following"] .community-workspace,
+body[data-tc-view="Voice Messages"] .community-workspace,
+body[data-tc-view="Alerts"] .community-workspace,
+body[data-tc-view="Profile"] .community-workspace,
+body[data-tc-view="Settings"] .community-workspace{display:none}
 </style>
 </head>
 <body>
