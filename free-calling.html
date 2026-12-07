@@ -22,7 +22,7 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.2;margin:0 0 8px}.hero p{max-wid
 .status.good{background:#eaf8ef;color:#17613b}.status.bad{background:#fff0ef;color:#98251e}
 .field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.field input{width:100%;padding:12px;border:1px solid #c5d1df;border-radius:8px;font:inherit}.dialpad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:330px;margin:12px auto 18px}.dialpad button{height:54px;border:1px solid var(--line);border-radius:10px;background:#f7faff;color:var(--navy);font-size:22px;font-weight:700;cursor:pointer}.dialpad button small{display:block;font-size:9px;letter-spacing:1px;color:var(--muted)}.dialer-card{max-width:430px;margin:18px auto 10px;padding:18px 16px 14px;border:1px solid var(--line);border-radius:18px;background:#fbfdff;box-shadow:0 5px 20px #10264b0c}.dialer-card .field{max-width:330px;margin:0 auto 12px}.dialer-card .field label{text-align:center}.dialer-card .field input{text-align:center;font-size:22px;font-weight:700;letter-spacing:1px}.dialpad{grid-template-columns:repeat(3,76px);justify-content:center;gap:10px;margin:12px auto 16px}.dialpad button{height:64px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #10264b10;font-size:24px}.dialpad button:active{background:#e5f2fb;transform:scale(.97)}.dial-actions{display:flex;justify-content:center}.dial-actions{flex-direction:column;align-items:center;gap:10px}.dial-actions .btn{width:min(260px,88%);min-height:52px;border-radius:30px;font-size:16px;gap:10px}.dialer-hint{text-align:center;margin:12px auto 0;max-width:340px;font-size:12px;color:var(--muted)}
 .row{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:0;border-radius:8px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;cursor:pointer}.btn:disabled{opacity:.55;cursor:not-allowed}.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.light{background:#edf4fa;color:#16466a;border:1px solid #cbdceb}
-.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}
+.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}#callingIdSetup,.dialer-card,.dialer-card + .panel{display:none!important}
 .callbox{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:14px;background:#f5f8fc;border:1px solid var(--line);border-radius:11px;margin-top:12px}
 .avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:#dcecf8;color:#16466a;font-weight:800;font-size:20px}
 .callbox .person{flex:1;min-width:0}.callbox .person b{display:block}.callbox .person span{font-size:12px;color:var(--muted)}
@@ -43,6 +43,15 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 <div id="signedOut" class="hidden"><p>Sign in to your TAMILAN CAREERS account to make and receive calls.</p><a class="btn" href="job-seeker-auth.html?redirect=free-calling.html">Sign in / Create account</a></div>
 <div id="signedIn" class="hidden">
 <p class="small" id="accountLabel"></p>
+<div class="panel" style="margin:12px 0;padding:14px;background:#f8fbff">
+<h2 style="font-size:16px">Your contact number</h2><p class="small">Saved privately to your account. This number is not used to connect calls.</p>
+<div class="field"><label for="profilePhone">Mobile number (optional)</label><input id="profilePhone" type="tel" inputmode="tel" maxlength="20" placeholder="+91XXXXXXXXXX" autocomplete="tel"></div>
+<button id="savePhoneBtn" class="btn light" type="button">Save number</button><span id="phoneSaveStatus" class="small" aria-live="polite"></span>
+</div>
+<div id="memberDirectory" class="panel" style="margin:12px 0;padding:14px;background:#f8fbff">
+<div class="row" style="justify-content:space-between;align-items:center"><h2 style="font-size:17px;margin:0">Members online</h2><b id="onlineCount">0 online</b></div>
+<p class="small">Choose an online member to call through the website.</p><div id="onlineMembersList">Loading online members…</div>
+</div>
 <div id="callingIdSetup" class="panel hidden" style="margin:12px 0;padding:14px;background:#f8fbff">
 <h2 style="font-size:16px">Set up your Calling ID</h2>
 <p class="small">Your account does not have a Calling ID yet. Register a unique number with your country code so other members can call you. This is not your mobile SIM calling service.</p>
@@ -77,7 +86,7 @@ const SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
 const SUPABASE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let user=null, inbox=null, targetInbox=null, roomChannel=null, pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null, monthlySeconds=0, premiumActive=false, connectedAtMs=0, usageTicker=null, turnRelayActive=false, microphoneMuted=false, audioContext=null, ringTimer=null, ringEnabled=false, qualityTimer=null;
+let user=null, inbox=null, targetInbox=null, roomChannel=null, presenceChannel=null, pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null, monthlySeconds=0, premiumActive=false, connectedAtMs=0, usageTicker=null, turnRelayActive=false, microphoneMuted=false, audioContext=null, ringTimer=null, ringEnabled=false, qualityTimer=null;
 const setStatus=(message,type='')=>{$('callStatus').textContent=message;$('callStatus').className='status'+(type?' '+type:'')};
 const show=(id,on)=>$(id).classList.toggle('hidden',!on);
 const safeName=e=>String(e||'').split('@')[0].slice(0,50)||'TAMILAN CAREERS member';
@@ -238,28 +247,27 @@ async function openRoom(roomId){
  await subscribeChannel(roomChannel);
 }
 function showCall(name,sub){$('callTitle').textContent=name;$('callSub').textContent=sub;show('activeCall',true);}
-async function startCall(){
+async function startCall(targetUserId,targetName){
  if(!user||currentRoom)return;
- const phone=$('targetPhone').value.trim();
- if(phone.replace(/\D/g,'').length<8||phone.replace(/\D/g,'').length>15){setStatus('Enter the full Calling ID including country code, e.g. +9196XXXXXXXX.','bad');return;}
+ if(!targetUserId){setStatus('Choose an online member first.','bad');return;}
  $('callBtn').disabled=true;
  try{
   setStatus('Requesting microphone permission…');
   localStream=await getMedia();
-  setStatus('Preparing the best available voice connection…');
   const iceServers=await getIceServers();
-  setStatus('Creating a secure call invitation…');
-  const {data,error}=await sb.rpc('tc_create_call_room_by_phone',{p_target_phone:phone});
+  setStatus('Creating a secure internet call…');
+  const {data,error}=await sb.rpc('tc_create_call_room_for_member',{p_target_user_id:targetUserId});
   if(error)throw error;
   currentRoom=data.room_id;role='caller';queuedIce=[];
   makePeer(iceServers);await openRoom(currentRoom);
-  showCall('Calling '+(data.callee_name||phone),'Waiting for answer');
+  showCall('Calling '+(data.callee_name||targetName||'Member'),'Waiting for answer');
   targetInbox=sb.channel('tc-user:'+data.callee_id,{config:{private:true,broadcast:{ack:true}}});
   await subscribeChannel(targetInbox);
-  await broadcast(targetInbox,'invite',{room_id:currentRoom,caller_name:safeName(user.email)});
-  setStatus('Calling '+(data.callee_name||phone)+'… '+(turnRelayActive?'Relay-assisted connection ready. ':'Using direct connection; some networks may fail. ')+'Keep this page open.');
+  await broadcast(targetInbox,'invite',{room_id:currentRoom,caller_name:safeName(user.user_metadata?.full_name||user.email)});
+  setStatus('Calling '+(data.callee_name||targetName||'Member')+'… Keep this page open.');
   callTimer=setTimeout(()=>{if(currentRoom&&role==='caller'&&pc&&pc.connectionState!=='connected')endCall('No answer. The call has ended.','missed');},45000);
- }catch(e){await cleanupCall('Could not start the call: '+(e.message||'Please try again.'));}finally{$('callBtn').disabled=!premiumActive&&monthlySeconds>=36000;}
+ }catch(e){await cleanupCall('Could not start the call: '+(e.message||'Please try again.'));}
+ finally{$('callBtn').disabled=false;}
 }
 async function receiveInvite(payload){
  if(!payload||!payload.room_id||currentRoom||incomingInvite)return;
@@ -365,17 +373,54 @@ async function saveContact(){
 async function init(){
  const {data:{session}}=await sb.auth.getSession();
  if(!session){$('authStatus').textContent='Sign in required';show('signedOut',true);return;}
- user=session.user;$('authStatus').textContent='Signed in and ready for internet calls.';$('authStatus').className='status good';
- $('accountLabel').textContent='Signed in as '+(user.email||'TAMILAN CAREERS member');show('signedIn',true);const {data:myProfile}=await sb.from('profiles').select('calling_number').eq('id',user.id).maybeSingle();if(myProfile&&myProfile.calling_number){$('accountLabel').textContent+=' · Your Calling ID: '+myProfile.calling_number;show('callingIdSetup',false);}else{show('callingIdSetup',true);$('accountLabel').textContent+=' · Calling ID setup required';}await loadContacts();await loadCallHistory();await refreshPlan();
+ user=session.user;$('authStatus').textContent='Signed in';$('authStatus').className='status good';show('signedIn',true);
+ const {data:profile}=await sb.from('profiles').select('full_name,phone').eq('id',user.id).maybeSingle();
+ $('accountLabel').textContent='Signed in as '+(profile?.full_name||user.user_metadata?.full_name||safeName(user.email));
+ $('profilePhone').value=profile?.phone||'';
+ await loadCallHistory();
  inbox=sb.channel('tc-user:'+user.id,{config:{private:true,broadcast:{ack:true}}});
  inbox.on('broadcast',{event:'invite'},({payload})=>receiveInvite(payload));
- try{await subscribeChannel(inbox);setStatus('Ready. Keep this page open to receive incoming calls.','good');}
- catch(e){setStatus(e.message,'bad');}
+ try{await subscribeChannel(inbox);}catch(e){setStatus(e.message,'bad');}
+ presenceChannel=sb.channel('tc-online-members',{config:{presence:{key:user.id}}});
+ presenceChannel.on('presence',{event:'sync'},renderOnlineMembers);
+ try{
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error('Online status connection timed out')),12000);
+   presenceChannel.subscribe(async status=>{
+    if(status==='SUBSCRIBED'){
+     clearTimeout(timer);
+     await presenceChannel.track({user_id:user.id,display_name:profile?.full_name||user.user_metadata?.full_name||safeName(user.email)});
+     resolve();
+    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){clearTimeout(timer);reject(new Error('Online status connection failed'));}
+   });
+  });
+  renderOnlineMembers();setStatus('You are online. Select a member to call.','good');
+ }catch(e){setStatus(e.message,'bad');}
+}
+function renderOnlineMembers(){
+ if(!presenceChannel||!user)return;
+ const list=$('onlineMembersList'),state=presenceChannel.presenceState(),members=[];
+ Object.values(state).forEach(entries=>(entries||[]).forEach(entry=>{
+  if(entry.user_id&&entry.user_id!==user.id)members.push({id:entry.user_id,name:String(entry.display_name||'TAMILAN CAREERS member').slice(0,80)});
+ }));
+ const unique=[...new Map(members.map(m=>[m.id,m])).values()];
+ $('onlineCount').textContent=unique.length+' online';list.replaceChildren();
+ if(!unique.length){list.textContent='No other members are online right now.';return;}
+ unique.forEach(member=>{
+  const row=document.createElement('div');row.className='callbox';
+  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=member.name.charAt(0).toUpperCase();
+  const person=document.createElement('div');person.className='person';
+  const name=document.createElement('b');name.textContent=member.name;
+  const status=document.createElement('span');status.textContent='● Online';
+  const call=document.createElement('button');call.className='btn green';call.type='button';call.textContent='Call';
+  call.addEventListener('click',()=>startCall(member.id,member.name));
+  person.append(name,status);row.append(avatar,person,call);list.append(row);
+ }));
 }
 document.querySelectorAll('.dialpad [data-digit]').forEach(button=>button.addEventListener('click',()=>{const input=$('targetPhone');input.value=(input.value||'+91')+button.dataset.digit;input.focus();}));
 document.querySelectorAll('.dialpad [data-action="back"]').forEach(button=>button.addEventListener('click',()=>{const input=$('targetPhone');const value=input.value||'+91';input.value=value.length>3?value.slice(0,-1):'+91';input.focus();}));
 document.querySelectorAll('.dialpad [data-action="plus"]').forEach(button=>button.addEventListener('click',()=>{const input=$('targetPhone');if(!input.value.trim())input.value='+';input.focus();}));
-$('callBtn').addEventListener('click',startCall);
+$('callBtn').addEventListener('click',()=>setStatus('Choose a member from the Online list above.'));
 $('simCallBtn').addEventListener('click',()=>{
  const raw=$('targetPhone').value.trim();
  const digits=raw.replace(/[^0-9]/g,'');
@@ -429,7 +474,15 @@ $('muteBtn').addEventListener('click',()=>{
  $('muteBtn').setAttribute('aria-pressed',String(microphoneMuted));
  setStatus(microphoneMuted?'Your microphone is muted.':'Your microphone is on.','good');
 });
-$('signOutBtn').addEventListener('click',async()=>{if(currentRoom)await endCall('Signed out.');if(inbox)await sb.removeChannel(inbox);await sb.auth.signOut();location.href='job-seeker-auth.html';});
+$('savePhoneBtn').addEventListener('click',async()=>{
+ const number=$('profilePhone').value.trim();
+ if(number&&!/^\+?[0-9 ()-]{7,20}$/.test(number)){$('phoneSaveStatus').textContent='Enter a valid phone number.';return;}
+ $('savePhoneBtn').disabled=true;
+ const {error}=await sb.from('profiles').update({phone:number||null}).eq('id',user.id);
+ $('savePhoneBtn').disabled=false;
+ $('phoneSaveStatus').textContent=error?'Could not save number: '+error.message:'Your number is saved privately to your account.';
+});
+$('signOutBtn').addEventListener('click',async()=>{if(currentRoom)await endCall('Signed out.');if(inbox)await sb.removeChannel(inbox);if(presenceChannel){try{await presenceChannel.untrack();await sb.removeChannel(presenceChannel);}catch(e){}}await sb.auth.signOut();location.href='job-seeker-auth.html';});
 window.addEventListener('pagehide',()=>{if(localStream)localStream.getTracks().forEach(t=>t.stop());if(pc)pc.close();});
 init().catch(e=>{ $('authStatus').textContent='Could not initialise calling: '+e.message;$('authStatus').className='status bad';});
 })();
