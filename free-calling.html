@@ -43,7 +43,8 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 <div id="signedOut" class="hidden"><p>Sign in to your TAMILAN CAREERS account to make and receive calls.</p><a class="btn" href="job-seeker-auth.html?redirect=free-calling.html">Sign in / Create account</a></div>
 <div id="signedIn" class="hidden">
 <p class="small" id="accountLabel"></p>
-<div class="field"><label for="targetPhone">Enter member mobile number</label><input id="targetPhone" type="tel" inputmode="numeric" maxlength="16" autocomplete="tel" placeholder="10-digit registered mobile number"></div><div class="dialpad" aria-label="Phone dial pad"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2<small>ABC</small></button><button type="button" data-digit="3">3<small>DEF</small></button><button type="button" data-digit="4">4<small>GHI</small></button><button type="button" data-digit="5">5<small>JKL</small></button><button type="button" data-digit="6">6<small>MNO</small></button><button type="button" data-digit="7">7<small>PQRS</small></button><button type="button" data-digit="8">8<small>TUV</small></button><button type="button" data-digit="9">9<small>WXYZ</small></button><button type="button" data-digit="*">*</button><button type="button" data-digit="0">0<small>+</small></button><button type="button" data-action="back">⌫</button></div>
+<div class="field"><label for="targetPhone">Enter member Calling ID (with country code)</label><input id="targetPhone" type="tel" inputmode="tel" maxlength="17" autocomplete="tel" value="+91" placeholder="+9196XXXXXXXX"></div><div class="dialpad" aria-label="Phone dial pad"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2<small>ABC</small></button><button type="button" data-digit="3">3<small>DEF</small></button><button type="button" data-digit="4">4<small>GHI</small></button><button type="button" data-digit="5">5<small>JKL</small></button><button type="button" data-digit="6">6<small>MNO</small></button><button type="button" data-digit="7">7<small>PQRS</small></button><button type="button" data-digit="8">8<small>TUV</small></button><button type="button" data-digit="9">9<small>WXYZ</small></button><button type="button" data-digit="*">*</button><button type="button" data-digit="0">0<small>+</small></button><button type="button" data-action="back">⌫</button></div>
+<div class="panel" style="margin-top:12px;padding:14px;background:#f8fbff"><h2 style="font-size:16px">Save a contact</h2><div class="field"><label for="contactName">Contact name</label><input id="contactName" type="text" maxlength="80" placeholder="Friend or family name"></div><div class="field"><label for="contactNumber">Their Calling ID (+country code)</label><input id="contactNumber" type="tel" maxlength="17" placeholder="+9196XXXXXXXX"></div><button id="saveContactBtn" class="btn light" type="button">Save contact</button><div id="contactsList" class="small" style="margin-top:12px">Your saved contacts will appear here.</div></div>
 <div class="row"><button id="callBtn" class="btn green" type="button">☎ Start free call</button><button id="signOutBtn" class="btn light" type="button">Sign out</button></div>
 <div id="incoming" class="callbox hidden" role="alert"><div class="avatar" id="incomingAvatar">?</div><div class="person"><b id="incomingName">Incoming call</b><span>Wants to talk with you</span></div><div class="row"><button id="acceptBtn" class="btn green" type="button">Answer</button><button id="rejectBtn" class="btn red" type="button">Reject</button></div></div>
 <div id="activeCall" class="callbox hidden"><div class="avatar">☎</div><div class="person"><b id="callTitle">Calling…</b><span id="callSub">Connecting securely</span></div><button id="endBtn" class="btn red" type="button">End call</button></div>
@@ -133,7 +134,7 @@ function showCall(name,sub){$('callTitle').textContent=name;$('callSub').textCon
 async function startCall(){
  if(!user||currentRoom)return;
  const phone=$('targetPhone').value.trim();
- if(phone.replace(/\D/g,'').length<10){setStatus('Enter a valid registered mobile number.','bad');return;}
+ if(phone.replace(/\D/g,'').length<8||phone.replace(/\D/g,'').length>15){setStatus('Enter the full Calling ID including country code, e.g. +9196XXXXXXXX.','bad');return;}
  $('callBtn').disabled=true;
  try{
   setStatus('Requesting microphone permission…');
@@ -197,17 +198,45 @@ async function cleanupCall(message){
  $('remoteAudio').srcObject=null;currentRoom=null;role=null;queuedIce=[];incomingInvite=null;
  show('activeCall',false);show('incoming',false);setStatus(message,message.toLowerCase().includes('could not')?'bad':'');
 }
+async function loadContacts(){
+ const {data,error}=await sb.from('tc_call_contacts').select('id,display_name,calling_number').order('display_name');
+ if(error){$('contactsList').textContent='Could not load saved contacts.';return;}
+ $('contactsList').replaceChildren();
+ if(!data||!data.length){$('contactsList').textContent='No saved contacts yet.';return;}
+ data.forEach(contact=>{
+  const row=document.createElement('div');row.className='callbox';
+  const person=document.createElement('div');person.className='person';
+  const name=document.createElement('b');name.textContent=contact.display_name;
+  const number=document.createElement('span');number.textContent=contact.calling_number;
+  person.append(name,number);
+  const use=document.createElement('button');use.className='btn light';use.type='button';use.textContent='Use';
+  use.addEventListener('click',()=>{$('targetPhone').value=contact.calling_number;setStatus('Calling ID selected: '+contact.display_name);});
+  const del=document.createElement('button');del.className='btn red';del.type='button';del.textContent='Delete';
+  del.addEventListener('click',async()=>{const {error}=await sb.from('tc_call_contacts').delete().eq('id',contact.id);if(error){setStatus('Could not delete contact: '+error.message,'bad');return;}loadContacts();});
+  row.append(person,use,del);$('contactsList').append(row);
+ });
+}
+async function saveContact(){
+ const name=$('contactName').value.trim(),number=$('contactNumber').value.trim();
+ if(!name||!/^\\+[1-9][0-9]{6,14}$/.test(number)){setStatus('Enter a contact name and full international Calling ID such as +9196XXXXXXXX.','bad');return;}
+ $('saveContactBtn').disabled=true;
+ const {error}=await sb.from('tc_call_contacts').insert({user_id:user.id,display_name:name,calling_number:number});
+ $('saveContactBtn').disabled=false;
+ if(error){setStatus(error.code==='23505'?'This Calling ID is already saved.':error.message,'bad');return;}
+ $('contactName').value='';$('contactNumber').value='';setStatus('Contact saved.','good');await loadContacts();
+}
 async function init(){
  const {data:{session}}=await sb.auth.getSession();
  if(!session){$('authStatus').textContent='Sign in required';show('signedOut',true);return;}
  user=session.user;$('authStatus').textContent='Signed in and ready for internet calls.';$('authStatus').className='status good';
- $('accountLabel').textContent='Signed in as '+(user.email||'TAMILAN CAREERS member');show('signedIn',true);
+ $('accountLabel').textContent='Signed in as '+(user.email||'TAMILAN CAREERS member');show('signedIn',true);const {data:myProfile}=await sb.from('profiles').select('calling_number').eq('id',user.id).maybeSingle();if(myProfile&&myProfile.calling_number)$('accountLabel').textContent+=' · Your Calling ID: '+myProfile.calling_number;await loadContacts();
  inbox=sb.channel('tc-user:'+user.id,{config:{private:true,broadcast:{ack:true}}});
  inbox.on('broadcast',{event:'invite'},({payload})=>receiveInvite(payload));
  try{await subscribeChannel(inbox);setStatus('Ready. Keep this page open to receive incoming calls.','good');}
  catch(e){setStatus(e.message,'bad');}
 }
 $('callBtn').addEventListener('click',startCall);
+ $('saveContactBtn').addEventListener('click',saveContact);
 $('acceptBtn').addEventListener('click',answerCall);
 $('rejectBtn').addEventListener('click',rejectCall);
 $('endBtn').addEventListener('click',()=>endCall());
