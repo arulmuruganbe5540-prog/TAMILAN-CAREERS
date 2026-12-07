@@ -1,28 +1,28 @@
-# Website member-to-member internet calling — implementation notes
+# Website member-to-member internet calling
 
-## Scope approved
-- Website-to-website voice calls only; no PSTN/SIM calling and no companion APK.
-- A normal phone-like screen: call, accept, reject, hang up, mute and speaker.
-- Online/Offline member list while signed in.
-- Registration stores a user's own mobile contact number with their account email. The number is private account contact data, not a caller ID or call-routing key.
-- Calls route by the authenticated account's internal user UUID, not by a phone number or email typed into a dial pad.
+## Agreed behavior
+- Website-to-website voice calls only. No SIM/PSTN calls and no companion APK.
+- Phone-like call controls: call, accept, reject, hang up and mute.
+- Signed-in members see other signed-in members as Online; disconnected members disappear from Presence and are treated as Offline.
+- Registration stores the user's own mobile contact number in `profiles.phone`. It is private account contact data only; it is not a caller ID or a call-routing key.
+- Calls route by the authenticated member UUID, not by phone number or email.
 
-## Work started on feature branch
+## Current branch work
 Branch: `feature/website-member-calling-v2`
 
-1. `job-seeker-auth.html`: registration now asks for a required personal mobile number and no longer asks users to invent a TAMILAN CAREERS Calling ID. The phone is retained in Supabase Auth user metadata and copied to `profiles.phone` after portal role setup/sign-in.
-2. New migration `20261207190000_member_calling_by_user_id.sql`: adds a server-side call-room function that targets an internal user UUID, checks sign-in, self-calls, existing active calls and call-rate limits, and returns only the member display name and call-room details.
+- `job-seeker-auth.html`: registration asks for a personal mobile number and saves it to auth metadata, then to the signed-in user's own `profiles.phone` row after portal role setup.
+- `free-calling.html`: added a signed-in online-member directory using a private Supabase Realtime Presence channel; added private profile-phone editing; call buttons now select a member UUID and invoke the new RPC. The old Calling ID/SIM dialer and contacts panels are hidden from the user-facing page.
+- `supabase/migrations/20261207130000_member_calling_by_user_id.sql`: adds authenticated-only `tc_create_call_room_for_member(uuid)` and RLS policies that permit authenticated members to publish/listen to Presence only on `tc-online-members`.
 
-## Remaining implementation before production
-- Add a private authenticated Realtime Presence channel and RLS authorization; track online sessions and show offline when the channel disconnects.
-- Build a simple member list and phone-like call screen using Presence user IDs.
-- Switch invitation signaling to the selected member's private inbox; retain WebRTC audio and existing accept/reject/hang-up lifecycle.
-- Remove obsolete phone Calling ID / SIM Call UI from the new calling experience.
-- Verify microphone permissions, two-account calls, call termination, reconnect/offline transitions, and mobile browser limitations.
-- Apply the migration only after reviewing the complete branch and verifying the database function. Do not deploy until two-account tests pass.
+## Not yet production-ready
+- Migration exists on the feature branch only; it has not been applied to Supabase production.
+- Draft PR is open for review; not merged or deployed.
+- No automated workflow ran for the latest branch commits.
+- Two-account end-to-end calls, Presence join/leave, mic permission, call timeout/accept/reject/end, reconnect and mobile browser behavior remain untested.
+- Existing TURN credentials are not configured, so direct STUN connectivity may fail on some networks.
+- Background browser suspension can interrupt Realtime Presence and incoming-call delivery; keep the page open for reliable calls.
 
 ## Privacy
-- Never publish email addresses or mobile numbers in Presence payloads.
-- Presence payload should contain only internal user UUID, display name, and a timestamp.
-- Mobile numbers must not be exposed in the public member directory.
-- A browser may suspend background tabs; presence is best-effort while the browser connection is alive. A closed browser should eventually appear offline.
+- Never publish email addresses or mobile numbers in Presence metadata.
+- Presence metadata contains only internal user UUID and display name.
+- The mobile contact number is saved only on the member's own profile row and is not used to route calls.
