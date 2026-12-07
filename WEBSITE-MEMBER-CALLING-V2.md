@@ -11,8 +11,8 @@
 Branch: `feature/website-member-calling-v2`
 
 - `job-seeker-auth.html`: registration asks for a personal mobile number and saves it to auth metadata, then to the signed-in user's own `profiles.phone` row after portal role setup.
-- `free-calling.html`: added a signed-in online-member directory using a private Supabase Realtime Presence channel; added private profile-phone editing; call buttons now select a member UUID and invoke the new RPC. The old Calling ID/SIM dialer and contacts panels are hidden from the user-facing page.
-- `supabase/migrations/20261207130000_member_calling_by_user_id.sql`: adds authenticated-only `tc_create_call_room_for_member(uuid)` and RLS policies that permit authenticated members to publish/listen to Presence only on `tc-online-members`.
+- `free-calling.html`: added a signed-in member directory showing every active member as Online or Offline using a private Supabase Realtime Presence channel; added private profile-phone editing; Online call buttons target member UUIDs. The old Calling ID/SIM dialer and contacts panels are hidden from the user-facing page.
+- `supabase/migrations/20261207130000_member_calling_by_user_id.sql`: adds authenticated-only `tc_create_call_room_for_member(uuid)` and `tc_list_call_members()` RPCs, plus RLS policies that permit authenticated members to publish/listen to Presence only on `tc-online-members`. The directory RPC returns display names and UUIDs only—never phone numbers or email addresses.
 
 ## Not yet production-ready
 - Migration exists on the feature branch only; it has not been applied to Supabase production.
