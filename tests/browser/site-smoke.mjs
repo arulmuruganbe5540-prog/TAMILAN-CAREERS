@@ -199,6 +199,7 @@ try {
     await page.locator("#loginForm").waitFor({ state: "hidden" });
     await page.locator("#fullName").fill("Regression Test");
     await page.locator("#registerEmail").fill("regression@example.test");
+    if (await page.locator("#phone").count()) await page.locator("#phone").fill("+91 98765 43210");
     await page.locator("#registerPassword").fill("StrongPass123");
     await page.locator("#confirmPassword").fill("DifferentPass123");
     if (await page.locator("#callingCode").count()) await page.locator("#callingCode").fill("+91");
