@@ -59,7 +59,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 <div class="feature"><b>Permission required</b><span>Allow microphone access when your browser asks.</span></div>
 <div class="feature"><b>Keep this page open</b><span>Incoming calls ring only while you are signed in with this page open.</span></div>
 </div></section>
-<section class="panel"><h2>Important limitations</h2><div class="note"><b>This is internet calling, not a free SIM phone service.</b> It cannot call ordinary mobile or keypad-phone numbers. Your internet provider may charge for data. Browser-to-browser calling can fail on some restrictive networks because this first version has no paid TURN relay. Do not use it for emergency calls or share sensitive information.</div></section>
+<section class="panel"><h2>Important limitations</h2><div class="note"><b>This is internet calling, not a free SIM phone service.</b> It cannot call ordinary mobile or keypad-phone numbers. Your internet provider may charge for data. Relay-assisted connection support is installed, but Cloudflare TURN credentials still need to be configured by the site owner; until then, calls use direct STUN connectivity and may fail on restrictive networks. Do not use it for emergency calls or share sensitive information.</div></section>
 </main>
 <footer>© TAMILAN CAREERS · Internet calling</footer>
 <script>
@@ -138,8 +138,19 @@ function startUsageTicker(){
   if(remaining<=0)endCall('Your monthly 10-hour free calling limit is over.');
  },5000);
 }
-function makePeer(){
- pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
+async function getIceServers(){
+ const fallback=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+ try{
+  const {data,error}=await sb.functions.invoke('tc-call-turn-credentials');
+  if(error||!Array.isArray(data?.iceServers)||!data.iceServers.length)throw error||new Error('TURN relay credentials unavailable');
+  return data.iceServers;
+ }catch(e){
+  setStatus('Secure relay is not configured yet. Trying a direct internet connection instead.');
+  return fallback;
+ }
+}
+function makePeer(iceServers){
+ pc=new RTCPeerConnection({iceServers:iceServers||[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
  localStream.getTracks().forEach(track=>pc.addTrack(track,localStream));
  pc.ontrack=e=>{ $('remoteAudio').srcObject=e.streams[0]; $('remoteAudio').play().catch(()=>{}); };
  pc.onicecandidate=e=>{if(e.candidate&&roomChannel)broadcast(roomChannel,'ice',{candidate:e.candidate.toJSON()}).catch(()=>{});};
@@ -187,11 +198,13 @@ async function startCall(){
  try{
   setStatus('Requesting microphone permission…');
   localStream=await getMedia();
+  setStatus('Preparing the best available voice connection…');
+  const iceServers=await getIceServers();
   setStatus('Creating a secure call invitation…');
   const {data,error}=await sb.rpc('tc_create_call_room_by_phone',{p_target_phone:phone});
   if(error)throw error;
   currentRoom=data.room_id;role='caller';queuedIce=[];
-  makePeer();await openRoom(currentRoom);
+  makePeer(iceServers);await openRoom(currentRoom);
   showCall('Calling '+(data.callee_name||phone),'Waiting for answer');
   targetInbox=sb.channel('tc-user:'+data.callee_id,{config:{private:true,broadcast:{ack:true}}});
   await subscribeChannel(targetInbox);
@@ -214,8 +227,10 @@ async function answerCall(){
  $('acceptBtn').disabled=true;
  try{
   setStatus('Allow microphone access to answer…');
-  localStream=await getMedia();currentRoom=incomingInvite.room_id;role='callee';queuedIce=[];
-  makePeer();await openRoom(currentRoom);
+  localStream=await getMedia();
+  const iceServers=await getIceServers();
+  currentRoom=incomingInvite.room_id;role='callee';queuedIce=[];
+  makePeer(iceServers);await openRoom(currentRoom);
   const {error:acceptError}=await sb.rpc('tc_accept_call_room',{p_room_id:currentRoom});if(acceptError)throw acceptError;
   show('incoming',false);showCall('On a call with '+incomingInvite.caller_name,'Connecting…');
   await broadcast(roomChannel,'ready',{});
