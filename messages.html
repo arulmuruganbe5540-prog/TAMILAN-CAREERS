@@ -74,6 +74,12 @@
  .tc-community-nav button:focus-visible{outline:2px solid #6b54d8;outline-offset:2px}
  .tc-own-profile{order:0;width:100%}
 }
+
+@media(min-width:681px){
+ body[data-tc-view="Home"] .community-workspace{grid-template-columns:1fr}
+ body[data-tc-view="Groups"] .community-workspace,
+ body[data-tc-view="Live"] .community-workspace{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -94,6 +100,15 @@
  <p id="tcModerationNoticeText" style="margin:7px 0 10px;line-height:1.6">Community actions are paused while a moderation decision is active. Your main TAMILAN CAREERS job account remains separate.</p>
  <a href="community-appeal.html" style="display:inline-block;color:#4f3bc5;font-weight:800">Review restriction / submit an appeal →</a>
 </div>
+
+
+<section class="layout">
+<aside class="leftcol panel">
+<div class="profile"><img class="avatar" id="currentAvatar" alt="Community profile photo" style="display:none"><div><b id="currentName">Preview member</b><small id="currentStatus">Demo profile · Sign in to continue</small></div></div>
+<div class="side-links"><button data-tab="Home"><span>⌂</span>Home / Feed</button><button class="active" data-tab="Chats"><span>▤</span>Chats</button><button data-tab="Groups"><span>♧</span>Groups</button><button data-tab="Friends"><span>♡</span>Friends</button><button data-tab="Following"><span>◎</span>Following</button><button data-tab="Voice Messages"><span>♫</span>Voice Messages</button><button data-tab="Live"><span>◉</span>Live Video</button><button data-tab="Alerts"><span>♢</span>Alerts</button><button data-tab="Profile"><span>♙</span>My Profile</button><button data-tab="Settings"><span>⚙</span>Settings</button></div>
+<div class="privacy-note">🔒 Your email address and phone number are private. They are not shown to other community members.</div>
+</aside>
+<section class="center" id="chats">
 <section class="community-workspace" aria-label="Community tools">
  <div class="workspace-card" data-community-view="Home">
   <h2>Community Feed</h2>
@@ -135,14 +150,6 @@
   </div>
  </div>
 </section>
-
-<section class="layout">
-<aside class="leftcol panel">
-<div class="profile"><img class="avatar" id="currentAvatar" alt="Community profile photo" style="display:none"><div><b id="currentName">Preview member</b><small id="currentStatus">Demo profile · Sign in to continue</small></div></div>
-<div class="side-links"><button data-tab="Home"><span>⌂</span>Home / Feed</button><button class="active" data-tab="Chats"><span>▤</span>Chats</button><button data-tab="Groups"><span>♧</span>Groups</button><button data-tab="Friends"><span>♡</span>Friends</button><button data-tab="Following"><span>◎</span>Following</button><button data-tab="Voice Messages"><span>♫</span>Voice Messages</button><button data-tab="Live"><span>◉</span>Live Video</button><button data-tab="Alerts"><span>♢</span>Alerts</button><button data-tab="Profile"><span>♙</span>My Profile</button><button data-tab="Settings"><span>⚙</span>Settings</button></div>
-<div class="privacy-note">🔒 Your email address and phone number are private. They are not shown to other community members.</div>
-</aside>
-<section class="center" id="chats">
 <div class="tc-own-profile" id="tcOwnProfile" data-community-view="Profile"><h3>My Community Profile</h3><div id="tcOwnProfileStatus" class="tc-profile-help">Sign in to edit your community profile.</div><div id="tcOwnProfileFields" hidden><label for="tcOwnDisplayName">Display name</label><input id="tcOwnDisplayName" maxlength="60" autocomplete="nickname"><label for="tcOwnBio">Career bio</label><textarea id="tcOwnBio" maxlength="300" placeholder="Your education, skills or career interests"></textarea><label for="tcOwnVisibility">Profile visibility</label><select id="tcOwnVisibility"><option value="public">Public — everyone</option><option value="members">Members — signed-in members</option><option value="friends">Friends only</option><option value="private">Private — only me</option></select><label><input type="checkbox" id="tcOwnVisible" style="width:auto"> Show me in member discovery</label><label><input type="checkbox" id="tcOwnFollow" style="width:auto"> Allow members to follow me</label><label for="tcOwnAvatar">Profile photo (image only, max 5 MB)</label><input type="file" id="tcOwnAvatar" accept="image/jpeg,image/png,image/webp,image/avif"><label for="tcOwnCover">Cover photo (image only, max 5 MB)</label><input type="file" id="tcOwnCover" accept="image/jpeg,image/png,image/webp,image/avif"><button type="button" class="tc-profile-save" id="tcOwnProfileSave">Save profile</button><div class="tc-profile-help">Email and phone are never displayed. Private profiles do not appear in member discovery.</div></div></div>
 
 <div class="panel" data-community-view="Chats">
@@ -206,8 +213,6 @@
  <div class="tc-settings-body"><p class="tc-settings-intro">Friend requests, unread messages and community notifications for your account.</p><div id="tcAlertsList" class="post-feed"><div class="muted">Sign in to view your alerts.</div></div></div>
 </div>
 
-</section>
-<aside class="rightcol">
 <div class="panel right-card" id="groups" data-community-view="Groups"><h3>Popular job groups <span class="muted">· Explore</span></h3>
 <div class="group"><div class="group-icon" style="background:#eeeaff">📘</div><div><b>TNPSC Aspirants</b><small>2.4k members</small></div><button class="join">Join</button></div>
 <div class="group"><div class="group-icon" style="background:#e7f5ff">🚆</div><div><b>Railway Jobs</b><small>1.8k members</small></div><button class="join">Join</button></div>
@@ -216,6 +221,9 @@
 </div>
 <div class="panel right-card" id="tcFriendPanel" data-community-view="Friends"><h3>Friend Requests <span class="muted" id="tcFriendCount"></span></h3><div id="tcFriendRequests"><div class="muted">Sign in to view friend requests.</div></div></div>
 <div class="panel right-card" id="friends" data-community-view="Friends"><h3>Discover Members</h3><p class="muted">Profiles shown here follow each member's privacy settings.</p><div id="tcMemberDirectory"><div class="muted">Loading public profiles…</div></div></div>
+
+</section>
+<aside class="rightcol">
 <div class="panel right-card" id="voice" data-community-view="Home"><h3>Privacy & community rules</h3><div class="muted" style="line-height:1.7">• Keep discussions job and career related.<br>• Block or report inappropriate accounts.<br>• Profile photo visibility is controlled by the member.<br>• Never share passwords, OTPs or private contact details.</div></div>
 </aside>
 </section>
@@ -227,7 +235,7 @@
 const toast=document.getElementById('toast');let toastTimer;
 function notify(msg){toast.textContent=msg;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',2600)}
 document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const f=btn.dataset.filter;document.querySelectorAll('.chatrow').forEach(row=>{row.style.display=(f==='All'||(f==='Groups'&&row.dataset.kind==='group')||(f==='Unread'&&row.querySelector('.unread'))||(f==='Voice'&&row.dataset.name==='Arun Kumar'))?'flex':'none'});}));
-function openCommunityView(view){document.querySelectorAll('[data-community-view]').forEach(el=>el.classList.toggle('community-view-hidden',el.dataset.communityView!==view));document.querySelectorAll('.side-links button,.tc-community-nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===view));const title=document.getElementById('listTitle');if(title)title.textContent=view==='Chats'?'Your conversations':view==='Settings'?'Community settings':view==='Home'?'TC NOVA Home':view;const bell=document.getElementById('tcNotificationPanel');if(bell)bell.hidden=true;const bellButton=document.getElementById('tcNotificationBell');if(bellButton)bellButton.setAttribute('aria-expanded','false');if(view!=='Settings')document.getElementById('tcSettingsPanel').hidden=true;window.dispatchEvent(new CustomEvent('tc-community-tab',{detail:view}));window.scrollTo({top:0,behavior:'smooth'});}
+function openCommunityView(view){document.body.dataset.tcView=view;document.querySelectorAll('[data-community-view]').forEach(el=>el.classList.toggle('community-view-hidden',el.dataset.communityView!==view));document.querySelectorAll('.side-links button,.tc-community-nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===view));const title=document.getElementById('listTitle');if(title)title.textContent=view==='Chats'?'Your conversations':view==='Settings'?'Community settings':view==='Home'?'TC NOVA Home':view;const bell=document.getElementById('tcNotificationPanel');if(bell)bell.hidden=true;const bellButton=document.getElementById('tcNotificationBell');if(bellButton)bellButton.setAttribute('aria-expanded','false');if(view!=='Settings')document.getElementById('tcSettingsPanel').hidden=true;window.dispatchEvent(new CustomEvent('tc-community-tab',{detail:view}));window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('.side-links button,.tc-community-nav button').forEach(btn=>btn.addEventListener('click',()=>openCommunityView(btn.dataset.tab)));
 openCommunityView('Home');
 document.querySelectorAll('.quick a').forEach((link,index)=>link.addEventListener('click',event=>{event.preventDefault();openCommunityView(['Chats','Groups','Friends','Following','Voice Messages'][index]||'Home');}));
