@@ -86,7 +86,7 @@ const SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
 const SUPABASE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let user=null, inbox=null, targetInbox=null, roomChannel=null, presenceChannel=null, pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null, monthlySeconds=0, premiumActive=false, connectedAtMs=0, usageTicker=null, turnRelayActive=false, microphoneMuted=false, audioContext=null, ringTimer=null, ringEnabled=false, qualityTimer=null;
+let user=null, inbox=null, targetInbox=null, roomChannel=null, presenceChannel=null, memberDirectoryCache=[], pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null, monthlySeconds=0, premiumActive=false, connectedAtMs=0, usageTicker=null, turnRelayActive=false, microphoneMuted=false, audioContext=null, ringTimer=null, ringEnabled=false, qualityTimer=null;
 const setStatus=(message,type='')=>{$('callStatus').textContent=message;$('callStatus').className='status'+(type?' '+type:'')};
 const show=(id,on)=>$(id).classList.toggle('hidden',!on);
 const safeName=e=>String(e||'').split('@')[0].slice(0,50)||'TAMILAN CAREERS member';
@@ -394,28 +394,31 @@ async function init(){
     }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){clearTimeout(timer);reject(new Error('Online status connection failed'));}
    });
   });
-  renderOnlineMembers();setStatus('You are online. Select a member to call.','good');
+  const {data:members,error:membersError}=await sb.rpc('tc_list_call_members');
+  if(membersError)throw membersError;
+  memberDirectoryCache=members||[];
+  renderOnlineMembers();setStatus('You are online. Choose a member to call.','good');
  }catch(e){setStatus(e.message,'bad');}
 }
 function renderOnlineMembers(){
  if(!presenceChannel||!user)return;
- const list=$('onlineMembersList'),state=presenceChannel.presenceState(),members=[];
+ const list=$('onlineMembersList'),state=presenceChannel.presenceState(),online=new Map();
  Object.values(state).forEach(entries=>(entries||[]).forEach(entry=>{
-  if(entry.user_id&&entry.user_id!==user.id)members.push({id:entry.user_id,name:String(entry.display_name||'TAMILAN CAREERS member').slice(0,80)});
+  if(entry.user_id&&entry.user_id!==user.id)online.set(entry.user_id,true);
  }));
- const unique=[...new Map(members.map(m=>[m.id,m])).values()];
- $('onlineCount').textContent=unique.length+' online';list.replaceChildren();
- if(!unique.length){list.textContent='No other members are online right now.';return;}
- unique.forEach(member=>{
+ $('onlineCount').textContent=online.size+' online';list.replaceChildren();
+ if(!memberDirectoryCache.length){list.textContent='No other registered members are available yet.';return;}
+ memberDirectoryCache.forEach(member=>{
+  const isOnline=online.has(member.member_id);
   const row=document.createElement('div');row.className='callbox';
-  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=member.name.charAt(0).toUpperCase();
+  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=String(member.display_name||'M').charAt(0).toUpperCase();
   const person=document.createElement('div');person.className='person';
-  const name=document.createElement('b');name.textContent=member.name;
-  const status=document.createElement('span');status.textContent='● Online';
-  const call=document.createElement('button');call.className='btn green';call.type='button';call.textContent='Call';
-  call.addEventListener('click',()=>startCall(member.id,member.name));
+  const name=document.createElement('b');name.textContent=member.display_name||'TAMILAN CAREERS member';
+  const status=document.createElement('span');status.textContent=isOnline?'● Online':'○ Offline';status.style.color=isOnline?'#16834a':'#65738b';
+  const call=document.createElement('button');call.className='btn '+(isOnline?'green':'light');call.type='button';call.textContent=isOnline?'Call':'Offline';call.disabled=!isOnline;
+  call.addEventListener('click',()=>startCall(member.member_id,member.display_name));
   person.append(name,status);row.append(avatar,person,call);list.append(row);
- }));
+ });
 }
 document.querySelectorAll('.dialpad [data-digit]').forEach(button=>button.addEventListener('click',()=>{const input=$('targetPhone');input.value=(input.value||'+91')+button.dataset.digit;input.focus();}));
 document.querySelectorAll('.dialpad [data-action="back"]').forEach(button=>button.addEventListener('click',()=>{const input=$('targetPhone');const value=input.value||'+91';input.value=value.length>3?value.slice(0,-1):'+91';input.focus();}));
