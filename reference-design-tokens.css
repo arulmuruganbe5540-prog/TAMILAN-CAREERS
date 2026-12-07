@@ -1,25 +1,24 @@
-/* TAMILAN CAREERS reference-design implementation layer. Existing content and application logic remain intact. */
+/* TAMILAN CAREERS + TC NOVA reference styling layer. Existing data and handlers are untouched. */
 :root{--tc-ref-navy:#101b38;--tc-ref-blue:#176bce;--tc-ref-cyan:#35b9e8;--tc-ref-orange:#f39a24;--tc-ref-green:#15966b}
 body{background:#f4f7fb}
 .site-header{background:linear-gradient(110deg,#101d3a,#183d69)}
-.nav-wrap{background:#14294c;border-bottom-color:#35b9e8}
-.featured-private{background:linear-gradient(110deg,#176bce,#159bb7)}
-.featured-international{background:linear-gradient(110deg,#7041bd,#d33e91)}
-.qualification-tag.q8{background:linear-gradient(120deg,#2365d8,#378be9)}
-.qualification-tag.q10{background:linear-gradient(120deg,#087443,#19a879)}
-.qualification-tag.q12{background:linear-gradient(120deg,#d97706,#f2a22c)}
-.qualification-tag.qiti{background:linear-gradient(120deg,#7041bd,#9561d5)}
-.qualification-tag.qdiploma{background:linear-gradient(120deg,#c83278,#e45b9c)}
-.qualification-tag.qdegree{background:linear-gradient(120deg,#087f9d,#20abc5)}
-.qualification-tag.qpg{background:linear-gradient(120deg,#7041bd,#a05bd0)}
-/* Community visual layer: deep navy shell and vivid blue/purple accents. */
-body:has(.topbar){background:#0c1530;color:#e8efff}
+.nav-wrap{background:#14294c;border-bottom:2px solid #35b9e8}
+.featured-links a:nth-child(1){background:#176bce}
+.featured-links a:nth-child(2){background:#15966b}
+.featured-links a:nth-child(3){background:#d97706}
+.intro{background:#f5f8fc}
+.section-nav a{border-radius:7px}
+.home-job-card,.premium-job-card{border:1px solid #dce5f0;border-radius:12px;box-shadow:0 4px 14px #10284a0c}
+.home-job-card:hover,.premium-job-card:hover{border-color:#70a8e4;box-shadow:0 8px 22px #10284a18}
+.career-community-home{border-radius:14px;background:linear-gradient(110deg,#102d62,#176bce)}
+/* TC NOVA – dark social dashboard reference palette */
+body:has(.topbar){background:#0b142b;color:#e8efff}
 .topbar{background:#101b38;color:#fff;border-bottom:1px solid #263b69;box-shadow:0 5px 20px #050b1c66}
 .wrap{background:transparent}
 .hero{background:linear-gradient(112deg,#102d62 0%,#254cb0 52%,#5737a5 100%);box-shadow:0 12px 28px #02081766}
-.panel,.right-card,.conversation,.tc-profile-sheet{background:#142344;border-color:#263b65;color:#e8efff;box-shadow:0 7px 22px #02081755}
+.panel,.right-card,.workspace-card,.conversation,.tc-profile-sheet{background:#142344;border-color:#263b65;color:#e8efff;box-shadow:0 7px 22px #02081755}
 .panel-head,.profile,.conversation-head,.chatrow,.member-card,.tc-friend-row{border-color:#263b65}
-.profile small,.muted,.chatinfo p,.chatmeta,.right-card small,.member-card-info small{color:#a9b9d7}
+.profile small,.muted,.chatinfo p,.chatmeta,.right-card small,.member-card-info small,.hint{color:#a9b9d7}
 .side-links button{color:#d3def5}
 .side-links button.active,.side-links button:hover,.chatrow:hover,.chatrow.selected{background:#203968;color:#fff}
 .quick a{background:#162849;border-color:#2a416d;color:#fff;box-shadow:0 7px 20px #02081755}
@@ -27,12 +26,17 @@ body:has(.topbar){background:#0c1530;color:#e8efff}
 .tabs{border-color:#263b65}.tabs button{color:#a9b9d7}.tabs button.active{background:#2b3470;color:#fff}
 .chatrow{border-color:#263b65}.conversation .messages{background:#101d3a}
 .bubble{background:#26385c;color:#eef3ff}.bubble.mine{background:#3159b0;color:#fff}
-.composer{border-color:#263b65}.composer input{background:#0f1c38;border-color:#334a75;color:#fff}
-.privacy-note{background:#1a3157;color:#c7d7f4}
-.group-icon,.tc-chat-avatar{background:#273d70;color:#dce8ff}
-.join,.follow,.tc-chat-start{background:#253d70;color:#dce8ff;border-color:#3b568b}
-.primary,.send{background:linear-gradient(110deg,#176bce,#6747d5)}
+.composer{border-color:#263b65}.composer input,.tc-comment-input{background:#0f1c38;border-color:#334a75;color:#fff}
+.privacy-note,.tc-settings-note{background:#1a3157;color:#c7d7f4}
+.group-icon,.tc-chat-avatar,.avatar{background:#273d70;color:#dce8ff}
+.join,.follow,.tc-chat-start,.tc-join-group{background:#253d70;color:#dce8ff;border-color:#3b568b}
+.primary,.send,.tc-profile-save,.tc-settings-save{background:linear-gradient(110deg,#176bce,#6747d5);color:#fff}
 .secondary{background:#20365d;border-color:#3a5078;color:#e2ebff}
-.tc-own-profile{background:#101d3a;border-color:#2c416b}
-.tc-own-profile input,.tc-own-profile textarea,.tc-own-profile select{background:#0d1932;border-color:#344b76;color:#fff}
+.tc-own-profile,.tc-settings-panel,.tc-settings-body{background:#101d3a;border-color:#2c416b;color:#e8efff}
+.tc-own-profile input,.tc-own-profile textarea,.tc-own-profile select,.composer input{background:#0d1932;border-color:#344b76;color:#fff}
+.feed-item{background:#142344;border-color:#263b65;color:#e8efff}
+.feed-meta,.feed-body{color:#d5e0f7}
+.tc-notice-panel{background:#142344;color:#e8efff;border-color:#30466f}
+.tc-notice-item{background:#1b3156;color:#e8efff}
+.bottom-nav{background:#101b38;border-color:#263b65;color:#e8efff}
 @media(max-width:760px){.wrap{padding:14px 10px 80px}}
