@@ -218,7 +218,7 @@ async function loadContacts(){
 }
 async function saveContact(){
  const name=$('contactName').value.trim(),number=$('contactNumber').value.trim();
- if(!name||!/^\\+[1-9][0-9]{6,14}$/.test(number)){setStatus('Enter a contact name and full international Calling ID such as +9196XXXXXXXX.','bad');return;}
+ if(!name||!/^\+[1-9][0-9]{6,14}$/.test(number)){setStatus('Enter a contact name and full international Calling ID such as +9196XXXXXXXX.','bad');return;}
  $('saveContactBtn').disabled=true;
  const {error}=await sb.from('tc_call_contacts').insert({user_id:user.id,display_name:name,calling_number:number});
  $('saveContactBtn').disabled=false;
