@@ -49,6 +49,8 @@ const liveKitSource = await readFile(resolve(root, "supabase/functions/tc-liveki
 const liveKitConfig = await readFile(resolve(root, "supabase/config.toml"), "utf8");
 assert.ok(liveKitConfig.includes("[functions.tc-livekit-room]") && /verify_jwt = false/.test(liveKitConfig.slice(liveKitConfig.indexOf("[functions.tc-livekit-room]"))), "LiveKit endpoint must delegate JWT verification to Supabase JWKS middleware for new API keys");
 assert.ok(liveKitSource.includes('npm:@supabase/server@1.10.0') && liveKitSource.includes('withSupabase({ auth: "user"') && liveKitSource.includes("ctx.supabaseAdmin"), "LiveKit Edge Function must use pinned Supabase server auth and admin context");
+assert.ok(liveKitSource.includes("ctx.userClaims?.id") && !liveKitSource.includes("ctx.userClaims?.sub"), "LiveKit must use the normalized Supabase UserClaims.id field, not the raw JWT sub field");
+assert.ok(liveKitSource.includes('issuer: "https://qkmljuuusfjowexvybvy.supabase.co/auth/v1"'), "LiveKit JWT verification must pin the expected Supabase Auth issuer");
 assert.ok(liveKitSource.includes("new AccessToken") && liveKitSource.includes('ttl: "5m"'), "LiveKit join tokens must be server-signed and short-lived");
 assert.ok(liveKitSource.includes('status", "approved"') && liveKitSource.includes('room.status !== "live"'), "Only approved participants can receive a token for an active room");
 assert.ok(liveKitSource.includes('tc_chat_friend_requests') && liveKitSource.includes('room.room_visibility === "private"') && liveKitSource.includes('lte("starts_at", nowIso)'), "LiveKit token minting must re-check friend-only visibility and current restrictions");
