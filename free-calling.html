@@ -20,7 +20,7 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.2;margin:0 0 8px}.hero p{max-wid
 .panel h2{font-size:19px;margin:0 0 12px;color:var(--navy)}
 .status{padding:11px 13px;border-radius:8px;background:#eef5fb;color:#16466a;font-size:14px;margin:12px 0}
 .status.good{background:#eaf8ef;color:#17613b}.status.bad{background:#fff0ef;color:#98251e}
-.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.field input{width:100%;padding:12px;border:1px solid #c5d1df;border-radius:8px;font:inherit}
+.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.field input{width:100%;padding:12px;border:1px solid #c5d1df;border-radius:8px;font:inherit}.dialpad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:330px;margin:12px auto 18px}.dialpad button{height:54px;border:1px solid var(--line);border-radius:10px;background:#f7faff;color:var(--navy);font-size:22px;font-weight:700;cursor:pointer}.dialpad button small{display:block;font-size:9px;letter-spacing:1px;color:var(--muted)}
 .row{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:0;border-radius:8px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;cursor:pointer}.btn:disabled{opacity:.55;cursor:not-allowed}.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.light{background:#edf4fa;color:#16466a;border:1px solid #cbdceb}
 .small{font-size:12px;color:var(--muted)}.hidden{display:none!important}
 .callbox{display:flex;align-items:center;gap:14px;padding:14px;background:#f5f8fc;border:1px solid var(--line);border-radius:11px;margin-top:12px}
@@ -43,7 +43,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 <div id="signedOut" class="hidden"><p>Sign in to your TAMILAN CAREERS account to make and receive calls.</p><a class="btn" href="job-seeker-auth.html?redirect=free-calling.html">Sign in / Create account</a></div>
 <div id="signedIn" class="hidden">
 <p class="small" id="accountLabel"></p>
-<div class="field"><label for="targetEmail">Call another member by registered email</label><input id="targetEmail" type="email" maxlength="254" autocomplete="email" placeholder="member@example.com"></div>
+<div class="field"><label for="targetPhone">Enter member mobile number</label><input id="targetPhone" type="tel" inputmode="numeric" maxlength="16" autocomplete="tel" placeholder="10-digit registered mobile number"></div><div class="dialpad" aria-label="Phone dial pad"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2<small>ABC</small></button><button type="button" data-digit="3">3<small>DEF</small></button><button type="button" data-digit="4">4<small>GHI</small></button><button type="button" data-digit="5">5<small>JKL</small></button><button type="button" data-digit="6">6<small>MNO</small></button><button type="button" data-digit="7">7<small>PQRS</small></button><button type="button" data-digit="8">8<small>TUV</small></button><button type="button" data-digit="9">9<small>WXYZ</small></button><button type="button" data-digit="*">*</button><button type="button" data-digit="0">0<small>+</small></button><button type="button" data-action="back">⌫</button></div>
 <div class="row"><button id="callBtn" class="btn green" type="button">☎ Start free call</button><button id="signOutBtn" class="btn light" type="button">Sign out</button></div>
 <div id="incoming" class="callbox hidden" role="alert"><div class="avatar" id="incomingAvatar">?</div><div class="person"><b id="incomingName">Incoming call</b><span>Wants to talk with you</span></div><div class="row"><button id="acceptBtn" class="btn green" type="button">Answer</button><button id="rejectBtn" class="btn red" type="button">Reject</button></div></div>
 <div id="activeCall" class="callbox hidden"><div class="avatar">☎</div><div class="person"><b id="callTitle">Calling…</b><span id="callSub">Connecting securely</span></div><button id="endBtn" class="btn red" type="button">End call</button></div>
@@ -132,20 +132,22 @@ async function openRoom(roomId){
 function showCall(name,sub){$('callTitle').textContent=name;$('callSub').textContent=sub;show('activeCall',true);}
 async function startCall(){
  if(!user||currentRoom)return;
- const email=$('targetEmail').value.trim();
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setStatus('Enter the other member’s registered email address.','bad');return;}
+ const phone=$('targetPhone').value.trim();
+ if(phone.replace(/\D/g,'').length<10){setStatus('Enter a valid registered mobile number.','bad');return;}
  $('callBtn').disabled=true;
  try{
   setStatus('Requesting microphone permission…');
   localStream=await getMedia();
   setStatus('Creating a secure call invitation…');
-  const {data,error}=await sb.rpc('tc_create_call_room',{p_target_email:email});
+  const {data,error}=await sb.rpc('tc_create_call_room_by_phone',{p_target_phone:phone});
   if(error)throw error;
   currentRoom=data.room_id;role='caller';queuedIce=[];
   makePeer();await openRoom(currentRoom);
-  showCall('Calling '+(data.callee_name||email),'Waiting for answer');
-  targetInbox=sb.channel('tc-user:'+data.callee_id,{config:{private:true,broadcast:{ack:true}}});\n  await subscribeChannel(targetInbox);\n  await broadcast(targetInbox,'invite',{room_id:currentRoom,caller_name:safeName(user.email)});
-  setStatus('Calling '+(data.callee_name||email)+'… Keep this page open.');
+  showCall('Calling '+(data.callee_name||phone),'Waiting for answer');
+  targetInbox=sb.channel('tc-user:'+data.callee_id,{config:{private:true,broadcast:{ack:true}}});
+  await subscribeChannel(targetInbox);
+  await broadcast(targetInbox,'invite',{room_id:currentRoom,caller_name:safeName(user.email)});
+  setStatus('Calling '+(data.callee_name||phone)+'… Keep this page open.');
   callTimer=setTimeout(()=>{if(currentRoom&&role==='caller'&&pc&&pc.connectionState!=='connected')endCall('No answer. The call has ended.','missed');},45000);
  }catch(e){await cleanupCall('Could not start the call: '+(e.message||'Please try again.'));}finally{$('callBtn').disabled=false;}
 }
@@ -190,7 +192,8 @@ async function cleanupCall(message){
  if(callTimer)clearTimeout(callTimer);callTimer=null;
  if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.close();pc=null;}
  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
- if(roomChannel){const ch=roomChannel;roomChannel=null;try{await sb.removeChannel(ch)}catch(e){}}\n if(targetInbox){const ch=targetInbox;targetInbox=null;try{await sb.removeChannel(ch)}catch(e){}}
+ if(roomChannel){const ch=roomChannel;roomChannel=null;try{await sb.removeChannel(ch)}catch(e){}}
+ if(targetInbox){const ch=targetInbox;targetInbox=null;try{await sb.removeChannel(ch)}catch(e){}}
  $('remoteAudio').srcObject=null;currentRoom=null;role=null;queuedIce=[];incomingInvite=null;
  show('activeCall',false);show('incoming',false);setStatus(message,message.toLowerCase().includes('could not')?'bad':'');
 }
