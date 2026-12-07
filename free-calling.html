@@ -44,25 +44,14 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 <div id="signedIn" class="hidden">
 <p class="small" id="accountLabel"></p>
 <div class="panel" style="margin:12px 0;padding:14px;background:#f8fbff">
-<h2 style="font-size:16px">Your contact number</h2><p class="small">Saved privately to your account. This number is not used to connect calls.</p>
-<div class="field"><label for="profilePhone">Mobile number (optional)</label><input id="profilePhone" type="tel" inputmode="tel" maxlength="20" placeholder="+91XXXXXXXXXX" autocomplete="tel"></div>
-<button id="savePhoneBtn" class="btn light" type="button">Save number</button><span id="phoneSaveStatus" class="small" aria-live="polite"></span>
+<div class="row" style="justify-content:space-between;align-items:center"><h2 style="font-size:17px;margin:0">Members</h2><b id="onlineCount">0 online</b></div>
+<p class="small">All active TAMILAN CAREERS members appear here. Online members can be called through this website.</p>
+<div id="onlineMembersList" aria-live="polite">Connecting to online members…</div>
 </div>
-<div id="memberDirectory" class="panel" style="margin:12px 0;padding:14px;background:#f8fbff">
-<div class="row" style="justify-content:space-between;align-items:center"><h2 style="font-size:17px;margin:0">Members online</h2><b id="onlineCount">0 online</b></div>
-<p class="small">Choose an online member to call through the website.</p><div id="onlineMembersList">Loading online members…</div>
+<div class="panel" style="margin-top:12px;padding:14px;background:#f8fbff">
+<div class="row" style="align-items:center;justify-content:space-between"><h2 style="font-size:16px;margin:0">Call history</h2><button id="refreshHistoryBtn" class="btn light" type="button">Refresh</button></div>
+<div id="callHistoryList" class="small" style="margin-top:12px" aria-live="polite">Loading recent calls…</div>
 </div>
-<div id="callingIdSetup" class="panel hidden" style="margin:12px 0;padding:14px;background:#f8fbff">
-<h2 style="font-size:16px">Set up your Calling ID</h2>
-<p class="small">Your account does not have a Calling ID yet. Register a unique number with your country code so other members can call you. This is not your mobile SIM calling service.</p>
-<div class="field"><label for="myCallingId">Your Calling ID (international format)</label><input id="myCallingId" type="tel" inputmode="tel" maxlength="16" placeholder="+9196XXXXXXXX" autocomplete="tel"></div>
-<button id="saveCallingIdBtn" class="btn" type="button">Save my Calling ID</button>
-<div id="callingIdStatus" class="small" aria-live="polite"></div>
-</div>
-<div class="panel" style="margin:12px 0;padding:14px;background:#f8fbff"><h2 style="font-size:17px">Monthly calling plan</h2><div class="plan-grid"><div class="plan-box"><b>FREE PLAN</b><strong>10 hours</strong><span class="small">Free voice calls every month</span><div class="usage-track"><span id="usageBar"></span></div><div id="usageText" class="small">Loading your monthly usage…</div></div><div class="plan-box"><b>PREMIUM PLAN</b><strong>Coming soon</strong><span class="small">Optional upgrade is not available yet</span><div id="premiumText" class="small" style="margin-top:8px">Premium activation is not configured yet.</div></div></div><div id="planStatus" class="status">Checking your plan…</div><button id="premiumBtn" class="btn light" type="button" disabled>Premium upgrade unavailable</button><p class="small">The free monthly calling allowance is available. Paid upgrades will appear only after secure payment setup is complete.</p></div>
-<div class="dialer-card"><div class="field"><label for="targetPhone">Calling ID</label><input id="targetPhone" type="tel" inputmode="tel" maxlength="17" autocomplete="tel" value="+91" placeholder="+9196XXXXXXXX" aria-label="Enter member Calling ID"></div><div class="dialpad" aria-label="Phone dial pad"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2<small>ABC</small></button><button type="button" data-digit="3">3<small>DEF</small></button><button type="button" data-digit="4">4<small>GHI</small></button><button type="button" data-digit="5">5<small>JKL</small></button><button type="button" data-digit="6">6<small>MNO</small></button><button type="button" data-digit="7">7<small>PQRS</small></button><button type="button" data-digit="8">8<small>TUV</small></button><button type="button" data-digit="9">9<small>WXYZ</small></button><button type="button" data-action="plus">+</button><button type="button" data-digit="0">0</button><button type="button" data-action="back" aria-label="Delete last digit">⌫</button></div><div class="dial-actions"><button id="callBtn" class="btn green" type="button"><span aria-hidden="true">🌐</span> Internet Call (Members)</button><button id="simCallBtn" class="btn light" type="button"><span aria-hidden="true">📞</span> Mobile Network Call (Vi SIM)</button></div><p class="dialer-hint">Internet Call connects TAMILAN CAREERS members online. Mobile Network Call opens the TAMILAN CAREERS Android Call Bridge and places a normal call using your phone’s default SIM (set Vi as default). The recipient sees the caller ID supplied by Vi. The companion app must be installed first; carrier plan charges apply.</p><p id="simCallStatus" class="small" role="status" aria-live="polite"></p></div>
-<div class="panel" style="margin-top:12px;padding:14px;background:#f8fbff"><h2 style="font-size:16px">Save a contact</h2><div class="field"><label for="contactName">Contact name</label><input id="contactName" type="text" maxlength="80" placeholder="Friend or family name"></div><div class="field"><label for="contactNumber">Their Calling ID (+country code)</label><input id="contactNumber" type="tel" maxlength="17" placeholder="+9196XXXXXXXX"></div><button id="saveContactBtn" class="btn light" type="button">Save contact</button><div id="contactsList" class="small" style="margin-top:12px">Your saved contacts will appear here.</div></div>
-<div class="panel" style="margin-top:12px;padding:14px;background:#f8fbff"><div class="row" style="align-items:center;justify-content:space-between"><h2 style="font-size:16px;margin:0">Call history</h2><button id="refreshHistoryBtn" class="btn light" type="button">Refresh</button></div><div id="callHistoryList" class="small" style="margin-top:12px" aria-live="polite">Loading recent calls…</div></div>
 <div class="row" style="margin-top:12px"><button id="signOutBtn" class="btn light" type="button">Sign out</button></div>
 <div id="incoming" class="callbox hidden" role="alert"><div class="avatar" id="incomingAvatar">?</div><div class="person"><b id="incomingName">Incoming call</b><span>Wants to talk with you</span></div><div class="row"><button id="acceptBtn" class="btn green" type="button">Answer</button><button id="rejectBtn" class="btn red" type="button">Reject</button></div></div>
 <div id="activeCall" class="callbox hidden"><div class="avatar">☎</div><div class="person"><b id="callTitle">Calling…</b><span id="callSub">Connecting securely</span><span id="networkQuality" class="small" aria-live="polite">Network: checking…</span></div><button id="muteBtn" class="btn light" type="button" aria-pressed="false">Mute microphone</button><button id="endBtn" class="btn red" type="button">End call</button></div>
@@ -317,7 +306,7 @@ async function cleanupCall(message){
  if(roomChannel){const ch=roomChannel;roomChannel=null;try{await sb.removeChannel(ch)}catch(e){}}
  if(targetInbox){const ch=targetInbox;targetInbox=null;try{await sb.removeChannel(ch)}catch(e){}}
  $('remoteAudio').srcObject=null;currentRoom=null;role=null;queuedIce=[];incomingInvite=null;microphoneMuted=false;$('muteBtn').textContent='Mute microphone';$('muteBtn').setAttribute('aria-pressed','false');
- show('activeCall',false);show('incoming',false);$('networkQuality').textContent='Network: —';setStatus(message,message.toLowerCase().includes('could not')?'bad':'');if(user){refreshPlan().catch(()=>{});loadCallHistory().catch(()=>{});}
+ show('activeCall',false);show('incoming',false);$('networkQuality').textContent='Network: —';setStatus(message,message.toLowerCase().includes('could not')?'bad':'');if(user){loadCallHistory().catch(()=>{});}
 }
 async function loadCallHistory(){
  const list=$('callHistoryList');list.textContent='Loading recent calls…';
@@ -402,14 +391,13 @@ async function init(){
 }
 function renderOnlineMembers(){
  if(!presenceChannel||!user)return;
- const list=$('onlineMembersList'),state=presenceChannel.presenceState(),online=new Map();
- Object.values(state).forEach(entries=>(entries||[]).forEach(entry=>{
-  if(entry.user_id&&entry.user_id!==user.id)online.set(entry.user_id,true);
- }));
- $('onlineCount').textContent=online.size+' online';list.replaceChildren();
+ const list=$('onlineMembersList'),state=presenceChannel.presenceState();
+ // The Presence key is the authenticated UUID; never trust user_id in client-supplied metadata.
+ const onlineIds=new Set(Object.keys(state).filter(id=>id!==user.id));
+ $('onlineCount').textContent=onlineIds.size+' online';list.replaceChildren();
  if(!memberDirectoryCache.length){list.textContent='No other registered members are available yet.';return;}
  memberDirectoryCache.forEach(member=>{
-  const isOnline=online.has(member.member_id);
+  const isOnline=onlineIds.has(member.member_id);
   const row=document.createElement('div');row.className='callbox';
   const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=String(member.display_name||'M').charAt(0).toUpperCase();
   const person=document.createElement('div');person.className='person';
@@ -420,34 +408,17 @@ function renderOnlineMembers(){
   person.append(name,status);row.append(avatar,person,call);list.append(row);
  });
 }
-document.querySelectorAll('.dialpad [data-digit]').forEach(button=>button.addEventListener('click',()=>{const input=$('targetPhone');input.value=(input.value||'+91')+button.dataset.digit;input.focus();}));
-document.querySelectorAll('.dialpad [data-action="back"]').forEach(button=>button.addEventListener('click',()=>{const input=$('targetPhone');const value=input.value||'+91';input.value=value.length>3?value.slice(0,-1):'+91';input.focus();}));
-document.querySelectorAll('.dialpad [data-action="plus"]').forEach(button=>button.addEventListener('click',()=>{const input=$('targetPhone');if(!input.value.trim())input.value='+';input.focus();}));
-$('callBtn').addEventListener('click',()=>setStatus('Choose a member from the Online list above.'));
-$('simCallBtn').addEventListener('click',()=>{
- const raw=$('targetPhone').value.trim();
- const digits=raw.replace(/[^0-9]/g,'');
- const e164=raw.startsWith('+')?'+'+digits:(digits.startsWith('91')?'+'+digits:'+91'+digits);
- if(!/^\+[1-9][0-9]{7,14}$/.test(e164)){
-  $('simCallStatus').textContent='Enter a valid mobile number with country code.';
-  $('simCallStatus').className='small bad';
-  return;
- }
- $('simCallStatus').textContent='Opening TAMILAN CAREERS Call Bridge. Install the Android companion app first if it is not installed.';
- $('simCallStatus').className='small';
- window.location.href='tamilancareers-call://dial?number='+encodeURIComponent(e164);
-});
-$('saveCallingIdBtn').addEventListener('click',async()=>{
- const number=$('myCallingId').value.trim();
- if(!/^\+[1-9][0-9]{6,14}$/.test(number)){$('callingIdStatus').textContent='Enter a valid international ID, e.g. +9196XXXXXXXX.';return;}
- const btn=$('saveCallingIdBtn');btn.disabled=true;$('callingIdStatus').textContent='Saving securely…';
- try{
-  const {data,error}=await sb.rpc('tc_set_my_calling_number',{p_calling_number:number});
-  if(error)throw error;
-  $('accountLabel').textContent='Signed in as '+(user.email||'TAMILAN CAREERS member')+' · Your Calling ID: '+data;
-  show('callingIdSetup',false);$('callingIdStatus').textContent='Calling ID saved successfully.';
- }catch(e){$('callingIdStatus').textContent=e.message||'Could not save Calling ID.';}
- finally{btn.disabled=false;}
+$('refreshHistoryBtn').addEventListener('click',loadCallHistory);
+$('acceptBtn').addEventListener('click',answerCall);
+$('rejectBtn').addEventListener('click',rejectCall);
+$('endBtn').addEventListener('click',()=>endCall());
+$('muteBtn').addEventListener('click',()=>{
+ if(!localStream)return;
+ microphoneMuted=!microphoneMuted;
+ localStream.getAudioTracks().forEach(track=>{track.enabled=!microphoneMuted});
+ $('muteBtn').textContent=microphoneMuted?'Unmute microphone':'Mute microphone';
+ $('muteBtn').setAttribute('aria-pressed',String(microphoneMuted));
+ setStatus(microphoneMuted?'Your microphone is muted.':'Your microphone is on.','good');
 });
 $('ringToggleBtn').addEventListener('click',async()=>{
  try{
@@ -486,7 +457,12 @@ $('savePhoneBtn').addEventListener('click',async()=>{
  $('phoneSaveStatus').textContent=error?'Could not save number: '+error.message:'Your number is saved privately to your account.';
 });
 $('signOutBtn').addEventListener('click',async()=>{if(currentRoom)await endCall('Signed out.');if(inbox)await sb.removeChannel(inbox);if(presenceChannel){try{await presenceChannel.untrack();await sb.removeChannel(presenceChannel);}catch(e){}}await sb.auth.signOut();location.href='job-seeker-auth.html';});
-window.addEventListener('pagehide',()=>{if(localStream)localStream.getTracks().forEach(t=>t.stop());if(pc)pc.close();});
+window.addEventListener('pagehide',()=>{
+ if(localStream)localStream.getTracks().forEach(t=>t.stop());
+ if(pc)pc.close();
+ if(presenceChannel)sb.removeChannel(presenceChannel);
+ if(inbox)sb.removeChannel(inbox);
+});
 init().catch(e=>{ $('authStatus').textContent='Could not initialise calling: '+e.message;$('authStatus').className='status bad';});
 })();
 </script>
