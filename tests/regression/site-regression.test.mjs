@@ -797,3 +797,10 @@ test("TC NOVA has isolated views, guest/member states, live Following/Voice/Aler
     if (target) assert.ok(existsSync(resolve(root, target)), "TC NOVA local link must resolve: " + href);
   }
 });
+
+
+test("service worker invalidates the previous cached website shell", () => {
+  const worker = read("service-worker.js");
+  includes(worker, /CACHE_NAME = ["']tamilan-careers-shell-v2-tc-nova["']/, "TC NOVA release must advance the service-worker cache version");
+  includes(worker, /keys\.filter\(key => key !== CACHE_NAME\)/, "Service worker activation must remove older cached shells");
+});
