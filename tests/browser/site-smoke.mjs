@@ -180,9 +180,12 @@ try {
       const inlineScripts = await page.locator("script").allTextContents();
       assert.ok(inlineScripts.some((script) => script.includes("tc-call-turn-credentials")), "Calling page should request short-lived TURN credentials");
       assert.ok(await page.locator("#muteBtn").count(), "Calling page should expose an in-call microphone mute control");
-      assert.ok(await page.locator("#callHistoryList").count(), "Calling page should expose recent call history");
+      assert.equal(await page.locator("#callHistoryList").count(), 0, "Calling page should not expose call history in the simplified phone-like UI");
       assert.ok(inlineScripts.some((script) => script.includes("microphoneMuted") && script.includes("track.enabled=!microphoneMuted")), "Calling page should support muting and unmuting the local microphone");
-      assert.ok(inlineScripts.some((script) => script.includes("async function loadCallHistory") && script.includes("tc_get_my_call_history")), "Calling page should load recent calls through the member-scoped history RPC");
+      assert.ok(await page.locator("#answerBtn").count(), "Calling page should expose an Answer action for incoming calls");
+      assert.ok(await page.locator("#rejectBtn").count(), "Calling page should expose a Reject action for incoming calls");
+      assert.ok(await page.locator("#endCallBtn").count(), "Calling page should expose an End call action");
+      assert.ok(await page.locator("#muteBtn").count(), "Calling page should expose a Mute action during calls");
       assert.equal(callingPageErrors.length, 0, "Calling page should render without uncaught JavaScript errors");
       page.off("pageerror", captureCallingError);
     }
