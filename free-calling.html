@@ -26,6 +26,7 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.2;margin:0 0 8px}.hero p{max-wid
 .callbox{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:14px;background:#f5f8fc;border:1px solid var(--line);border-radius:11px;margin-top:12px}
 .avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:#dcecf8;color:#16466a;font-weight:800;font-size:20px}
 .callbox .person{flex:1;min-width:0}.callbox .person b{display:block}.callbox .person span{font-size:12px;color:var(--muted)}
+.callbox.active-call{justify-content:center;text-align:center;padding:24px;gap:16px}.active-call .person{flex-basis:100%;text-align:center}.active-call .avatar{width:64px;height:64px;flex-basis:64px;font-size:25px}.call-duration{display:block;font-size:22px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;margin-top:5px}.call-actions{display:flex;justify-content:center;gap:12px;width:100%}.call-actions .btn{min-width:112px;border-radius:999px;padding:13px 22px}
 .features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.feature{border:1px solid var(--line);border-radius:10px;padding:12px}.feature b{display:block}.feature span{font-size:12px;color:var(--muted)}
 .note{border-left:4px solid #d18b20;background:#fff8e9;padding:12px 13px;border-radius:7px;color:#684b16;font-size:13px}.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.plan-box{border:1px solid var(--line);border-radius:10px;padding:13px;background:#f8fbff}.plan-box b{display:block;color:var(--navy)}.plan-box strong{font-size:22px;color:var(--blue)}.usage-track{height:9px;border-radius:9px;background:#e5edf6;overflow:hidden;margin:9px 0}.usage-track span{display:block;height:100%;width:0;background:var(--green)}
 footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
@@ -56,8 +57,8 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 <p class="small">All active TAMILAN CAREERS members appear here. Online members can be called through this website.</p>
 <div id="onlineMembersList" aria-live="polite">Connecting to online members…</div>
 </div>
-<div id="incoming" class="callbox hidden" role="alert"><div class="avatar" id="incomingAvatar">?</div><div class="person"><b id="incomingName">Incoming call</b><span>Wants to talk with you</span></div><div class="row"><button id="acceptBtn" class="btn green" type="button">Answer</button><button id="rejectBtn" class="btn red" type="button">Reject</button></div></div>
-<div id="activeCall" class="callbox hidden"><div class="avatar">☎</div><div class="person"><b id="callTitle">Calling…</b><span id="callSub">Connecting securely</span></div><button id="muteBtn" class="btn light" type="button" aria-pressed="false">Mute microphone</button><button id="endBtn" class="btn red" type="button">End call</button></div>
+<div id="incoming" class="callbox active-call hidden" role="alert"><div class="avatar" id="incomingAvatar">?</div><div class="person"><b id="incomingName">Caller</b><span>Incoming call</span></div><div class="call-actions"><button id="acceptBtn" class="btn green" type="button">Answer</button><button id="rejectBtn" class="btn red" type="button">Reject</button></div></div>
+<div id="activeCall" class="callbox active-call hidden"><div class="avatar">☎</div><div class="person"><b id="callTitle">Calling…</b><span id="callSub">Connecting…</span><span id="callDuration" class="call-duration">00:00</span></div><div class="call-actions"><button id="endBtn" class="btn red" type="button">End call</button></div></div>
 <div id="callStatus" class="status" aria-live="polite">Ready. You can receive calls while this page stays open.</div>
 <div id="reportDialog" class="panel hidden" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
 <h2 id="reportTitle">Report member</h2><p class="small">Send a safety report to TAMILAN CAREERS. Do not include passwords or sensitive personal information.</p>
@@ -76,7 +77,7 @@ const SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
 const SUPABASE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let user=null, inbox=null, targetInbox=null, roomChannel=null, presenceChannel=null, memberDirectoryCache=[], pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null, ringTimer=null, ringContext=null, turnRelayActive=false, microphoneMuted=false, reportTarget=null;
+let user=null, inbox=null, targetInbox=null, roomChannel=null, presenceChannel=null, memberDirectoryCache=[], pc=null, localStream=null, currentRoom=null, incomingInvite=null, role=null, queuedIce=[], callTimer=null, durationTimer=null, connectedAt=null, ringTimer=null, ringContext=null, turnRelayActive=false, reportTarget=null;
 const setStatus=(message,type='')=>{$('callStatus').textContent=message;$('callStatus').className='status'+(type?' '+type:'')};
 const show=(id,on)=>$(id).classList.toggle('hidden',!on);
 const safeName=e=>String(e||'').split('@')[0].slice(0,50)||'TAMILAN CAREERS member';
@@ -137,6 +138,12 @@ async function getIceServers(){
   return fallback;
  }
 }
+function startDurationTimer(){
+ if(durationTimer)clearInterval(durationTimer);
+ connectedAt=Date.now();
+ const tick=()=>{if(!connectedAt)return;const seconds=Math.floor((Date.now()-connectedAt)/1000);const h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60),s=seconds%60;$('callDuration').textContent=h?`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;};
+ tick();durationTimer=setInterval(tick,1000);
+}
 function makePeer(iceServers){
  pc=new RTCPeerConnection({iceServers:iceServers||[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
  localStream.getTracks().forEach(track=>pc.addTrack(track,localStream));
@@ -144,7 +151,7 @@ function makePeer(iceServers){
  pc.onicecandidate=e=>{if(e.candidate&&roomChannel)broadcast(roomChannel,'ice',{candidate:e.candidate.toJSON()}).catch(()=>{});};
  pc.onconnectionstatechange=()=>{
   if(!pc)return;
-  if(pc.connectionState==='connected'){setStatus('Connected. You can talk now.','good');$('callSub').textContent='Connected';}
+  if(pc.connectionState==='connected'){setStatus('Connected. You can talk now.','good');$('callSub').textContent='Connected';startDurationTimer();}
   if(['failed','disconnected'].includes(pc.connectionState))setStatus('Connection interrupted. Try ending and calling again.','bad');
  };
 }
@@ -241,12 +248,12 @@ async function endCall(message='Call ended.',status='ended'){
  await cleanupCall(message);
 }
 async function cleanupCall(message){
- if(callTimer)clearTimeout(callTimer);callTimer=null;stopRing();
+ if(callTimer)clearTimeout(callTimer);callTimer=null;if(durationTimer)clearInterval(durationTimer);durationTimer=null;connectedAt=null;stopRing();
  if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.close();pc=null;}
  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
  if(roomChannel){const ch=roomChannel;roomChannel=null;try{await sb.removeChannel(ch)}catch(e){}}
  if(targetInbox){const ch=targetInbox;targetInbox=null;try{await sb.removeChannel(ch)}catch(e){}}
- $('remoteAudio').srcObject=null;currentRoom=null;role=null;queuedIce=[];incomingInvite=null;microphoneMuted=false;$('muteBtn').textContent='Mute microphone';$('muteBtn').setAttribute('aria-pressed','false');
+ $('remoteAudio').srcObject=null;currentRoom=null;role=null;queuedIce=[];incomingInvite=null;$('callDuration').textContent='00:00';
  show('activeCall',false);show('incoming',false);setStatus(message,message.toLowerCase().includes('could not')?'bad':'');
 }
 async function init(){
@@ -345,14 +352,7 @@ $('cancelReportBtn').addEventListener('click',()=>{show('reportDialog',false);re
 $('acceptBtn').addEventListener('click',answerCall);
 $('rejectBtn').addEventListener('click',rejectCall);
 $('endBtn').addEventListener('click',()=>endCall());
-$('muteBtn').addEventListener('click',()=>{
- if(!localStream)return;
- microphoneMuted=!microphoneMuted;
- localStream.getAudioTracks().forEach(track=>{track.enabled=!microphoneMuted});
- $('muteBtn').textContent=microphoneMuted?'Unmute microphone':'Mute microphone';
- $('muteBtn').setAttribute('aria-pressed',String(microphoneMuted));
- setStatus(microphoneMuted?'Your microphone is muted.':'Your microphone is on.','good');
-});
+
 window.addEventListener('pagehide',()=>{
  stopRing();
  if(localStream)localStream.getTracks().forEach(t=>t.stop());
