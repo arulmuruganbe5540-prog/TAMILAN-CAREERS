@@ -408,6 +408,13 @@ try {
   await page.locator(".tc-admin-language").waitFor({ state: "visible" });
   assert.equal(await page.locator("html").getAttribute("lang"), "en", "English preference should persist across page reloads");
 
+  // Direct navigation to operational Super Admin pages must fail closed for guests.
+  for (const path of ["super-admin.html", "super-admin-government-jobs.html", "super-admin-security.html"]) {
+    await load(path);
+    await page.waitForURL("**/super-admin-login.html");
+    assert.match(await page.title(), /Super Admin Sign In/i, path + " must redirect unauthenticated visitors to the Super Admin login");
+  }
+
   await context.close();
   console.log("Browser smoke checks passed: public page loads, all Super Admin pages have non-empty mobile-ready static markup, student/employer auth tabs, password mismatch validation, password visibility, protected account/application guards, market labels, and Tamil / English admin language switching with persistent preference.");
 } finally {
