@@ -815,3 +815,14 @@ test("TAMILAN CAREERS homepage stays separate from TC NOVA while legacy preview 
   assert.ok(legacy.includes('window.location.replace("messages.html"'), "Legacy Community Preview URL must redirect to TC NOVA");
   assert.ok(legacy.includes('href="messages.html"'), "Legacy Community Preview must provide a fallback link to TC NOVA");
 });
+
+
+test("sensitive Super Admin read RPCs require the AAL2 MFA guard", () => {
+  const migration = read("supabase/migrations/20261215152943_require_mfa_for_admin_summary_and_translation_audit.sql");
+  for (const functionName of ["get_blogger_admin_summary", "get_blogger_email_delivery_status", "tc_admin_list_translation_audit"]) {
+    const start = migration.indexOf("function public." + functionName);
+    assert.notEqual(start, -1, "Migration must redefine " + functionName);
+    const body = migration.slice(start, migration.indexOf("$$;", start));
+    assert.ok(body.includes("private.require_super_admin_mfa()"), functionName + " must enforce AAL2 Super Admin MFA");
+  }
+});
