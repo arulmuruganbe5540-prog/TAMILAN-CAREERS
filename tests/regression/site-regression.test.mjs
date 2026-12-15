@@ -806,9 +806,10 @@ test("service worker invalidates the previous cached website shell", () => {
 });
 
 
-test("homepage Community CTA and legacy preview route both open TC NOVA", () => {
+test("TAMILAN CAREERS homepage stays separate from TC NOVA while legacy preview redirects", () => {
   const homepage = read("index.html");
-  assert.ok(homepage.includes('href="/messages.html"'), "Homepage Community CTA must open TC NOVA");
+  assert.ok(!homepage.includes('href="/messages.html"'), "TAMILAN CAREERS homepage must not embed or link to the separate TC NOVA community");
+  assert.ok(!homepage.includes("TC NOVA Community"), "TAMILAN CAREERS homepage must remain government-careers focused");
   assert.ok(!homepage.includes("community-preview.html"), "Homepage must not link to the legacy Community Preview");
   const legacy = read("community-preview.html");
   assert.ok(legacy.includes('window.location.replace("messages.html"'), "Legacy Community Preview URL must redirect to TC NOVA");
