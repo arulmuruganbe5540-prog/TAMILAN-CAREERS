@@ -310,7 +310,7 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fbff}
 <link rel="stylesheet" href="/reference-design-tokens.css?v=2">
 </head>
 <body>
-<header class="site-header"><div class="site-brand"><h1 id="siteName">TAMILAN CAREERS</h1><p id="siteHeadline">Government Jobs · Exam Notifications · Career Updates</p><small id="siteSubtitle" style="display:block;max-width:680px;color:inherit;opacity:.82"></small></div><div class="header-actions"><a class="header-account calling-header-link" href="free-calling.html" aria-label="Open Free Internet Calling"><span aria-hidden="true">☎</span> Calling</a><a class="header-account" id="accountNavLink" href="job-seeker-auth.html">Login / Register</a><a class="header-account" id="employerPortalLink" href="employer-auth.html">Employer Portal</a></div></header>
+<header class="site-header"><div class="site-brand"><h1 id="siteName">TAMILAN CAREERS</h1><p id="siteHeadline">Government Jobs · Exam Notifications · Career Updates</p><small id="siteSubtitle" style="display:block;max-width:680px;color:inherit;opacity:.82"></small></div><div class="header-actions"><a class="header-account" id="accountNavLink" href="job-seeker-auth.html">Login / Register</a></div></header>
 <script>
 (function(){
  const title=document.getElementById('siteName');
@@ -339,12 +339,8 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fbff}
 
 <div id="tcAlertRoot" aria-live="polite"><button id="tcAlertBell" type="button" aria-expanded="false" aria-controls="tcAlertPanel"><span class="tc-alert-icon" aria-hidden="true">🔔</span><span id="tcAlertLabel">Notification Alerts</span><span id="tcAlertCount">0</span></button><section id="tcAlertPanel" hidden><div class="tc-alert-actions"><h3>Notification Alerts</h3><button type="button" id="tcAlertMarkAll">Mark all read</button></div><div id="tcAlertItems"><div class="tc-alert-empty">Sign in to receive personal job and account alerts.</div></div><p style="margin:10px 0 0"><a href="job-seeker-auth.html" id="tcAlertSignIn">Sign in / Register</a></p></section></div>
 <div class="nav-wrap"><nav aria-label="Main navigation">
-<a href="government-jobs.html">Government Jobs – All India</a>
 <a href="central-government-jobs.html">Central Government Jobs</a>
 <a href="state-government-jobs.html">All State Government Jobs</a>
-<a href="#exam-dates">Exam Notifications</a>
-<a href="admissions.html">Admissions</a>
-<a href="free-calling.html">Free Internet Calling</a>
 </nav></div>
 <div class="announcement" aria-label="Announcements"><div class="announcement-track">TAMILAN CAREERS — Government Job Notifications and Exam Updates · Check official notifications before applying · New published updates appear automatically every 5 minutes ·</div></div>
 <!-- Private and International job sections intentionally hidden from the public homepage. -->
@@ -360,15 +356,12 @@ link.classList.add('is-selected');
 </script>
 
 <main>
-<div class="intro"><h2>Government Jobs & Exam Updates</h2><p>Find the latest Central Government and State / Union Territory Government recruitment notifications across India, qualification-wise opportunities and important examination updates. Always verify details in the official notification before applying.</p></div>
+<div class="intro"><h2>Government Job Notifications</h2><p>Explore verified Central Government and All State Government recruitment notifications. Open each job for eligibility, vacancies, salary, important dates and official application details. Always read the official notification before applying.</p></div>
 
 
-<div class="section-nav" aria-label="Home page sections">
 
-<a href="central-government-jobs.html">Central Government</a><a href="state-government-jobs.html">All State Governments</a><a href="#qualification-jobs">Qualification-wise Jobs</a><a href="#answer-keys">Answer Key</a><a href="#results">Results</a><a href="#exam-dates">Exam Date</a><a href="#admit-cards">Admit Card</a><a href="government-job-verification-guide.html">Verify a Job</a>
-</div>
 
-<div id="publicGadgetsAbove" class="public-gadgets" aria-label="Blog gadgets"></div>
+
 
 
 <section class="table-section" id="central-jobs">
@@ -383,32 +376,20 @@ link.classList.add('is-selected');
 
 
 
-<section class="table-section" id="answer-keys"><h2>Government Exam – Answer Key</h2><p>Official answer key notifications and related updates published for government examinations.</p><div class="table-scroll"><table><thead><tr><th>Exam / Update</th><th>Department / Source</th><th>Year / Exam Date</th><th>Official Link</th></tr></thead><tbody id="answer-body"><tr><td colspan="4" class="empty-cell">Loading updates…</td></tr></tbody></table></div><div class="pager" id="answer-pager"></div></section>
-<section class="table-section" id="results"><h2>Government Exam – Results</h2><p>Published government examination results and result-related official announcements.</p><div class="table-scroll"><table><thead><tr><th>Exam / Update</th><th>Department / Source</th><th>Year / Exam Date</th><th>Official Link</th></tr></thead><tbody id="results-body"><tr><td colspan="4" class="empty-cell">Loading updates…</td></tr></tbody></table></div><div class="pager" id="results-pager"></div></section>
-<section class="table-section" id="exam-dates"><h2>Government Exam – Exam Dates</h2><p>Upcoming examination dates from published job notifications and official exam schedule updates.</p><div class="table-scroll"><table><thead><tr><th>Exam / Job</th><th>Department / Source</th><th>Exam Date</th><th>Official Link</th></tr></thead><tbody id="examdate-body"><tr><td colspan="4" class="empty-cell">Loading dates…</td></tr></tbody></table></div><div class="pager" id="examdate-pager"></div></section>
-<section class="table-section" id="admit-cards"><h2>Government Exam – Admit Cards</h2><p>Published admit card and hall ticket announcements with official download links.</p><div class="table-scroll"><table><thead><tr><th>Exam / Update</th><th>Department / Source</th><th>Year / Updated</th><th>Official Download</th></tr></thead><tbody id="admit-body"><tr><td colspan="4" class="empty-cell">Loading updates…</td></tr></tbody></table></div><div class="pager" id="admit-pager"></div></section>
 
-<section class="career-community-home" id="career-community-home" aria-labelledby="career-community-title">
-  <div class="career-community-inner">
-    <div class="career-community-copy">
-      <span class="career-community-kicker">TC NOVA COMMUNITY</span>
-      <h2 id="career-community-title">TC NOVA Community</h2>
-      <p>Connect with job seekers, share exam preparation updates, follow members and join career groups in TC NOVA.</p>
-      <div class="career-community-features" aria-label="TC NOVA community features">
-        <span>👥 Career Groups</span><span>💬 Private Chats</span><span>📡 Live Sessions</span>
-      </div>
-    </div>
-    <a class="career-community-action" href="/messages.html" aria-label="Open TC NOVA Community">Open TC NOVA <span aria-hidden="true">→</span></a>
-  </div>
-</section>
+
+
+
+
+
 
 <!-- Ad placement 3: after the complete Admit Cards table and pagination -->
-<div class="ad-placement" id="ad-home-after-admit-cards" data-ad-placement="home-after-admit-cards" aria-label="Advertisement"></div>
+
 </main>
 
 
 
-<div id="publicGadgetsBelow" class="public-gadgets" aria-label="More blog gadgets"></div>
+
 <footer aria-label="Website information links"><a href="index.html">Home</a><a href="about-us.html">About Us</a><a href="eligibility-finder.html">Eligibility Finder</a><a href="exam-preparation-library.html">Exam Preparation Library</a><a href="contact-us.html">Contact Us</a><a href="support.html">Support Center</a><a href="privacy-policy.html">Privacy Policy</a><a href="terms-and-conditions.html">Terms and Conditions</a><a href="disclaimer.html">Disclaimer</a><a href="feed.xml" type="application/rss+xml">RSS Feed</a><a class="admin-login-link" href="super-admin-login.html" rel="nofollow">Super Admin Login</a></footer>
 <script>
 (function(){
@@ -486,6 +467,7 @@ pager.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{page
 }
 function resourceRows(id,rows,isDate){
 const page=pages[id]||1,total=Math.max(1,Math.ceil(rows.length/PAGE_SIZE)),shown=rows.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE),body=$(id+'-body');
+if(!body)return;
 if(!rows.length)body.innerHTML='<tr><td colspan="4" class="empty-cell">'+(resourcesLoadError?'Exam update data is temporarily unavailable. <a href="javascript:location.reload()">Try again</a>.':'No published updates available yet.')+'</td></tr>';
 else body.innerHTML=shown.map(r=>{const link=safeUrl(r.resource_url||r.official_notification_url);const third=isDate?(r.exam_date?date(r.exam_date):(r.exam_stage||r.description||r.resource_year||'—')):esc(r.resource_year||'—');return '<tr><td>'+esc(r.title||r.job_title||'—')+'</td><td>'+esc(r.source_name||r.department_name||'—')+'</td><td>'+esc(isDate?(r.exam_date?date(r.exam_date):(r.exam_stage||r.description||r.resource_year||'—')):(r.resource_year||date(r.published_at||r.created_at)||'—'))+'</td><td>'+(link?'<a href="'+esc(link)+'" target="_blank" rel="noopener">View</a>':'—')+'</td></tr>';}).join('');
 const pager=$(id+'-pager');pager.innerHTML='<button type="button" '+(page<=1?'disabled':'')+' data-step="-1">Previous</button><span>Page '+page+' of '+total+' · '+rows.length+' records</span><button type="button" '+(page>=total?'disabled':'')+' data-step="1">Next</button>';
@@ -520,7 +502,7 @@ resourceRows('admit',resources.filter(r=>r.resource_type==='admit_card'||r.resou
 }
 async function refresh(){
 await publicSettingsReady;
-if(!sb){jobsLoadError=true;resourcesLoadError=true;renderAll();$('latest-updated').textContent='Job data service could not be started. Check your connection and try again.';return;}
+if(!sb){jobsLoadError=true;resourcesLoadError=true;renderAll();const updated=$('latest-updated');if(updated)updated.textContent='Job data service could not be started. Check your connection and try again.';return;}
 const [jr,rr]=await Promise.all([
  Promise.race([sb.from('government_jobs').select('*').eq('status','published').or('application_deadline.is.null,application_deadline.gte.'+new Date().toISOString()).order('published_at',{ascending:false,nullsFirst:false}).limit(1000),new Promise(resolve=>setTimeout(()=>resolve({data:null,error:{message:'Request timed out'}}),12000))]).catch(error=>({data:null,error})),
  Promise.race([sb.from('government_job_resources').select('*').eq('status','published').eq('is_official',true).order('created_at',{ascending:false}).limit(1000),new Promise(resolve=>setTimeout(()=>resolve({data:null,error:{message:'Request timed out'}}),12000))]).catch(error=>({data:null,error}))
@@ -528,7 +510,7 @@ const [jr,rr]=await Promise.all([
 jobsLoadError=!!jr.error;resourcesLoadError=!!rr.error;
 if(jr.error)console.error('Government jobs could not be loaded:',jr.error.message);else jobs=jr.data||[];
 if(rr.error)console.error('Exam updates could not be loaded:',rr.error.message);else{const jobMap=new Map(jobs.map(j=>[j.id,j]));resources=(rr.data||[]).filter(r=>jobMap.has(r.government_job_id)).map(r=>{const j=jobMap.get(r.government_job_id);return {...r,department_name:j.department_name||j.employer_name||'—',job_title:j.job_title,exam_date:j.exam_date};});}
-renderAll();$('latest-updated').textContent=(jobsLoadError||resourcesLoadError?'Some information could not be refreshed. ':'Last refreshed: '+new Date().toLocaleTimeString('en-IN')+' · Automatic refresh every 5 minutes');
+renderAll();const updated=$('latest-updated');if(updated)updated.textContent=(jobsLoadError||resourcesLoadError?'Some information could not be refreshed. ':'Last refreshed: '+new Date().toLocaleTimeString('en-IN')+' · Automatic refresh every 5 minutes');
 }
 
 refresh();setInterval(refresh,300000);
