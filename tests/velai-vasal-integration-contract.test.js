@@ -274,3 +274,14 @@ test('company verification resubmission recovers from network failures and unloc
   assert.match(employer, /Response could not be sent\. Check your connection and try again\./);
   assert.match(employer, /finally\{btn\.disabled=false\}/);
 });
+
+
+test('Super Admin company verification queue and decisions recover from rejected network requests', () => {
+  const admin = read('super-admin-companies.html');
+  assert.match(admin, /async function load\(\)\{note\('நிறுவனப் பதிவுகள் ஏற்றப்படுகின்றன\.\.\.'\);try\{/);
+  assert.match(admin, /நிறுவனப் பதிவுகளை ஏற்ற முடியவில்லை\. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்/);
+  assert.match(admin, /b\.disabled=true;try\{const \{error\}=await sb\.rpc\('tc_review_company_market_verification'/);
+  assert.match(admin, /verification review could not complete\. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்/);
+  assert.match(admin, /finally\{b\.disabled=false\}/);
+  assert.match(admin, /window\.tcRequireAdminMfa\(sb\)/);
+});
