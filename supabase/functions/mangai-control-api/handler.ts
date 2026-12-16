@@ -403,4 +403,3 @@ export function createControlApiHandler(deps: ControlApiDependencies) {
     }
   };
 }
-
