@@ -101,3 +101,11 @@ test('official external links are limited to HTTP or HTTPS URLs', () => {
   assert.match(preview, /href="\$\{esc\(noticeUrl\)\}"/);
   assert.match(preview, /href="\$\{esc\(pdfUrl\)\}"/);
 });
+
+test('employer auth handlers recover from rejected network requests', () => {
+  assert.match(employerAuth, /Registration could not complete\. Check your connection and try again/);
+  assert.match(employerAuth, /Sign in could not complete\. Check your connection or account details/);
+  assert.match(employerAuth, /finally\{busy=false;\$\('registerBtn'\)\.disabled=false\}/);
+  assert.match(employerAuth, /finally\{busy=false;\$\('loginBtn'\)\.disabled=false\}/);
+  assert.match(employerAuth, /await sb\.auth\.signOut\(\)\.catch\(\(\)=>\{\}\)/);
+});
