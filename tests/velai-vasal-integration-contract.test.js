@@ -295,6 +295,9 @@ test('government job publication requires an official notification and core elig
   assert.match(adminJobs, /row\.education_level\|\|row\.qualification_tags/);
   assert.match(adminJobs, /row\.official_notification_url/);
   assert.match(adminJobs, /!\['http:','https:'\]\.includes\(url\.protocol\)/);
+  assert.match(adminJobs, /Date\.parse\(row\.application_deadline\)/);
+  assert.match(adminJobs, /deadline<Date\.now\(\)/);
+  assert.match(adminJobs, /application deadline has already passed/);
   assert.match(adminJobs, /if\(next==='published'\)[\s\S]*?validateGovernmentPublication\(record\)/);
   assert.match(adminJobs, /Publication blocked:/);
 });
