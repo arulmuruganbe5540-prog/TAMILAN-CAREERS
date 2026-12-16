@@ -102,7 +102,20 @@ test('official external links are limited to HTTP or HTTPS URLs', () => {
   assert.match(preview, /href="\$\{esc\(pdfUrl\)\}"/);
 });
 
-test('job seeker registration clears a partial auth session when role setup fails', () => {\n  assert.match(read('job-seeker-auth.html'), /catch\\(err\\)\\{await sb\\.auth\\.signOut\\(\\)\\.catch\\(\\(\\)=>\\{\\}\\);note\\('Registration could not complete/);\n});\n\ntest('employer portal submission handlers always re-enable controls after network errors', () => {\n  assert.match(employer, /Verification submission could not complete/);\n  assert.match(employer, /Private job submission could not complete/);\n  assert.match(employer, /International job submission could not complete/);\n  assert.match(employer, /finally\\{\\$\\('submitVerification'\\)\\.disabled=false\\}/);\n  assert.match(employer, /finally\\{\\$\\('submitPrivate'\\)\\.disabled=false\\}/);\n  assert.match(employer, /finally\\{\\$\\('submitInternational'\\)\\.disabled=false\\}/);\n});\n\ntest('employer auth handlers recover from rejected network requests', () => {
+test('job seeker registration clears a partial auth session when role setup fails', () => {
+  assert.ok(read('job-seeker-auth.html').includes("catch(err){await sb.auth.signOut().catch(()=>{});note('Registration could not complete"));
+});
+
+test('employer portal submission handlers always re-enable controls after network errors', () => {
+  assert.ok(employer.includes('Verification submission could not complete'));
+  assert.ok(employer.includes('Private job submission could not complete'));
+  assert.ok(employer.includes('International job submission could not complete'));
+  assert.ok(employer.includes("finally{$('submitVerification').disabled=false}"));
+  assert.ok(employer.includes("finally{$('submitPrivate').disabled=false}"));
+  assert.ok(employer.includes("finally{$('submitInternational').disabled=false}"));
+});
+
+test('employer auth handlers recover from rejected network requests', () => {
   assert.match(employerAuth, /Registration could not complete\. Check your connection and try again/);
   assert.match(employerAuth, /Sign in could not complete\. Check your connection or account details/);
   assert.match(employerAuth, /finally\{busy=false;\$\('registerBtn'\)\.disabled=false\}/);
