@@ -179,11 +179,13 @@ try {
   await page.waitForSelector('button[data-a="save"][data-id="1"]');
   await page.locator('button[data-a="save"][data-id="1"]').click();
   await page.waitForFunction(() => location.hash === "#seeker");
+  await page.locator('form[data-f="seekLogin"]').waitFor({ state: "visible" });
   assert.ok(await page.locator('form[data-f="seekLogin"]').isVisible(), "Guest Save Job should route to the secure seeker login form");
   await page.evaluate(() => { location.hash = "#job-1"; });
   await page.waitForSelector('button[data-a="markApplied"][data-id="1"]');
   await page.locator('button[data-a="markApplied"][data-id="1"]').click();
   await page.waitForFunction(() => location.hash === "#seeker");
+  await page.locator('form[data-f="seekLogin"]').waitFor({ state: "visible" });
   assert.ok(await page.locator('form[data-f="seekLogin"]').isVisible(), "Guest application-history action should route to the secure seeker login form");
 
   const velaiMobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
