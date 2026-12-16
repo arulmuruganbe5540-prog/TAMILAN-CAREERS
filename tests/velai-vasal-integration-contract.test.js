@@ -95,7 +95,7 @@ test('government job details expose official website and notification links', ()
 });
 
 test('official external links are limited to HTTP or HTTPS URLs', () => {
-  assert.ok(preview.includes(String.raw`const safeExternal=value=>/^https?:\\/\\//i.test(String(value||''))?String(value):'';`));
+  assert.ok(preview.includes(String.raw`const safeExternal=value=>/^https?:\/\//i.test(String(value||''))?String(value):'';`));
   assert.match(preview, /const siteUrl=safeExternal\(j\.site\),noticeUrl=safeExternal\(j\.officialUrl\),pdfUrl=safeExternal\(j\.pdfUrl\)/);
   assert.match(preview, /href="\$\{esc\(siteUrl\)\}"/);
   assert.match(preview, /href="\$\{esc\(noticeUrl\)\}"/);
