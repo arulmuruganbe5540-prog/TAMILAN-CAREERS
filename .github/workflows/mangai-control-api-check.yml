@@ -12,9 +12,11 @@ on:
       - "supabase/migrations/*verified_external_job_publisher*"
       - "supabase/migrations/*verified_government_job_publisher*"
       - "supabase/migrations/*government_notice_queue_cursor*"
+      - "supabase/migrations/*restrict_company_table_privileges*"
       - "supabase/tests/verified_external_job_publisher*"
       - "supabase/tests/verified_government_job_publisher*"
       - "supabase/tests/government_notice_queue_cursor*"
+      - "supabase/tests/company_table_privileges_*"
       - "supabase/tests/mangaiyarkarasi*"
       - "supabase/config.toml"
       - ".github/workflows/mangai-control-api-check.yml"
@@ -22,6 +24,7 @@ on:
     branches:
       - "mangaiyarkarasi/**"
       - "job-automation-rollout"
+      - "feature/velai-vasal-demo-integration"
     paths:
       - "supabase/functions/mangai-control-api/**"
       - "supabase/functions/_shared/mangai-module-control*"
@@ -207,6 +210,12 @@ jobs:
           sudo apt-get install -y postgresql postgresql-client
           sudo service postgresql start
           sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'postgres';"
+      - name: Prepare isolated company privilege fixture
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/company_table_privileges_fixture.sql
+      - name: Apply company privilege restriction migration to ephemeral PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261217014000_restrict_company_table_privileges.sql
+      - name: Verify anonymous and authenticated company write privileges
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/company_table_privileges_smoke.sql
       - name: Prepare isolated Supabase-compatible test roles and Owner fixture
         run: |
           psql -v ON_ERROR_STOP=1 <<'SQL'
