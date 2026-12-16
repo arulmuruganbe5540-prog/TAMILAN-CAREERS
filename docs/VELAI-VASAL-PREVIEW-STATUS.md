@@ -376,3 +376,13 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Code commit: `253ea5fe989c4ea42b6f99d065e2e56eab24f10b`; test commit: `eea5cdf3135fb0fd76020acf1d5ff97e53ee85b1`.
 - CI runs for the latest test commit were not returned by the workflow-run lookup at the time of this update; automated test execution is therefore still pending verification.
 - This is a client-side Super Admin workflow safeguard, not a database trigger/RPC enforcement. Production database policies and data remain unchanged; do not treat it as protection against direct privileged database writes.
+
+
+## Database publication guard and audit inspection (17 Dec 2026)
+- Read-only inspection of production schema confirmed `government_jobs` has the fields needed for a server-side publication gate: `job_title`, `description`, `education_level`, `employer_name`, `department_name`, `recruitment_authority`, and `official_notification_url`.
+- Current RLS: public SELECT is restricted to `status='published'` and jobs whose deadline has not passed; authenticated Super Admin access uses `private.is_super_admin()`.
+- Existing audit coverage already includes an AFTER INSERT/UPDATE/DELETE trigger on `government_jobs` calling `private.capture_super_admin_activity()`. It writes before/after JSON into `public.super_admin_activity_logs`; the table has Super Admin-only INSERT and SELECT policies. Avoid adding a duplicate audit table or duplicate trigger.
+- Existing `private.require_super_admin_mfa()` checks authenticated user, Super Admin role, and JWT AAL2. Authenticated users do not have direct EXECUTE permission for this function, so a future trigger wrapper must be carefully designed (locked-down SECURITY DEFINER, empty search_path, fully qualified object names) if it invokes this helper.
+- Proposed next server-side hardening: a BEFORE INSERT OR UPDATE OF status trigger on `government_jobs` that rejects any transition to `published` unless the caller is Super Admin with AAL2 and the required official notice/content fields are valid. The existing audit trigger should then record the accepted change. This is not implemented yet.
+- No production SQL was executed beyond SELECT-only schema/policy/function inspection. No rows, policies, triggers, functions, or privileges were changed.
+- Migration creation was deferred because the Supabase CLI is not installed in the available workspace; do not hand-create a migration and claim it was generated/validated by `supabase migration new`.
