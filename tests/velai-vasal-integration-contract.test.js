@@ -27,6 +27,7 @@ test('application history is candidate-owned and requires explicit confirmation'
 
 test('employer uploads and Super Admin evidence viewer use the same private folder layout', () => {
   assert.ok(employer.includes("const prefix=currentCompany.id+'/'+user.id+'/'+activeVerificationRequest.id;"));
+  assert.ok(employer.includes("{'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'}"));
   assert.ok(admin.includes("const prefix=req.company_id+'/'+req.submitted_by+'/'+req.id;"));
   assert.ok(admin.includes("createSignedUrl(path,300)"));
   assert.ok(admin.includes('tcRequireAdminMfa'));
