@@ -386,3 +386,12 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Proposed next server-side hardening: a BEFORE INSERT OR UPDATE OF status trigger on `government_jobs` that rejects any transition to `published` unless the caller is Super Admin with AAL2 and the required official notice/content fields are valid. The existing audit trigger should then record the accepted change. This is not implemented yet.
 - No production SQL was executed beyond SELECT-only schema/policy/function inspection. No rows, policies, triggers, functions, or privileges were changed.
 - Migration creation was deferred because the Supabase CLI is not installed in the available workspace; do not hand-create a migration and claim it was generated/validated by `supabase migration new`.
+
+
+## Government publication timestamp consistency — 17 December 2026
+
+- The Super Admin status-change handler now writes `published_at` when a job transitions into `published` (including re-publication).
+- Draft/review/archive status changes do not overwrite an existing publication timestamp, preserving the original publication history until an explicit re-publication.
+- Added an integration contract test for the transition rule.
+- This is a feature-branch UI/backend payload correction; it does not replace the still-required database-side MFA/publication guard.
+- No production database or deployment changes were made.
