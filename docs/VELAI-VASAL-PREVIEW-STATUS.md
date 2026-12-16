@@ -327,3 +327,15 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
   - Mobile Chromium browser smoke: PASS — [run 49870826691](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49870826691).
 - This is code-level and browser-smoke validation only. Actual authenticated resume upload/open/delete still needs a real test account and was not claimed as completed.
 - No production deployment or Supabase data/policy changes were made.
+
+
+## Company table privilege hardening — 17 December 2026
+
+- Added feature-branch-only migration `supabase/migrations/20261217014000_restrict_company_table_privileges.sql`.
+- The migration revokes direct `INSERT` and broad `UPDATE` from `authenticated`, revokes the remaining direct column-level insert/update grants, removes `TRUNCATE`, `TRIGGER`, `REFERENCES`, and `MAINTAIN` from `anon` and `authenticated`, and restores only the six company profile update columns used by the employer portal.
+- Existing SECURITY DEFINER company registration, employer draft submission, and Super Admin review RPCs remain executable by authenticated users; anonymous execution is not granted. The trigger guard remains non-callable directly by clients.
+- Added a migration contract test. The first test attempt exposed a fragile regular-expression assertion; replaced it with direct SQL-fragment checks.
+- Latest feature-branch commit: `529f449e21475292b88bf0f907515b3047eae7fb`.
+- Validation on that commit: Integration Validation [run 49894697787](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49894697787), Publication Gate [run 49894697733](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49894697733), Browser Smoke [run 49894697710](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49894697710), and Static Regression [run 49894697583](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49894697583) all completed successfully.
+- Read-only production privilege inspection confirmed that the existing broad grants are still present in production. This is expected until the migration is separately approved and applied. The migration has **not** been executed against production.
+- PR #115 remains open and Draft. No production deployment, production database write, or merge was performed.
