@@ -131,7 +131,11 @@ Deno.test("real local Supabase Auth + Edge Function enforces Owner and AAL2", as
   assertEquals(aal1.data.currentLevel, "aal1");
 
   const readResponse = await invoke(ownerAal1Token, "GET");
-  assertEquals(readResponse.status, 200);
+  if (readResponse.status !== 200) {
+    throw new Error(
+      `Owner AAL1 modules read failed (${readResponse.status}): ${await readResponse.text()}`,
+    );
+  }
 
   const deniedWrite = await invoke(ownerAal1Token, "POST", {
     action: "create_proposal",
