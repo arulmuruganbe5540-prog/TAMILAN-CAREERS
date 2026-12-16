@@ -19,6 +19,7 @@ on:
     paths:
       - 'preview/velai-vasal-demo-reference.html'
       - 'company-job-portal.html'
+      - 'student-profile.html'
       - 'employer-auth.html'
       - 'super-admin-companies.html'
       - 'tests/velai-vasal-integration-contract.test.js'
@@ -68,6 +69,11 @@ jobs:
               'signInWithPassword',
               'signUp'
             ]],
+            ['student-profile.html', [
+              'async function loadResumes',
+              'candidate_resumes',
+              'Unable to load resumes. Check your connection and try again.'
+            ]],
             ['super-admin-companies.html', [
               'data-documents',
               'createSignedUrl',
@@ -93,6 +99,7 @@ jobs:
           node --check /tmp/velai-vasal-demo-reference.html.js
           node --check /tmp/company-job-portal.html.js
           node --check /tmp/employer-auth.html.js
+          node --check /tmp/student-profile.html.js
           node --check /tmp/super-admin-companies.html.js
       - name: Verify backend ownership and private evidence contracts
         run: node --test tests/velai-vasal-integration-contract.test.js
