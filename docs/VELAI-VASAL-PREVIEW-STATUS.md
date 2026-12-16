@@ -36,13 +36,14 @@ Production branch: `main` (unchanged)
 
 ## Remaining work before production
 
-1. Replace the demo seeker/employer login and registration handlers with existing TAMILAN CAREERS Supabase Auth routes.
-2. Connect saved jobs and applications to existing user-owned tables and verify RLS.
-3. Connect Employer posting, company verification and Admin review to existing Edge Functions and role/MFA checks.
-4. Connect Super Admin settings to existing protected operations; no browser-only privilege checks.
-5. Connect the UI's Auto Post controls to the existing official-source scanner/review pipeline, with no fabricated content and no unverified auto-publishing.
-6. Verify mobile/desktop visual parity, route behaviour, SEO/canonical metadata, sitemap, and regression checks.
-7. Only after owner review and approval, prepare a production merge/deployment.
+The initial checklist above has been superseded by the later implementation checkpoints below. Current remaining gates are:
+
+1. Complete authenticated seeker and employer end-to-end tests using dedicated test accounts; no test accounts have been created.
+2. Perform full visual parity review on real mobile and desktop browsers using a separate hosted preview.
+3. Review the official-source scanner/review controls and verify SEO/canonical/sitemap behaviour against the production site without changing it.
+4. Obtain owner approval before any merge to `main` or production deployment.
+
+The hosted preview provider is not yet connected. Continue feature-branch engineering and automated checks independently; do not treat a GitHub source link as a live interactive preview.
 
 ## Preview URL
 
@@ -168,3 +169,12 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Vercel is the selected isolated preview-hosting route because a separate Vercel project can deploy this repository/branch without altering the current GitHub Pages configuration.
 - The Vercel connection is not yet authorized in ChatGPT. Deployment cannot be completed until the owner connects the Vercel app and selects/authorizes the intended repository/project. No Vercel project, DNS, deployment, or production hosting settings have been changed.
 - After connection: create a separate preview project, deploy only `feature/velai-vasal-demo-integration`, verify the generated preview URL, confirm `noindex,nofollow`, and run mobile/desktop visual checks before sharing the URL.
+
+
+## HTML document metadata repair — 16 December 2026
+
+- Moved the preview page title, description, and Google Fonts preconnect/stylesheet links into the document `head`; they had been placed after the opening `body` tag.
+- Removed non-standard Claude-specific metadata from the rendered document.
+- Kept `noindex,nofollow` so this isolated preview source is not intended for search indexing.
+- Added a Node contract test that guards metadata placement and the noindex directive.
+- This is a preview-branch-only markup correction; no production page, SEO metadata, domain, or deployment was changed.
