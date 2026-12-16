@@ -1,4 +1,8 @@
 -- Disposable CI fixture only. Run against an empty local PostgreSQL test database.
+do $ begin
+  if not exists(select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
+  if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
+end $;
 drop table if exists public.companies cascade;
 create table public.companies (
   id uuid primary key,
