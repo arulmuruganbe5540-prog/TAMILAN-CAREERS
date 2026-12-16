@@ -44,6 +44,7 @@ test('preview document metadata stays inside the HTML head and remains noindex',
   const head = preview.slice(preview.indexOf('<head>'), preview.indexOf('</head>') + 7);
   const body = preview.slice(preview.indexOf('<body>'));
   assert.match(head, /<meta name="robots" content="noindex,nofollow">/);
+  assert.match(head, /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js\@2"><\/script>/);
   assert.match(head, /<title>TAMILAN CAREERS — Government Jobs<\/title>/);
   assert.match(head, /<meta name="description"/);
   assert.match(head, /fonts\.googleapis\.com/);
