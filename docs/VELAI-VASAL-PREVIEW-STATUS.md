@@ -314,3 +314,16 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Full mobile and desktop visual parity review and a separately hosted interactive preview.
 - Review and reconcile production RSS wording and any residual advertising-review markup as part of the approved release plan; do not change production from this draft PR.
 - Owner approval before merging PR #115 or deploying any production changes.
+
+
+## Candidate Resume Library network-recovery hardening — 16 December 2026
+
+- Hardened `student-profile.html` `loadResumes()` so rejected Supabase/network requests are caught and shown as an actionable Resume Library error instead of an unhandled rejected promise.
+- Added a regression contract test that checks both the protected query and the rejected-request recovery message.
+- Updated the Velai Vaasal validation workflow to run when `student-profile.html` changes, syntax-check its inline scripts, and include the file in pull-request path filters.
+- Validation on commit `4fe8771e4013060c5c12778898bd60ab8cbf2766`:
+  - Preview integration validation: PASS — [run 49870826772](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49870826772).
+  - Candidate profile / resume regression tests and JavaScript syntax validation: PASS — included in the validation job.
+  - Mobile Chromium browser smoke: PASS — [run 49870826691](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49870826691).
+- This is code-level and browser-smoke validation only. Actual authenticated resume upload/open/delete still needs a real test account and was not claimed as completed.
+- No production deployment or Supabase data/policy changes were made.
