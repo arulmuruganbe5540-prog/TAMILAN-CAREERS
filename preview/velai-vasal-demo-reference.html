@@ -779,6 +779,7 @@ async function loadTamilanGovernmentJobs(){
   });
 }
 
+S.settings.notice='அரசு வேலைவாய்ப்புகள் ஏற்றப்படுகின்றன…';render();
 try{S.jobs=await loadTamilanGovernmentJobs();S.nid=S.jobs.reduce((n,j)=>Math.max(n,j.id+1),1);if(!S.jobs.length)S.settings.notice='தற்போது வெளியிடப்பட்ட அரசு வேலைகள் இல்லை. புதிய அதிகாரப்பூர்வ அறிவிப்புகள் வந்ததும் இங்கே காட்டப்படும்.';}catch(err){console.error('TAMILAN CAREERS job feed:',err);S.jobs=[];S.settings.notice='அரசு வேலைவாய்ப்பு தகவல்களை இப்போது ஏற்ற முடியவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.';}
 render();
 })();
