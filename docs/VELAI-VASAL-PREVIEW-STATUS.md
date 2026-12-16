@@ -448,3 +448,11 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - The database exists only for the CI job and is discarded when the runner ends. This avoids creating a paid Supabase Development Branch and does not use production credentials or data.
 - This is a migration compile/guard/ACL smoke test against a minimal disposable schema, not a full clone of the live Supabase project. Full integration still requires a complete local Supabase stack or dedicated test project.
 - No paid resources were provisioned; no production DB or live website changes were made.
+
+### Follow-up verification — 17 December 2026
+
+- Expanded the disposable PostgreSQL smoke fixture to test both fail-closed cases and a complete verified-notice publication.
+- The successful path now asserts exactly one Government job is inserted, the review record is marked published, and a repeated request returns idempotent success without creating a duplicate.
+- Fixed a CI environment dependency: the Mangai control API PostgreSQL integration job previously failed before checkout because the hosted runner could not pull the `postgres:16` Docker image (registry authentication error). It now installs and starts PostgreSQL locally on the ephemeral GitHub runner, avoiding that image-pull dependency.
+- The disposable publisher migration smoke job passed after the SQL fixture quoting correction. Website regression and employer/admin integration checks also passed on the same feature-branch head; other workflows are still being monitored.
+- No Supabase branch or paid resource was created. Production remains untouched.
