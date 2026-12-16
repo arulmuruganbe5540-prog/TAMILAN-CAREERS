@@ -78,3 +78,11 @@ test('job detail fallback copy matches the responsive details layout', () => {
   assert.match(preview, /வேலை விவரப் பகுதியில் கல்வித் தகுதி, சம்பளம், கடைசி தேதி உள்ளிட்ட தகவல்கள் கொடுக்கப்பட்டுள்ளன/);
   assert.doesNotMatch(preview, /மேலே உள்ள அட்டவணையில்/);
 });
+
+test('preview seeker registration does not collect data before redirecting to secure auth', () => {
+  const form = preview.match(/<form data-f="seekReg" class="frm">[\s\S]*?<\/form>/)?.[0] || '';
+  assert.match(form, /பாதுகாப்பான பதிவு தொடரவும்/);
+  assert.match(form, /இந்த Preview-ல் உங்கள் தனிப்பட்ட தகவல்கள் சேகரிக்கப்படாது/);
+  assert.doesNotMatch(form, /name="(?:mobile|email|dob|comm|passport|resume|pref)"/);
+  assert.match(preview, /seekReg:f=>\{window\.location\.href='\.\.\/job-seeker-auth\.html\?mode=register&redirect=preview%2Fvelai-vasal-demo-reference\.html'\}/);
+});
