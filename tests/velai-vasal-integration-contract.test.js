@@ -286,6 +286,14 @@ test('Super Admin company verification queue and decisions recover from rejected
   assert.match(admin, /window\.tcRequireAdminMfa\(sb\)/);
 });
 
+test('Government Job Directory requires a verified Super Admin role and MFA before loading or changing records', () => {
+  const adminJobs = read('super-admin-government-jobs.html');
+  assert.match(adminJobs, /async function authorize\(\)[\s\S]*?sb\.auth\.getUser\(\)/);
+  assert.match(adminJobs, /sb\.from\('user_roles'\)\.select\('role'\)\.eq\('user_id',user\.id\)\.eq\('role','super_admin'\)/);
+  assert.match(adminJobs, /if\(!\(await window\.tcRequireAdminMfa\(sb\)\)\)return false/);
+  assert.match(adminJobs, /\(async\(\)=>\{if\(await authorize\(\)\)\{await loadStats\(\);await loadRows\(\);\}\}\)\(\)/);
+});
+
 test('government job publication requires an official notification and core eligibility details', () => {
   const adminJobs = read('super-admin-government-jobs.html');
   assert.match(adminJobs, /function validateGovernmentPublication\(row\)/);
