@@ -411,3 +411,11 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Added a contract test ensuring the Super Admin Government Job Directory verifies the signed-in user, checks the `super_admin` role, and completes the shared MFA/AAL2 check before loading directory records.
 - The test protects the existing authorization gate from accidental removal while publication validation and status transitions continue to evolve.
 - No authorization logic or production database settings were changed in this test-only update.
+
+
+## Executable Government Job publication validator tests — 17 December 2026
+
+- Added runtime-level regression coverage for the publication validator, not only source-pattern assertions.
+- Valid records without a deadline remain eligible; future deadlines pass; malformed and expired deadlines fail.
+- Invalid URL strings and non-HTTP(S) protocols are rejected, and blank job titles fail validation.
+- These are isolated code tests on the feature branch. They do not write to Supabase or change production publication rules.
