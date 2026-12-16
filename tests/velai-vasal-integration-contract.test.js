@@ -113,6 +113,14 @@ test('job seeker profile save reports partial writes and always unlocks the save
   assert.ok(profile.includes("finally{$('save').disabled=false}"));
 });
 
+test('resume upload handles rejected requests, cleans up failed metadata writes and always unlocks', () => {
+  const profile = read('student-profile.html');
+  assert.match(profile, /Resume upload could not complete\. Check your connection and try again/);
+  assert.match(profile, /if\(uploaded\)\{const cleanup=await db\.storage\.from\('candidate-resumes'\)\.remove\(\[path\]\)/);
+  assert.match(profile, /uploaded=false;out\.textContent='Resume uploaded successfully\.'/);
+  assert.match(profile, /finally\{button\.disabled=false\}/);
+});
+
 test('job seeker alert and notification preference saves recover from network errors', () => {
   const profile = read('student-profile.html');
   assert.ok(profile.includes('Job alert could not be saved. Check your connection and try again.'));
