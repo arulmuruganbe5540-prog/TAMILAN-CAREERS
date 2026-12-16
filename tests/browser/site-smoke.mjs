@@ -171,6 +171,7 @@ try {
   await page.locator('#nav a[href="#govt"]').click();
   await page.waitForFunction(() => location.hash === "#govt");
   assert.match(await page.locator("body").innerText(), /அரசு வேலை/, "Government Jobs navigation should render its section");
+  await page.waitForFunction(() => !document.querySelector("#nav")?.classList.contains("open"));
   assert.ok(await page.locator("#nav").isHidden(), "Selecting a navigation item should close the mobile menu");
 
   const velaiMobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
