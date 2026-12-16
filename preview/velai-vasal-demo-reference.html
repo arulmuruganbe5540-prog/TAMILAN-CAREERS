@@ -183,7 +183,7 @@ pre{background:var(--bg);border:1px solid var(--line);padding:10px;border-radius
 <div id="app"></div>
 
 <script>
-(()=>{
+(async()=>{
 'use strict';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
