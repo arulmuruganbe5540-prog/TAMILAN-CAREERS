@@ -171,3 +171,14 @@ test('employer auth handlers recover from rejected network requests', () => {
   assert.match(employerAuth, /finally\{busy=false;\$\('loginBtn'\)\.disabled=false\}/);
   assert.match(employerAuth, /await sb\.auth\.signOut\(\)\.catch\(\(\)=>\{\}\)/);
 });
+
+test('resume open and delete actions recover from network errors without stale metadata', () => {
+  const profile = read('student-profile.html');
+  assert.match(profile, /const popup=window\.open\('about:blank','_blank'\)/);
+  assert.match(profile, /Unable to open resume\. Check your connection and try again/);
+  assert.match(profile, /finally\{view\.disabled=false\}/);
+  assert.match(profile, /Unable to delete resume\. Check your connection and try again/);
+  assert.match(profile, /finally\{del\.disabled=false\}/);
+  assert.match(profile, /Resume record was deleted, but its private file could not be removed/);
+  assert.match(profile, /from\('candidate_resumes'\)\.delete\(\)\.eq\('id',r\.id\)\.eq\('user_id',user\.id\)/);
+});
