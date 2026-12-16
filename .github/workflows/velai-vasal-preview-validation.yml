@@ -47,7 +47,7 @@ jobs:
           ];
           for (const [file, markers] of files) {
             const html = fs.readFileSync(file, 'utf8');
-            const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(x => x.trim());
+            const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(x => x.trim());
             if (!scripts.length) throw new Error('No inline application script found: ' + file);
             for (const marker of markers) {
               if (!html.includes(marker)) throw new Error('Missing required integration marker in ' + file + ': ' + marker);
@@ -57,7 +57,7 @@ jobs:
                 if (html.includes(forbidden)) throw new Error('Unsafe demo behaviour remains: ' + forbidden);
               }
             }
-            fs.writeFileSync('/tmp/' + file.split('/').pop() + '.js', scripts.join('\\n'));
+            fs.writeFileSync('/tmp/' + file.split('/').pop() + '.js', scripts.join('\n'));
           }
           NODE
           node --check /tmp/velai-vasal-demo-reference.html.js
