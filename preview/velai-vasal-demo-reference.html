@@ -624,7 +624,7 @@ const A={
   setTab:t=>{setPath(S,t.dataset.k,t.dataset.v);render()},
   setF:t=>{const k=t.dataset.k,v=t.dataset.v;S.f[k]=(S.f[k]===v&&!t.dataset.force)?'':v;if(k==='pLetter')S.f.pCat='';if(k==='iLetter')S.f.iCat='';render()},
   save:t=>{if(!S.session||S.session.role!=='seeker'){toast('சேமிக்க முதலில் உள்நுழையுங்கள்');go('seeker');return}const id=+t.dataset.id;S.saved.has(id)?S.saved.delete(id):S.saved.add(id);render()},
-  apply:t=>{const j=S.jobs.find(x=>x.id===+t.dataset.id);if(!j)return;const url=j.applyUrl||j.site||j.officialUrl;if(!url||!/^https?:\\/\\//i.test(url)){toast('அதிகாரப்பூர்வ விண்ணப்ப இணைப்பு கிடைக்கவில்லை. அறிவிப்பு மூலத்தைப் பார்க்கவும்.');return}window.open(url,'_blank','noopener,noreferrer')},
+  apply:t=>{const j=S.jobs.find(x=>x.id===+t.dataset.id);if(!j)return;const url=j.applyUrl||j.site||j.officialUrl;if(!url||!/^https?:\/\//i.test(url)){toast('அதிகாரப்பூர்வ விண்ணப்ப இணைப்பு கிடைக்கவில்லை. அறிவிப்பு மூலத்தைப் பார்க்கவும்.');return}window.open(url,'_blank','noopener,noreferrer')},
   reqContact:()=>toast('தொடர்பு கோரிக்கை அனுப்பப்பட்டது (டெமோ)'),
   reseo:()=>{const f=$('form[data-f="post"]');['seoTitle','metaDesc','slug','keywords'].forEach(n=>delete f.elements[n].dataset.m);updateSEO(f)},
   toggleStatus:t=>{const j=S.jobs.find(x=>x.id===+t.dataset.id);j.status=j.status==='published'?'draft':'published';log('நிலை மாற்றம்: '+j.post);render()},
