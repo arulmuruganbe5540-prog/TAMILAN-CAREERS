@@ -54,7 +54,8 @@ begin
   v := coalesce(r.verification,'{}'::jsonb);
   pdf_text := coalesce(r.details #>> '{pdf_extraction,text}','');
   html_text := coalesce(r.details #>> '{html_extraction,text}','');
-  if r.category <> 'recruitment' or r.ai_extraction_status <> 'completed'
+  if r.category is distinct from 'recruitment'
+     or r.ai_extraction_status is distinct from 'completed'
      or greatest(length(btrim(pdf_text)),length(btrim(html_text))) < 100 then
     raise exception 'Only fully extracted recruitment notices may be published';
   end if;
