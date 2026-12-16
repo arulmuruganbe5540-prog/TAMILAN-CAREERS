@@ -269,7 +269,9 @@ async function saveநிலை(id,button){
  if(!confirm('Change this job status to "'+next+'"?')){select.value=old;return;}
  button.disabled=true;select.disabled=true;
  try{
-  const {data,error}=await sb.from('government_jobs').update({status:next,updated_at:new Date().toISOString()}).eq('id',id).select('id,status').maybeSingle();
+  const updatePayload={status:next,updated_at:new Date().toISOString()};
+  if(next==='published'&&old!=='published')updatePayload.published_at=new Date().toISOString();
+  const {data,error}=await sb.from('government_jobs').update(updatePayload).eq('id',id).select('id,status').maybeSingle();
   if(error)throw new Error(error.message);
   if(!data||data.status!==next)throw new Error('The database did not confirm this status change. The record may have changed or access may have been denied.');
   note('Job status updated successfully.');
