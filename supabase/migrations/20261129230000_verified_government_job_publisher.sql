@@ -67,16 +67,18 @@ begin
      or nullif(v->>'verified_at','')::timestamptz is distinct from r.verified_at then
     raise exception 'Verification evidence does not match reviewer audit';
   end if;
-  if v->>'notice_document_opened' <> 'true'
-     or v->>'notification_number_verified' <> 'true'
-     or v->>'dates_verified' <> 'true'
-     or v->>'vacancies_verified' <> 'true'
-     or v->>'eligibility_verified' <> 'true'
-     or v->>'application_link_verified' <> 'true'
-     or v->>'duplicate_checked' <> 'true'
-     or v->>'duplicate_status' not in ('no_exact_duplicate_found','manually_confirmed_distinct')
-     or v->>'authenticity_risk' <> 'low'
-     or v->>'apply_url_host_verified' <> 'true' then
+  -- IS DISTINCT FROM is intentional: missing JSON keys must fail closed,
+  -- because NULL comparisons inside PL/pgSQL IF would otherwise be treated as not true.
+  if v->>'notice_document_opened' is distinct from 'true'
+     or v->>'notification_number_verified' is distinct from 'true'
+     or v->>'dates_verified' is distinct from 'true'
+     or v->>'vacancies_verified' is distinct from 'true'
+     or v->>'eligibility_verified' is distinct from 'true'
+     or v->>'application_link_verified' is distinct from 'true'
+     or v->>'duplicate_checked' is distinct from 'true'
+     or coalesce(v->>'duplicate_status','') not in ('no_exact_duplicate_found','manually_confirmed_distinct')
+     or v->>'authenticity_risk' is distinct from 'low'
+     or v->>'apply_url_host_verified' is distinct from 'true' then
     raise exception 'All manual notice verification checks are required';
   end if;
   if nullif(btrim(r.title),'') is null or length(btrim(r.title)) < 5
@@ -99,7 +101,7 @@ begin
   if apply_url !~* '^https://' or f->>'official_apply_url' is distinct from apply_url then
     raise exception 'Official Apply destination is missing or inconsistent';
   end if;
-  if r.official_url !~* '^https://' or not (
+  if coalesce(r.official_url,'') !~* '^https://' or not (
     lower(split_part(regexp_replace(r.official_url,'^https://','','i'), '/', 1)) =
       lower(split_part(regexp_replace(s.base_url,'^https://','','i'), '/', 1))
     or lower(split_part(regexp_replace(r.official_url,'^https://','','i'), '/', 1)) like
