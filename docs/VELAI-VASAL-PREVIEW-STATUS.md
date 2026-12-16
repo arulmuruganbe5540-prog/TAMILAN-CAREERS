@@ -239,3 +239,5 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 
 - Job Seeker profile save now catches rejected network calls and always re-enables the save button. If basic contact details save but the extended profile write fails, the UI reports that partial outcome explicitly rather than implying the whole profile was saved.
 - The profile/auth review confirmed the existing self-registration RPC creates the user's own `profiles` and `job_seeker_profiles` rows, only permits the `job_seeker` or `company_member` roles, and the inspected RLS policies scope profile and saved-job access to the signed-in user. Application inserts require the authenticated candidate ID and `applied` status.
+
+- Job Alert creation and email-notification preference saves on the Job Seeker profile now also catch network failures and restore their controls, with clear failure messages.
