@@ -456,3 +456,15 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Fixed a CI environment dependency: the Mangai control API PostgreSQL integration job previously failed before checkout because the hosted runner could not pull the `postgres:16` Docker image (registry authentication error). It now installs and starts PostgreSQL locally on the ephemeral GitHub runner, avoiding that image-pull dependency.
 - The disposable publisher migration smoke job passed after the SQL fixture quoting correction. Website regression and employer/admin integration checks also passed on the same feature-branch head; other workflows are still being monitored.
 - No Supabase branch or paid resource was created. Production remains untouched.
+
+## Current verified checkpoint — 17 December 2026, latest review
+
+- Current implementation branch head reviewed: `7f7c7c5211eb7640076c1044f54025b27615e409`.
+- GitHub Actions on that exact head: all five workflows completed successfully — Job automation publication-gate tests (run 49917111432), Velai Vaasal and Employer/Admin integration validation (run 49917111115), Website Regression Checks (run 49917110966), Website Browser Smoke Checks (run 49917110964), and Mangaiyarkarasi Control API Checks (run 49917111066).
+- Each workflow's job list was inspected; all jobs completed successfully, including disposable PostgreSQL migration smoke, Employer/Admin integration, mobile browser smoke, local Supabase Auth/MFA integration, Postgres integration, and Deno checks.
+- PR #115 is Open, Ready for Review (not Draft), and mergeable. No GitHub review submissions or inline review threads were present at the time of inspection. This supersedes earlier statements in this document that the PR was Draft or that workflows were still being monitored.
+- Read-only source review rechecked Employer Auth, Company Portal, Job Seeker profile/resume actions, the Velai Vaasal preview's saved-job/application actions, and Super Admin company verification document access. The code continues to scope candidate saved jobs by authenticated user ID and application history by candidate ID; resume metadata operations are user-scoped; employer operations use the active company membership and existing review RPCs; Super Admin document links are short-lived signed URLs behind the existing role/MFA gate.
+- No obvious new source-level blocker was confirmed during this pass. This is not a substitute for exercising the authenticated flows with dedicated test accounts.
+- Visual review of a hosted feature-branch preview remains pending. The connected browser could not be accessed from this ChatGPT browser context, and the GitHub source URL is not a live interactive preview.
+- Authenticated end-to-end testing and actual document opening remain pending because no dedicated test accounts or test credentials are available. No production data or credentials were used.
+- No production deployment, PR merge, production Supabase migration, or production data change was performed.
