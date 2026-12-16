@@ -296,9 +296,9 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 
 ### Latest feature-branch validation
 - Latest branch head before this documentation update: `326ba9bb830aeb4dc559f260637dde829edad2f2`.
-- Static Regression: PASS — run [49869311732](https://github.com/arulmuruganbe5540-prog/actions/runs/49869311732).
-- Preview Integration Validation: PASS — run [49869311672](https://github.com/arulmuruganbe5540-prog/actions/runs/49869311672).
-- Mobile Chromium Browser Smoke: PASS — run [49869311619](https://github.com/arulmuruganbe5540-prog/actions/runs/49869311619). The run completed Chromium installation and the mobile smoke step successfully.
+- Static Regression: PASS — run [49869311732](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49869311732).
+- Preview Integration Validation: PASS — run [49869311672](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49869311672).
+- Mobile Chromium Browser Smoke: PASS — run [49869311619](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49869311619). The run completed Chromium installation and the mobile smoke step successfully.
 
 ### Read-only production SEO / discovery inspection (`main`)
 - Homepage `index.html` declares canonical `https://tamilancareers.in/` and `index,follow,max-image-preview:large`.
