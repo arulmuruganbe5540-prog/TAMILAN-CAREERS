@@ -135,6 +135,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:860px){.two{grid-template-columns:1fr}}
 .narrow{max-width:520px;margin-inline:auto}
+.job-details{display:grid;gap:0;margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.job-details>div{display:grid;grid-template-columns:minmax(125px,.8fr) minmax(0,1.4fr);gap:12px;padding:11px 13px;border-bottom:1px solid var(--line)}
+.job-details>div:last-child{border-bottom:0}
+.job-details dt{font-weight:700;color:var(--muted);font-size:13px}
+.job-details dd{margin:0;overflow-wrap:anywhere;font-weight:500}
+@media(max-width:520px){.job-details>div{grid-template-columns:1fr;gap:2px;padding:10px 12px}}
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
@@ -415,7 +421,7 @@ function pJob(id){
   `<div class="w"><div class="ptitle"><div class="jc-top" style="margin-bottom:6px"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.demo?'<span class="tag mute">மாதிரி தரவு</span>':''}${j.verified?'<span class="tag t-pvt">சரிபார்க்கப்பட்டது</span>':''}</div><h1>${esc(j.title)}</h1></div></div>
   <section class="w sec" style="padding-top:12px"><div class="two"><div>
   <div class="panel"><div class="acts" style="margin-bottom:14px"><button class="btn" data-a="apply" data-id="${j.id}">${j.type==='govt'?'அதிகாரப்பூர்வ தளத்தில் விண்ணப்பிக்க':'விண்ணப்பிக்க'}</button><button class="btn alt" data-a="save" data-id="${j.id}" ${S.saving.has(j.id)?'disabled':''}>${S.saved.has(j.id)?'சேமிக்கப்பட்டது ✓':'சேமிக்க'}</button>${j.type==='govt'?`<button class="btn alt" data-a="markApplied" data-id="${j.id}" ${S.applying.has(j.id)?'disabled':''}>${S.apps.some(a=>a.job===j.id)?'விண்ணப்பம் பதிவு செய்யப்பட்டது ✓':'நான் விண்ணப்பித்துவிட்டேன்'}</button>`:''}<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=${link}">WhatsApp பகிர்வு</a></div>
-  <div class="tbl"><table>${rows.filter(r=>r[1]).map(r=>`<tr><td class="k">${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table></div></div>
+  <dl class="job-details">${rows.filter(r=>r[1]).map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl></div>
   ${adSlot('article')}<div class="panel"><h3>வேலை பற்றிய விளக்கம்</h3>${desc}${j.pdfUrl?`<p style="margin-top:10px"><a href="${esc(j.pdfUrl)}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:600">அதிகாரப்பூர்வ அறிவிப்பு (PDF)</a></p>`:''}${j.auto?`<p class="hint" style="margin-top:10px">இந்தப் பதிவு அதிகாரப்பூர்வ மூலத்தின் உண்மை விவரங்களை (தேதி, காலியிடம், தகுதி) எடுத்து எங்கள் சொந்த நடையில் எழுதப்பட்டது. இறுதி உறுதிக்கு மூல இணைப்பைப் பாருங்கள்: <a href="${esc(j.applyUrl)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(j.autoSrc)}</a></p>`:''}</div>
   <div class="panel" style="margin-top:14px"><h3>விண்ணப்பிக்கும் முறை</h3><ol class="steps">${steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
   ${j.type==='intl'?`<div class="warnbox" style="margin-top:14px">இந்த வாய்ப்புக்கு முன்கூட்டிய பணம் எதுவும் செலுத்த வேண்டாம். சந்தேகம் இருந்தால் எங்களுக்குத் தெரிவிக்கவும்.</div>`:''}
