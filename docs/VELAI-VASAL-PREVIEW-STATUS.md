@@ -14,6 +14,7 @@ Production branch: `main` (unchanged)
 - The public homepage and navigation show Government Jobs only; Private and International routes are gated to a Super Admin session.
 - Government-job apply action opens the stored official application or notice URL, and does not claim an application was submitted on TAMILAN CAREERS.
 - Seeker and employer login/registration forms now hand off to the existing secure TAMILAN CAREERS Auth pages instead of creating browser-memory accounts; demo Admin/Super Admin password login remains disabled.
+- Added a brief loading-state banner while the live job feed is fetched.
 - Removed fabricated seed jobs and disabled the random/mock Auto Post pipeline in this preview.
 - Removed hard-coded demo passwords and kept the preview marked `noindex,nofollow`.
 
@@ -31,7 +32,7 @@ Production branch: `main` (unchanged)
 - Confirmed the public-read policy limits reads to published, non-expired jobs.
 - Production database writes: none.
 - Production branch merges/deployments: none.
-- GitHub Actions run for the preview validation workflow was not returned by the connector at the time of this status update; CI status is therefore pending, not marked passed.
+- GitHub Actions preview validation: PASS (run 49851696358). It extracts the inline JavaScript, checks it with Node.js 20, and verifies that fabricated job generation and demo passwords are absent.
 
 ## Remaining work before production
 
