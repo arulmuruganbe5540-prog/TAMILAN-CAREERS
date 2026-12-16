@@ -90,7 +90,7 @@ test('preview seeker registration does not collect data before redirecting to se
 test('government job details expose official website and notification links', () => {
   assert.match(preview, /அதிகாரப்பூர்வ இணையதளம்/);
   assert.match(preview, /அதிகாரப்பூர்வ அறிவிப்பு/);
-  assert.match(preview, /j\.officialUrl&&j\.officialUrl!==j\.site/);
+  assert.match(preview, /noticeUrl&&noticeUrl!==siteUrl/);
   assert.match(preview, /அறிவிப்பில் குறிப்பிடப்பட்டுள்ள ஆன்லைன் \/ ஆஃப்லைன் விண்ணப்ப முறையைப் பின்பற்றுங்கள்/);
 });
 
