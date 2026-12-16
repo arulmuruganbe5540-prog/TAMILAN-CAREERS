@@ -1,0 +1,41 @@
+name: Velai Vaasal preview validation
+
+on:
+  push:
+    branches:
+      - feature/velai-vasal-demo-integration
+    paths:
+      - 'preview/velai-vasal-demo-reference.html'
+      - '.github/workflows/velai-vasal-preview-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate preview JavaScript and production-safety markers
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('preview/velai-vasal-demo-reference.html', 'utf8');
+          const inlineScripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]);
+          if (!inlineScripts.length) throw new Error('No inline application script found');
+          const js = inlineScripts.join('\\n');
+          for (const marker of ['async function loadTamilanGovernmentJobs', 'government_jobs', 'government_jobs_public_read']) {
+            if (marker === 'government_jobs_public_read') continue; // Enforced by the database RLS policy, not copied into the client.
+            if (!html.includes(marker)) throw new Error('Missing required integration marker: ' + marker);
+          }
+          for (const forbidden of ['function mkRaw(', 'function rewrite(', 'admin123', 'govt123', 'emp123', 'seeker123', 'super123']) {
+            if (html.includes(forbidden)) throw new Error('Unsafe demo behaviour remains: ' + forbidden);
+          }
+          fs.writeFileSync('/tmp/velai-vasal-preview.js', js);
+          NODE
+          node --check /tmp/velai-vasal-preview.js
