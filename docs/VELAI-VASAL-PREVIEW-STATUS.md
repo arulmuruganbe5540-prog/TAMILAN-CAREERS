@@ -133,3 +133,22 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - PR #115 remains open, Draft, unmerged and mergeable.
 - `main` and the live GitHub Pages deployment were not changed.
 - No Supabase schema, RLS, Edge Function, production row, or company verification record was modified.
+
+
+## Latest engineering checkpoint — 16 December 2026, 23:05 IST
+
+Branch head: `9f754ff349bf264e002205a427ca01c3e0ed3937`  
+Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/115)
+
+### Additional fix and validation
+- Fixed a Storage upload compatibility issue: JPEG uploads are now named with the `.jpg` extension based on the validated MIME type. This matches the existing Storage RLS filename allowlist, which accepts `jpg`, `png`, `webp`, and `pdf`; it previously rejected valid `.jpeg` filenames.
+- Added Node contract tests for published-only government jobs, candidate-owned Saved Jobs, candidate-owned application history with explicit confirmation, Employer/Super Admin private evidence path consistency, short-lived signed URLs, and the fixed JPEG extension mapping.
+- Employer/Admin integration and backend contract tests: PASS — [run 49856739223](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49856739223).
+- Website regression checks: run [49856739453](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49856739453) completed successfully.
+- Mobile browser smoke checks: [run 49856739237](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49856739237) was still running at this checkpoint.
+- Supabase Storage RLS and candidate/application RLS were inspected read-only; no policy or production data changes were made.
+
+### Remaining gates
+- Authenticated seeker/employer end-to-end tests still require a dedicated test account; none was created.
+- Full visual review and an interactive hosted preview remain outstanding.
+- PR #115 remains Draft and unmerged. Production `main`, GitHub Pages, and Supabase production records remain unchanged.
