@@ -241,3 +241,12 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - The profile/auth review confirmed the existing self-registration RPC creates the user's own `profiles` and `job_seeker_profiles` rows, only permits the `job_seeker` or `company_member` roles, and the inspected RLS policies scope profile and saved-job access to the signed-in user. Application inserts require the authenticated candidate ID and `applied` status.
 
 - Job Alert creation and email-notification preference saves on the Job Seeker profile now also catch network failures and restore their controls, with clear failure messages.
+
+
+## Candidate application-history mobile layout — 16 December 2026
+
+- Replaced the Job Seeker preview's application-history HTML table with individual responsive cards showing the job, recorded date, status, and a link back to the job detail when that job is still in the current feed.
+- Added a regression contract to prevent the candidate application-history view from reverting to a table.
+- Saved Jobs remain candidate-scoped in the existing candidate_saved_jobs table, and application records remain candidate-scoped in government_job_applications; no schema or production data was changed.
+- The previous integration validation run [49865475675](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49865475675) passed. The latest commit's validation run is [49866062057](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49866062057) and is being checked.
+- All changes remain in the unmerged feature branch. Authenticated end-to-end tests and production deployment are still pending.
