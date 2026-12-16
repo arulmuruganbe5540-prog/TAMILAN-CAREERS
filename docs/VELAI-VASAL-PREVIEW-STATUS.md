@@ -339,3 +339,17 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Validation on that commit: Integration Validation [run 49894697787](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49894697787), Publication Gate [run 49894697733](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49894697733), Browser Smoke [run 49894697710](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49894697710), and Static Regression [run 49894697583](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49894697583) all completed successfully.
 - Read-only production privilege inspection confirmed that the existing broad grants are still present in production. This is expected until the migration is separately approved and applied. The migration has **not** been executed against production.
 - PR #115 remains open and Draft. No production deployment, production database write, or merge was performed.
+
+
+### Complete column-level privilege regression coverage — 17 December 2026
+
+- Strengthened the company privilege migration contract test to extract the actual INSERT revoke list, UPDATE revoke list, and UPDATE grant allowlist independently.
+- The test now verifies all 15 columns in `public.companies` are explicitly revoked for direct INSERT and UPDATE, and only the six employer profile fields are re-granted for UPDATE.
+- The test explicitly rejects a verification-status column in the allowed grant list and rejects any direct INSERT grant.
+- Latest code commit: `1f15018f50b95b9f7180ce5a823157eb1f270cfb`.
+- Integration Validation: PASS — [run 49895235388](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49895235388).
+- Integration Validation (PR validation): PASS — [run 49895249308](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49895249308).
+- Static Regression: PASS — [run 49895249388](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49895249388).
+- Browser Smoke: PASS — [run 49895249348](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49895249348).
+- Publication Gate: PASS — [run 49895249325](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49895249325).
+- Production Supabase was not modified. The privilege migration remains unapplied pending approval.
