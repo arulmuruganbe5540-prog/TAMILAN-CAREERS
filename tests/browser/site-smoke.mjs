@@ -174,6 +174,14 @@ try {
   await page.waitForFunction(() => !document.querySelector("#nav")?.classList.contains("open"));
   assert.ok(await page.locator("#nav").isHidden(), "Selecting a navigation item should close the mobile menu");
 
+  // The Government Jobs Apply action must open the official application/notification URL, never a demo URL.
+  await page.evaluate(() => {
+    window.__openedExternal = null;
+    window.open = (url) => { window.__openedExternal = String(url); return null; };
+  });
+  await page.locator('button[data-a="apply"][data-id="1"]').click();
+  assert.equal(await page.evaluate(() => window.__openedExternal), "https://tiruvarur.nic.in/notice/applications-are-invited-for-support-person-dcpu/", "Government Apply should open the official notification URL from the published job record");
+
   // Guest protection: saving a published job or recording an application must route to secure seeker sign-in.
   await page.evaluate(() => { location.hash = "#job-1"; });
   await page.waitForSelector('button[data-a="save"][data-id="1"]');
