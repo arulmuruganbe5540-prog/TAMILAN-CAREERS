@@ -85,3 +85,12 @@ This is a source preview on a feature branch, not a live production deployment.
 - Website regression checks: PASS — [run 49853458793](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49853458793).
 - Website mobile browser smoke checks: PASS — [run 49853458954](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49853458954).
 - These automated checks do not replace authenticated end-to-end tests against a real seeker account. No test user credentials or production records were created or modified.
+
+
+## Employer verification Admin UI repair — 16 December 2026
+
+- The existing Admin Company Verification page already had a secure document-listing handler which creates five-minute signed Storage URLs.
+- Its request-row renderer did not include the matching `data-documents` button, so Super Admins could not invoke the handler from the UI.
+- Added a per-request “View securely uploaded files” control and an accessible results area. The existing Storage RLS policy limits reads to Super Admins; the review RPC independently calls `private.require_super_admin_mfa()`.
+- Expanded the feature-branch validation workflow to syntax-check both the Velai Vaasal preview and the Admin Company Verification page, and to assert the signed-document and MFA integration markers.
+- No company documents, verification requests, user roles, database policies, or production records were modified.
