@@ -278,7 +278,7 @@ function jobCard(j){
   <h3>${esc(j.title)}</h3><p class="org">${esc(j.org)} · ${esc(j.post)}</p>
   <div class="meta">${j.vac?`<span>காலியிடம்: <b>${j.vac}</b></span>`:''}<span>${esc(loc(j))}</span>${j.qual.length?`<span>${j.qual.slice(0,2).map(q=>esc(QN[q])).join(', ')}</span>`:''}<span>${dleft(j.lastDate)}</span></div></a>`}
 const list=(arr,empty)=>arr.length?`<div class="grid g2">${arr.map(jobCard).join('')}</div>`:`<div class="empty">${empty||'இந்தப் பிரிவில் தற்போது காலியிடங்கள் இல்லை. புதிய அறிவிப்புகள் வந்ததும் இங்கே காட்டப்படும்.'}</div>`;
-const adSlot=()=>''; // AdSense placeholders intentionally removed from the public preview.
+const adSlot=()=>'';
 const crumb=a=>`<div class="w crumb">${a.map(([l,h])=>h?`<a href="#${h}">${esc(l)}</a>`:esc(l)).join(' › ')}</div>`;
 const sectionHead=(t,sub,cls)=>`<div class="w"><div class="ptitle"><h1 class="${cls||''}">${t}</h1><p style="color:var(--muted);margin-top:4px">${sub||''}</p></div></div>`;
 
