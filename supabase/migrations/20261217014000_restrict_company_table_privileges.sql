@@ -24,7 +24,16 @@ revoke insert (
   private_jobs_verification_status,
   international_jobs_verification_status
 )
-on table public.companies from anon, authenticated;
+on table public.companies from anon;
+
+revoke insert (
+  id, owner_user_id, company_name, company_slug, description,
+  website_url, logo_path, industry, company_size, registration_number,
+  verification_status, created_at, updated_at,
+  private_jobs_verification_status,
+  international_jobs_verification_status
+)
+on table public.companies from authenticated;
 
 revoke update (
   id, owner_user_id, company_name, company_slug, description,
@@ -33,7 +42,16 @@ revoke update (
   private_jobs_verification_status,
   international_jobs_verification_status
 )
-on table public.companies from anon, authenticated;
+on table public.companies from anon;
+
+revoke update (
+  id, owner_user_id, company_name, company_slug, description,
+  website_url, logo_path, industry, company_size, registration_number,
+  verification_status, created_at, updated_at,
+  private_jobs_verification_status,
+  international_jobs_verification_status
+)
+on table public.companies from authenticated;
 
 grant update (
   company_name, description, website_url,
