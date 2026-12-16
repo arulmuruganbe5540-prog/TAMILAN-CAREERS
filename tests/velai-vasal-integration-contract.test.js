@@ -192,3 +192,29 @@ test('resume library load handles rejected network requests without an unhandled
   assert.match(loader, /try\{const \{data,error\}=await db\.from\('candidate_resumes'\)/);
   assert.match(loader, /catch\(err\)\{box\.textContent='Unable to load resumes\. Check your connection and try again\./);
 });
+
+
+test('private employer submissions are stored as drafts and routed through the review RPC', () => {
+  assert.match(employer, /from\('job_posting_drafts'\)\.insert\(\{company_id:currentCompany\.id,user_id:user\.id,draft\}\)\.select\('id'\)\.single\(\)/);
+  assert.match(employer, /rpc\('tc_submit_company_job_draft_for_review',\{p_draft_id:created\.id\}\)/);
+  assert.match(employer, /draft_status:'draft'/);
+  assert.match(employer, /Private job submitted for Admin review\. It will be public only after approval\./);
+  assert.match(employer, /finally\{\$\('submitPrivate'\)\.disabled=false\}/);
+});
+
+test('international employer submissions remain pending and unpublished until review', () => {
+  assert.match(employer, /from\('international_jobs'\)\.insert\(payload\)/);
+  assert.match(employer, /status:'pending_review',published_at:null/);
+  assert.match(employer, /International job submitted for Admin review\. It is not public until approved and published\./);
+  assert.match(employer, /country\.country_code==='IN'/);
+  assert.match(employer, /finally\{\$\('submitInternational'\)\.disabled=false\}/);
+});
+
+test('Super Admin company verification decisions require MFA and documented review', () => {
+  const admin = read('super-admin-companies.html');
+  assert.match(admin, /if\(!\(await window\.tcRequireAdminMfa\(sb\)\)\)return/);
+  assert.match(admin, /rpc\('tc_review_company_market_verification'/);
+  assert.match(admin, /enter at least 20 characters explaining the checks and decision/);
+  assert.match(admin, /Confirm that you independently checked the legal identity/);
+  assert.match(admin, /decision==='rejected'.*Reject this company verification request/s);
+});
