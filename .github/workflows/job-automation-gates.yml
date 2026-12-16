@@ -70,37 +70,20 @@ jobs:
 
   disposable-postgres-migration-smoke:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: publisher_smoke
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d publisher_smoke"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
     steps:
       - uses: actions/checkout@v4
-      - name: Install PostgreSQL client
+      - name: Install and start PostgreSQL on the ephemeral runner
         run: |
           sudo apt-get update
-          sudo apt-get install -y postgresql-client
-      - name: Prepare minimal Supabase auth fixture
-        env:
-          PGPASSWORD: postgres
+          sudo apt-get install -y postgresql postgresql-client
+          sudo service postgresql start
+          sudo -u postgres createdb publisher_smoke
+      - name: Prepare minimal Supabase auth and table fixture
         run: |
-          psql -h 127.0.0.1 -U postgres -d publisher_smoke -v ON_ERROR_STOP=1 -f supabase/tests/verified_government_job_publisher_sql_bootstrap.sql
+          sudo -u postgres psql -d publisher_smoke -v ON_ERROR_STOP=1 -f supabase/tests/verified_government_job_publisher_sql_bootstrap.sql
       - name: Apply publisher migration to disposable PostgreSQL
-        env:
-          PGPASSWORD: postgres
         run: |
-          psql -h 127.0.0.1 -U postgres -d publisher_smoke -v ON_ERROR_STOP=1 -f supabase/migrations/20261129230000_verified_government_job_publisher.sql
+          sudo -u postgres psql -d publisher_smoke -v ON_ERROR_STOP=1 -f supabase/migrations/20261129230000_verified_government_job_publisher.sql
       - name: Verify NULL-safe gates and service-role-only grants
-        env:
-          PGPASSWORD: postgres
         run: |
-          psql -h 127.0.0.1 -U postgres -d publisher_smoke -v ON_ERROR_STOP=1 -f supabase/tests/verified_government_job_publisher_sql_smoke.sql
+          sudo -u postgres psql -d publisher_smoke -v ON_ERROR_STOP=1 -f supabase/tests/verified_government_job_publisher_sql_smoke.sql
