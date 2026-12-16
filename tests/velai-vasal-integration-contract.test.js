@@ -182,3 +182,13 @@ test('resume open and delete actions recover from network errors without stale m
   assert.match(profile, /Resume record was deleted, but its private file could not be removed/);
   assert.match(profile, /from\('candidate_resumes'\)\.delete\(\)\.eq\('id',r\.id\)\.eq\('user_id',user\.id\)/);
 });
+
+test('resume library load handles rejected network requests without an unhandled promise', () => {
+  const profile = read('student-profile.html');
+  const start = profile.indexOf('async function loadResumes()');
+  const end = profile.indexOf("$('uploadResume').addEventListener", start);
+  assert.ok(start >= 0 && end > start);
+  const loader = profile.slice(start, end);
+  assert.match(loader, /try\{const \{data,error\}=await db\.from\('candidate_resumes'\)/);
+  assert.match(loader, /catch\(err\)\{box\.textContent='Unable to load resumes\. Check your connection and try again\./);
+});
