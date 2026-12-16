@@ -1,6 +1,6 @@
 import { assertEquals } from "@std/assert";
 import { createClient } from "@supabase/supabase-js";
-import { createControlApiHandler } from "./index.ts";
+import { createControlApiHandler } from "./handler.ts";
 
 const OWNER_ID = "11111111-1111-4111-8111-111111111111";
 
