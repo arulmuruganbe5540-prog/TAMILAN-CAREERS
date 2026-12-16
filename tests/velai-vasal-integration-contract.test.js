@@ -1,0 +1,40 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const read = (path) => fs.readFileSync(path, 'utf8');
+const preview = read('preview/velai-vasal-demo-reference.html');
+const employer = read('company-job-portal.html');
+const admin = read('super-admin-companies.html');
+const employerAuth = read('employer-auth.html');
+
+test('public government feed is restricted to published database rows', () => {
+  assert.match(preview, /from\('government_jobs'\)\.select\(fields\)\.eq\('status','published'\)/);
+  assert.match(preview, /async function loadTamilanGovernmentJobs/);
+});
+
+test('saved jobs reads and writes remain scoped to the signed-in candidate', () => {
+  assert.match(preview, /from\('candidate_saved_jobs'\)\.select\('job_id'\)\.eq\('user_id',user\.id\)/);
+  assert.match(preview, /from\('candidate_saved_jobs'\)\.delete\(\)\.eq\('user_id',S\.session\.id\)/);
+  assert.match(preview, /from\('candidate_saved_jobs'\)\.insert\(\{user_id:S\.session\.id,job_id:j\.dbId\}\)/);
+});
+
+test('application history is candidate-owned and requires explicit confirmation', () => {
+  assert.match(preview, /from\('government_job_applications'\)\.select\('id,job_id,status,applied_at'\)\.eq\('candidate_id',user\.id\)/);
+  assert.match(preview, /if\(!confirm\('அதிகாரப்பூர்வ அரசு இணையதளத்தில் விண்ணப்பத்தை உண்மையாகச் சமர்ப்பித்துவிட்டீர்களா\?/);
+  assert.match(preview, /candidate_id:S\.session\.id,status:'applied'/);
+});
+
+test('employer uploads and Super Admin evidence viewer use the same private folder layout', () => {
+  assert.ok(employer.includes("const prefix=currentCompany.id+'/'+user.id+'/'+activeVerificationRequest.id;"));
+  assert.ok(admin.includes("const prefix=req.company_id+'/'+req.submitted_by+'/'+req.id;"));
+  assert.ok(admin.includes("createSignedUrl(path,300)"));
+  assert.ok(admin.includes('tcRequireAdminMfa'));
+});
+
+test('employer sign-up and sign-in use Supabase Auth and the constrained role RPC', () => {
+  assert.ok(employerAuth.includes('sb.auth.signUp('));
+  assert.ok(employerAuth.includes('sb.auth.signInWithPassword('));
+  assert.ok(employerAuth.includes("sb.rpc('register_portal_role',{p_role:role})"));
+  assert.ok(employerAuth.includes("const role='company_member'"));
+});
