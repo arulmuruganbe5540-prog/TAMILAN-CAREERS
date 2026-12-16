@@ -298,3 +298,10 @@ test('government job publication requires an official notification and core elig
   assert.match(adminJobs, /if\(next==='published'\)[\s\S]*?validateGovernmentPublication\(record\)/);
   assert.match(adminJobs, /Publication blocked:/);
 });
+
+test('government job status transition sets published_at only when first published or republished', () => {
+  const adminJobs = read('super-admin-government-jobs.html');
+  assert.match(adminJobs, /const updatePayload=\{status:next,updated_at:new Date\(\)\.toISOString\(\)\}/);
+  assert.match(adminJobs, /if\(next==='published'&&old!=='published'\)updatePayload\.published_at=new Date\(\)\.toISOString\(\)/);
+  assert.match(adminJobs, /from\('government_jobs'\)\.update\(updatePayload\)/);
+});
