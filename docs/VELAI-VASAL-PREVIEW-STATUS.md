@@ -438,3 +438,5 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Production migration history was checked read-only; this publisher migration is not recorded as applied there. The edit remains on the feature branch and has not been applied to any database.
 
 - Extended the publisher contract test to verify the internal atomic RPC is executable only by `service_role`, with public/anon/authenticated execution revoked; the exposed wrapper remains `SECURITY INVOKER` and is also restricted to `service_role`.
+
+- A further NULL-semantics review found that a missing notice category or extraction status could also leave a PL/pgSQL `IF` condition NULL. The atomic publisher now uses `IS DISTINCT FROM` for both fields, with a matching regression assertion. This remains a feature-branch migration edit only.
