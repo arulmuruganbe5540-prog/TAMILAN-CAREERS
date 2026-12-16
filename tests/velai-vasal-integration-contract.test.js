@@ -19,6 +19,13 @@ test('saved jobs reads and writes remain scoped to the signed-in candidate', () 
   assert.match(preview, /from\('candidate_saved_jobs'\)\.insert\(\{user_id:S\.session\.id,job_id:j\.dbId\}\)/);
 });
 
+
+test('saved-job changes report backend failures and always clear the pending state', () => {
+  assert.match(preview, /catch\(err\)\{console\.error\('Saved job update failed',err\);toast\('சேமிக்க முடியவில்லை:/);
+  assert.match(preview, /finally\{S\.saving\.delete\(id\);render\(\)\}/);
+  assert.match(preview, /if\(!j\?\.dbId\|\|S\.saving\.has\(id\)\)return/);
+});
+
 test('application history is candidate-owned and requires explicit confirmation', () => {
   assert.match(preview, /from\('government_job_applications'\)\.select\('id,job_id,status,applied_at'\)\.eq\('candidate_id',user\.id\)/);
   assert.match(preview, /if\(!confirm\('அதிகாரப்பூர்வ அரசு இணையதளத்தில் விண்ணப்பத்தை உண்மையாகச் சமர்ப்பித்துவிட்டீர்களா\?/);
