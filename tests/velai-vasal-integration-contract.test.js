@@ -221,25 +221,40 @@ test('Super Admin company verification decisions require MFA and documented revi
 
 
 
-test('company table privilege migration revokes direct client writes and limits profile updates', () => {
+test('company table privilege migration revokes every direct write column and allows only profile edits', () => {
   const migration = read('supabase/migrations/20261217014000_restrict_company_table_privileges.sql');
   assert.ok(migration.includes('revoke truncate, trigger, references, maintain'));
   assert.ok(migration.includes('from anon, authenticated;'));
   assert.ok(migration.includes('revoke insert, update'));
-  assert.ok(migration.includes('revoke insert ('));
-  assert.ok(migration.includes('revoke update ('));
-  for (const column of [
-    'id', 'owner_user_id', 'company_slug', 'logo_path',
-    'registration_number', 'verification_status',
+  const columns = [
+    'id', 'owner_user_id', 'company_name', 'company_slug', 'description',
+    'website_url', 'logo_path', 'industry', 'company_size', 'registration_number',
+    'verification_status', 'created_at', 'updated_at',
     'private_jobs_verification_status',
     'international_jobs_verification_status'
-  ]) {
-    assert.ok(migration.includes(column), 'missing protected column: ' + column);
+  ];
+  const insertStart = migration.indexOf('revoke insert (');
+  const insertEnd = migration.indexOf(')\non table public.companies from authenticated;', insertStart);
+  const updateStart = migration.indexOf('revoke update (');
+  const updateEnd = migration.indexOf(')\non table public.companies from authenticated;', updateStart);
+  assert.ok(insertStart >= 0 && insertEnd > insertStart, 'complete INSERT column revoke must exist');
+  assert.ok(updateStart > insertStart && updateEnd > updateStart, 'complete UPDATE column revoke must exist');
+  const insertRevoke = migration.slice(insertStart, insertEnd);
+  const updateRevoke = migration.slice(updateStart, updateEnd);
+  for (const column of columns) {
+    assert.ok(insertRevoke.includes(column), 'INSERT privilege not revoked for: ' + column);
+    assert.ok(updateRevoke.includes(column), 'UPDATE privilege not revoked for: ' + column);
   }
   assert.ok(migration.includes('grant update ('));
+  const grantStart = migration.indexOf('grant update (');
+  const grantEnd = migration.indexOf(')\non table public.companies to authenticated;', grantStart);
+  assert.ok(grantEnd > grantStart, 'profile UPDATE allowlist must be explicit');
+  const allowedGrant = migration.slice(grantStart, grantEnd);
   for (const allowed of ['company_name', 'description', 'website_url', 'industry', 'company_size', 'updated_at']) {
-    assert.ok(migration.includes(allowed), 'missing allowed profile column: ' + allowed);
+    assert.ok(allowedGrant.includes(allowed), 'missing allowed profile column: ' + allowed);
   }
+  assert.ok(!allowedGrant.includes('verification_status'), 'verification fields must not be directly editable');
+  assert.ok(!migration.toLowerCase().includes('grant insert'), 'direct client INSERT must remain revoked');
   assert.ok(migration.includes('to authenticated;'));
   assert.ok(migration.includes('commit;'));
 });
