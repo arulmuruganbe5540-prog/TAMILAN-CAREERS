@@ -39,3 +39,13 @@ test('employer sign-up and sign-in use Supabase Auth and the constrained role RP
   assert.ok(employerAuth.includes("sb.rpc('register_portal_role',{p_role:role})"));
   assert.ok(employerAuth.includes("const role='company_member'"));
 });
+
+test('preview document metadata stays inside the HTML head and remains noindex', () => {
+  const head = preview.slice(preview.indexOf('<head>'), preview.indexOf('</head>') + 7);
+  const body = preview.slice(preview.indexOf('<body>'));
+  assert.match(head, /<meta name="robots" content="noindex,nofollow">/);
+  assert.match(head, /<title>TAMILAN CAREERS — Government Jobs<\/title>/);
+  assert.match(head, /<meta name="description"/);
+  assert.match(head, /fonts\.googleapis\.com/);
+  assert.doesNotMatch(body, /<title>|<meta name="description"|<link rel="preconnect"/);
+});
