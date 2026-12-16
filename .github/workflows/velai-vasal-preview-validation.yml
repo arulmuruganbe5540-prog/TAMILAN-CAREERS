@@ -68,7 +68,7 @@ jobs:
               'PREVIEW_BACKEND_DISABLED=true',
               'Preview backend is isolated',
               'const TC_SB={',
-              'Preview Mode'
+              'const previewBackendError='
             ]],
             ['company-job-portal.html', [
               'tc_submit_company_market_verification',
@@ -109,7 +109,7 @@ jobs:
                 if (html.includes(forbidden)) throw new Error('Unsafe demo behaviour remains: ' + forbidden);
               }
             }
-            if (file === 'preview/velai-vasal-safe-demo.html') {
+            if (file === 'preview/velai-vasal-safe-demo.html' || file === 'preview/velai-vasal-safe/index.html') {
               for (const forbidden of ['qkmljuuusfjowexvybvy.supabase.co', 'sb_publishable_', '@supabase/supabase-js', 'window.supabase.createClient', 'fetch(', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'sendBeacon']) {
                 if (html.includes(forbidden)) throw new Error('Safe preview must not access production/backend services: ' + forbidden);
               }
