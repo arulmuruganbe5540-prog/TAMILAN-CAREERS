@@ -62,7 +62,7 @@ jobs:
               'PREVIEW_BACKEND_DISABLED=true',
               'Preview backend is isolated',
               'const TC_SB={',
-              'Preview Mode'
+              'const previewBackendError='
             ]],
             ['preview/velai-vasal-safe/index.html', [
               'PREVIEW_BACKEND_DISABLED=true',
