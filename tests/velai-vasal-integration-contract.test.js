@@ -25,6 +25,17 @@ test('application history is candidate-owned and requires explicit confirmation'
   assert.match(preview, /candidate_id:S\.session\.id,status:'applied'/);
 });
 
+
+test('candidate application history uses responsive cards rather than a job table', () => {
+  const start = preview.indexOf("if(t==='apps')");
+  const end = preview.indexOf("if(t==='alert')", start);
+  assert.ok(start >= 0 && end > start);
+  const historyView = preview.slice(start, end);
+  assert.match(historyView, /application-history/);
+  assert.match(historyView, /<article class="panel"/);
+  assert.doesNotMatch(historyView, /<table>/);
+});
+
 test('employer uploads and Super Admin evidence viewer use the same private folder layout', () => {
   assert.ok(employer.includes("const prefix=currentCompany.id+'/'+user.id+'/'+activeVerificationRequest.id;"));
   assert.ok(employer.includes("{'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'}"));
