@@ -274,3 +274,11 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Production `main`, GitHub Pages and the live custom domain remain unchanged.
 - Supabase production schema, RLS, Edge Functions and rows remain unchanged by this feature-branch work.
 - No merge or production deployment was performed.
+
+## Resume access and deletion recovery — 16 December 2026
+
+- Hardened the Job Seeker resume Open/Download action: it opens a browser tab synchronously to avoid popup blocking, then requests a short-lived signed URL; network or signing failures close the unused tab and display an actionable message.
+- Hardened resume deletion: the candidate-owned metadata row is deleted first, then the private Storage object is removed. If Storage cleanup fails, the UI reports that the metadata is already deleted and flags the orphaned private file for support cleanup rather than leaving a broken resume entry.
+- Both actions disable their buttons while pending and restore them in `finally`.
+- Added integration contract assertions for the secure open, failure recovery, user-scoped metadata deletion and Storage cleanup warning.
+- Feature-branch only. No production database or Storage writes were performed by this code change; these operations run only when an authenticated user invokes them.
