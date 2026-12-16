@@ -1,5 +1,5 @@
-<!doctype html><html><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>வேலை வாசல்</title>
+<!doctype html><html><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
+<title>TAMILAN CAREERS</title>
 <meta name="claude:search" content="Tamil job portal demo in the style of Sarkari Naukri sites. Separate sections for Indian government jobs (by state, qualification and department), private jobs and international jobs. Includes job seeker and employer registration, an admin posting panel with automatic SEO titles and keywords, and a super admin control panel with automatic government, private and international job posting rules, originality checks and a review queue. Also called a Tamil government job website or velai vaippu portal.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -213,7 +213,7 @@ const S={jobs:[],nid:1,session:null,saved:new Set(),apps:[],logs:[],q:'',qt:'',
  f:{govtTab:'qual',stQual:'',stGrp:'',stBy:'qual',qLvl:'',dLvl:'',pCat:'',pLetter:'',pQual:'',pQ:'',pCity:'',iCountry:'',iCat:'',iLetter:'',iQ:''},
  adminTab:'dash',saTab:'ov',postType:'govt',empTab:'dash',seekTab:'dash',seekMode:'login',empMode:'login',empReg:'in',postsType:'',postsStatus:'',
  settings:{hero:{rot:true,timer:true,mq:true},ads:true,adsOn:{head:true,article:true,side:true,foot:false},adsense:'ca-pub-0000000000000000',ga:'G-XXXXXXXXXX',gsc:'',
-  notice:'இது டெமோ வெப்சைட் — காட்டப்படும் காலியிடங்கள் மாதிரி தரவு மட்டுமே.',site:'வேலை வாசல் – அரசு, தனியார், வெளிநாட்டு வேலைவாய்ப்பு',schema:true,sitemap:true,
+  notice:'அதிகாரப்பூர்வ அரசு வேலைவாய்ப்பு அறிவிப்புகள் · விண்ணப்பிக்கும் முன் மூல அறிவிப்பைச் சரிபார்க்கவும்.',site:'TAMILAN CAREERS – அரசு, தனியார், வெளிநாட்டு வேலைவாய்ப்பு',schema:true,sitemap:true,
   kw:{govt:['அரசு வேலை 2026','latest government jobs Tamil','வேலைவாய்ப்பு அறிவிப்பு','sarkari naukri tamil','கடைசி தேதி அறிவிப்பு','அரசு வேலை விண்ணப்பம்'],pvt:['தனியார் வேலை வாய்ப்பு','private jobs Tamil','fresher jobs 2026','வேலை வாய்ப்பு இன்று','walk in interview'],intl:['வெளிநாட்டு வேலை வாய்ப்பு','gulf jobs Tamil','overseas jobs 2026','வளைகுடா வேலை','visa sponsorship jobs']},
   notif:{wa:true,tg:true,mail:true,push:false,wal:'https://whatsapp.com/channel/…',tgl:'https://t.me/…'},
   sec:{twofa:true,captcha:true,rate:true,ipb:false},plan:{feat:499,basic:0,pro:2999,db:4999}},
@@ -251,58 +251,7 @@ function jsonld(j){
   return JSON.stringify({'@context':'https://schema.org','@type':'JobPosting',title:j.post,description:j.desc||makeDesc(j),datePosted:j.posted,validThrough:j.lastDate,employmentType:j.jtype||'FULL_TIME',hiringOrganization:{'@type':'Organization',name:j.org},jobLocation:{'@type':'Place',address:{'@type':'PostalAddress',addressCountry:j.type==='intl'?cn(j.country):'IN',addressRegion:j.type==='govt'?sn(j.state):(j.city||'')}},baseSalary:j.salary||undefined},null,2);
 }
 
-/* ---------- seed jobs ---------- */
-function addJob(j){j.id=S.nid++;j.status=j.status||'published';j.posted=j.posted||addDays(-(j.id%11));j.views=j.views||(((j.id*97)%900)+120);j.qual=j.qual||[];j.title=j.title||makeTitle(j);j.keywords=j.keywords||makeKW(j);j.metaDesc=j.metaDesc||makeDesc(j);j.slug=j.slug||makeSlug(j);S.jobs.push(j);return j}
-const central=[
-['bank','பாரத ஸ்டேட் வங்கி','இளநிலை அசோசியேட் (கிளார்க்)',5280,['deg'],'₹26,000 – 47,000'],
-['bank','கிராமப்புற வங்கிகள் (IBPS RRB)','அலுவலக உதவியாளர்',9995,['deg'],'₹19,000 – 36,000'],
-['rail','இந்திய ரயில்வே (RRB)','டெக்னீசியன் கிரேடு 3',6180,['10','iti'],'₹19,900 – 63,200'],
-['rail','இந்திய ரயில்வே (RRB)','லெவல் 1 உதவியாளர் (குரூப் D)',32438,['10','iti'],'₹18,000 – 56,900'],
-['ssc','பணியாளர் தேர்வாணையம் (SSC)','CHSL – இளநிலை செயலக உதவியாளர்',3712,['12'],'₹19,900 – 81,100'],
-['ssc','பணியாளர் தேர்வாணையம் (SSC)','மல்டி டாஸ்கிங் ஸ்டாஃப் (MTS)',8326,['10'],'₹18,000 – 56,900'],
-['upsc','UPSC','இந்திய குடிமைப் பணிகள் (IAS, IPS)',979,['deg'],'₹56,100 – 2,50,000'],
-['police','மத்திய ரிசர்வ் காவல் படை (CRPF)','கான்ஸ்டபிள் (GD)',9212,['10'],'₹21,700 – 69,100'],
-['def','இந்திய ராணுவம்','அக்னிவீர் (GD)',2500,['10'],'₹30,000 (தொடக்கம்)'],
-['def','இந்திய கடற்படை','மாலுமி (SSR)',1200,['12'],'₹21,700 – 69,100'],
-['post','இந்திய அஞ்சல் துறை','கிராம டாக் சேவக் (GDS)',21413,['10'],'₹10,000 – 29,380'],
-['ins','பொதுத்துறை காப்பீடு நிறுவனம்','உதவி நிர்வாக அலுவலர்',841,['deg'],'₹40,000 – 1,05,000'],
-['health','AIIMS','செவிலிய அலுவலர்',3055,['med'],'₹44,900 – 1,42,400'],
-['court','உச்ச நீதிமன்றம்','நீதிமன்ற உதவியாளர்',241,['law','deg'],'₹35,400 – 1,12,400'],
-['teach','கேந்திரிய வித்யாலயா (KVS)','பட்டதாரி ஆசிரியர் (TGT)',9126,['deg'],'₹44,900 – 1,42,400'],
-['ins','மத்திய பொதுத்துறை நிறுவனம் (PSU)','ஜூனியர் டெக்னீசியன்',640,['iti','dip'],'₹25,000 – 65,000'],
-['ins','மத்திய பொதுத்துறை நிறுவனம் (PSU)','பொறியாளர் பயிற்சி (GET)',410,['eng'],'₹40,000 – 1,40,000'],
-['ssc','மத்திய அரசு – முதுகலை பணி','ஆராய்ச்சி உதவியாளர்',152,['pg'],'₹47,600 – 1,51,100']];
-central.forEach((c,i)=>addJob({type:'govt',level:'central',dept:c[0],org:c[1],post:c[2],vac:c[3],qual:c[4],salary:c[5],lastDate:addDays(6+(i*5)%48),demo:true,featured:i%6===0,slugText:c[1]+' '+c[2],applyUrl:'#',age:'18 – 30 வயது (இடஒதுக்கீட்டிற்கு தளர்வு உண்டு)',fee:'₹100 (பெண்கள் / SC / ST – கட்டணம் இல்லை)',sel:'எழுத்துத் தேர்வு, ஆவண சரிபார்ப்பு, மருத்துவ பரிசோதனை'}));
-const TPL=[['psc','இளநிலை உதவியாளர்',['12'],'₹19,500 – 62,000'],['police','இரண்டாம் நிலை காவலர்',['12'],'₹18,200 – 52,900'],['teach','இடைநிலை ஆசிரியர்',['dip'],'₹20,600 – 65,500'],['health','செவிலியர்',['med'],'₹18,000 – 56,900'],['local','அலுவலக உதவியாளர்',['8'],'₹15,700 – 50,000'],['local','ஓட்டுநர்',['10'],'₹19,500 – 62,000'],['health','ஆய்வக நுட்புநர்',['dip'],'₹19,500 – 62,000'],['psc','தட்டச்சர்',['10'],'₹19,500 – 62,000'],['psc','நிர்வாக அலுவலர் (குரூப் 1 தரம்)',['deg'],'₹56,100 – 1,77,500'],['teach','முதுகலை ஆசிரியர்',['pg'],'₹36,900 – 1,16,600'],['local','கிராம நிர்வாக உதவியாளர்',['10'],'₹18,200 – 57,900'],['psc','உதவிப் பொறியாளர்',['eng'],'₹37,700 – 1,19,500']];
-ST.forEach((s,i)=>{
-  const n=s.id==='tn'?TPL.length:6;
-  for(let k=0;k<n;k++){const t=TPL[(i*2+k)%TPL.length];
-    addJob({type:'govt',level:'state',state:s.id,dept:t[0],org:grpName(s.id,t[0]),post:t[1],vac:((i*37+k*53)%880)+40,qual:t[2],salary:t[3],lastDate:addDays(5+((i*7+k*5)%52)),demo:true,slugText:s.id+' '+t[1],applyUrl:'#',age:'18 – 32 வயது',fee:'₹150 – 500',sel:'எழுத்துத் தேர்வு / நேர்காணல்'})}
-  if(s.id==='tn')addJob({type:'govt',level:'state',state:'tn',dept:'eb',org:grpName('tn','eb'),post:'தொழில்நுட்ப உதவியாளர்',vac:500,qual:['dip','eng'],salary:'₹29,000 – 92,000',lastDate:addDays(21),demo:true,slugText:'tneb technical assistant',age:'18 – 30 வயது',fee:'₹1,000',sel:'எழுத்துத் தேர்வு'});
-});
-[['it','நீலகிரி டெக்னாலஜிஸ்','ஜூனியர் மென்பொருள் டெவலப்பர்','கோயம்புத்தூர்',['deg','eng'],'0 – 2 ஆண்டு','₹3.2 – 4.5 லட்சம்/ஆண்டு','FULL_TIME'],
-['bpo','வாய்ஸ்லைன் சொல்யூஷன்ஸ்','தமிழ் வாடிக்கையாளர் சேவை','சென்னை',['12','deg'],'Fresher','₹16,000 – 22,000','FULL_TIME'],
-['acc','ஸ்ரீ கணேஷ் அண்ட் கோ','அக்கவுண்டன்ட் (Tally)','மதுரை',['deg'],'1 – 3 ஆண்டு','₹18,000 – 26,000','FULL_TIME'],
-['del','ஃபாஸ்ட்டிராக் லாஜிஸ்டிக்ஸ்','டெலிவரி பார்ட்னர்','திருச்சி',['10'],'Fresher','₹15,000 – 30,000','PART_TIME'],
-['fac','காவேரி ஆட்டோ காம்பொனென்ட்ஸ்','CNC ஆபரேட்டர்','ஓசூர்',['iti','dip'],'1 – 4 ஆண்டு','₹17,000 – 24,000','FULL_TIME'],
-['hlt','சஞ்சீவனி மருத்துவமனை','ஸ்டாஃப் நர்ஸ்','சேலம்',['med'],'0 – 3 ஆண்டு','₹14,000 – 21,000','FULL_TIME'],
-['sal','மகாலட்சுமி ஜவுளிக் கடை','விற்பனை உதவியாளர்','ஈரோடு',['10','12'],'Fresher','₹12,000 – 18,000','FULL_TIME'],
-['edu','பாரதி மெட்ரிக் பள்ளி','ஆங்கில ஆசிரியர்','திருநெல்வேலி',['deg','pg'],'1 ஆண்டு','₹15,000 – 25,000','FULL_TIME'],
-['des','பிக்சல் ஸ்டுடியோ','கிராஃபிக் டிசைனர்','சென்னை (WFH)',['deg','dip'],'1 – 2 ஆண்டு','₹20,000 – 35,000','CONTRACTOR'],
-['sec','ஷீல்டு செக்யூரிட்டி சர்வீசஸ்','பாதுகாப்பு காவலர்','பெங்களூரு',['8','10'],'Fresher','₹14,000 – 18,000','FULL_TIME'],
-['hos','கடற்கரை ரிசார்ட்ஸ்','சமையல் உதவியாளர்','புதுச்சேரி',['10'],'1 ஆண்டு','₹13,000 – 19,000','FULL_TIME'],
-['dat','டேட்டா ஃபிளோ சர்வீசஸ்','டேட்டா என்ட்ரி ஆபரேட்டர்','கரூர்',['12'],'Fresher','₹10,000 – 15,000','FULL_TIME']].forEach((p,i)=>addJob({type:'pvt',cat:p[0],org:p[1],post:p[2],city:p[3],qual:p[4],exp:p[5],salary:p[6],jtype:p[7],vac:3+i*2,lastDate:addDays(10+i*3),demo:true,featured:i%5===0,slugText:p[1]+' '+p[2],desc:''}));
-[['cook','uae','அல்-நூர் ஹாஸ்பிடாலிட்டி','இந்திய உணவு சமையல்காரர்','AED 1,800 – 2,500','2 ஆண்டு',['10']],
-['drv','ksa','ரியாத் டிரான்ஸ்போர்ட்','கனரக வாகன ஓட்டுநர்','SAR 1,800 – 2,400','2 ஆண்டு',['10']],
-['nrs','kwt','கல்ஃப் ஹெல்த்கேர்','ஸ்டாஃப் நர்ஸ்','KWD 280 – 350','2 ஆண்டு',['med']],
-['wld','qat','தோஹா கான்ஸ்ட்ரக்ஷன்','வெல்டர் (TIG / ARC)','QAR 1,600 – 2,200','2 ஆண்டு',['iti']],
-['hos','sgp','மெரினா பே ஹோட்டல்ஸ்','ஹவுஸ்கீப்பிங் ஊழியர்','SGD 1,500 – 1,900','2 ஆண்டு',['10']],
-['it','deu','ஹாம்பர்க் டெக் GmbH','மென்பொருள் பொறியாளர்','€45,000 – 60,000/ஆண்டு','3 ஆண்டு',['eng','deg']],
-['wh','omn','மஸ்கட் லாஜிஸ்டிக்ஸ்','கிடங்கு உதவியாளர்','OMR 160 – 220','2 ஆண்டு',['10','12']],
-['care','jpn','டோக்கியோ கேர் சர்வீசஸ்','முதியோர் பராமரிப்பாளர்','¥200,000 – 250,000','3 ஆண்டு',['12','deg']],
-['ele','mys','பினாங் இன்ஜினியரிங்','எலக்ட்ரீசியன்','MYR 2,200 – 3,000','2 ஆண்டு',['iti','dip']]].forEach((p,i)=>addJob({type:'intl',cat:p[0],country:p[1],org:p[2],post:p[3],salary:p[4],contract:p[5],qual:p[6],vac:5+i*3,lastDate:addDays(12+i*4),acc:true,food:i%2===0,ticket:i%3===0,visa:'வேலை விசா (நிறுவனம் ஏற்கும்)',lic:'RA-DEMO-'+(1000+i),verified:true,interview:'நேரடி / ஆன்லைன்',demo:true,featured:i===0,slugText:p[2]+' '+p[3]}));
-log('டெமோ தரவு ஏற்றப்பட்டது');
-
+/* ---------- live jobs loaded from TAMILAN CAREERS Supabase ---------- */
 /* ---------- ui helpers ---------- */
 let timers=[];
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
@@ -317,7 +266,7 @@ const OPT=(arr,first)=>[['',first||'தேர்வு செய்க'],...arr.
 const stOpts=OPT(ST.map(s=>[s.id,s.ta]),'மாநிலம்');
 const chips=(key,items,all)=>`<div class="chips">${all?`<button class="chip ${!S.f[key]?'on':''}" data-a="setF" data-k="${key}" data-v="">${all}</button>`:''}${items.map(([v,l,c])=>`<button class="chip ${S.f[key]===v?'on':''}" data-a="setF" data-k="${key}" data-v="${esc(v)}">${esc(l)}${c!=null?` (${c})`:''}</button>`).join('')}</div>`;
 const loc=j=>j.type==='govt'?(j.level==='central'?'இந்தியா முழுவதும்':sn(j.state)):j.type==='pvt'?(j.city||'—'):cn(j.country);
-const dleft=d=>{const n=left(d);return n<0?'<span class="bad">முடிந்தது</span>':n===0?'<span class="bad">இன்றே கடைசி</span>':`<span class="${n<=7?'warn':'ok'}">${n} நாள் மீதம்</span>`};
+const dleft=d=>{if(!d)return 'கடைசி தேதி குறிப்பிடப்படவில்லை';const n=left(d);return n<0?'<span class="bad">முடிந்தது</span>':n===0?'<span class="bad">இன்றே கடைசி</span>':`<span class="${n<=7?'warn':'ok'}">${n} நாள் மீதம்</span>`};
 function jobCard(j){
   return `<a class="jc" href="#job-${j.id}"><div class="jc-top"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.featured?'<span class="tag feat">சிறப்பு</span>':''}${j.demo?'<span class="tag mute">மாதிரி</span>':''}${j.status!=='published'?`<span class="tag mute">${j.status==='draft'?'வரைவு':'அனுமதி காத்திருப்பு'}</span>`:''}</div>
   <h3>${esc(j.title)}</h3><p class="org">${esc(j.org)} · ${esc(j.post)}</p>
@@ -329,17 +278,17 @@ const sectionHead=(t,sub,cls)=>`<div class="w"><div class="ptitle"><h1 class="${
 
 /* ---------- shell ---------- */
 function shell(inner,route){
-  const nav=[['home','முகப்பு'],['govt','அரசு வேலை'],['private','தனியார் வேலை'],['intl','வெளிநாட்டு வேலை'],['seeker','வேலை தேடுபவர்'],['employer','நிறுவனங்கள்'],['roadmap','வசதிகள்'],['admin','Admin'],['superadmin','Super Admin']];
+  const nav=[['home','முகப்பு'],['govt','அரசு வேலை'],['seeker','வேலை தேடுபவர்'],['employer','நிறுவனங்கள்'],['roadmap','வசதிகள்'],['admin','Admin'],['superadmin','Super Admin']];
   const base=route.split('-')[0];
   const on=k=>(k===base||(k==='govt'&&['state','qual','dept'].includes(base)))?'on':'';
-  return `<header class="hd"><div class="w"><a class="logo" href="#home"><i>வ</i>வேலை வாசல்</a><button class="burger" data-a="burger" aria-label="மெனு">☰ மெனு</button><nav class="nav" id="nav">${nav.map(n=>`<a class="${on(n[0])}" href="#${n[0]}">${n[1]}</a>`).join('')}</nav></div></header>
+  return `<header class="hd"><div class="w"><a class="logo" href="#home"><i>வ</i>TAMILAN CAREERS</a><button class="burger" data-a="burger" aria-label="மெனு">☰ மெனு</button><nav class="nav" id="nav">${nav.map(n=>`<a class="${on(n[0])}" href="#${n[0]}">${n[1]}</a>`).join('')}</nav></div></header>
   <div class="demo"><div class="w"><span>${esc(S.settings.notice)}</span><span>டெமோ பேனல்: <a href="#admin">Admin</a> · <a href="#superadmin">Super Admin</a></span></div></div>
   <main>${inner}</main>
-  <footer class="ft"><div class="w"><div class="cols"><div><h4>வேலை வாசல்</h4><p>அரசு, தனியார், வெளிநாட்டு வேலைவாய்ப்பு அறிவிப்புகள் தமிழில் — தெளிவான விளக்கங்களுடன்.</p></div>
-  <div><h4>வேலைகள்</h4><a href="#govt">அரசு வேலை</a><a href="#private">தனியார் வேலை</a><a href="#intl">வெளிநாட்டு வேலை</a></div>
+  <footer class="ft"><div class="w"><div class="cols"><div><h4>TAMILAN CAREERS</h4><p>அரசு, தனியார், வெளிநாட்டு வேலைவாய்ப்பு அறிவிப்புகள் தமிழில் — தெளிவான விளக்கங்களுடன்.</p></div>
+  <div><h4>வேலைகள்</h4><a href="#govt">அரசு வேலை</a></div>
   <div><h4>பயனர்கள்</h4><a href="#seeker">வேலை தேடுபவர்</a><a href="#employer">நிறுவனம் / ஏஜென்சி</a><a href="#roadmap">வசதிகள்</a></div>
   <div><h4>தகவல்</h4><a href="#about">எங்களைப் பற்றி</a><a href="#contact">தொடர்புக்கு</a><a href="#privacy">தனியுரிமைக் கொள்கை</a><a href="#terms">விதிமுறைகள்</a><a href="#disclaimer">மறுப்புரை</a></div></div>
-  <small>© 2026 வேலை வாசல் · டெமோ பதிப்பு. இந்த இணையதளம் எந்த அரசு நிறுவனத்தின் அதிகாரப்பூர்வ தளம் அல்ல. விண்ணப்பிக்கும் முன் அதிகாரப்பூர்வ அறிவிப்பை சரிபார்க்கவும்.</small></div></footer>`;
+  <small>© 2026 TAMILAN CAREERS · டெமோ பதிப்பு. இந்த இணையதளம் எந்த அரசு நிறுவனத்தின் அதிகாரப்பூர்வ தளம் அல்ல. விண்ணப்பிக்கும் முன் அதிகாரப்பூர்வ அறிவிப்பை சரிபார்க்கவும்.</small></div></footer>`;
 }
 
 /* ---------- public pages ---------- */
@@ -367,8 +316,8 @@ function pHome(){
   const sc=(t,n,d,h)=>`<a class="secard ${t}" href="#${h}"><div class="n">${byType(t).length}</div><h3>${n}</h3><p>${d}</p></a>`;
   const blk=(t,h)=>`<section class="w sec"><div class="sh"><h2>சமீபத்திய ${TYPE[t][0]}கள்</h2><a href="#${h}">அனைத்தையும் பார்க்க →</a></div>${list(byType(t).slice(0,4))}</section>`;
   return `${hero()}
-  <section class="w sec"><div class="three">${sc('govt','அரசு வேலை','மத்திய & மாநில அரசு — தகுதி, துறை, மாநில வாரியாக','govt')}${sc('pvt','தனியார் வேலை','இந்தியா முழுவதும் A முதல் Z வரை எல்லாத் துறைகளும்','private')}${sc('intl','வெளிநாட்டு வேலை','நாடு வாரியாக, சரிபார்க்கப்பட்ட நிறுவனங்கள் மட்டும்','intl')}</div>${adSlot('head')}</section>
-  ${blk('govt','govt')}${blk('pvt','private')}${blk('intl','intl')}
+  <section class="w sec"><div class="three">${sc('govt','அரசு வேலை','மத்திய & மாநில அரசு — தகுதி, துறை, மாநில வாரியாக','govt')}</div>${adSlot('head')}</section>
+  ${blk('govt','govt')}
   <section class="w sec"><div class="two"><div class="panel"><h3>வயது தகுதி கணிப்பான்</h3><form data-f="age" class="frm">${F('பிறந்த தேதி','dob',{t:'date',req:1,val:'2000-01-01'})}${F('கணக்கிட வேண்டிய தேதி','asof',{t:'date',req:1,val:addDays(60)})}<div class="fld full"><button class="btn">வயதைக் கணக்கிடு</button></div></form><div id="ageOut" class="hint"></div></div>
   <div class="panel"><h3>வேலை அறிவிப்பு எச்சரிக்கை</h3><p style="color:var(--muted);font-size:14px">உங்கள் தகுதி, மாநிலம் தேர்வு செய்தால் புதிய அறிவிப்பு வந்ததும் WhatsApp / மின்னஞ்சலில் தெரிவிக்கப்படும்.</p><p style="margin-top:12px"><a class="btn" href="#seeker">இலவசமாகப் பதிவு செய்க</a></p></div></div></section>`;
 }
@@ -453,10 +402,10 @@ function pIntl(){
 function pJob(id){
   const j=S.jobs.find(x=>x.id===+id);if(!j)return pNF();
   document.title=j.title;
-  const rows=[['நிறுவனம் / துறை',j.org],['பதவி',j.post],['காலியிடங்கள்',j.vac],['கல்வித் தகுதி',j.qual.map(q=>QN[q]).join(', ')],['சம்பளம்',j.salary],['கடைசி தேதி',fmt(j.lastDate)+' ('+(left(j.lastDate)<0?'முடிந்தது':left(j.lastDate)+' நாள் மீதம்')+')'],['வெளியிட்ட தேதி',fmt(j.posted)]];
+  const rows=[['நிறுவனம் / துறை',j.org],['பதவி',j.post],['காலியிடங்கள்',j.vac],['கல்வித் தகுதி',j.qual.map(q=>QN[q]).join(', ')],['சம்பளம்',j.salary],['கடைசி தேதி',j.lastDate?(fmt(j.lastDate)+' ('+(left(j.lastDate)<0?'முடிந்தது':left(j.lastDate)+' நாள் மீதம்')+')'):'அறிவிப்பில் குறிப்பிடப்படவில்லை'],['வெளியிட்ட தேதி',fmt(j.posted)]];
   if(j.type==='govt')rows.push(['இடம்',loc(j)],['துறை',dn(j.dept)],['தேர்வு / குரூப்',j.grp||grpName(j.state||'',j.dept)],['வயது வரம்பு',j.age],['விண்ணப்பக் கட்டணம்',j.fee],['தேர்வு முறை',j.sel],['அறிவிப்பு எண்',j.notif]);
   if(j.type==='pvt')rows.push(['வேலை வகை',lab(PCATS,j.cat)],['இடம்',j.city],['அனுபவம்',j.exp],['பணி முறை',j.mode||j.jtype],['திறன்கள்',j.skills]);
-  if(j.type==='intl')rows.push(['நாடு',cn(j.country)],['வேலை வகை',lab(ICATS,j.cat)],['ஒப்பந்த காலம்',j.contract],['விசா',j.visa],['தங்குமிடம்',j.acc?'நிறுவனம் வழங்கும்':'இல்லை'],['உணவு',j.food?'நிறுவனம் வழங்கும்':'இல்லை'],['விமானச் சீட்டு',j.ticket?'நிறுவனம் வழங்கும்':'இல்லை'],['நேர்காணல்',j.interview],['பாலினம்',j.gender],['ஏஜென்சி உரிமம் எண்',j.lic],['சரிபார்ப்பு',j.verified?'வேலை வாசல் குழுவால் சரிபார்க்கப்பட்டது':'சரிபார்ப்பில் உள்ளது']);
+  if(j.type==='intl')rows.push(['நாடு',cn(j.country)],['வேலை வகை',lab(ICATS,j.cat)],['ஒப்பந்த காலம்',j.contract],['விசா',j.visa],['தங்குமிடம்',j.acc?'நிறுவனம் வழங்கும்':'இல்லை'],['உணவு',j.food?'நிறுவனம் வழங்கும்':'இல்லை'],['விமானச் சீட்டு',j.ticket?'நிறுவனம் வழங்கும்':'இல்லை'],['நேர்காணல்',j.interview],['பாலினம்',j.gender],['ஏஜென்சி உரிமம் எண்',j.lic],['சரிபார்ப்பு',j.verified?'TAMILAN CAREERS குழுவால் சரிபார்க்கப்பட்டது':'சரிபார்ப்பில் உள்ளது']);
   [['அறிவிப்பு தேதி',j.noticeDate],['விண்ணப்ப தொடக்கம்',j.startDate],['தேர்வு தேதி',j.examDate],['இட ஒதுக்கீடு வாரியாக காலியிடம்',j.resv],['அதிகாரப்பூர்வ இணையதளம்',j.site],['தொடர்பு',j.contact],['தகவல் மூலம்',j.autoSrc]].forEach(r=>{if(r[1])rows.push([r[0],/^\d{4}-\d\d-\d\d$/.test(r[1])?fmt(r[1]):r[1]])});
   const desc=(j.desc||`${j.org} நிறுவனம் ${j.post} பணிக்கு தகுதியுள்ளவர்களிடமிருந்து விண்ணப்பங்களை வரவேற்கிறது.\nமேலே உள்ள அட்டவணையில் கல்வித் தகுதி, சம்பளம், கடைசி தேதி உள்ளிட்ட விவரங்கள் கொடுக்கப்பட்டுள்ளன.\nவிண்ணப்பிக்கும் முன் முழு அறிவிப்பையும் கவனமாகப் படியுங்கள்.`).split(/\n+/).map(p=>`<p style="margin-top:8px">${esc(p)}</p>`).join('');
   const steps=j.type==='govt'?['அதிகாரப்பூர்வ அறிவிப்பைப் படித்து தகுதியை உறுதி செய்யுங்கள்','தேவையான ஆவணங்கள் (கல்விச் சான்று, சாதிச் சான்று, புகைப்படம், கையொப்பம்) தயார் செய்யுங்கள்','அதிகாரப்பூர்வ இணையதளத்தில் ஆன்லைனில் விண்ணப்பியுங்கள்','கட்டணம் செலுத்தி, விண்ணப்ப நகலைப் பாதுகாத்து வையுங்கள்']:j.type==='pvt'?['உங்கள் சுயவிவரத்தைப் பதிவு செய்யுங்கள்','"விண்ணப்பிக்க" பொத்தானை அழுத்துங்கள்','நிறுவனம் உங்களை தொலைபேசி / மின்னஞ்சலில் தொடர்பு கொள்ளும்']:['பாஸ்போர்ட் செல்லுபடியாகும் காலத்தைச் சரிபார்க்கவும்','"விண்ணப்பிக்க" பொத்தானை அழுத்துங்கள்','சரிபார்க்கப்பட்ட ஏஜென்சி நேர்காணலுக்கு அழைக்கும்','எந்தக் கட்டணத்தையும் முன்கூட்டியே செலுத்தாதீர்கள்; ஒப்பந்தத்தை எழுத்தில் பெறுங்கள்'];
@@ -618,7 +567,7 @@ function roadmapBody(admin){
 }
 function pRoad(){return crumb([['முகப்பு','home'],['வசதிகள்']])+sectionHead('வசதிகள் & அடுத்த கட்டம்','வேலை தேடுபவர், மாணவர், ஆசிரியர், நிறுவனம், Admin — அனைவருக்கும்')+roadmapBody(false)}
 function pStatic(k){
-  const T={about:['எங்களைப் பற்றி','வேலை வாசல் என்பது தமிழ் மொழியில் அரசு, தனியார் மற்றும் வெளிநாட்டு வேலைவாய்ப்பு அறிவிப்புகளை எளிமையாக வழங்கும் தகவல் தளம். ஒவ்வொரு அறிவிப்பிலும் தகுதி, சம்பளம், கடைசி தேதி, விண்ணப்பிக்கும் முறை தெளிவாகத் தமிழில் தரப்படும்.\nநாங்கள் எந்த அரசு நிறுவனத்தின் அதிகாரப்பூர்வ பிரதிநிதி அல்ல. அதிகாரப்பூர்வ அறிவிப்பு இணைப்பு ஒவ்வொரு போஸ்டிலும் கொடுக்கப்படும்.'],
+  const T={about:['எங்களைப் பற்றி','TAMILAN CAREERS என்பது தமிழ் மொழியில் அரசு, தனியார் மற்றும் வெளிநாட்டு வேலைவாய்ப்பு அறிவிப்புகளை எளிமையாக வழங்கும் தகவல் தளம். ஒவ்வொரு அறிவிப்பிலும் தகுதி, சம்பளம், கடைசி தேதி, விண்ணப்பிக்கும் முறை தெளிவாகத் தமிழில் தரப்படும்.\nநாங்கள் எந்த அரசு நிறுவனத்தின் அதிகாரப்பூர்வ பிரதிநிதி அல்ல. அதிகாரப்பூர்வ அறிவிப்பு இணைப்பு ஒவ்வொரு போஸ்டிலும் கொடுக்கப்படும்.'],
   contact:['தொடர்புக்கு','உங்கள் கேள்விகள், புகார்கள், வேலை அறிவிப்பு அனுப்ப:\nமின்னஞ்சல்: contact@example.in (டெமோ)\nபோலி வேலை பற்றிய புகார்களுக்கும் இதே முகவரியைப் பயன்படுத்தலாம்.'],
   privacy:['தனியுரிமைக் கொள்கை','நீங்கள் பதிவு செய்யும்போது கொடுக்கும் பெயர், மொபைல், மின்னஞ்சல், கல்வி விவரங்கள் வேலை பரிந்துரைக்கும் நோக்கத்திற்காக மட்டும் பயன்படுத்தப்படும். நிறுவனங்களுக்கு உங்கள் அனுமதி இல்லாமல் தொடர்பு விவரங்கள் வழங்கப்படாது.\nGoogle Analytics, Google AdSense போன்ற மூன்றாம் தரப்பு சேவைகள் குக்கீகளைப் பயன்படுத்தலாம். விளம்பரத் தனிப்பயனாக்கத்தை Google விளம்பர அமைப்புகளில் மாற்றலாம்.\nஉங்கள் கணக்கை நீக்கக் கோரினால் தரவு நீக்கப்படும்.'],
   terms:['விதிமுறைகள்','இந்தத் தளத்தைப் பயன்படுத்துவதன் மூலம் கீழ்க்கண்டவற்றை ஏற்கிறீர்கள்: போலியான தகவல் அளிக்கக் கூடாது; நிறுவனங்கள் வேலை தேடுபவரிடம் பணம் வசூலிக்கக் கூடாது; விதிமீறும் கணக்குகள் தடை செய்யப்படும்.'],
@@ -651,11 +600,11 @@ function updateSEO(f){
 function render(){
   timers.forEach(clearInterval);timers=[];
   const r=(location.hash.slice(1)||'home');const [p,...rest]=r.split('-');const id=rest.join('-');
-  document.title='வேலை வாசல்';
+  document.title='TAMILAN CAREERS';
   let h;
   switch(p){
     case 'home':h=pHome();break;case 'search':h=pSearch();break;case 'govt':h=pGovt();break;case 'qual':h=pQual(id);break;case 'dept':h=pDept(id);break;case 'state':h=pState(id);break;
-    case 'private':h=pPrivate();break;case 'intl':h=pIntl();break;case 'job':h=pJob(id);break;case 'seeker':h=pSeeker();break;case 'employer':h=pEmployer();break;
+    case 'private':h=S.session&&S.session.role==='super'?pPrivate():pNF();break;case 'intl':h=S.session&&S.session.role==='super'?pIntl():pNF();break;case 'job':h=pJob(id);break;case 'seeker':h=pSeeker();break;case 'employer':h=pEmployer();break;
     case 'admin':h=pAdmin();break;case 'superadmin':h=pSuper();break;case 'roadmap':h=pRoad();break;
     case 'about':case 'contact':case 'privacy':case 'terms':case 'disclaimer':h=pStatic(p);break;
     default:h=pNF();
@@ -675,11 +624,7 @@ const A={
   setTab:t=>{setPath(S,t.dataset.k,t.dataset.v);render()},
   setF:t=>{const k=t.dataset.k,v=t.dataset.v;S.f[k]=(S.f[k]===v&&!t.dataset.force)?'':v;if(k==='pLetter')S.f.pCat='';if(k==='iLetter')S.f.iCat='';render()},
   save:t=>{if(!S.session||S.session.role!=='seeker'){toast('சேமிக்க முதலில் உள்நுழையுங்கள்');go('seeker');return}const id=+t.dataset.id;S.saved.has(id)?S.saved.delete(id):S.saved.add(id);render()},
-  apply:t=>{const j=S.jobs.find(x=>x.id===+t.dataset.id);
-    if(j.type==='govt'){toast('டெமோ: உண்மையான தளத்தில் இது அதிகாரப்பூர்வ இணைப்புக்குச் செல்லும்');return}
-    if(!S.session||S.session.role!=='seeker'){toast('விண்ணப்பிக்க முதலில் பதிவு / உள்நுழைவு செய்யுங்கள்');go('seeker');return}
-    if(S.apps.some(a=>a.job===j.id&&a.seeker===S.session.id)){toast('ஏற்கனவே விண்ணப்பித்துள்ளீர்கள்');return}
-    S.apps.push({job:j.id,seeker:S.session.id,date:addDays(0),status:'சமர்ப்பிக்கப்பட்டது'});toast('விண்ணப்பம் அனுப்பப்பட்டது');log('விண்ணப்பம்: '+j.post)},
+  apply:t=>{const j=S.jobs.find(x=>x.id===+t.dataset.id);if(!j)return;const url=j.applyUrl||j.site||j.officialUrl;if(!url||!/^https?:\\/\\//i.test(url)){toast('அதிகாரப்பூர்வ விண்ணப்ப இணைப்பு கிடைக்கவில்லை. அறிவிப்பு மூலத்தைப் பார்க்கவும்.');return}window.open(url,'_blank','noopener,noreferrer')},
   reqContact:()=>toast('தொடர்பு கோரிக்கை அனுப்பப்பட்டது (டெமோ)'),
   reseo:()=>{const f=$('form[data-f="post"]');['seoTitle','metaDesc','slug','keywords'].forEach(n=>delete f.elements[n].dataset.m);updateSEO(f)},
   toggleStatus:t=>{const j=S.jobs.find(x=>x.id===+t.dataset.id);j.status=j.status==='published'?'draft':'published';log('நிலை மாற்றம்: '+j.post);render()},
@@ -756,54 +701,7 @@ const PP=[['it','மென்பொருள் உருவாக்குந�
 const IP=[['cook','சமையல்காரர்','uae',['10'],'AED 1,500 – 2,000'],['nrs','செவிலியர்','ksa',['med'],'SAR 4,000 – 6,000'],['wld','வெல்டர்','qat',['iti'],'QAR 1,800 – 2,500'],['drv','கனரக ஓட்டுநர்','kwt',['10'],'KWD 180 – 250'],['ele','எலக்ட்ரீஷியன்','omn',['iti'],'OMR 220 – 320']];
 const shingle=s=>{const w=String(s).split(/\s+/).filter(Boolean),o=new Set();for(let i=0;i<w.length-2;i++)o.add(w.slice(i,i+3).join(' '));return o};
 const overlap=(a,b)=>{const A=shingle(a),B=shingle(b);if(!A.size)return 0;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/A.size};
-function mkRaw(type,s){
-  const r={type,src:s,notif:ri(1,4)+'/2026',last:addDays(ri(8,45))};
-  if(Math.random()<.15)r.last='';
-  if(type==='govt'){const p=rnd(GP);Object.assign(r,{org:s.name.replace(' – ',' '),level:s.st?'state':'central',state:s.st,dept:p[0],post:p[1],qual:p[2],salary:p[3],vac:ri(5,900)})}
-  if(type==='pvt'){const p=rnd(PP);Object.assign(r,{org:s.name.replace(' Careers',''),cat:p[0],post:p[1],qual:p[2],salary:p[3],exp:p[4],city:p[5],vac:ri(2,40),notif:''})}
-  if(type==='intl'){const p=rnd(IP);Object.assign(r,{org:s.gov?rnd(['அல்-ஹிலால் குழுமம்','கல்ஃப் கான்ட்ராக்டிங்','ஸ்டார் ஹாஸ்பிட்டாலிட்டி']):s.name.replace(' Careers',''),cat:p[0],post:p[1],country:p[2],qual:p[3],salary:p[4],vac:ri(5,120),verified:!!s.gov,lic:s.gov?'RA-'+ri(1000,9999)+'/2026':'',notif:''})}
-  return r;
-}
-function rewrite(r){
-  const q=r.qual.map(x=>QN[x]).join(', '),ls=fmt(r.last);
-  const a=rnd([`${r.org} அமைப்பு ${r.post} பதவிக்கு ஆட்களைத் தேர்வு செய்யவுள்ளது.`,`${r.post} பணியிடத்துக்கான புதிய வாய்ப்பை ${r.org} அறிவித்துள்ளது.`,`${r.org} வெளியிட்டுள்ள ${r.post} வேலைவாய்ப்புச் செய்தி இது.`]);
-  const b=r.vac?rnd([`இதன் மூலம் ${r.vac} பேர் பணியில் சேர வாய்ப்புள்ளது.`,`நிரப்பப்படவுள்ள இடங்கள்: ${r.vac}.`,`அறிவிப்பில் ${r.vac} காலிப் பணியிடங்கள் குறிப்பிடப்பட்டுள்ளன.`]):'';
-  const c=rnd([`விண்ணப்பதாரர்கள் ${q} முடித்திருக்க வேண்டும்.`,`அடிப்படைத் தகுதியாக ${q} கேட்கப்பட்டுள்ளது.`,`${q} படித்தவர்கள் இதற்கு முயற்சிக்கலாம்.`]);
-  const d=r.salary?rnd([`மாதச் சம்பளம் ${r.salary} வரை கிடைக்கும்.`,`ஊதிய வரம்பு: ${r.salary}.`,`சம்பள அளவு ${r.salary} ஆகும்.`]):'';
-  const e=rnd([`விண்ணப்பங்களை ${ls} தேதிக்குள் அனுப்ப வேண்டும்.`,`${ls} என்பது கடைசி நாள்; அதற்குள் விண்ணப்பிக்கவும்.`,`இறுதி நாளான ${ls}-க்குப் பிறகு விண்ணப்பம் ஏற்கப்படாது.`]);
-  const tip={govt:'முழு விவரங்களுக்கு அதிகாரப்பூர்வ அறிவிப்பை ஒருமுறை சரிபார்த்துக் கொள்ளுங்கள்.',pvt:'நேர்காணலுக்கு முன் நிறுவனத்தின் அதிகாரப்பூர்வ தளத்தில் பணி விவரத்தை உறுதி செய்யுங்கள்.',intl:'விசா, ஒப்பந்தம் ஆகியவற்றை எழுத்தில் பெறாமல் எந்தப் பணமும் செலுத்த வேண்டாம்.'}[r.type];
-  return [[a,b].filter(Boolean).join(' '),[c,d,e].filter(Boolean).join(' '),tip].join('\n');
-}
-function proc(r){
-  const C=S.settings.auto,rec={id:(AU.log[0]?AU.log[0].id:0)+1,t:new Date().toLocaleTimeString('ta-IN'),type:r.type,org:r.org,post:r.post,src:r.src.name};
-  AU.stats.fetched++;
-  const key=[r.type,r.org,r.post,r.notif].join('|');
-  if(AU.seen[key]){rec.s='dup';rec.why='ஏற்கனவே உள்ளது (நகல்)';AU.stats.dup++;return rec}
-  AU.seen[key]=1;
-  const why=[],desc=rewrite(r),q=r.qual.map(x=>QN[x]).join(', ');
-  const raw=`${r.org} ${r.post} பணிக்கு ${r.vac} காலியிடங்கள் அறிவிக்கப்பட்டுள்ளன. தகுதி: ${q}. கடைசி தேதி: ${fmt(r.last)}.`;
-  rec.orig=Math.round(100-overlap(desc,raw)*100);
-  if(!r.last)why.push('கடைசி தேதி கிடைக்கவில்லை');
-  if(C.needLink&&!r.src.url)why.push('மூல இணைப்பு இல்லை');
-  if(r.type==='intl'&&!r.verified)why.push('ஏஜென்சி உரிமம் சரிபார்க்கப்படவில்லை');
-  if(rec.orig<C.minOrig)why.push(`ஒரிஜினாலிட்டி ${rec.orig}% < ${C.minOrig}%`);
-  if(!C.pub[r.type])why.push('இந்த வகைக்கு தானியங்கி வெளியீடு நிறுத்தம்');
-  if(AU.day>=C.maxDay)why.push('தினசரி வரம்பு எட்டியது');
-  const j={type:r.type,org:r.org,post:r.post,vac:r.vac,qual:r.qual,salary:r.salary,lastDate:r.last,applyUrl:r.src.url,desc,auto:true,demo:true,autoSrc:r.src.name,slugText:r.src.url.replace(/https?:\/\/(www\.)?/,'').split('/')[0]+' '+r.type+' '+S.nid};
-  if(r.type==='govt')Object.assign(j,{level:r.level,state:r.state,dept:r.dept,notif:r.notif});
-  if(r.type==='pvt')Object.assign(j,{cat:r.cat,city:r.city,exp:r.exp,jtype:'FULL_TIME',mode:'அலுவலகம்'});
-  if(r.type==='intl')Object.assign(j,{cat:r.cat,country:r.country,lic:r.lic,verified:r.verified,contract:'2 ஆண்டு'});
-  if(why.length){rec.s='hold';rec.why=why.join(' · ');AU.queue.push({qid:rec.id,rec,job:j});AU.stats.hold++}
-  else{const a=addJob(j);rec.s='pub';rec.jid=a.id;AU.day++;AU.stats.pub++;log('ஆட்டோ போஸ்ட்: '+j.post+' ('+r.src.name+')')}
-  return rec;
-}
-function runAuto(type){
-  const C=S.settings.auto;if(!C.on){toast('ஆட்டோ போஸ்ட் நிறுத்தப்பட்டுள்ளது');return}
-  const ts=type==='all'?['govt','pvt','intl']:[type];let p=0,h=0,d=0;
-  ts.forEach(t=>{C.src[t].filter(s=>s.on&&s.url).sort(()=>Math.random()-.5).slice(0,8).forEach(s=>{const n=ri(1,2);for(let k=0;k<n;k++){const rec=proc(mkRaw(t,s));AU.log.unshift(rec);rec.s==='pub'?p++:rec.s==='hold'?h++:d++}})});
-  AU.log.length=Math.min(AU.log.length,200);
-  toast(`வெளியானவை ${p} · நிறுத்தம் ${h} · நகல் ${d}`);render();
-}
+function runAuto(type){toast('மாதிரி வேலை உருவாக்கம் முடக்கப்பட்டுள்ளது. அதிகாரப்பூர்வ Source Scanner இணைப்பு தனியாகச் செய்யப்படும்.');}
 function recTable(arr){
   if(!arr.length)return '<div class="empty">இன்னும் ஓட்டம் இல்லை. "இப்போதே தேடி போஸ்ட் செய்" அழுத்துங்கள்.</div>';
   const bd={pub:'<span class="ok">வெளியானது</span>',hold:'<span class="warn">நிறுத்தம்</span>',dup:'<span class="bad">நகல்</span>'};
@@ -842,6 +740,48 @@ FORMS.autoSrcAdd=f=>{const d=new FormData(f),t=f.dataset.t,n='x'+Date.now();S.se
 document.addEventListener('change',e=>{const t=e.target,u=t.dataset.su;if(!u)return;const [ty,id,fd]=u.split('|'),s=S.settings.auto.src[ty].find(x=>x.id===id);if(!s)return;
   if(fd==='on'){if(t.checked&&!s.url){t.checked=false;toast('முதலில் URL சேர்க்கவும்');return}s.on=t.checked}else{s.url=t.value.trim();if(!s.url)s.on=false}toast('சேமிக்கப்பட்டது')});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const h=FORMS[f.dataset.f];if(h)h(f)});
+
+async function loadTamilanGovernmentJobs(){
+  const client=window.supabase.createClient("https://qkmljuuusfjowexvybvy.supabase.co","sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const fields='id,job_title,job_slug,description,vacancies,salary_min,salary_max,salary_currency,salary_period,education_level,qualification_tags,department_name,state_name,application_deadline,published_at,created_at,application_url,official_notification_url,official_website_url,age_limit,application_fee,selection_process,notification_number,notification_date,application_start_date,exam_date,seo_title,meta_description,seo_keywords,government_scope,government_category,job_type_label,recruitment_authority,location,job_category';
+  const {data,error}=await client.from('government_jobs').select(fields).eq('status','published').order('published_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  const qMap=[
+    [/\b8\b|8th|எட்டாம்/,'8'],[/\b10\b|sslc|பத்தாம்/,'10'],[/\b12\b|hsc|பன்னிரண்டாம்/,'12'],
+    [/iti|ஐடிஐ/,'iti'],[/diploma|டிப்ளமோ/,'dip'],[/bachelor|degree|பட்டப்படிப்பு|இளங்கலை/,'deg'],
+    [/master|postgraduate|முதுகலை|முதுகலைப்/,'pg'],[/engineering|b\.?e\.?|b\.?tech|பொறியியல்/,'eng'],
+    [/medical|nursing|மருத்துவ|செவிலிய/,'med'],[/law|llb|சட்டம்/,'law']
+  ];
+  const deptMap=[
+    [/tnpsc|psc|தேர்வாணையம்/,'psc'],[/police|காவல்/,'police'],[/teacher|education|ஆசிரியர்|கல்வி/,'teach'],
+    [/health|medical|மருத்துவ|சுகாதார/,'health'],[/bank|வங்கி/,'bank'],[/railway|ரயில்வே/,'rail'],
+    [/postal|post office|அஞ்சல்/,'post'],[/court|நீதிமன்றம்/,'court'],[/defen[cs]e|army|navy|ராணுவம்/,'def'],
+    [/electric|tangedco|மின்வாரியம்/,'eb'],[/local|panchayat|உள்ளாட்சி|கிராம/,'local'],[/ssc/,'ssc'],[/upsc/,'upsc']
+  ];
+  return (data||[]).map((r,index)=>{
+    const rawQual=[...(Array.isArray(r.qualification_tags)?r.qualification_tags:[]),r.education_level||''].join(' ').toLowerCase();
+    const qual=[...new Set(qMap.filter(([re])=>re.test(rawQual)).map(([,id])=>id))];
+    const deptText=[r.department_name,r.recruitment_authority,r.job_category].filter(Boolean).join(' ').toLowerCase();
+    const dept=(deptMap.find(([re])=>re.test(deptText))||[])[1]||'local';
+    const level=/central/i.test(r.government_scope||'')?'central':'state';
+    const state=/tamil nadu|தமிழ்நாடு/i.test(r.state_name||'')?'tn':'';
+    const id=parseInt(String(r.id||'').replace(/-/g,'').slice(0,8),16)||index+1;
+    const salary=(r.salary_min!=null||r.salary_max!=null)?[r.salary_min,r.salary_max].filter(v=>v!=null).map(v=>'₹'+Number(v).toLocaleString('en-IN')).join(' – ')+(r.salary_period==='monthly'?'/மாதம்':''):'';
+    const official=r.official_notification_url||r.official_website_url||'';
+    return {id,type:'govt',level,state,dept,org:r.recruitment_authority||r.department_name||'அரசுத் துறை',
+      post:r.job_title||'அரசு வேலைவாய்ப்பு',title:r.job_title||'அரசு வேலைவாய்ப்பு',
+      slug:r.job_slug||'',slugText:r.job_slug||r.job_title||'',vac:r.vacancies||0,qual,salary,
+      lastDate:r.application_deadline?r.application_deadline.slice(0,10):'',posted:r.published_at||r.created_at||'',
+      views:0,status:'published',demo:false,desc:r.description||'',age:r.age_limit||'',fee:r.application_fee||'',
+      sel:r.selection_process||'',notif:r.notification_number||'',noticeDate:r.notification_date||'',
+      startDate:r.application_start_date||'',examDate:r.exam_date||'',site:r.official_website_url||official,
+      applyUrl:r.application_url||official,officialUrl:official,autoSrc:official,
+      pdfUrl:/\.pdf(?:[?#]|$)/i.test(official)?official:'',keywords:Array.isArray(r.seo_keywords)?r.seo_keywords:[],
+      metaDesc:r.meta_description||'',grp:r.government_category||'',city:r.location||''};
+  });
+}
+
+try{S.jobs=await loadTamilanGovernmentJobs();S.nid=S.jobs.reduce((n,j)=>Math.max(n,j.id+1),1);if(!S.jobs.length)S.settings.notice='தற்போது வெளியிடப்பட்ட அரசு வேலைகள் இல்லை. புதிய அதிகாரப்பூர்வ அறிவிப்புகள் வந்ததும் இங்கே காட்டப்படும்.';}catch(err){console.error('TAMILAN CAREERS job feed:',err);S.jobs=[];S.settings.notice='அரசு வேலைவாய்ப்பு தகவல்களை இப்போது ஏற்ற முடியவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.';}
 render();
 })();
 </script>
