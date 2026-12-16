@@ -6,6 +6,7 @@ on:
       - feature/velai-vasal-demo-integration
     paths:
       - 'preview/velai-vasal-demo-reference.html'
+      - 'preview/velai-vasal-safe-demo.html'
       - 'company-job-portal.html'
       - 'student-profile.html'
       - 'employer-auth.html'
@@ -18,6 +19,7 @@ on:
       - main
     paths:
       - 'preview/velai-vasal-demo-reference.html'
+      - 'preview/velai-vasal-safe-demo.html'
       - 'company-job-portal.html'
       - 'student-profile.html'
       - 'employer-auth.html'
@@ -53,6 +55,12 @@ jobs:
               'persistSession:true',
               "window.location.replace('../company-job-portal.html')",
               "window.location.replace('../super-admin-login.html')"
+            ]],
+            ['preview/velai-vasal-safe-demo.html', [
+              'PREVIEW_BACKEND_DISABLED=true',
+              'Preview backend is isolated',
+              'const TC_SB={',
+              'Preview Mode'
             ]],
             ['company-job-portal.html', [
               'tc_submit_company_market_verification',
@@ -93,13 +101,26 @@ jobs:
                 if (html.includes(forbidden)) throw new Error('Unsafe demo behaviour remains: ' + forbidden);
               }
             }
+            if (file === 'preview/velai-vasal-safe-demo.html') {
+              for (const forbidden of ['qkmljuuusfjowexvybvy.supabase.co', 'sb_publishable_', '@supabase/supabase-js', 'window.supabase.createClient', 'fetch(', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'sendBeacon']) {
+                if (html.includes(forbidden)) throw new Error('Safe preview must not access production/backend services: ' + forbidden);
+              }
+            }
             fs.writeFileSync('/tmp/' + file.split('/').pop() + '.js', scripts.join('\n'));
           }
           NODE
           node --check /tmp/velai-vasal-demo-reference.html.js
+          node --check /tmp/velai-vasal-safe-demo.html.js
           node --check /tmp/company-job-portal.html.js
           node --check /tmp/employer-auth.html.js
           node --check /tmp/student-profile.html.js
           node --check /tmp/super-admin-companies.html.js
       - name: Verify backend ownership and private evidence contracts
         run: node --test tests/velai-vasal-integration-contract.test.js
+      - name: Upload isolated static preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: velai-vasal-safe-static-preview
+          path: preview/velai-vasal-safe-demo.html
+          if-no-files-found: error
+          retention-days: 7
