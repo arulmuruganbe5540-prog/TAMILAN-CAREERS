@@ -218,3 +218,12 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Official website, notification and PDF links on job-detail pages are now rendered only when their URL begins with HTTP or HTTPS; non-web schemes are not turned into clickable anchors.
 - Added an automated contract test for the URL scheme guard and all three link placements.
 - The existing Apply action continues to validate its destination before opening a new tab.
+
+
+## Employer and candidate authentication review — 16 December 2026
+
+- Read-only inspection of the connected production schema confirmed that `register_portal_role` is restricted to self-assignment of `job_seeker` or `company_member`; it does not permit self-assignment of admin or super-admin roles. Its SECURITY DEFINER implementation is limited to creating/updating the caller's own profile and creating the candidate profile when appropriate.
+- Read-only RLS review confirmed employer job inserts require an active company membership and the matching market verification status to be `verified`; inserts are constrained to the signed-in creator and `pending_review` status. Public reads are restricted to published, in-deadline jobs and verified company status. No production rows or policies were changed.
+- Fixed Employer registration/login handlers so network exceptions are shown to the user, busy state and disabled buttons are always reset, and a failed role setup does not leave a partial authenticated session active.
+- Added a regression contract for Employer Auth network-failure recovery.
+- Live email delivery, real candidate/employer sign-in and end-to-end portal submission remain untested because no dedicated test accounts were created; the production database remains read-only.
