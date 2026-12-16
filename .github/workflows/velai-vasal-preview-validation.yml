@@ -12,6 +12,17 @@ on:
       - 'tests/velai-vasal-integration-contract.test.js'
       - '.github/workflows/velai-vasal-preview-validation.yml'
 
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'preview/velai-vasal-demo-reference.html'
+      - 'company-job-portal.html'
+      - 'employer-auth.html'
+      - 'super-admin-companies.html'
+      - 'tests/velai-vasal-integration-contract.test.js'
+      - '.github/workflows/velai-vasal-preview-validation.yml'
+
 permissions:
   contents: read
 
