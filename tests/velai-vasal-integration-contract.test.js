@@ -93,3 +93,11 @@ test('government job details expose official website and notification links', ()
   assert.match(preview, /j\.officialUrl&&j\.officialUrl!==j\.site/);
   assert.match(preview, /அறிவிப்பில் குறிப்பிடப்பட்டுள்ள ஆன்லைன் \/ ஆஃப்லைன் விண்ணப்ப முறையைப் பின்பற்றுங்கள்/);
 });
+
+test('official external links are limited to HTTP or HTTPS URLs', () => {
+  assert.match(preview, /safeExternal=value=>\/^https\?:\\\/\\\//i\.test\(String\(value\|\|' '\)\)/);
+  assert.match(preview, /const siteUrl=safeExternal\(j\.site\),noticeUrl=safeExternal\(j\.officialUrl\),pdfUrl=safeExternal\(j\.pdfUrl\)/);
+  assert.match(preview, /href="\$\{esc\(siteUrl\)\}"/);
+  assert.match(preview, /href="\$\{esc\(noticeUrl\)\}"/);
+  assert.match(preview, /href="\$\{esc\(pdfUrl\)\}"/);
+});
