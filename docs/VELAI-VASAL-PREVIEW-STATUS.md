@@ -440,3 +440,11 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Extended the publisher contract test to verify the internal atomic RPC is executable only by `service_role`, with public/anon/authenticated execution revoked; the exposed wrapper remains `SECURITY INVOKER` and is also restricted to `service_role`.
 
 - A further NULL-semantics review found that a missing notice category or extraction status could also leave a PL/pgSQL `IF` condition NULL. The atomic publisher now uses `IS DISTINCT FROM` for both fields, with a matching regression assertion. This remains a feature-branch migration edit only.
+
+## No-cost disposable PostgreSQL migration verification — 17 December 2026
+
+- Added a minimal SQL bootstrap schema and smoke fixture for the verified Government notice publisher migration.
+- Added a GitHub Actions job using an ephemeral PostgreSQL 16 service container; it bootstraps only the minimum Supabase auth/table shape, applies the feature-branch migration, and verifies missing verification evidence and NULL category are rejected, while browser roles cannot execute the publisher RPC.
+- The database exists only for the CI job and is discarded when the runner ends. This avoids creating a paid Supabase Development Branch and does not use production credentials or data.
+- This is a migration compile/guard/ACL smoke test against a minimal disposable schema, not a full clone of the live Supabase project. Full integration still requires a complete local Supabase stack or dedicated test project.
+- No paid resources were provisioned; no production DB or live website changes were made.
