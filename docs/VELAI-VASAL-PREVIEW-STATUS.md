@@ -178,3 +178,12 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Kept `noindex,nofollow` so this isolated preview source is not intended for search indexing.
 - Added a Node contract test that guards metadata placement and the noindex directive.
 - This is a preview-branch-only markup correction; no production page, SEO metadata, domain, or deployment was changed.
+
+
+## Public government-only presentation and job-detail layout — 16 December 2026
+
+- Removed Private and International job choices from the public preview hero search, category tiles, and public-facing introduction; public search now explicitly filters to published Government Jobs only.
+- Kept Private and International management routes out of public navigation; their content is not exposed from the homepage.
+- Replaced the public job-detail facts table with responsive definition-list rows, stacking labels and values on narrow mobile screens. Admin and employer management tables remain internal management UI.
+- Added automated contracts for the government-only public search/category presentation and table-free public job-detail layout.
+- These changes are confined to the isolated preview feature branch. No production site, main branch, Supabase data, DNS, or live hosting configuration was changed.
