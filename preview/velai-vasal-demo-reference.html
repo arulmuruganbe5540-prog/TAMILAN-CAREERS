@@ -72,7 +72,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mq a{margin-right:34px;font-size:14px}
 .mq a::before{content:"▸ ";color:var(--accent)}
 @keyframes mq{to{transform:translateX(-100%)}}
-.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini.govt-only{grid-template-columns:minmax(190px,260px);justify-content:end}\n.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mini a{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px;text-align:center;font-weight:600;font-size:14px}
 .mini a small{display:block;font-weight:400;opacity:.8;font-size:12px}
 @media(prefers-reduced-motion:reduce){.rotbox div,.tr,.mq div{animation:none}}
@@ -290,7 +290,7 @@ function shell(inner,route){
   return `<header class="hd"><div class="w"><a class="logo" href="#home"><i>வ</i>TAMILAN CAREERS</a><button class="burger" data-a="burger" aria-label="மெனு">☰ மெனு</button><nav class="nav" id="nav">${nav.map(n=>`<a class="${on(n[0])}" href="#${n[0]}">${n[1]}</a>`).join('')}</nav></div></header>
   <div class="demo"><div class="w"><span>${esc(S.settings.notice)}</span><span>டெமோ பேனல்: <a href="#admin">Admin</a> · <a href="#superadmin">Super Admin</a></span></div></div>
   <main>${inner}</main>
-  <footer class="ft"><div class="w"><div class="cols"><div><h4>TAMILAN CAREERS</h4><p>அரசு, தனியார், வெளிநாட்டு வேலைவாய்ப்பு அறிவிப்புகள் தமிழில் — தெளிவான விளக்கங்களுடன்.</p></div>
+  <footer class="ft"><div class="w"><div class="cols"><div><h4>TAMILAN CAREERS</h4><p>மத்திய மற்றும் மாநில அரசு வேலைவாய்ப்பு அறிவிப்புகள் தமிழில் — அதிகாரப்பூர்வ மூலங்களுடன்.</p></div>
   <div><h4>வேலைகள்</h4><a href="#govt">அரசு வேலை</a></div>
   <div><h4>பயனர்கள்</h4><a href="#seeker">வேலை தேடுபவர்</a><a href="#employer">நிறுவனம் / ஏஜென்சி</a><a href="#roadmap">வசதிகள்</a></div>
   <div><h4>தகவல்</h4><a href="#about">எங்களைப் பற்றி</a><a href="#contact">தொடர்புக்கு</a><a href="#privacy">தனியுரிமைக் கொள்கை</a><a href="#terms">விதிமுறைகள்</a><a href="#disclaimer">மறுப்புரை</a></div></div>
@@ -304,11 +304,11 @@ function hero(){
   S.near=near;
   const mq=p.slice(0,14).map(j=>`<a href="#job-${j.id}">${esc(j.title)}</a>`).join('');
   return `<section class="hero"><div class="w">
-  <h1>${H.rot?`உங்கள் அடுத்த <span class="rotbox"><div><b>அரசு வேலை</b><b>தனியார் வேலை</b><b>வெளிநாட்டு வேலை</b><b>அரசு வேலை</b></div></span><br>`:'உங்கள் அடுத்த '}வேலை இங்கே தொடங்கும்</h1>
-  <p class="sub">மத்திய & மாநில அரசு வேலைகள், இந்திய தனியார் நிறுவனங்கள், வெளிநாட்டு வாய்ப்புகள் — மூன்றும் தனித்தனியாக, தமிழில்.</p>
-  <form class="sbar" data-f="search"><select name="t"><option value="">அனைத்து வேலைகள்</option><option value="govt">அரசு வேலை</option><option value="pvt">தனியார் வேலை</option><option value="intl">வெளிநாட்டு வேலை</option></select><input name="q" placeholder="பதவி, துறை, மாநிலம், நகரம் தேடுக…" aria-label="தேடல்"><button class="btn ac">தேடு</button></form>
+  <h1>${H.rot?`உங்கள் அடுத்த <span class="rotbox"><div><b>மத்திய அரசு வேலை</b><b>தமிழ்நாடு அரசு வேலை</b><b>அனைத்து மாநில அரசு வேலை</b><b>மத்திய அரசு வேலை</b></div></span><br>`:'உங்கள் அடுத்த '}வேலை இங்கே தொடங்கும்</h1>
+  <p class="sub">மத்திய அரசு மற்றும் அனைத்து மாநில அரசு வேலைவாய்ப்பு அறிவிப்புகள் — அதிகாரப்பூர்வ தகவல்கள், தகுதி, கடைசி தேதி மற்றும் விண்ணப்ப இணைப்புகள் தமிழில்.</p>
+  <form class="sbar" data-f="search"><select name="t" aria-label="வேலை வகை"><option value="govt">அரசு வேலை</option></select><input name="q" placeholder="பதவி, துறை, மாநிலம், நகரம் தேடுக…" aria-label="தேடல்"><button class="btn ac">தேடு</button></form>
   <div class="hrow">${H.timer&&near.length?`<div class="tmcard"><div class="timer"><svg viewBox="0 0 44 44"><circle class="tr-bg" cx="22" cy="22" r="19"/><circle class="tr" cx="22" cy="22" r="19"/></svg></div><div id="tmTxt"></div></div>`:'<div></div>'}
-  <div class="mini"><a href="#govt">அரசு<small>${byType('govt').length} அறிவிப்பு</small></a><a href="#private">தனியார்<small>${byType('pvt').length} அறிவிப்பு</small></a><a href="#intl">வெளிநாடு<small>${byType('intl').length} அறிவிப்பு</small></a></div></div>
+  <div class="mini govt-only"><a href="#govt">அரசு வேலை<small>${byType('govt').length} வெளியிடப்பட்ட அறிவிப்புகள்</small></a></div></div>
   ${H.mq?`<div class="mq" aria-label="சமீபத்திய அறிவிப்புகள்"><div>${mq}</div></div>`:''}
   </div></section>`;
 }
@@ -329,7 +329,7 @@ function pHome(){
 }
 function pSearch(){
   const q=S.q.toLowerCase();
-  const r=pub().filter(j=>(!S.qt||j.type===S.qt)&&(!q||[j.title,j.org,j.post,loc(j),j.city,j.keywords.join(' ')].join(' ').toLowerCase().includes(q)));
+  const r=pub().filter(j=>j.type==='govt'&&(!q||[j.title,j.org,j.post,loc(j),j.city,j.keywords.join(' ')].join(' ').toLowerCase().includes(q)));
   return crumb([['முகப்பு','home'],['தேடல்']])+sectionHead('தேடல் முடிவுகள்',`"${esc(S.q)}" — ${r.length} முடிவுகள்`)+`<section class="w sec">${list(r,'பொருந்தும் வேலை கிடைக்கவில்லை. வேறு சொல்லில் தேடிப் பாருங்கள்.')}</section>`;
 }
 /* government */
