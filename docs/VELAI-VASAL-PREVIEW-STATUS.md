@@ -227,3 +227,12 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Fixed Employer registration/login handlers so network exceptions are shown to the user, busy state and disabled buttons are always reset, and a failed role setup does not leave a partial authenticated session active.
 - Added a regression contract for Employer Auth network-failure recovery.
 - Live email delivery, real candidate/employer sign-in and end-to-end portal submission remain untested because no dedicated test accounts were created; the production database remains read-only.
+
+
+## 2026-12-16 — Portal failure recovery follow-up
+- Seeker registration now signs out if role/profile setup fails after Supabase returns an authenticated session, preventing a partially configured session from lingering.
+- Company verification submission catches rejected network calls and always re-enables its submit button.
+- Indian private-job draft/review submission and international-job submission now catch network failures and always re-enable their submit buttons.
+- Failure messages advise employers to check their submissions before retrying where a request may have reached the server but its response was lost.
+- Added contract tests for these recovery paths.
+- These changes are feature-branch only. No production website deployment or Supabase writes were performed.
