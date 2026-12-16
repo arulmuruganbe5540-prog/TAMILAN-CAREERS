@@ -427,3 +427,12 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - The contract checks Super Admin role + AAL2 authorization or the signed scheduler path, dry-run as the default, bounded per-run publishing, fail-closed Owner module controls, and cursor advancement only during an explicit publish run.
 - It also protects the atomic publisher's SECURITY DEFINER / empty search_path boundary, service-role-only execution, and registered HTTPS source-host check.
 - This change adds tests only. No Edge Function deployment, SQL migration application, Supabase branch creation, production DB write, or live-site deployment was performed.
+
+
+## SQL publisher NULL-safe verification hardening — 17 December 2026
+
+- Reviewed the atomic verified-notice publisher against PostgreSQL NULL semantics.
+- Manual evidence checks now use `IS DISTINCT FROM` for required boolean/string facts, and the duplicate status uses an empty-string fallback. Missing JSON evidence therefore blocks publication instead of potentially producing a NULL condition in a PL/pgSQL `IF` expression.
+- The official notice URL HTTPS check also treats a missing URL as invalid.
+- Added regression contracts for every required verification key and the missing-URL guard.
+- Production migration history was checked read-only; this publisher migration is not recorded as applied there. The edit remains on the feature branch and has not been applied to any database.
