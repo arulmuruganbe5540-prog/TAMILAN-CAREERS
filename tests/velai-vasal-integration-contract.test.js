@@ -113,6 +113,13 @@ test('job seeker profile save reports partial writes and always unlocks the save
   assert.ok(profile.includes("finally{$('save').disabled=false}"));
 });
 
+test('job seeker alert and notification preference saves recover from network errors', () => {
+  const profile = read('student-profile.html');
+  assert.ok(profile.includes('Job alert could not be saved. Check your connection and try again.'));
+  assert.ok(profile.includes('Email preference could not be saved. Check your connection and try again.'));
+  assert.ok(profile.includes("finally{button.disabled=false}"));
+});
+
 test('employer portal submission handlers always re-enable controls after network errors', () => {
   assert.ok(employer.includes('Verification submission could not complete'));
   assert.ok(employer.includes('Private job submission could not complete'));
