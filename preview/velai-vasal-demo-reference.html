@@ -448,7 +448,7 @@ function pSeeker(){
   let b='';
   if(t==='dash')b=`<div class="stats"><div class="stat"><b>${pc}%</b><span>சுயவிவரம் முழுமை</span></div><div class="stat"><b>${S.saved.size}</b><span>சேமித்தவை</span></div><div class="stat"><b>${myApps.length}</b><span>விண்ணப்பங்கள்</span></div></div><div class="prog" style="margin-bottom:16px"><i style="width:${pc}%"></i></div><div class="sh"><h3 style="font-size:18px">உங்களுக்கான பரிந்துரைகள்</h3></div>${list(rec,'பரிந்துரைகள் இல்லை. உங்கள் விருப்பங்களைப் புதுப்பிக்கவும்.')}`;
   if(t==='saved')b=list(S.jobs.filter(j=>S.saved.has(j.id)),'இன்னும் எதையும் சேமிக்கவில்லை.');
-  if(t==='apps')b=myApps.length?`<div class="tbl"><table><tr><th>வேலை</th><th>தேதி</th><th>நிலை</th></tr>${myApps.map(a=>{const j=S.jobs.find(x=>x.id===a.job);return `<tr><td><a href="#job-${a.job}">${esc(j?j.post+' – '+j.org:(a.jobTitle||'அரசு வேலை'))}</a></td><td>${fmt(a.date)}</td><td>${esc(a.status)}</td></tr>`}).join('')}</table></div>`:'<div class="empty">இன்னும் விண்ணப்பிக்கவில்லை.</div>';
+  if(t==='apps')b=myApps.length?`<div class="tbl"><table><tr><th>வேலை</th><th>தேதி</th><th>நிலை</th></tr>${myApps.map(a=>{const j=S.jobs.find(x=>x.id===a.job);return `<tr><td>${j?`<a href="#job-${a.job}">${esc(j.post+' – '+j.org)}</a>`:esc(a.jobTitle||'அரசு வேலை')}</td><td>${fmt(a.date)}</td><td>${esc(a.status)}</td></tr>`}).join('')}</table></div>`:'<div class="empty">இன்னும் விண்ணப்பிக்கவில்லை.</div>';
   if(t==='alert')b=`<div class="panel"><h3>வேலை அறிவிப்பு எச்சரிக்கை</h3><form data-f="alerts" class="frm">${F('மாநிலம்','state',{t:'select',opts:stOpts})}${F('தகுதி','qual',{t:'select',opts:OPT(QUALS)})}<div class="fld full"><label>எவ்வாறு தெரிவிக்க வேண்டும்?</label><div class="ckrow">${CK('via',[['wa','WhatsApp'],['mail','மின்னஞ்சல்'],['push','Push அறிவிப்பு']])}</div></div><div class="fld full"><button class="btn">சேமி</button></div></form></div>`;
   if(t==='cv')b=`<div class="panel"><h3>ரெஸ்யூம் முன்னோட்டம்</h3><div style="border:1px solid var(--line);padding:18px;border-radius:10px;background:var(--bg)"><h2>${esc(u.name)}</h2><p>${esc(u.mobile)} · ${esc(u.email)}</p><p style="margin-top:8px"><b>கல்வி:</b> ${esc(QN[u.qual])}</p><p><b>அனுபவம்:</b> ${esc(u.exp||0)} ஆண்டு</p><p><b>திறன்கள்:</b> ${esc(u.skills)}</p><p><b>மாநிலம்:</b> ${esc(sn(u.state))}</p></div></div>`;
   return crumb([['முகப்பு','home'],['வேலை தேடுபவர்']])+`<div class="w"><div class="shell"><div class="side"><h4>${esc(u.name)}</h4>${tabs.map(x=>`<button class="${t===x[0]?'on':''}" data-a="setTab" data-k="seekTab" data-v="${x[0]}">${x[1]}</button>`).join('')}<button data-a="logout">வெளியேறு</button></div><div>${b}</div></div></div>`;
@@ -749,7 +749,7 @@ async function syncPortalSession(){
   if(!(roles||[]).some(x=>x.role==='job_seeker')){S.session=null;S.seekers=[];S.saved.clear();S.apps=[];return}
   const [profileRes,seekerRes,savedRes,appsRes]=await Promise.all([
     TC_SB.from('profiles').select('full_name,email,phone').eq('id',user.id).maybeSingle(),
-    TC_SB.from('job_seeker_profiles').select('highest_qualification,current_city,skills,is_open_to_work').eq('user_id',user.id).maybeSingle(),
+    TC_SB.from('job_seeker_profiles').select('highest_qualification,current_city,skills,is_open_to_work,date_of_birth,total_experience_months').eq('user_id',user.id).maybeSingle(),
     TC_SB.from('candidate_saved_jobs').select('job_id').eq('user_id',user.id),
     TC_SB.from('government_job_applications').select('id,job_id,status,applied_at').eq('candidate_id',user.id).order('applied_at',{ascending:false})
   ]);
@@ -757,7 +757,7 @@ async function syncPortalSession(){
   const p=profileRes.data||{},sp=seekerRes.data||{},q=(sp.highest_qualification||'').toLowerCase();
   const qual=/8th|eighth|8-ம்/.test(q)?'8':/10|sslc/.test(q)?'10':/12|hsc/.test(q)?'12':/iti/.test(q)?'iti':/diploma/.test(q)?'dip':/post.?graduate|master|pg/.test(q)?'pg':/engineer|b\.?e|b\.?tech/.test(q)?'eng':/degree|bachelor/.test(q)?'deg':'';
   const currentCity=sp.current_city||'';
-  const u={id:user.id,name:p.full_name||user.user_metadata?.full_name||user.email||'Job Seeker',mobile:p.phone||'',email:p.email||user.email||'',qual,state:/tamil nadu|தமிழ்நாடு|salem|சேலம்/i.test(currentCity)?'tn':'',skills:Array.isArray(sp.skills)?sp.skills.join(', '):'',dob:'',exp:0,pref:['govt'],resume:'',city:currentCity};
+  const u={id:user.id,name:p.full_name||user.user_metadata?.full_name||user.email||'Job Seeker',mobile:p.phone||'',email:p.email||user.email||'',qual,state:/tamil nadu|தமிழ்நாடு|salem|சேலம்/i.test(currentCity)?'tn':'',skills:Array.isArray(sp.skills)?sp.skills.join(', '):'',dob:sp.date_of_birth||'',exp:sp.total_experience_months?Number((sp.total_experience_months/12).toFixed(1)):0,pref:['govt'],resume:'',city:currentCity};
   S.session={id:user.id,role:'seeker'};S.seekers=[u];
   const jobIds=new Set((S.jobs||[]).map(j=>j.dbId));
   S.saved=new Set((savedRes.data||[]).filter(x=>jobIds.has(x.job_id)).map(x=>(S.jobs.find(j=>j.dbId===x.job_id)||{}).id).filter(Boolean));
