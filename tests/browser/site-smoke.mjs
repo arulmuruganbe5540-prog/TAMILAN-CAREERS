@@ -175,6 +175,8 @@ try {
   assert.ok(await page.locator("#nav").isHidden(), "Selecting a navigation item should close the mobile menu");
 
   // The Government Jobs Apply action must open the official application/notification URL, never a demo URL.
+  await page.evaluate(() => { location.hash = "#job-1"; });
+  await page.locator('button[data-a="apply"][data-id="1"]').waitFor({ state: "visible" });
   await page.evaluate(() => {
     window.__openedExternal = null;
     window.open = (url) => { window.__openedExternal = String(url); return null; };
