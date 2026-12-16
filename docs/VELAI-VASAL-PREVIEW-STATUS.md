@@ -203,3 +203,11 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 
 
 - Removed the obsolete AdSense Publisher ID and advertising controls from the preview's Super Admin settings, and removed the outdated AdSense cookie disclosure from the preview privacy text. The public preview source now contains no AdSense network/script/publisher references.
+
+
+## Official job-detail links and application guidance — 16 December 2026
+
+- Government job detail pages now expose the official website and, when distinct, the official notification as separate secure external links.
+- Application instructions now direct candidates to follow the exact online/offline method stated in the official notification rather than assuming every recruitment is online.
+- Updated the Employer sign-in preview label to accurately describe its secure handoff.
+- Added a contract test for the official links and application-method wording.
