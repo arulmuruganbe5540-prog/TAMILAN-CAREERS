@@ -366,3 +366,13 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Previous related integration validation: PASS — [run 49895936501](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49895936501).
 - Website Regression, Publication Gate, Browser Smoke, and Integration Validation all passed on the immediately preceding employer-recovery commit `cd16265dba2206e97f62eca5b72e68d013457980`.
 - Production database and live site remain unchanged; the feature branch is not merged and the privilege migration remains unapplied.
+
+
+## Government Job publication quality gate (17 Dec 2026)
+- Added a Super Admin UI guard before changing a Government Job record to `published`.
+- Publication is blocked unless the loaded record has a title, description, department/recruitment authority or employer, educational qualification details, and a valid HTTP(S) official notification URL.
+- The status selector is restored to its previous value when the quality gate fails; no database update is attempted.
+- Added a contract test for the publication guard and required fields.
+- Code commit: `253ea5fe989c4ea42b6f99d065e2e56eab24f10b`; test commit: `eea5cdf3135fb0fd76020acf1d5ff97e53ee85b1`.
+- CI runs for the latest test commit were not returned by the workflow-run lookup at the time of this update; automated test execution is therefore still pending verification.
+- This is a client-side Super Admin workflow safeguard, not a database trigger/RPC enforcement. Production database policies and data remain unchanged; do not treat it as protection against direct privileged database writes.
