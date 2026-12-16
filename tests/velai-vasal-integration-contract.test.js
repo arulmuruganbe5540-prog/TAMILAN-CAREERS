@@ -294,6 +294,28 @@ test('Government Job Directory requires a verified Super Admin role and MFA befo
   assert.match(adminJobs, /\(async\(\)=>\{if\(await authorize\(\)\)\{await loadStats\(\);await loadRows\(\);\}\}\)\(\)/);
 });
 
+test('government publication validator accepts only complete records with a valid official link and live deadline', () => {
+  const adminJobs = read('super-admin-government-jobs.html');
+  const start = adminJobs.indexOf('function validateGovernmentPublication(row)');
+  const end = adminJobs.indexOf('async function saveநிலை', start);
+  assert.ok(start >= 0 && end > start, 'publication validator should be present as a standalone function');
+  const validate = new Function(adminJobs.slice(start, end) + '; return validateGovernmentPublication;')();
+  const valid = {
+    job_title: 'Government Recruitment',
+    description: 'Official recruitment details and eligibility.',
+    department_name: 'Public Department',
+    education_level: 'Degree',
+    official_notification_url: 'https://example.gov.in/notification.pdf'
+  };
+  assert.equal(validate(valid), '', 'a complete record without a closing deadline remains eligible');
+  assert.match(validate({...valid, official_notification_url: 'javascript:alert(1)'}), /valid HTTP or HTTPS/);
+  assert.match(validate({...valid, official_notification_url: 'not-a-url'}), /valid HTTP or HTTPS/);
+  assert.match(validate({...valid, application_deadline: 'not-a-date'}), /not a valid date/);
+  assert.match(validate({...valid, application_deadline: '2000-01-01T00:00:00.000Z'}), /deadline has already passed/);
+  assert.equal(validate({...valid, application_deadline: new Date(Date.now() + 86400000).toISOString()}), '');
+  assert.match(validate({...valid, job_title: '   '}), /job title is required/);
+});
+
 test('government job publication requires an official notification and core eligibility details', () => {
   const adminJobs = read('super-admin-government-jobs.html');
   assert.match(adminJobs, /function validateGovernmentPublication\(row\)/);
