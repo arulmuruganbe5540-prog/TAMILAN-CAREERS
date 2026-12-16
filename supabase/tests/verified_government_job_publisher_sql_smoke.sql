@@ -81,7 +81,7 @@ set category='recruitment',
     )
 where id='20000000-0000-4000-8000-000000000001';
 
-do $
+do $smoke$
 declare result jsonb;
 begin
   result := private.tc_publish_verified_government_notice('20000000-0000-4000-8000-000000000001');
@@ -96,9 +96,9 @@ begin
   if (select status from public.government_notice_reviews where id='20000000-0000-4000-8000-000000000001') <> 'published' then
     raise exception 'Review row was not atomically marked published';
   end if;
-end $;
+end $smoke$;
 
-do $
+do $smoke$
 declare result jsonb;
 begin
   result := private.tc_publish_verified_government_notice('20000000-0000-4000-8000-000000000001');
@@ -109,6 +109,6 @@ begin
   if (select count(*) from public.government_jobs) <> 1 then
     raise exception 'Repeated publish created a duplicate Government job';
   end if;
-end $;
+end $smoke$;
 
 select 'verified Government publisher SQL smoke test: PASS' as result;
