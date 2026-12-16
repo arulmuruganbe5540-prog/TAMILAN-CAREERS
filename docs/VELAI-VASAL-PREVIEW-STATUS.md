@@ -468,3 +468,12 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Visual review of a hosted feature-branch preview remains pending. The connected browser could not be accessed from this ChatGPT browser context, and the GitHub source URL is not a live interactive preview.
 - Authenticated end-to-end testing and actual document opening remain pending because no dedicated test accounts or test credentials are available. No production data or credentials were used.
 - No production deployment, PR merge, production Supabase migration, or production data change was performed.
+
+## Latest source-review fixes — 17 December 2026
+
+- Employer Auth confirmation-email resend now catches rejected network requests, displays a recovery message, and always re-enables the Resend button in `finally`.
+- Super Admin Company Verification HTML now uses an actual newline between adjacent script tags instead of rendering a literal backslash-n text sequence.
+- These are feature-branch-only UI/robustness fixes. No Auth users, emails, company records, documents, or production data were changed by the commits.
+- Commits: `fb4994ec661039657022963277f460ccaede1e2e` (Employer Auth) and `d3deff227db68ceb92e2ac4c6354a7557a4fe2a7` (Super Admin markup; current head).
+- Validation on current head: Employer/Admin integration workflow queued — [run 49918528458](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49918528458). The run's `validate-preview` job had not started at the time of this update; do not treat it as passed.
+- PR remains open, Ready for Review, and unmerged. No production deployment or Supabase mutation was performed.
