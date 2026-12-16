@@ -284,11 +284,11 @@ const sectionHead=(t,sub,cls)=>`<div class="w"><div class="ptitle"><h1 class="${
 
 /* ---------- shell ---------- */
 function shell(inner,route){
-  const nav=[['home','முகப்பு'],['govt','அரசு வேலை'],['seeker','வேலை தேடுபவர்'],['employer','நிறுவனங்கள்'],['roadmap','வசதிகள்'],['admin','Admin'],['superadmin','Super Admin']];
+  const nav=[['home','முகப்பு'],['govt','அரசு வேலை'],['seeker','வேலை தேடுபவர்'],['employer','நிறுவனங்கள்'],['roadmap','வசதிகள்']];
   const base=route.split('-')[0];
   const on=k=>(k===base||(k==='govt'&&['state','qual','dept'].includes(base)))?'on':'';
   return `<header class="hd"><div class="w"><a class="logo" href="#home"><i>வ</i>TAMILAN CAREERS</a><button class="burger" data-a="burger" aria-label="மெனு">☰ மெனு</button><nav class="nav" id="nav">${nav.map(n=>`<a class="${on(n[0])}" href="#${n[0]}">${n[1]}</a>`).join('')}</nav></div></header>
-  <div class="demo"><div class="w"><span>${esc(S.settings.notice)}</span><span>டெமோ பேனல்: <a href="#admin">Admin</a> · <a href="#superadmin">Super Admin</a></span></div></div>
+  <div class="demo"><div class="w"><span>${esc(S.settings.notice)}</span><span>அதிகாரப்பூர்வ அறிவிப்புகளைச் சரிபார்த்து விண்ணப்பிக்கவும்.</span></div></div>
   <main>${inner}</main>
   <footer class="ft"><div class="w"><div class="cols"><div><h4>TAMILAN CAREERS</h4><p>மத்திய மற்றும் மாநில அரசு வேலைவாய்ப்பு அறிவிப்புகள் தமிழில் — அதிகாரப்பூர்வ மூலங்களுடன்.</p></div>
   <div><h4>வேலைகள்</h4><a href="#govt">அரசு வேலை</a></div>
