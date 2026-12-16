@@ -368,3 +368,15 @@ test('government job status transition sets published_at only when first publish
   assert.match(adminJobs, /if\(next==='published'&&old!=='published'\)updatePayload\.published_at=new Date\(\)\.toISOString\(\)/);
   assert.match(adminJobs, /from\('government_jobs'\)\.update\(updatePayload\)/);
 });
+
+
+test('Super Admin company links allow only HTTP(S) and expose secure evidence review controls', () => {
+  const admin = read('super-admin-companies.html');
+  assert.match(admin, /const safeUrl=v=>\{try\{const u=new URL\(String\(v\|\|''\)\);return \['http:','https:'\]\.includes\(u\.protocol\)\?u\.href:''\}catch\{return ''\}\}/);
+  assert.match(admin, /safeUrl\(x\.website_url\)/);
+  assert.match(admin, /safeUrl\(x\.official_website\)/);
+  assert.match(admin, /rel="noopener noreferrer"/);
+  assert.match(admin, /data-documents=/);
+  assert.match(admin, /createSignedUrl\(path,300\)/);
+  assert.match(admin, /company-verification/);
+});
