@@ -316,6 +316,26 @@ test('government publication validator accepts only complete records with a vali
   assert.match(validate({...valid, job_title: '   '}), /job title is required/);
 });
 
+test('verified Government notice publisher enforces AAL2 or signed scheduler auth and safe queue controls', () => {
+  const publisher = read('supabase/functions/publish-verified-government-notice-reviews/index.ts');
+  const atomicSql = read('supabase/migrations/20261129230000_verified_government_job_publisher.sql');
+  assert.match(publisher, /userClient\.auth\.getUser\(token\)/);
+  assert.match(publisher, /eq\('role','super_admin'\)/);
+  assert.match(publisher, /getAuthenticatorAssuranceLevel\(token\)/);
+  assert.match(publisher, /currentLevel===\"aal2\"/);
+  assert.match(publisher, /tc_verify_job_source_scan_signature/);
+  assert.match(publisher, /if\(!superAdmin&&!cron\) return reply/);
+  assert.match(publisher, /const publish=body\.publish===true/);
+  assert.match(publisher, /Math\.max\(1,Math\.min\(20/);
+  assert.match(publisher, /if \(!moduleControls\.ok\)[\s\S]*?publication stopped safely/);
+  assert.match(publisher, /if \(!isModuleEnabled\(moduleControls, \"government_jobs\"\)\)/);
+  assert.match(publisher, /if\(publish && \(lastProcessed\|\|resetCursor\)\)/);
+  assert.match(publisher, /tc_publish_verified_government_notice/);
+  assert.match(atomicSql, /security definer\s+set search_path = ''/i);
+  assert.match(atomicSql, /auth\.jwt\(\)->>'role'[\s\S]*?service_role/);
+  assert.match(atomicSql, /registered HTTPS source host/);
+});
+
 test('government job publication requires an official notification and core eligibility details', () => {
   const adminJobs = read('super-admin-government-jobs.html');
   assert.match(adminJobs, /function validateGovernmentPublication\(row\)/);
