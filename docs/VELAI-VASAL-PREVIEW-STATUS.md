@@ -395,3 +395,12 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Added an integration contract test for the transition rule.
 - This is a feature-branch UI/backend payload correction; it does not replace the still-required database-side MFA/publication guard.
 - No production database or deployment changes were made.
+
+
+## Expired government job publication guard — 17 December 2026
+
+- Super Admin publication validation now blocks a job whose application deadline is invalid or already in the past. This avoids marking an expired listing as published when public read policies intentionally hide expired jobs.
+- Jobs without an application deadline remain eligible for publication, subject to the other official-notice and content checks.
+- Added a regression contract for deadline validation.
+- This is a feature-branch UI guard; server-side enforcement is still required to prevent direct API bypass.
+- No production database or deployment changes were made.
