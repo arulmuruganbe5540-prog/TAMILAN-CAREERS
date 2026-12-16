@@ -63,3 +63,8 @@ test('public job details use responsive definition rows instead of a data table'
   assert.match(preview, /\.job-details>div\{display:grid/);
   assert.doesNotMatch(preview, /<div class="tbl"><table>\$\{rows\.filter\(r=>r\[1\]\)/);
 });
+
+test('public navigation does not expose Admin or Super Admin entry points', () => {
+  assert.match(preview, /const nav=\[\['home','முகப்பு'\],\['govt','அரசு வேலை'\],\['seeker','வேலை தேடுபவர்'\],\['employer','நிறுவனங்கள்'\],\['roadmap','வசதிகள்'\]\];/);
+  assert.doesNotMatch(preview, /<a href="#admin">Admin<\/a>|<a href="#superadmin">Super Admin<\/a>/);
+});
