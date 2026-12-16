@@ -605,8 +605,8 @@ function render(){
   let h;
   switch(p){
     case 'home':h=pHome();break;case 'search':h=pSearch();break;case 'govt':h=pGovt();break;case 'qual':h=pQual(id);break;case 'dept':h=pDept(id);break;case 'state':h=pState(id);break;
-    case 'private':h=S.session&&S.session.role==='super'?pPrivate():pNF();break;case 'intl':h=S.session&&S.session.role==='super'?pIntl():pNF();break;case 'job':h=pJob(id);break;case 'seeker':h=pSeeker();break;case 'employer':h=pEmployer();break;
-    case 'admin':h=pAdmin();break;case 'superadmin':h=pSuper();break;case 'roadmap':h=pRoad();break;
+    case 'private':h=pNF();break;case 'intl':h=pNF();break;case 'job':h=pJob(id);break;case 'seeker':h=pSeeker();break;case 'employer':window.location.replace('../company-job-portal.html');return;
+    case 'admin':h=pNF();break;case 'superadmin':window.location.replace('../super-admin-login.html');return;case 'roadmap':h=pRoad();break;
     case 'about':case 'contact':case 'privacy':case 'terms':case 'disclaimer':h=pStatic(p);break;
     default:h=pNF();
   }
@@ -660,10 +660,10 @@ const FORMS={
   seekLogin:f=>{window.location.href='../job-seeker-auth.html?redirect=preview%2Fvelai-vasal-demo-reference.html'},
   seekReg:f=>{window.location.href='../job-seeker-auth.html?mode=register&redirect=preview%2Fvelai-vasal-demo-reference.html'},
   alerts:()=>toast('எச்சரிக்கை சேமிக்கப்பட்டது'),
-  empLogin:f=>{window.location.href='employer-auth.html'},
-  empReg:f=>{window.location.href='employer-auth.html?mode=register'},
+  empLogin:f=>{window.location.href='../employer-auth.html'},
+  empReg:f=>{window.location.href='../employer-auth.html?mode=register'},
   admLogin:f=>{toast('Admin உள்நுழைவு பாதுகாப்பான Admin Portal-இல் மட்டுமே கிடைக்கும்')},
-  saLogin:f=>{toast('Super Admin உள்நுழைவு பாதுகாப்பான Super Admin Portal-இல் மட்டுமே கிடைக்கும்')},
+  saLogin:f=>{window.location.href='../super-admin-login.html'},
   newAdmin:f=>{const d=new FormData(f);const sc=d.getAll('scope');if(!sc.length){toast('குறைந்தது ஒரு வகையைத் தேர்வு செய்யுங்கள்');return}S.admins.push({id:S.admins.length+1,name:d.get('name'),user:d.get('user'),pass:d.get('pw'),scope:sc,perm:{del:d.getAll('perm').includes('del'),appr:d.getAll('perm').includes('appr')},active:true});log('புதிய Admin: '+d.get('user'));toast('Admin உருவாக்கப்பட்டது');render()},
   mAdd:f=>{const d=new FormData(f),k=f.dataset.k,arr=LISTS[k],l=d.get('label').toString().trim();if(!l)return;const id='x'+Date.now().toString(36);arr.push(k==='PCATS'||k==='ICATS'?[id,l,l]:[id,l]);log(k+' சேர்க்கப்பட்டது: '+l);render()},
   post:f=>{
