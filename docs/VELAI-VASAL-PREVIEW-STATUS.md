@@ -77,3 +77,11 @@ This is a source preview on a feature branch, not a live production deployment.
 - The demo Super Admin route now hands off to the existing `super-admin-login.html`; the demo's local admin/super-admin screens are not exposed.
 - Generic demo Admin route is closed in the preview rather than showing browser-only permissions or fabricated administrative state.
 - This keeps company verification, job drafts, company members, Admin review, and Super Admin MFA within the already protected TAMILAN CAREERS portals.
+
+
+## Latest validation result — commit `83904513ce523b25099c31a8402178251d841fa0`
+
+- Velai Vaasal preview validation: PASS — [run 49853445459](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49853445459).
+- Website regression checks: PASS — [run 49853458793](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49853458793).
+- Website mobile browser smoke checks: PASS — [run 49853458954](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49853458954).
+- These automated checks do not replace authenticated end-to-end tests against a real seeker account. No test user credentials or production records were created or modified.
