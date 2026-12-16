@@ -157,7 +157,7 @@ try {
   page.on("pageerror", captureVelaiPreviewError);
   await load("preview/velai-vasal-demo-reference.html");
   await page.waitForFunction(() => document.querySelector("#app")?.children.length > 0);
-  assert.match(await page.title(), /TAMILAN CAREERS.*Government Jobs/i);
+  assert.match(await page.title(), /^TAMILAN CAREERS$/i, "Preview should set the branded runtime page title");
   assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex,nofollow");
   assert.match(await page.locator("body").innerText(), /TAMILAN CAREERS/i);
   assert.equal(await page.locator('select[name="t"] option').count(), 1, "Velai Vaasal public search should expose Government Jobs only");
