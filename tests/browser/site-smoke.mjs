@@ -106,7 +106,7 @@ window.supabase = {
       from: (table) => {
         const query = new Proxy({}, {
           get(_target, key) {
-            if (key === "then") return (resolve, reject) => Promise.resolve({ data: [], error: null }).then(resolve, reject);
+            if (key === "then") return (resolve, reject) => Promise.resolve({ data: table === "government_jobs" ? [governmentFixture] : [], error: null }).then(resolve, reject);
             if (key === "single" || key === "maybeSingle") return async () => ({
               data: table === "government_jobs" ? governmentFixture : table === "private_jobs" ? privateFixture : table === "international_jobs" ? internationalFixture : null,
               error: null
@@ -173,6 +173,18 @@ try {
   assert.match(await page.locator("body").innerText(), /அரசு வேலை/, "Government Jobs navigation should render its section");
   await page.waitForFunction(() => !document.querySelector("#nav")?.classList.contains("open"));
   assert.ok(await page.locator("#nav").isHidden(), "Selecting a navigation item should close the mobile menu");
+
+  // Guest protection: saving a published job or recording an application must route to secure seeker sign-in.
+  await page.evaluate(() => { location.hash = "#job-1"; });
+  await page.waitForSelector('button[data-a="save"][data-id="1"]');
+  await page.locator('button[data-a="save"][data-id="1"]').click();
+  await page.waitForFunction(() => location.hash === "#seeker");
+  assert.ok(await page.locator('form[data-f="seekLogin"]').isVisible(), "Guest Save Job should route to the secure seeker login form");
+  await page.evaluate(() => { location.hash = "#job-1"; });
+  await page.waitForSelector('button[data-a="markApplied"][data-id="1"]');
+  await page.locator('button[data-a="markApplied"][data-id="1"]').click();
+  await page.waitForFunction(() => location.hash === "#seeker");
+  assert.ok(await page.locator('form[data-f="seekLogin"]').isVisible(), "Guest application-history action should route to the secure seeker login form");
 
   const velaiMobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
   assert.ok(velaiMobileWidth.page <= velaiMobileWidth.viewport, "Velai Vaasal preview should not overflow horizontally on a 390px mobile viewport");
