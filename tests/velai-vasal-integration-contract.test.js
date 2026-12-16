@@ -339,6 +339,10 @@ test('verified Government notice publisher enforces AAL2 or signed scheduler aut
   }
   assert.match(atomicSql, /coalesce\(v->>'duplicate_status',''\) not in/);
   assert.match(atomicSql, /coalesce\(r\.official_url,''\) !~\* '\^https:\/\/'/);
+  assert.match(atomicSql, /revoke all on function private\.tc_publish_verified_government_notice\(uuid\) from public,anon,authenticated/);
+  assert.match(atomicSql, /grant execute on function private\.tc_publish_verified_government_notice\(uuid\) to service_role/);
+  assert.match(atomicSql, /public\.tc_publish_verified_government_notice\(p_review_id uuid\)[\s\S]*?security invoker/);
+  assert.match(atomicSql, /revoke all on function public\.tc_publish_verified_government_notice\(uuid\) from public,anon,authenticated/);
 });
 
 test('government job publication requires an official notification and core eligibility details', () => {
