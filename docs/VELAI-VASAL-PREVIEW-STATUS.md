@@ -49,3 +49,22 @@ Production branch: `main` (unchanged)
 `https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/blob/feature/velai-vasal-demo-integration/preview/velai-vasal-demo-reference.html`
 
 This is a source preview on a feature branch, not a live production deployment.
+
+
+## Seeker persistence integration — 16 December 2026
+
+- Reused the existing Supabase Auth session (persistent browser session) and the existing `user_roles`, `profiles`, and `job_seeker_profiles` records.
+- The seeker portal restores the signed-in user's name, email, phone, qualification, and city from the authenticated profile tables; it does not create a browser-only demo account.
+- Saved Jobs now reads, inserts, and deletes rows in `candidate_saved_jobs`, always scoped to the authenticated `user_id`. The existing RLS policy is the authorization boundary.
+- The job feed now assigns stable page-local IDs while retaining each database UUID separately as `dbId`; saved jobs and applications use the real UUID rather than a truncated UUID-derived number.
+- Government application history now reads from `government_job_applications` for the signed-in `candidate_id`.
+- Opening the official application URL does **not** create an application record. A separate “I have applied” confirmation is shown; only after the user confirms actual submission on the official government portal does the preview insert an `applied` record (with no resume required by the existing policy). A duplicate check is performed before insert.
+- The seeker authentication page permits a narrowly allowlisted return to this preview route after login/registration.
+- No database schema, production data, RLS policy, or production deployment was changed by this work.
+
+### Remaining QA / integration
+
+- Validate the complete login → saved job → refresh → unsave flow in a browser on the same origin as the auth pages.
+- Validate official portal outbound navigation and explicit application confirmation against a signed-in test account.
+- Complete employer verification/posting, Admin/Super Admin MFA-protected review, and official-source scan/review wiring.
+- Provide a separate hosted preview environment without changing the production GitHub Pages source.
