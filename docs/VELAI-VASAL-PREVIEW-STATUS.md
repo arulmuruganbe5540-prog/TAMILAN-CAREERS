@@ -353,3 +353,16 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Browser Smoke: PASS — [run 49895249348](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49895249348).
 - Publication Gate: PASS — [run 49895249325](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49895249325).
 - Production Supabase was not modified. The privilege migration remains unapplied pending approval.
+
+
+### Employer profile and Super Admin review network recovery — 17 December 2026
+
+- Hardened the company profile save handler: rejected network requests now show an actionable error, the save control always unlocks, and the selected company label is updated only when the selector is present.
+- Hardened the employer's additional-information response: uses the actual `sendResponse` button ID, catches rejected requests, and restores the button in `finally`.
+- Hardened Super Admin company verification queue loading and review decisions: catches rejected requests, reports the failure, and restores the review action button. MFA and the existing review RPC remain required.
+- Added contract tests for employer profile update scope/network recovery, additional-information response recovery, and Super Admin queue/review recovery.
+- Latest code commit: `1a11538d516c48f4c64b7009faa8d69c4aacc474`.
+- Employer/Admin Integration Validation: PASS — [run 49895954647](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49895954647).
+- Previous related integration validation: PASS — [run 49895936501](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49895936501).
+- Website Regression, Publication Gate, Browser Smoke, and Integration Validation all passed on the immediately preceding employer-recovery commit `cd16265dba2206e97f62eca5b72e68d013457980`.
+- Production database and live site remain unchanged; the feature branch is not merged and the privilege migration remains unapplied.
