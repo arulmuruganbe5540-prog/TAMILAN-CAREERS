@@ -158,3 +158,13 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Mobile browser smoke checks completed successfully: [run 49856739237](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49856739237).
 - The JPEG extension compatibility fix passed the Employer/Admin integration contract workflow: [run 49856739223](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49856739223).
 - Website regression checks passed: [run 49856739453](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49856739453).
+
+
+## Hosted interactive preview — deployment preparation
+
+- The preview HTML is self-contained for layout and styling; its only runtime CDN dependencies are Supabase JS and Google Fonts. Backend calls use the existing Supabase publishable key and authenticated/RLS-scoped flows.
+- Internal navigation from the `preview/` folder points to the existing root-level seeker, employer, and Super Admin login pages; these paths are valid when served from the repository root.
+- A public preview must be deployed separately from GitHub Pages production. Do not switch the repository's GitHub Pages source or publish the feature branch to the production custom domain.
+- Vercel is the selected isolated preview-hosting route because a separate Vercel project can deploy this repository/branch without altering the current GitHub Pages configuration.
+- The Vercel connection is not yet authorized in ChatGPT. Deployment cannot be completed until the owner connects the Vercel app and selects/authorizes the intended repository/project. No Vercel project, DNS, deployment, or production hosting settings have been changed.
+- After connection: create a separate preview project, deploy only `feature/velai-vasal-demo-integration`, verify the generated preview URL, confirm `noindex,nofollow`, and run mobile/desktop visual checks before sharing the URL.
