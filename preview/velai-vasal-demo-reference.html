@@ -655,15 +655,13 @@ document.addEventListener('input',e=>{
 const FORMS={
   search:f=>{const d=new FormData(f);S.q=(d.get('q')||'').toString();S.qt=(d.get('t')||'').toString();go('search')},
   age:f=>{const d=new FormData(f),b=new Date(d.get('dob')),c=new Date(d.get('asof'));let y=c.getFullYear()-b.getFullYear(),m=c.getMonth()-b.getMonth(),dd=c.getDate()-b.getDate();if(dd<0){m--;dd+=30}if(m<0){y--;m+=12}$('#ageOut').innerHTML=y<0?'தேதிகளைச் சரிபார்க்கவும்':`<b style="font-size:16px;color:var(--fg)">${y} வயது ${m} மாதம் ${dd} நாள்</b><br>${fmt(d.get('asof'))} அன்று உங்கள் வயது.`},
-  seekLogin:f=>{const d=new FormData(f),i=d.get('id').toString().trim(),u=S.seekers.find(x=>(x.mobile===i||x.email===i)&&x.pass===d.get('pw'));if(!u||u.blocked){toast('தவறான விவரங்கள்');return}S.session={role:'seeker',id:u.id};S.seekTab='dash';log('உள்நுழைவு: '+u.name);render()},
-  seekReg:f=>{const d=new FormData(f);if(d.get('pw').toString().length<6){toast('கடவுச்சொல் குறைந்தது 6 எழுத்துகள்');return}
-    const u={id:S.seekers.length+1,name:d.get('name'),mobile:d.get('mobile'),email:d.get('email'),pass:d.get('pw'),qual:d.get('qual'),exp:d.get('exp'),state:d.get('state'),pref:d.getAll('pref'),skills:d.get('skills'),dob:d.get('dob'),passport:d.get('passport'),resume:(d.get('resume')&&d.get('resume').name)||'',blocked:false};
-    S.seekers.push(u);S.session={role:'seeker',id:u.id};S.seekTab='dash';log('புதிய பதிவு: '+u.name);toast('பதிவு வெற்றி');render()},
+  seekLogin:f=>{window.location.href='job-seeker-auth.html'},
+  seekReg:f=>{window.location.href='job-seeker-auth.html?mode=register'},
   alerts:()=>toast('எச்சரிக்கை சேமிக்கப்பட்டது'),
-  empLogin:f=>{const d=new FormData(f),e=S.employers.find(x=>x.email===d.get('id').toString().trim()&&x.pass===d.get('pw'));if(!e||e.status==='blocked'){toast('தவறான விவரங்கள் அல்லது கணக்கு தடை');return}S.session={role:'employer',id:e.id};S.empTab='dash';log('நிறுவன உள்நுழைவு: '+e.name);render()},
-  empReg:f=>{const d=new FormData(f);const e={id:S.employers.length+1,type:f.dataset.type,name:d.get('name'),email:d.get('email'),pass:d.get('pw'),status:'pending',person:d.get('person'),reg:d.get('reg'),city:d.get('city')};S.employers.push(e);S.session={role:'employer',id:e.id};S.empTab='dash';log('நிறுவனப் பதிவு: '+e.name);toast('பதிவு சமர்ப்பிக்கப்பட்டது – சரிபார்ப்பில்');render()},
-  admLogin:f=>{const d=new FormData(f),a=S.admins.find(x=>x.user===d.get('id').toString().trim()&&x.pass===d.get('pw'));if(!a||!a.active){toast('தவறான விவரங்கள் அல்லது கணக்கு முடக்கம்');return}S.session={role:'admin',id:a.id};S.adminTab='dash';log('Admin உள்நுழைவு: '+a.user);render()},
-  saLogin:f=>{toast('Super Admin பாதுகாப்பான உள்நுழைவு Backend இணைப்புக்குப் பிறகு செயல்படும்')},
+  empLogin:f=>{window.location.href='employer-auth.html'},
+  empReg:f=>{window.location.href='employer-auth.html?mode=register'},
+  admLogin:f=>{toast('Admin உள்நுழைவு பாதுகாப்பான Admin Portal-இல் மட்டுமே கிடைக்கும்')},
+  saLogin:f=>{toast('Super Admin உள்நுழைவு பாதுகாப்பான Super Admin Portal-இல் மட்டுமே கிடைக்கும்')},
   newAdmin:f=>{const d=new FormData(f);const sc=d.getAll('scope');if(!sc.length){toast('குறைந்தது ஒரு வகையைத் தேர்வு செய்யுங்கள்');return}S.admins.push({id:S.admins.length+1,name:d.get('name'),user:d.get('user'),pass:d.get('pw'),scope:sc,perm:{del:d.getAll('perm').includes('del'),appr:d.getAll('perm').includes('appr')},active:true});log('புதிய Admin: '+d.get('user'));toast('Admin உருவாக்கப்பட்டது');render()},
   mAdd:f=>{const d=new FormData(f),k=f.dataset.k,arr=LISTS[k],l=d.get('label').toString().trim();if(!l)return;const id='x'+Date.now().toString(36);arr.push(k==='PCATS'||k==='ICATS'?[id,l,l]:[id,l]);log(k+' சேர்க்கப்பட்டது: '+l);render()},
   post:f=>{
