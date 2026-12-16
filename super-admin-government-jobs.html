@@ -254,6 +254,11 @@ function validateGovernmentPublication(row){
  if(!notice)return 'An official Government notification URL is required before publication.';
  try{const url=new URL(notice);if(!['http:','https:'].includes(url.protocol))throw new Error('Invalid protocol');}
  catch{return 'The official notification URL must be a valid HTTP or HTTPS link.';}
+ if(row.application_deadline){
+  const deadline=Date.parse(row.application_deadline);
+  if(!Number.isFinite(deadline))return 'The application deadline is not a valid date. Correct it before publication.';
+  if(deadline<Date.now())return 'This application deadline has already passed. Update the deadline or keep the job unpublished.';
+ }
  return '';
 }
 async function saveநிலை(id,button){
