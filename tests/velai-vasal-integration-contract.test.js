@@ -68,3 +68,13 @@ test('public navigation does not expose Admin or Super Admin entry points', () =
   assert.match(preview, /const nav=\[\['home','முகப்பு'\],\['govt','அரசு வேலை'\],\['seeker','வேலை தேடுபவர்'\],\['employer','நிறுவனங்கள்'\],\['roadmap','வசதிகள்'\]\];/);
   assert.doesNotMatch(preview, /<a href="#admin">Admin<\/a>|<a href="#superadmin">Super Admin<\/a>/);
 });
+
+test('public preview contains no AdSense integration or visible ad placeholders', () => {
+  assert.match(preview, /const adSlot=\(\)=>'';/);
+  assert.doesNotMatch(preview, /adsbygoogle|pagead2\.googlesyndication|ca-pub-5514219463771418|Google AdSense/);
+});
+
+test('job detail fallback copy matches the responsive details layout', () => {
+  assert.match(preview, /வேலை விவரப் பகுதியில் கல்வித் தகுதி, சம்பளம், கடைசி தேதி உள்ளிட்ட தகவல்கள் கொடுக்கப்பட்டுள்ளன/);
+  assert.doesNotMatch(preview, /மேலே உள்ள அட்டவணையில்/);
+});
