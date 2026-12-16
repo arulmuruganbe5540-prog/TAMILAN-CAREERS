@@ -68,3 +68,12 @@ This is a source preview on a feature branch, not a live production deployment.
 - Validate official portal outbound navigation and explicit application confirmation against a signed-in test account.
 - Complete employer verification/posting, Admin/Super Admin MFA-protected review, and official-source scan/review wiring.
 - Provide a separate hosted preview environment without changing the production GitHub Pages source.
+
+
+## Employer and privileged-route isolation — 16 December 2026
+
+- The preview no longer renders the demo's in-memory Employer dashboard; it hands off to the existing TAMILAN CAREERS `company-job-portal.html`.
+- Employer sign-in and registration links now resolve from the preview directory to the existing root-level `employer-auth.html`.
+- The demo Super Admin route now hands off to the existing `super-admin-login.html`; the demo's local admin/super-admin screens are not exposed.
+- Generic demo Admin route is closed in the preview rather than showing browser-only permissions or fabricated administrative state.
+- This keeps company verification, job drafts, company members, Admin review, and Super Admin MFA within the already protected TAMILAN CAREERS portals.
