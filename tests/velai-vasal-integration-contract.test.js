@@ -50,3 +50,16 @@ test('preview document metadata stays inside the HTML head and remains noindex',
   assert.match(head, /fonts\.googleapis\.com/);
   assert.doesNotMatch(body, /<title>|<meta name="description"|<link rel="preconnect"/);
 });
+
+test('public homepage and search expose government jobs only', () => {
+  assert.match(preview, /மத்திய அரசு வேலை/);
+  assert.match(preview, /<select name="t" aria-label="வேலை வகை"><option value="govt">அரசு வேலை<\/option><\/select>/);
+  assert.match(preview, /j\.type==='govt'&&\(!q\|\|/);
+  assert.doesNotMatch(preview, /<a href="#private">|<a href="#intl">|<option value="pvt">|<option value="intl">/);
+});
+
+test('public job details use responsive definition rows instead of a data table', () => {
+  assert.match(preview, /<dl class="job-details">/);
+  assert.match(preview, /\.job-details>div\{display:grid/);
+  assert.doesNotMatch(preview, /<div class="tbl"><table>\$\{rows\.filter\(r=>r\[1\]\)/);
+});
