@@ -94,3 +94,14 @@ This is a source preview on a feature branch, not a live production deployment.
 - Added a per-request “View securely uploaded files” control and an accessible results area. The existing Storage RLS policy limits reads to Super Admins; the review RPC independently calls `private.require_super_admin_mfa()`.
 - Expanded the feature-branch validation workflow to syntax-check both the Velai Vaasal preview and the Admin Company Verification page, and to assert the signed-document and MFA integration markers.
 - No company documents, verification requests, user roles, database policies, or production records were modified.
+
+
+## Employer and Admin integration validation — 16 December 2026
+
+- Reused the existing Employer Auth flow (`employer-auth.html`) and role-registration RPC (`register_portal_role('company_member')`); no duplicate employer account system was introduced.
+- Reused the existing Company Portal (`company-job-portal.html`) with RLS-scoped company membership, market-specific verification RPCs, private-job draft review submission, and international-job submission.
+- Confirmed company verification submission is constrained by server-side checks for market, registration country, legal entity details, official contact and recruitment authorization. Job posting review is gated by verified company status and active owner/HR/recruiter membership.
+- Repaired the Super Admin Company Verification page: the secure Storage document-list handler existed but its UI action was missing. Each verification request now exposes a button to list the request's files and create short-lived signed URLs. Storage RLS restricts document reads to Super Admin; the verification review RPC separately enforces Super Admin MFA/AAL2.
+- Expanded the feature validation workflow to syntax-check the preview, Employer Portal, Employer Auth, and Super Admin Company Verification scripts, and assert key backend/RLS/MFA integration markers.
+- Latest Employer/Admin integration validation: PASS — run 49854605484. Website regression: PASS — run 49854624069. Mobile browser smoke run 49854624096 is still in progress at the time of this update.
+- No Supabase schema, RLS policy, Edge Function, company record, verification request, uploaded document, or production data was changed. All implementation changes remain in the feature branch.
