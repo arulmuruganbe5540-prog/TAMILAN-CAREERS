@@ -430,7 +430,7 @@ function pJob(id){
 }
 /* seeker */
 function loginUI(role){
-  const m={seeker:['seekLogin','மொபைல் எண் / மின்னஞ்சல்','Backend இணைப்பு நிலுவையில்'],employer:['empLogin','நிறுவன மின்னஞ்சல்','Backend இணைப்பு நிலுவையில்'],admin:['admLogin','பயனர் பெயர்','Backend இணைப்பு நிலுவையில்'],super:['saLogin','பயனர் பெயர்','Backend இணைப்பு நிலுவையில்']}[role];
+  const m={seeker:['seekLogin','மொபைல் எண் / மின்னஞ்சல்','பாதுகாப்பான உள்நுழைவு பக்கத்துக்கு மாற்றப்படும்'],employer:['empLogin','நிறுவன மின்னஞ்சல்','Backend இணைப்பு நிலுவையில்'],admin:['admLogin','பயனர் பெயர்','Backend இணைப்பு நிலுவையில்'],super:['saLogin','பயனர் பெயர்','Backend இணைப்பு நிலுவையில்']}[role];
   return `<form data-f="${m[0]}" class="frm">${F(m[1],'id',{req:1})}${F('கடவுச்சொல்','pw',{t:'password',req:1})}<div class="fld full"><button class="btn">உள்நுழை</button></div></form><p class="hint">முன்னோட்டம்: ${esc(m[2])}</p>`;
 }
 function pSeeker(){
@@ -438,11 +438,7 @@ function pSeeker(){
   if(!s||s.role!=='seeker'){
     const reg=S.seekMode==='reg';
     return crumb([['முகப்பு','home'],['வேலை தேடுபவர்']])+sectionHead('வேலை தேடுபவர்','பதிவு செய்தால் உங்களுக்கு ஏற்ற வேலைகள் தானாகப் பரிந்துரைக்கப்படும்')+`<section class="w sec" style="padding-top:8px"><div class="${reg?'':'narrow'}"><div class="tabs"><button class="${!reg?'on':''}" data-a="setTab" data-k="seekMode" data-v="login">உள்நுழைவு</button><button class="${reg?'on':''}" data-a="setTab" data-k="seekMode" data-v="reg">புதிய பதிவு</button></div>
-    <div class="panel">${reg?`<form data-f="seekReg" class="frm">
-    <div class="fh" style="margin-top:0;border:0;padding:0">அடிப்படை விவரங்கள்</div>${F('முழு பெயர்','name',{req:1})}${F('மொபைல் எண்','mobile',{req:1,ph:'10 இலக்க எண்'})}${F('மின்னஞ்சல்','email',{t:'email',req:1})}${F('கடவுச்சொல்','pw',{t:'password',req:1,hint:'குறைந்தது 6 எழுத்துகள்'})}${F('பிறந்த தேதி','dob',{t:'date',req:1,hint:'அரசு வேலை வயது தகுதிக்கு'})}${F('மாநிலம்','state',{t:'select',opts:stOpts,req:1})}
-    <div class="fh">கல்வி & அனுபவம்</div>${F('உயர்ந்த கல்வித் தகுதி','qual',{t:'select',opts:OPT(QUALS),req:1})}${F('பணி அனுபவம் (ஆண்டு)','exp',{t:'number',min:0,val:0})}${F('திறன்கள்','skills',{w:'full',ph:'எ.கா. MS Office, தட்டச்சு, Driving'})}
-    <div class="fh">வேலை விருப்பம்</div><div class="fld full"><label>எந்த வகை வேலை தேவை?</label><div class="ckrow">${CK('pref',[['govt','அரசு வேலை'],['pvt','தனியார் வேலை'],['intl','வெளிநாட்டு வேலை']])}</div></div>${F('பாஸ்போர்ட் உள்ளதா? (வெளிநாட்டு வேலைக்கு)','passport',{t:'select',opts:[['no','இல்லை'],['yes','உள்ளது']]})}${F('சமூகப் பிரிவு (விருப்பத்திற்குரியது)','comm',{t:'select',opts:[['','கூற விரும்பவில்லை'],['oc','OC'],['bc','BC'],['mbc','MBC'],['sc','SC'],['st','ST']],hint:'அரசு வேலை தளர்வுகளுக்கு மட்டும்'})}
-    ${F('ரெஸ்யூம் பதிவேற்றம் (PDF)','resume',{t:'file',w:'full'})}<div class="fld full"><label class="ck"><input type="checkbox" required> விதிமுறைகள் & தனியுரிமைக் கொள்கையை ஏற்கிறேன்</label></div><div class="fld full"><button class="btn">பதிவு செய்</button></div></form>`:loginUI('seeker')+`<p class="hint">OTP மூலம் உள்நுழைவு (SMS) — உண்மையான தளத்தில் இணைக்கலாம்.</p>`}</div></div></section>`;
+    <div class="panel">${reg?`<form data-f="seekReg" class="frm"><div class="fld full"><h3>பாதுகாப்பான வேலை தேடுபவர் பதிவு</h3><p class="hint">உங்கள் பதிவு விவரங்கள் பாதுகாப்பான TAMILAN CAREERS கணக்கு பக்கத்தில் மட்டுமே உள்ளிடப்படும். இந்த Preview-ல் உங்கள் தனிப்பட்ட தகவல்கள் சேகரிக்கப்படாது.</p></div><div class="fld full"><button class="btn">பாதுகாப்பான பதிவு தொடரவும்</button></div></form>`:loginUI('seeker')+`<p class="hint">OTP மூலம் உள்நுழைவு (SMS) — உண்மையான தளத்தில் இணைக்கலாம்.</p>`}</div></div></section>`;
   }
   const u=S.seekers.find(x=>x.id===s.id);
   const fields=[u.name,u.mobile,u.email,u.qual,u.state,u.skills,u.dob,u.pref.length,u.resume];const pc=Math.round(fields.filter(Boolean).length/fields.length*100);
