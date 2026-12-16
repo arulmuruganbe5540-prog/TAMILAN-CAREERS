@@ -5,9 +5,9 @@ do $$ begin
  if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
  if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role nologin; end if;
 end $$;
-create schema auth;
-create schema private;
-create function auth.jwt() returns jsonb language sql stable
+create schema if not exists auth;
+create schema if not exists private;
+create or replace function auth.jwt() returns jsonb language sql stable
 as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
 create table public.government_notice_reviews(
  id uuid primary key, source_id uuid, status text, details jsonb, verification jsonb,
