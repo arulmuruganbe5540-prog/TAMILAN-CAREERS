@@ -187,3 +187,7 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Replaced the public job-detail facts table with responsive definition-list rows, stacking labels and values on narrow mobile screens. Admin and employer management tables remain internal management UI.
 - Added automated contracts for the government-only public search/category presentation and table-free public job-detail layout.
 - These changes are confined to the isolated preview feature branch. No production site, main branch, Supabase data, DNS, or live hosting configuration was changed.
+
+
+- Removed Admin and Super Admin entry points from the public header and notice ribbon; protected administration remains reachable through the existing dedicated login route rather than public demo navigation.
+- Added a regression contract to prevent administrative links from reappearing in public navigation.
