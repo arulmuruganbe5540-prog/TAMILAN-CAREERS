@@ -152,3 +152,9 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Authenticated seeker/employer end-to-end tests still require a dedicated test account; none was created.
 - Full visual review and an interactive hosted preview remain outstanding.
 - PR #115 remains Draft and unmerged. Production `main`, GitHub Pages, and Supabase production records remain unchanged.
+
+
+### Final CI result for this checkpoint
+- Mobile browser smoke checks completed successfully: [run 49856739237](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49856739237).
+- The JPEG extension compatibility fix passed the Employer/Admin integration contract workflow: [run 49856739223](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49856739223).
+- Website regression checks passed: [run 49856739453](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49856739453).
