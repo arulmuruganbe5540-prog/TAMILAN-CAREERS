@@ -7,7 +7,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
     CREATE ROLE authenticated NOLOGIN;
   END IF;
-END
+END;
 $roles$;
 
 DROP TABLE IF EXISTS public.companies CASCADE;
