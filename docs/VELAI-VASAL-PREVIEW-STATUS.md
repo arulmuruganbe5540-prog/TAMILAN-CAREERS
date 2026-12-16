@@ -200,3 +200,6 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Replaced the duplicate seeker registration form in the preview with a secure handoff to the existing root-level `job-seeker-auth.html` page. The preview no longer asks visitors to type personal data into a form that immediately redirects without submitting those values.
 - Added contract tests for the no-ad preview and the secure registration handoff.
 - All changes remain in the unmerged feature branch; production pages, AdSense account settings, Supabase records, and domain settings were not changed.
+
+
+- Removed the obsolete AdSense Publisher ID and advertising controls from the preview's Super Admin settings, and removed the outdated AdSense cookie disclosure from the preview privacy text. The public preview source now contains no AdSense network/script/publisher references.
