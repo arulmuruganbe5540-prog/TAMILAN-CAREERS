@@ -163,6 +163,16 @@ try {
   assert.equal(await page.locator('select[name="t"] option').count(), 1, "Velai Vaasal public search should expose Government Jobs only");
   assert.equal(await page.locator('a[href="#private"], a[href="#intl"]').count(), 0, "Private and International markets must not appear in public navigation");
   assert.equal(await page.locator('script[src*="adsbygoogle"], ins.adsbygoogle').count(), 0, "Preview must not load AdSense or show ad widgets");
+  // Exercise the actual mobile navigation control and confirm it routes to Government Jobs.
+  const velaiMenu = page.locator('button[data-a="burger"]');
+  assert.ok(await velaiMenu.isVisible(), "Mobile navigation menu button should be visible");
+  await velaiMenu.click();
+  assert.ok(await page.locator("#nav").isVisible(), "Mobile navigation should expand when the menu is tapped");
+  await page.locator('#nav a[href="#govt"]').click();
+  await page.waitForFunction(() => location.hash === "#govt");
+  assert.match(await page.locator("body").innerText(), /அரசு வேலை/, "Government Jobs navigation should render its section");
+  assert.ok(await page.locator("#nav").isHidden(), "Selecting a navigation item should close the mobile menu");
+
   const velaiMobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
   assert.ok(velaiMobileWidth.page <= velaiMobileWidth.viewport, "Velai Vaasal preview should not overflow horizontally on a 390px mobile viewport");
   // Re-check the same preview at a desktop viewport to catch wide-layout regressions.
