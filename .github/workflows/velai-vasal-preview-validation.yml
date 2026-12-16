@@ -29,7 +29,7 @@ jobs:
           const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
           if (!inlineScripts.length) throw new Error('No inline application script found');
           const js = inlineScripts.join('\n');
-          for (const marker of ['async function loadTamilanGovernmentJobs', 'government_jobs', 'candidate_saved_jobs', 'government_job_applications', 'async function syncPortalSession', 'markApplied:async', 'persistSession:true']) {
+          for (const marker of ['async function loadTamilanGovernmentJobs', 'government_jobs', 'candidate_saved_jobs', 'government_job_applications', 'async function syncPortalSession', 'markApplied:async', 'persistSession:true', 'window.location.replace(\'../company-job-portal.html\')', 'window.location.replace(\'../super-admin-login.html\')']) {
             if (!html.includes(marker)) throw new Error('Missing required integration marker: ' + marker);
           }
           for (const forbidden of ['function mkRaw(', 'function rewrite(', 'admin123', 'govt123', 'emp123', 'seeker123', 'super123']) {
