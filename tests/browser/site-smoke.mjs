@@ -165,6 +165,12 @@ try {
   assert.equal(await page.locator('script[src*="adsbygoogle"], ins.adsbygoogle').count(), 0, "Preview must not load AdSense or show ad widgets");
   const velaiMobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
   assert.ok(velaiMobileWidth.page <= velaiMobileWidth.viewport, "Velai Vaasal preview should not overflow horizontally on a 390px mobile viewport");
+  // Re-check the same preview at a desktop viewport to catch wide-layout regressions.
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const velaiDesktopWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(velaiDesktopWidth.viewport >= 1280, "Desktop viewport should be applied for the wide-layout check");
+  assert.ok(velaiDesktopWidth.page <= velaiDesktopWidth.viewport, "Velai Vaasal preview should not overflow horizontally on a 1440px desktop viewport");
+  await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(velaiPreviewErrors.length, 0, "Velai Vaasal preview should render without uncaught JavaScript errors");
   page.off("pageerror", captureVelaiPreviewError);
 
