@@ -9,6 +9,7 @@ on:
       - 'company-job-portal.html'
       - 'employer-auth.html'
       - 'super-admin-companies.html'
+      - 'tests/velai-vasal-integration-contract.test.js'
       - '.github/workflows/velai-vasal-preview-validation.yml'
 
 permissions:
@@ -81,3 +82,5 @@ jobs:
           node --check /tmp/company-job-portal.html.js
           node --check /tmp/employer-auth.html.js
           node --check /tmp/super-admin-companies.html.js
+      - name: Verify backend ownership and private evidence contracts
+        run: node --test tests/velai-vasal-integration-contract.test.js
