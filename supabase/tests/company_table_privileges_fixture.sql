@@ -1,11 +1,18 @@
 -- Disposable CI fixture only. Run against an empty local PostgreSQL test database.
-do $ begin
-  if not exists(select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
-  if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
-end $;
-drop table if exists public.companies cascade;
-create table public.companies (
-  id uuid primary key,
+DO $roles$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    CREATE ROLE anon NOLOGIN;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    CREATE ROLE authenticated NOLOGIN;
+  END IF;
+END
+$roles$;
+
+DROP TABLE IF EXISTS public.companies CASCADE;
+CREATE TABLE public.companies (
+  id uuid PRIMARY KEY,
   owner_user_id uuid,
   company_name text,
   company_slug text,
@@ -23,4 +30,4 @@ create table public.companies (
 );
 
 -- Simulate the former broad client grants that the migration must remove.
-grant select, insert, update on table public.companies to anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.companies TO anon, authenticated;
