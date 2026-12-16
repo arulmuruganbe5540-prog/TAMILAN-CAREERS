@@ -209,7 +209,7 @@ const grpName=(sid,key)=>{if(sid==='tn')return {psc:'TNPSC (குரூப் 1
   const s=ST.find(x=>x.id===sid);return {psc:(s&&s.psc?s.psc:sn(sid)+' மாநில தேர்வாணையம்'),police:sn(sid)+' காவல் / சீருடைப் பணி',teach:sn(sid)+' ஆசிரியர் தேர்வு',health:sn(sid)+' சுகாதாரத் துறை',local:sn(sid)+' உள்ளாட்சி / கிராம நிர்வாகம்',eb:sn(sid)+' மின்வாரியம்'}[key]||dn(key)};
 
 /* ---------- app state ---------- */
-const S={jobs:[],nid:1,session:null,saved:new Set(),apps:[],logs:[],q:'',qt:'',
+const S={jobs:[],nid:1,session:null,saved:new Set(),apps:[],logs:[],q:'',qt:'',saving:new Set(),applying:new Set(),
  f:{govtTab:'qual',stQual:'',stGrp:'',stBy:'qual',qLvl:'',dLvl:'',pCat:'',pLetter:'',pQual:'',pQ:'',pCity:'',iCountry:'',iCat:'',iLetter:'',iQ:''},
  adminTab:'dash',saTab:'ov',postType:'govt',empTab:'dash',seekTab:'dash',seekMode:'login',empMode:'login',empReg:'in',postsType:'',postsStatus:'',
  settings:{hero:{rot:true,timer:true,mq:true},ads:true,adsOn:{head:true,article:true,side:true,foot:false},adsense:'ca-pub-0000000000000000',ga:'G-XXXXXXXXXX',gsc:'',
@@ -221,6 +221,7 @@ const S={jobs:[],nid:1,session:null,saved:new Set(),apps:[],logs:[],q:'',qt:'',
  employers:[],
  seekers:[],
  cands:[['ரா***','deg','2 ஆண்டு','சென்னை','Java, SQL','pvt'],['ப***','10','5 ஆண்டு','மதுரை','Driver (LMV, HMV)','intl'],['ம***','dip','3 ஆண்டு','கோயம்புத்தூர்','CNC Operator','pvt'],['சு***','med','1 ஆண்டு','திருச்சி','GNM Nursing','intl'],['வி***','iti','4 ஆண்டு','சேலம்','Welder (TIG/ARC)','intl'],['அ***','12','Fresher','நெல்லை','Data Entry, Tally','pvt']]};
+const TC_SB=window.supabase.createClient('https://qkmljuuusfjowexvybvy.supabase.co','sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const log=m=>S.logs.unshift({t:new Date().toLocaleTimeString('ta-IN'),m});
 const pub=()=>S.jobs.filter(j=>j.status==='published'&&!(S.settings.hideExpired&&j.lastDate&&new Date(j.lastDate)<TODAY)).sort((a,b)=>(b.posted>a.posted?1:b.posted<a.posted?-1:b.id-a.id));
 const byType=t=>pub().filter(j=>j.type===t);
@@ -414,7 +415,7 @@ function pJob(id){
   return crumb([['முகப்பு','home'],[TYPE[j.type][0],j.type==='pvt'?'private':j.type],...(j.type==='govt'&&j.level==='state'?[[sn(j.state),'state-'+j.state]]:[]),['வேலை விவரம்']])+
   `<div class="w"><div class="ptitle"><div class="jc-top" style="margin-bottom:6px"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.demo?'<span class="tag mute">மாதிரி தரவு</span>':''}${j.verified?'<span class="tag t-pvt">சரிபார்க்கப்பட்டது</span>':''}</div><h1>${esc(j.title)}</h1></div></div>
   <section class="w sec" style="padding-top:12px"><div class="two"><div>
-  <div class="panel"><div class="acts" style="margin-bottom:14px"><button class="btn" data-a="apply" data-id="${j.id}">${j.type==='govt'?'அதிகாரப்பூர்வ தளத்தில் விண்ணப்பிக்க':'விண்ணப்பிக்க'}</button><button class="btn alt" data-a="save" data-id="${j.id}">${S.saved.has(j.id)?'சேமிக்கப்பட்டது ✓':'சேமிக்க'}</button><a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=${link}">WhatsApp பகிர்வு</a></div>
+  <div class="panel"><div class="acts" style="margin-bottom:14px"><button class="btn" data-a="apply" data-id="${j.id}">${j.type==='govt'?'அதிகாரப்பூர்வ தளத்தில் விண்ணப்பிக்க':'விண்ணப்பிக்க'}</button><button class="btn alt" data-a="save" data-id="${j.id}" ${S.saving.has(j.id)?'disabled':''}>${S.saved.has(j.id)?'சேமிக்கப்பட்டது ✓':'சேமிக்க'}</button>${j.type==='govt'?`<button class="btn alt" data-a="markApplied" data-id="${j.id}" ${S.applying.has(j.id)?'disabled':''}>${S.apps.some(a=>a.job===j.id)?'விண்ணப்பம் பதிவு செய்யப்பட்டது ✓':'நான் விண்ணப்பித்துவிட்டேன்'}</button>`:''}<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=${link}">WhatsApp பகிர்வு</a></div>
   <div class="tbl"><table>${rows.filter(r=>r[1]).map(r=>`<tr><td class="k">${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table></div></div>
   ${adSlot('article')}<div class="panel"><h3>வேலை பற்றிய விளக்கம்</h3>${desc}${j.pdfUrl?`<p style="margin-top:10px"><a href="${esc(j.pdfUrl)}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:600">அதிகாரப்பூர்வ அறிவிப்பு (PDF)</a></p>`:''}${j.auto?`<p class="hint" style="margin-top:10px">இந்தப் பதிவு அதிகாரப்பூர்வ மூலத்தின் உண்மை விவரங்களை (தேதி, காலியிடம், தகுதி) எடுத்து எங்கள் சொந்த நடையில் எழுதப்பட்டது. இறுதி உறுதிக்கு மூல இணைப்பைப் பாருங்கள்: <a href="${esc(j.applyUrl)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(j.autoSrc)}</a></p>`:''}</div>
   <div class="panel" style="margin-top:14px"><h3>விண்ணப்பிக்கும் முறை</h3><ol class="steps">${steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
@@ -620,10 +621,11 @@ const setPath=(o,path,v)=>{const k=path.split('.');let c=o;while(k.length>1)c=c[
 const LISTS={QUALS,DEPTS,PCATS,ICATS,COUNTRIES};
 const A={
   burger:()=>$('#nav').classList.toggle('open'),
-  logout:()=>{S.session=null;toast('வெளியேறினீர்கள்');render()},
+  logout:async()=>{await TC_SB.auth.signOut();S.session=null;S.seekers=[];S.saved.clear();S.apps=[];toast('வெளியேறினீர்கள்');render()},
   setTab:t=>{setPath(S,t.dataset.k,t.dataset.v);render()},
   setF:t=>{const k=t.dataset.k,v=t.dataset.v;S.f[k]=(S.f[k]===v&&!t.dataset.force)?'':v;if(k==='pLetter')S.f.pCat='';if(k==='iLetter')S.f.iCat='';render()},
-  save:t=>{if(!S.session||S.session.role!=='seeker'){toast('சேமிக்க முதலில் உள்நுழையுங்கள்');go('seeker');return}const id=+t.dataset.id;S.saved.has(id)?S.saved.delete(id):S.saved.add(id);render()},
+  save:async t=>{if(!S.session||S.session.role!=='seeker'){toast('சேமிக்க முதலில் உள்நுழையுங்கள்');go('seeker');return}const id=+t.dataset.id,j=S.jobs.find(x=>x.id===id);if(!j?.dbId||S.saving.has(id))return;S.saving.add(id);render();try{if(S.saved.has(id)){const {error}=await TC_SB.from('candidate_saved_jobs').delete().eq('user_id',S.session.id).eq('job_id',j.dbId);if(error)throw error;S.saved.delete(id);toast('சேமித்த வேலை நீக்கப்பட்டது')}else{const {data:existing,error:readError}=await TC_SB.from('candidate_saved_jobs').select('id').eq('user_id',S.session.id).eq('job_id',j.dbId).limit(1);if(readError)throw readError;if(!existing?.length){const {error}=await TC_SB.from('candidate_saved_jobs').insert({user_id:S.session.id,job_id:j.dbId});if(error)throw error}S.saved.add(id);toast('வேலை சேமிக்கப்பட்டது')}}catch(err){console.error('Saved job update failed',err);toast('சேமிக்க முடியவில்லை: '+(err.message||'மீண்டும் முயற்சிக்கவும்'))}finally{S.saving.delete(id);render()}},
+  markApplied:async t=>{if(!S.session||S.session.role!=='seeker'){toast('விண்ணப்ப நிலையைப் பதிவு செய்ய முதலில் உள்நுழையுங்கள்');go('seeker');return}const id=+t.dataset.id,j=S.jobs.find(x=>x.id===id);if(!j?.dbId||S.applying.has(id))return;if(S.apps.some(a=>a.job===id)){toast('இந்த வேலைக்கு விண்ணப்பம் ஏற்கெனவே பதிவு செய்யப்பட்டுள்ளது');return}if(!confirm('அதிகாரப்பூர்வ அரசு இணையதளத்தில் விண்ணப்பத்தை உண்மையாகச் சமர்ப்பித்துவிட்டீர்களா? உறுதிப்படுத்தினால் மட்டுமே உங்கள் விண்ணப்பப் பதிவில் சேர்க்கப்படும்.'))return;S.applying.add(id);render();try{const {data,error}=await TC_SB.from('government_job_applications').insert({job_id:j.dbId,candidate_id:S.session.id,status:'applied'}).select('id,job_id,status,applied_at').single();if(error)throw error;S.apps.unshift({id:data.id,job:id,seeker:S.session.id,status:'அதிகாரப்பூர்வ தளத்தில் விண்ணப்பித்ததாக உறுதிப்படுத்தினார்',date:data.applied_at||new Date().toISOString()});toast('விண்ணப்ப நிலை உங்கள் கணக்கில் பதிவு செய்யப்பட்டது')}catch(err){console.error('Application record failed',err);toast('பதிவு செய்ய முடியவில்லை: '+(err.message||'மீண்டும் முயற்சிக்கவும்'))}finally{S.applying.delete(id);render()}},
   apply:t=>{const j=S.jobs.find(x=>x.id===+t.dataset.id);if(!j)return;const url=j.applyUrl||j.site||j.officialUrl;if(!url||!/^https?:\/\//i.test(url)){toast('அதிகாரப்பூர்வ விண்ணப்ப இணைப்பு கிடைக்கவில்லை. அறிவிப்பு மூலத்தைப் பார்க்கவும்.');return}window.open(url,'_blank','noopener,noreferrer')},
   reqContact:()=>toast('தொடர்பு கோரிக்கை அனுப்பப்பட்டது (டெமோ)'),
   reseo:()=>{const f=$('form[data-f="post"]');['seoTitle','metaDesc','slug','keywords'].forEach(n=>delete f.elements[n].dataset.m);updateSEO(f)},
@@ -655,8 +657,8 @@ document.addEventListener('input',e=>{
 const FORMS={
   search:f=>{const d=new FormData(f);S.q=(d.get('q')||'').toString();S.qt=(d.get('t')||'').toString();go('search')},
   age:f=>{const d=new FormData(f),b=new Date(d.get('dob')),c=new Date(d.get('asof'));let y=c.getFullYear()-b.getFullYear(),m=c.getMonth()-b.getMonth(),dd=c.getDate()-b.getDate();if(dd<0){m--;dd+=30}if(m<0){y--;m+=12}$('#ageOut').innerHTML=y<0?'தேதிகளைச் சரிபார்க்கவும்':`<b style="font-size:16px;color:var(--fg)">${y} வயது ${m} மாதம் ${dd} நாள்</b><br>${fmt(d.get('asof'))} அன்று உங்கள் வயது.`},
-  seekLogin:f=>{window.location.href='job-seeker-auth.html'},
-  seekReg:f=>{window.location.href='job-seeker-auth.html?mode=register'},
+  seekLogin:f=>{window.location.href='../job-seeker-auth.html?redirect=preview%2Fvelai-vasal-demo-reference.html'},
+  seekReg:f=>{window.location.href='../job-seeker-auth.html?mode=register&redirect=preview%2Fvelai-vasal-demo-reference.html'},
   alerts:()=>toast('எச்சரிக்கை சேமிக்கப்பட்டது'),
   empLogin:f=>{window.location.href='employer-auth.html'},
   empReg:f=>{window.location.href='employer-auth.html?mode=register'},
@@ -739,8 +741,30 @@ document.addEventListener('change',e=>{const t=e.target,u=t.dataset.su;if(!u)ret
   if(fd==='on'){if(t.checked&&!s.url){t.checked=false;toast('முதலில் URL சேர்க்கவும்');return}s.on=t.checked}else{s.url=t.value.trim();if(!s.url)s.on=false}toast('சேமிக்கப்பட்டது')});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const h=FORMS[f.dataset.f];if(h)h(f)});
 
+async function syncPortalSession(){
+  const {data:{user},error:userError}=await TC_SB.auth.getUser();
+  if(userError||!user){S.session=null;S.seekers=[];S.saved.clear();S.apps=[];return}
+  const {data:roles,error:roleError}=await TC_SB.from('user_roles').select('role').eq('user_id',user.id);
+  if(roleError)throw roleError;
+  if(!(roles||[]).some(x=>x.role==='job_seeker')){S.session=null;S.seekers=[];S.saved.clear();S.apps=[];return}
+  const [profileRes,seekerRes,savedRes,appsRes]=await Promise.all([
+    TC_SB.from('profiles').select('full_name,email,phone').eq('id',user.id).maybeSingle(),
+    TC_SB.from('job_seeker_profiles').select('highest_qualification,current_city,skills,is_open_to_work').eq('user_id',user.id).maybeSingle(),
+    TC_SB.from('candidate_saved_jobs').select('job_id').eq('user_id',user.id),
+    TC_SB.from('government_job_applications').select('id,job_id,status,applied_at').eq('candidate_id',user.id).order('applied_at',{ascending:false})
+  ]);
+  for(const r of [profileRes,seekerRes,savedRes,appsRes])if(r.error)throw r.error;
+  const p=profileRes.data||{},sp=seekerRes.data||{},q=(sp.highest_qualification||'').toLowerCase();
+  const qual=/8th|eighth|8-ம்/.test(q)?'8':/10|sslc/.test(q)?'10':/12|hsc/.test(q)?'12':/iti/.test(q)?'iti':/diploma/.test(q)?'dip':/post.?graduate|master|pg/.test(q)?'pg':/engineer|b\.?e|b\.?tech/.test(q)?'eng':/degree|bachelor/.test(q)?'deg':'';
+  const currentCity=sp.current_city||'';
+  const u={id:user.id,name:p.full_name||user.user_metadata?.full_name||user.email||'Job Seeker',mobile:p.phone||'',email:p.email||user.email||'',qual,state:/tamil nadu|தமிழ்நாடு|salem|சேலம்/i.test(currentCity)?'tn':'',skills:Array.isArray(sp.skills)?sp.skills.join(', '):'',dob:'',exp:0,pref:['govt'],resume:'',city:currentCity};
+  S.session={id:user.id,role:'seeker'};S.seekers=[u];
+  const jobIds=new Set((S.jobs||[]).map(j=>j.dbId));
+  S.saved=new Set((savedRes.data||[]).filter(x=>jobIds.has(x.job_id)).map(x=>(S.jobs.find(j=>j.dbId===x.job_id)||{}).id).filter(Boolean));
+  S.apps=(appsRes.data||[]).map(a=>({id:a.id,job:(S.jobs.find(j=>j.dbId===a.job_id)||{}).id,seeker:user.id,status:a.status,date:a.applied_at,jobTitle:(S.jobs.find(j=>j.dbId===a.job_id)||{}).post||'அரசு வேலை'}));
+}
 async function loadTamilanGovernmentJobs(){
-  const client=window.supabase.createClient("https://qkmljuuusfjowexvybvy.supabase.co","sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const client=TC_SB;
   const fields='id,job_title,job_slug,description,vacancies,salary_min,salary_max,salary_currency,salary_period,education_level,qualification_tags,department_name,state_name,application_deadline,published_at,created_at,application_url,official_notification_url,official_website_url,age_limit,application_fee,selection_process,notification_number,notification_date,application_start_date,exam_date,seo_title,meta_description,seo_keywords,government_scope,government_category,job_type_label,recruitment_authority,location,job_category';
   const {data,error}=await client.from('government_jobs').select(fields).eq('status','published').order('published_at',{ascending:false}).limit(100);
   if(error)throw error;
@@ -763,10 +787,10 @@ async function loadTamilanGovernmentJobs(){
     const dept=(deptMap.find(([re])=>re.test(deptText))||[])[1]||'local';
     const level=/central/i.test(r.government_scope||'')?'central':'state';
     const state=/tamil nadu|தமிழ்நாடு/i.test(r.state_name||'')?'tn':'';
-    const id=parseInt(String(r.id||'').replace(/-/g,'').slice(0,8),16)||index+1;
+    const id=index+1;
     const salary=(r.salary_min!=null||r.salary_max!=null)?[r.salary_min,r.salary_max].filter(v=>v!=null).map(v=>'₹'+Number(v).toLocaleString('en-IN')).join(' – ')+(r.salary_period==='monthly'?'/மாதம்':''):'';
     const official=r.official_notification_url||r.official_website_url||'';
-    return {id,type:'govt',level,state,dept,org:r.recruitment_authority||r.department_name||'அரசுத் துறை',
+    return {id,dbId:r.id,type:'govt',level,state,dept,org:r.recruitment_authority||r.department_name||'அரசுத் துறை',
       post:r.job_title||'அரசு வேலைவாய்ப்பு',title:r.job_title||'அரசு வேலைவாய்ப்பு',
       slug:r.job_slug||'',slugText:r.job_slug||r.job_title||'',vac:r.vacancies||0,qual,salary,
       lastDate:r.application_deadline?r.application_deadline.slice(0,10):'',posted:r.published_at||r.created_at||'',
@@ -781,6 +805,8 @@ async function loadTamilanGovernmentJobs(){
 
 S.settings.notice='அரசு வேலைவாய்ப்புகள் ஏற்றப்படுகின்றன…';render();
 try{S.jobs=await loadTamilanGovernmentJobs();S.nid=S.jobs.reduce((n,j)=>Math.max(n,j.id+1),1);if(!S.jobs.length)S.settings.notice='தற்போது வெளியிடப்பட்ட அரசு வேலைகள் இல்லை. புதிய அதிகாரப்பூர்வ அறிவிப்புகள் வந்ததும் இங்கே காட்டப்படும்.';}catch(err){console.error('TAMILAN CAREERS job feed:',err);S.jobs=[];S.settings.notice='அரசு வேலைவாய்ப்பு தகவல்களை இப்போது ஏற்ற முடியவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.';}
+try{await syncPortalSession()}catch(err){console.error('TAMILAN CAREERS account data:',err);S.settings.notice='உங்கள் கணக்குத் தகவலை ஏற்ற முடியவில்லை. மீண்டும் உள்நுழைந்து முயற்சிக்கவும்.'}
+TC_SB.auth.onAuthStateChange((event,session)=>{setTimeout(async()=>{try{if(event==='SIGNED_OUT'||!session){S.session=null;S.seekers=[];S.saved.clear();S.apps=[];render()}else{await syncPortalSession();render()}}catch(err){console.error('Auth state sync failed',err)}},0)});
 render();
 })();
 </script>
