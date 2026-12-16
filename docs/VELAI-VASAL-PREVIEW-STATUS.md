@@ -290,3 +290,27 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Corrected the browser assertion to match the preview's runtime title (the page intentionally sets it to `TAMILAN CAREERS` after rendering).
 - Latest feature-branch head `c3de7160c4339c4c4609d45ad2af1641df1d98b2`: static regression, integration validation, and mobile browser smoke checks all passed.
 - Authenticated end-to-end flows using real candidate/employer test accounts and real email delivery remain unverified. No production deployment or database writes were performed.
+
+
+## Latest engineering and production SEO inspection — 16 December 2026
+
+### Latest feature-branch validation
+- Latest branch head before this documentation update: `326ba9bb830aeb4dc559f260637dde829edad2f2`.
+- Static Regression: PASS — run [49869311732](https://github.com/arulmuruganbe5540-prog/actions/runs/49869311732).
+- Preview Integration Validation: PASS — run [49869311672](https://github.com/arulmuruganbe5540-prog/actions/runs/49869311672).
+- Mobile Chromium Browser Smoke: PASS — run [49869311619](https://github.com/arulmuruganbe5540-prog/actions/runs/49869311619). The run completed Chromium installation and the mobile smoke step successfully.
+
+### Read-only production SEO / discovery inspection (`main`)
+- Homepage `index.html` declares canonical `https://tamilancareers.in/` and `index,follow,max-image-preview:large`.
+- `robots.txt` points crawlers to `https://tamilancareers.in/sitemap.xml`.
+- The sitemap index references `sitemap-static.xml` and `job-sitemap-1.xml`. All 27 static sitemap paths checked against the repository root file list; no missing paths were found.
+- The job sitemap currently contains two Government Job detail URLs, each with a last-modified timestamp.
+- The RSS feed currently describes Government, Private and International job updates. This description is stale against the intended Government-Jobs-only public presentation and should be corrected only as part of an approved production SEO/content update.
+- The homepage retains the AdSense account-verification meta tag and hidden ad-placement CSS, but the inspected HTML contains no AdSense serving script, no `adsbygoogle.push` call, and no AdSense ad markup. Do not confuse the verification meta tag with an ad-serving integration.
+- No production file, sitemap, RSS feed, DNS, GitHub Pages setting, Supabase row, or policy was changed during this inspection.
+
+### Remaining gates
+- Authenticated seeker/employer end-to-end testing with dedicated test accounts.
+- Full mobile and desktop visual parity review and a separately hosted interactive preview.
+- Review and reconcile production RSS wording and any residual advertising-review markup as part of the approved release plan; do not change production from this draft PR.
+- Owner approval before merging PR #115 or deploying any production changes.
