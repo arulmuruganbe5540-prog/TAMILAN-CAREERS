@@ -105,3 +105,31 @@ This is a source preview on a feature branch, not a live production deployment.
 - Expanded the feature validation workflow to syntax-check the preview, Employer Portal, Employer Auth, and Super Admin Company Verification scripts, and assert key backend/RLS/MFA integration markers.
 - Latest Employer/Admin integration validation: PASS — run 49854605484. Website regression: PASS — run 49854624069. Mobile browser smoke run 49854624096 is still in progress at the time of this update.
 - No Supabase schema, RLS policy, Edge Function, company record, verification request, uploaded document, or production data was changed. All implementation changes remain in the feature branch.
+
+
+## Latest engineering checkpoint — 16 December 2026, 22:40 IST
+
+Branch head: `f71d1c23a3cd4b6eb88d93d9364d78704a510376`  
+Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/115)
+
+### Completed and verified in the feature branch
+- Seeker Auth handoff, profile identity, saved jobs and explicit application-history integration are implemented.
+- Employer Auth, company membership, market verification, private-job draft review and international-job submission reuse the existing backend.
+- Super Admin company verification evidence now has a visible action that opens uploaded documents using short-lived signed URLs; the review RPC retains MFA/AAL2 enforcement.
+- Employer Portal query errors are displayed instead of being presented as an empty submissions list.
+- The preview keeps fake jobs and random Auto Post generation disabled; public navigation remains Government Jobs only.
+- Employer/Admin integration validation: PASS — [run 49854780535](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49854780535).
+- Website regression checks: PASS — [run 49854734633](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49854734633).
+- Mobile browser smoke checks: PASS — [run 49854734603](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49854734603).
+
+### Still required before production approval
+1. Authenticated end-to-end testing for seeker and employer flows using dedicated test accounts; none were created and no real user records were changed.
+2. Visual review of the preview on actual mobile and desktop browsers; automated smoke checks do not establish full visual parity.
+3. A separate hosted preview URL. The GitHub file link above is source code, not an interactive hosted preview.
+4. Final review of official-source scanner/review controls and SEO/canonical/sitemap regression before production.
+5. Owner approval before any merge to `main` or production deployment.
+
+### Production safety confirmation
+- PR #115 remains open, Draft, unmerged and mergeable.
+- `main` and the live GitHub Pages deployment were not changed.
+- No Supabase schema, RLS, Edge Function, production row, or company verification record was modified.
