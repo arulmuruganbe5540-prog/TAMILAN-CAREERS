@@ -320,7 +320,7 @@ test('verified Government notice publisher enforces AAL2 or signed scheduler aut
   const publisher = read('supabase/functions/publish-verified-government-notice-reviews/index.ts');
   const atomicSql = read('supabase/migrations/20261129230000_verified_government_job_publisher.sql');
   assert.match(publisher, /userClient\.auth\.getUser\(token\)/);
-  assert.match(publisher, /eq\('role','super_admin'\)/);
+  assert.match(publisher, /eq\([\"']role[\"'],[\"']super_admin[\"']\)/);
   assert.match(publisher, /getAuthenticatorAssuranceLevel\(token\)/);
   assert.match(publisher, /currentLevel===\"aal2\"/);
   assert.match(publisher, /tc_verify_job_source_scan_signature/);
