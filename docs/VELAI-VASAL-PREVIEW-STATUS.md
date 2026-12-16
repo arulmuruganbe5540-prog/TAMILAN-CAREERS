@@ -404,3 +404,10 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Added a regression contract for deadline validation.
 - This is a feature-branch UI guard; server-side enforcement is still required to prevent direct API bypass.
 - No production database or deployment changes were made.
+
+
+## Government Job Directory MFA regression coverage — 17 December 2026
+
+- Added a contract test ensuring the Super Admin Government Job Directory verifies the signed-in user, checks the `super_admin` role, and completes the shared MFA/AAL2 check before loading directory records.
+- The test protects the existing authorization gate from accidental removal while publication validation and status transitions continue to evolve.
+- No authorization logic or production database settings were changed in this test-only update.
