@@ -151,6 +151,23 @@ try {
     await page.locator("body").waitFor();
   };
 
+  // Velai Vaasal: exercise the actual noindex government-only preview on a 390px viewport.
+  const velaiPreviewErrors = [];
+  const captureVelaiPreviewError = (error) => velaiPreviewErrors.push(error.message);
+  page.on("pageerror", captureVelaiPreviewError);
+  await load("preview/velai-vasal-demo-reference.html");
+  await page.waitForFunction(() => document.querySelector("#app")?.children.length > 0);
+  assert.match(await page.title(), /TAMILAN CAREERS.*Government Jobs/i);
+  assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex,nofollow");
+  assert.match(await page.locator("body").innerText(), /TAMILAN CAREERS/i);
+  assert.equal(await page.locator('select[name="t"] option').count(), 1, "Velai Vaasal public search should expose Government Jobs only");
+  assert.equal(await page.locator('a[href="#private"], a[href="#intl"]').count(), 0, "Private and International markets must not appear in public navigation");
+  assert.equal(await page.locator('script[src*="adsbygoogle"], ins.adsbygoogle').count(), 0, "Preview must not load AdSense or show ad widgets");
+  const velaiMobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(velaiMobileWidth.page <= velaiMobileWidth.viewport, "Velai Vaasal preview should not overflow horizontally on a 390px mobile viewport");
+  assert.equal(velaiPreviewErrors.length, 0, "Velai Vaasal preview should render without uncaught JavaScript errors");
+  page.off("pageerror", captureVelaiPreviewError);
+
   // The legacy Community Preview URL must now route directly to the real TC NOVA page.
   await load("community-preview.html");
   await page.waitForURL("**/messages.html");
