@@ -419,3 +419,11 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Valid records without a deadline remain eligible; future deadlines pass; malformed and expired deadlines fail.
 - Invalid URL strings and non-HTTP(S) protocols are rejected, and blank job titles fail validation.
 - These are isolated code tests on the feature branch. They do not write to Supabase or change production publication rules.
+
+
+## Verified Government publisher security regression coverage — 17 December 2026
+
+- Added an integration contract covering the existing verified-notice Edge Function and atomic SQL publisher.
+- The contract checks Super Admin role + AAL2 authorization or the signed scheduler path, dry-run as the default, bounded per-run publishing, fail-closed Owner module controls, and cursor advancement only during an explicit publish run.
+- It also protects the atomic publisher's SECURITY DEFINER / empty search_path boundary, service-role-only execution, and registered HTTPS source-host check.
+- This change adds tests only. No Edge Function deployment, SQL migration application, Supabase branch creation, production DB write, or live-site deployment was performed.
