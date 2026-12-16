@@ -282,3 +282,11 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Both actions disable their buttons while pending and restore them in `finally`.
 - Added integration contract assertions for the secure open, failure recovery, user-scoped metadata deletion and Storage cleanup warning.
 - Feature-branch only. No production database or Storage writes were performed by this code change; these operations run only when an authenticated user invokes them.
+
+## Latest mobile browser verification
+
+- Added Playwright coverage for the actual Velai Vaasal preview at a 390px mobile viewport.
+- The browser test verifies the preview loads, keeps its runtime TAMILAN CAREERS title, retains `noindex,nofollow`, renders the branded page, exposes only the Government Jobs search option, omits public Private/International navigation and AdSense widgets, avoids horizontal overflow, and produces no uncaught page errors.
+- Corrected the browser assertion to match the preview's runtime title (the page intentionally sets it to `TAMILAN CAREERS` after rendering).
+- Latest feature-branch head `c3de7160c4339c4c4609d45ad2af1641df1d98b2`: static regression, integration validation, and mobile browser smoke checks all passed.
+- Authenticated end-to-end flows using real candidate/employer test accounts and real email delivery remain unverified. No production deployment or database writes were performed.
