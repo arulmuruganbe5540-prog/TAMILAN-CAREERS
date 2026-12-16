@@ -6,6 +6,7 @@ on:
       - feature/velai-vasal-demo-integration
     paths:
       - 'preview/velai-vasal-demo-reference.html'
+      - 'super-admin-companies.html'
       - '.github/workflows/velai-vasal-preview-validation.yml'
 
 permissions:
@@ -21,20 +22,43 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate preview JavaScript and production-safety markers
+      - name: Validate preview and secure company-review UI
         run: |
           node <<'NODE'
           const fs = require('node:fs');
-          const html = fs.readFileSync('preview/velai-vasal-demo-reference.html', 'utf8');
-          const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
-          if (!inlineScripts.length) throw new Error('No inline application script found');
-          const js = inlineScripts.join('\n');
-          for (const marker of ['async function loadTamilanGovernmentJobs', 'government_jobs', 'candidate_saved_jobs', 'government_job_applications', 'async function syncPortalSession', 'markApplied:async', 'persistSession:true', 'window.location.replace(\'../company-job-portal.html\')', 'window.location.replace(\'../super-admin-login.html\')']) {
-            if (!html.includes(marker)) throw new Error('Missing required integration marker: ' + marker);
+          const files = [
+            ['preview/velai-vasal-demo-reference.html', [
+              'async function loadTamilanGovernmentJobs',
+              'government_jobs',
+              'candidate_saved_jobs',
+              'government_job_applications',
+              'async function syncPortalSession',
+              'markApplied:async',
+              'persistSession:true',
+              "window.location.replace('../company-job-portal.html')",
+              "window.location.replace('../super-admin-login.html')"
+            ]],
+            ['super-admin-companies.html', [
+              'data-documents',
+              'createSignedUrl',
+              'tc_review_company_market_verification',
+              'tcRequireAdminMfa'
+            ]]
+          ];
+          for (const [file, markers] of files) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(x => x.trim());
+            if (!scripts.length) throw new Error('No inline application script found: ' + file);
+            for (const marker of markers) {
+              if (!html.includes(marker)) throw new Error('Missing required integration marker in ' + file + ': ' + marker);
+            }
+            if (file.includes('velai-vasal')) {
+              for (const forbidden of ['function mkRaw(', 'function rewrite(', 'admin123', 'govt123', 'emp123', 'seeker123', 'super123']) {
+                if (html.includes(forbidden)) throw new Error('Unsafe demo behaviour remains: ' + forbidden);
+              }
+            }
+            fs.writeFileSync('/tmp/' + file.split('/').pop() + '.js', scripts.join('\\n'));
           }
-          for (const forbidden of ['function mkRaw(', 'function rewrite(', 'admin123', 'govt123', 'emp123', 'seeker123', 'super123']) {
-            if (html.includes(forbidden)) throw new Error('Unsafe demo behaviour remains: ' + forbidden);
-          }
-          fs.writeFileSync('/tmp/velai-vasal-preview.js', js);
           NODE
-          node --check /tmp/velai-vasal-preview.js
+          node --check /tmp/velai-vasal-demo-reference.html.js
+          node --check /tmp/super-admin-companies.html.js
