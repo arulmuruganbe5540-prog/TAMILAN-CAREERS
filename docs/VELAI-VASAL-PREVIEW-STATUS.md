@@ -191,3 +191,12 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 
 - Removed Admin and Super Admin entry points from the public header and notice ribbon; protected administration remains reachable through the existing dedicated login route rather than public demo navigation.
 - Added a regression contract to prevent administrative links from reappearing in public navigation.
+
+
+## Privacy and advertising cleanup — 16 December 2026
+
+- Removed all visible AdSense placeholder slots from the public preview; no AdSense script, publisher ID, or ad-network integration is included in this preview.
+- Updated fallback job-detail wording so it no longer refers to the removed facts table.
+- Replaced the duplicate seeker registration form in the preview with a secure handoff to the existing root-level `job-seeker-auth.html` page. The preview no longer asks visitors to type personal data into a form that immediately redirects without submitting those values.
+- Added contract tests for the no-ad preview and the secure registration handoff.
+- All changes remain in the unmerged feature branch; production pages, AdSense account settings, Supabase records, and domain settings were not changed.
