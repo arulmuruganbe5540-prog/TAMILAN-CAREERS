@@ -106,6 +106,13 @@ test('job seeker registration clears a partial auth session when role setup fail
   assert.ok(read('job-seeker-auth.html').includes("catch(err){await sb.auth.signOut().catch(()=>{});note('Registration could not complete"));
 });
 
+test('job seeker profile save reports partial writes and always unlocks the save button', () => {
+  const profile = read('student-profile.html');
+  assert.ok(profile.includes('Basic contact details were saved, but the Job Seeker profile could not be saved'));
+  assert.ok(profile.includes('Profile save could not complete. Check your connection and try again.'));
+  assert.ok(profile.includes("finally{$('save').disabled=false}"));
+});
+
 test('employer portal submission handlers always re-enable controls after network errors', () => {
   assert.ok(employer.includes('Verification submission could not complete'));
   assert.ok(employer.includes('Private job submission could not complete'));
