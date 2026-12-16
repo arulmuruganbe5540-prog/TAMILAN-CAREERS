@@ -475,5 +475,5 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Super Admin Company Verification HTML now uses an actual newline between adjacent script tags instead of rendering a literal backslash-n text sequence.
 - These are feature-branch-only UI/robustness fixes. No Auth users, emails, company records, documents, or production data were changed by the commits.
 - Commits: `fb4994ec661039657022963277f460ccaede1e2e` (Employer Auth) and `d3deff227db68ceb92e2ac4c6354a7557a4fe2a7` (Super Admin markup; current head).
-- Validation on current head: Employer/Admin integration workflow queued — [run 49918528458](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49918528458). The run's `validate-preview` job had not started at the time of this update; do not treat it as passed.
+- Validation for the code-fix commit `d3deff227db68ceb92e2ac4c6354a7557a4fe2a7`: Employer/Admin integration workflow PASS — [run 49918528458](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49918528458), including the `validate-preview` job. The subsequent commit `65ac4b24418eabd76e5d57df1315f6a0201076d9` only updates this status document; no new code was added.
 - PR remains open, Ready for Review, and unmerged. No production deployment or Supabase mutation was performed.
