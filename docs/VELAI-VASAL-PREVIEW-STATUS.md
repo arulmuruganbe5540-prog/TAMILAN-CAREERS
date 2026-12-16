@@ -250,3 +250,27 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Saved Jobs remain candidate-scoped in the existing candidate_saved_jobs table, and application records remain candidate-scoped in government_job_applications; no schema or production data was changed.
 - The previous integration validation run [49865475675](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49865475675) passed. The latest commit's validation run is [49866062057](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49866062057) and is being checked.
 - All changes remain in the unmerged feature branch. Authenticated end-to-end tests and production deployment are still pending.
+
+## Latest engineering checkpoint — 16 December 2026, 23:20 IST
+
+Branch head at review: `055fc29ace385f549da7c73dcd6c109af7d0f8e7`  
+Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/115)
+
+### Latest validation
+- Employer/Admin integration validation: PASS — [run 49866327816](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49866327816).
+- Mobile Chromium browser smoke checks: PASS — [run 49866327905](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/actions/runs/49866327905).
+- The browser job completed all steps, including Chromium installation and mobile browser smoke checks.
+- PR #115 remains open, Draft, unmerged and mergeable; latest reviewed head is `055fc29ace385f549da7c73dcd6c109af7d0f8e7`.
+- The application-history cards and Saved Jobs failure-recovery regression tests are included in this branch checkpoint.
+
+### Remaining gates (not represented as complete)
+1. Authenticated seeker and employer end-to-end tests using dedicated test accounts.
+2. Full visual parity review on actual mobile and desktop browsers.
+3. A separate hosted interactive preview; the GitHub file URL is source code, not a live preview.
+4. Review of official-source scanner/review controls and SEO/canonical/sitemap behaviour.
+5. Owner approval before merge to `main` or production deployment.
+
+### Safety
+- Production `main`, GitHub Pages and the live custom domain remain unchanged.
+- Supabase production schema, RLS, Edge Functions and rows remain unchanged by this feature-branch work.
+- No merge or production deployment was performed.
