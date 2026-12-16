@@ -12,10 +12,10 @@ revoke truncate, trigger, references, maintain
 on table public.companies
 from anon, authenticated;
 
--- Table-level REVOKE does not remove separately granted column privileges.
+-- Remove both table-level and separately granted column-level client writes.
 revoke insert, update
 on table public.companies
-from authenticated;
+from anon, authenticated;
 
 revoke insert (
   id, owner_user_id, company_name, company_slug, description,
@@ -24,7 +24,7 @@ revoke insert (
   private_jobs_verification_status,
   international_jobs_verification_status
 )
-on table public.companies from authenticated;
+on table public.companies from anon, authenticated;
 
 revoke update (
   id, owner_user_id, company_name, company_slug, description,
@@ -33,7 +33,7 @@ revoke update (
   private_jobs_verification_status,
   international_jobs_verification_status
 )
-on table public.companies from authenticated;
+on table public.companies from anon, authenticated;
 
 grant update (
   company_name, description, website_url,
