@@ -285,3 +285,16 @@ test('Super Admin company verification queue and decisions recover from rejected
   assert.match(admin, /finally\{b\.disabled=false\}/);
   assert.match(admin, /window\.tcRequireAdminMfa\(sb\)/);
 });
+
+test('government job publication requires an official notification and core eligibility details', () => {
+  const adminJobs = read('super-admin-government-jobs.html');
+  assert.match(adminJobs, /function validateGovernmentPublication\(row\)/);
+  assert.match(adminJobs, /row\.job_title/);
+  assert.match(adminJobs, /row\.description/);
+  assert.match(adminJobs, /row\.employer_name\|\|row\.recruitment_authority\|\|row\.department_name/);
+  assert.match(adminJobs, /row\.education_level\|\|row\.qualification_tags/);
+  assert.match(adminJobs, /row\.official_notification_url/);
+  assert.match(adminJobs, /!\['http:','https:'\]\.includes\(url\.protocol\)/);
+  assert.match(adminJobs, /if\(next==='published'\)[\s\S]*?validateGovernmentPublication\(record\)/);
+  assert.match(adminJobs, /Publication blocked:/);
+});
