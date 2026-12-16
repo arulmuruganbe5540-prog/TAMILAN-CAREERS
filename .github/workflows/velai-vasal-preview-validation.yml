@@ -1,4 +1,4 @@
-name: Velai Vaasal preview validation
+name: Velai Vaasal and Employer/Admin integration validation
 
 on:
   push:
@@ -6,6 +6,8 @@ on:
       - feature/velai-vasal-demo-integration
     paths:
       - 'preview/velai-vasal-demo-reference.html'
+      - 'company-job-portal.html'
+      - 'employer-auth.html'
       - 'super-admin-companies.html'
       - '.github/workflows/velai-vasal-preview-validation.yml'
 
@@ -22,7 +24,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate preview and secure company-review UI
+      - name: Validate preview, employer backend UI and secure company review
         run: |
           node <<'NODE'
           const fs = require('node:fs');
@@ -37,6 +39,21 @@ jobs:
               'persistSession:true',
               "window.location.replace('../company-job-portal.html')",
               "window.location.replace('../super-admin-login.html')"
+            ]],
+            ['company-job-portal.html', [
+              'tc_submit_company_market_verification',
+              'tc_submit_company_job_draft_for_review',
+              'company_verification_requests',
+              'company-verification',
+              'company_members',
+              'private_jobs',
+              'international_jobs'
+            ]],
+            ['employer-auth.html', [
+              'register_portal_role',
+              'company_member',
+              'signInWithPassword',
+              'signUp'
             ]],
             ['super-admin-companies.html', [
               'data-documents',
@@ -61,4 +78,6 @@ jobs:
           }
           NODE
           node --check /tmp/velai-vasal-demo-reference.html.js
+          node --check /tmp/company-job-portal.html.js
+          node --check /tmp/employer-auth.html.js
           node --check /tmp/super-admin-companies.html.js
