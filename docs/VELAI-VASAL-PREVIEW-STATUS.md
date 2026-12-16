@@ -211,3 +211,10 @@ Draft PR: [#115](https://github.com/arulmuruganbe5540-prog/TAMILAN-CAREERS/pull/
 - Application instructions now direct candidates to follow the exact online/offline method stated in the official notification rather than assuming every recruitment is online.
 - Updated the Employer sign-in preview label to accurately describe its secure handoff.
 - Added a contract test for the official links and application-method wording.
+
+
+## External-link safety review — 16 December 2026
+
+- Official website, notification and PDF links on job-detail pages are now rendered only when their URL begins with HTTP or HTTPS; non-web schemes are not turned into clickable anchors.
+- Added an automated contract test for the URL scheme guard and all three link placements.
+- The existing Apply action continues to validate its destination before opening a new tab.
