@@ -258,3 +258,19 @@ test('company table privilege migration revokes every direct write column and al
   assert.ok(migration.includes('to authenticated;'));
   assert.ok(migration.includes('commit;'));
 });
+
+
+test('company profile updates stay within the six-column allowlist and recover from rejected requests', () => {
+  assert.match(employer, /from\('companies'\)\.update\(updates\)\.eq\('id',currentCompany\.id\)\.eq\('owner_user_id',user\.id\)/);
+  assert.match(employer, /const updates=\{company_name:name,industry:.*?company_size:.*?website_url:.*?description:.*?updated_at:/);
+  assert.match(employer, /Profile save could not complete\. Check your connection and try again\./);
+  assert.match(employer, /finally\{btn\.disabled=false\}/);
+  assert.match(employer, /const selected=\$\('companySelect'\)\.selectedOptions\[0\];if\(selected\)/);
+});
+
+test('company verification resubmission recovers from network failures and unlocks the real send button', () => {
+  assert.match(employer, /rpc\('tc_company_resubmit_verification'/);
+  assert.match(employer, /const btn=\$\('sendResponse'\);btn\.disabled=true/);
+  assert.match(employer, /Response could not be sent\. Check your connection and try again\./);
+  assert.match(employer, /finally\{btn\.disabled=false\}/);
+});
