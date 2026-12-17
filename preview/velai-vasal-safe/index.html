@@ -814,4 +814,31 @@ render();
 })();
 </script>
 
-\n<div id="tc-google-translate" aria-hidden="true"></div>\n<script>\n(function(){const preferred=localStorage.getItem('tcSiteLanguage')||'ta';if(preferred==='ta')document.cookie='googtrans=/en/ta;path=/';else document.cookie='googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';window.tcSetSiteLanguage=function(value){const lang=value==='en'?'en':'ta';localStorage.setItem('tcSiteLanguage',lang);if(lang==='ta')document.cookie='googtrans=/en/ta;path=/';else document.cookie='googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';location.reload();};})();\nfunction googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'ta,en',autoDisplay:false},'tc-google-translate');}\n</script>\n<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>\n</body></html>
+\n
+<style>
+.tc-site-language{display:flex;align-items:center;gap:6px;margin-left:auto;font:600 13px system-ui,sans-serif;color:var(--fg,#16211c)}
+.tc-site-language select{border:1px solid var(--line,#cbd5cc);border-radius:8px;padding:7px 9px;background:var(--surface,#fff);color:inherit;font:inherit}
+.goog-te-banner-frame.skiptranslate{display:none!important}
+body{top:0!important}
+#tc-google-translate{display:none!important}
+</style>
+<div id="tc-google-translate" aria-hidden="true"></div>
+<script>
+(function(){
+  const preferred=localStorage.getItem('tcSiteLanguage')||'ta';
+  if(preferred==='ta') document.cookie='googtrans=/en/ta;path=/';
+  else document.cookie='googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
+  window.tcSetSiteLanguage=function(value){
+    const lang=value==='en'?'en':'ta';
+    localStorage.setItem('tcSiteLanguage',lang);
+    if(lang==='ta') document.cookie='googtrans=/en/ta;path=/';
+    else document.cookie='googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
+    location.reload();
+  };
+})();
+function googleTranslateElementInit(){
+  new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'ta,en',autoDisplay:false},'tc-google-translate');
+}
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
+</body></html>
