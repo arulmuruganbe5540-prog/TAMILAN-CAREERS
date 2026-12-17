@@ -82,6 +82,23 @@ test('public job details use responsive definition rows instead of a data table'
   assert.doesNotMatch(preview, /<div class="tbl"><table>\$\{rows\.filter\(r=>r\[1\]\)/);
 });
 
+test('primary public shell and government discovery views use English UI copy', () => {
+  const block = (startText, endText) => {
+    const start = preview.indexOf(startText);
+    const end = preview.indexOf(endText, start);
+    assert.ok(start >= 0 && end > start, 'public UI section exists: ' + startText);
+    return preview.slice(start, end);
+  };
+  for (const section of [
+    block('function shell(', 'function hero('),
+    block('function hero(', 'function startTimer('),
+    block('function pHome(', 'function pSearch('),
+    block('function pGovt(', 'function pQual(')
+  ]) assert.doesNotMatch(section, /[\\u0B80-\\u0BFF]/, 'primary public UI copy must be English');
+  assert.match(preview, /const QUALS=\\[\\['8','Class 8'\\]/);
+  assert.match(preview, /const DEPTS=\\[\\['bank','Banking'\\]/);
+});
+
 test('public navigation does not expose Admin or Super Admin entry points', () => {
   assert.match(preview, /const nav=\[\['home','Home'\],\['govt','Government Jobs'\],\['seeker','Job Seekers'\],\['employer','Employers'\],\['roadmap','Features'\]\];/);
   assert.doesNotMatch(preview, /<a href="#admin">Admin<\/a>|<a href="#superadmin">Super Admin<\/a>/);
