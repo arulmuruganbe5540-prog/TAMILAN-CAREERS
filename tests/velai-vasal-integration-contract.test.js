@@ -380,3 +380,26 @@ test('Super Admin company links allow only HTTP(S) and expose secure evidence re
   assert.match(admin, /createSignedUrl\(path,300\)/);
   assert.match(admin, /company-verification/);
 });
+
+test('company verification uploads are isolated by company, member and request with strict file limits', () => {
+  const start = employer.indexOf("async function loadVerificationDocumentList()");
+  const end = employer.indexOf("async function loadLookups()", start);
+  assert.ok(start >= 0 && end > start, 'verification document handlers must exist');
+  const section = employer.slice(start, end);
+  assert.match(section, /currentCompany\.id\+'\/'\+user\.id\+'\/'\+activeVerificationRequest\.id/);
+  assert.match(section, /const allowed=\['application\/pdf','image\/jpeg','image\/png','image\/webp'\]/);
+  assert.match(section, /x\.file\.size>10\*1024\*1024/);
+  assert.match(section, /upsert:false/);
+  assert.match(section, /contentType:x\.file\.type/);
+  assert.match(section, /storage\.from\('company-verification'\)\.upload\(path,x\.file/);
+  assert.match(section, /createSignedUrl\(path,300\)/);
+  assert.match(section, /tcRequireAdminMfa/);
+});
+
+test('candidate resume access is scoped to the authenticated candidate and uses short-lived links', () => {
+  const profile = read('student-profile.html');
+  assert.match(profile, /from\('candidate_resumes'\)\.select\([^)]*\)\.eq\('user_id',user\.id\)/);
+  assert.match(profile, /from\('candidate_resumes'\)\.delete\(\)\.eq\('id',r\.id\)\.eq\('user_id',user\.id\)/);
+  assert.match(profile, /from\('candidate-resumes'\)\.createSignedUrl\(r\.file_path,300\)/);
+  assert.match(profile, /from\('candidate-resumes'\)\.remove\(\[r\.file_path\]\)/);
+});
