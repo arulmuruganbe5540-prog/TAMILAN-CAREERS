@@ -4,6 +4,7 @@ const fs = require('node:fs');
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 const preview = read('preview/velai-vasal-demo-reference.html');
+const safePreview = read('preview/velai-vasal-safe/index.html');
 const employer = read('company-job-portal.html');
 const admin = read('super-admin-companies.html');
 const employerAuth = read('employer-auth.html');
@@ -106,6 +107,32 @@ test('public navigation, discovery, job details and seeker pages use English UI 
   assert.match(preview, /const ST=\[\['an','Andaman and Nicobar Islands'\]/);
 });
 
+
+test('Render safe preview mirrors English UI while remaining backend-isolated', () => {
+  assert.match(safePreview, /^<!doctype html><html lang="en">/);
+  assert.match(safePreview, /PREVIEW_BACKEND_DISABLED=true/);
+  assert.match(safePreview, /Static preview only · No live backend is connected/);
+  assert.doesNotMatch(safePreview, /supabase-js@2|window\.supabase\.createClient|qkmljuuusfjowexvybvy\.supabase\.co/);
+  assert.match(safePreview, /family=Inter/);
+  const block = (startText, endText) => {
+    const start = safePreview.indexOf(startText);
+    const end = safePreview.indexOf(endText, start);
+    assert.ok(start >= 0 && end > start, 'safe public UI section exists: ' + startText);
+    return safePreview.slice(start, end);
+  };
+  for (const section of [
+    block('function shell(', 'function hero('),
+    block('function hero(', 'function startTimer('),
+    block('function pHome(', 'function pSearch('),
+    block('function pGovt(', 'function pQual('),
+    block('function pQual(', 'function pPrivate('),
+    block('function pJob(', 'function loginUI('),
+    block('function loginUI(', '/* employer */'),
+    block('function pSeeker(', '/* employer */'),
+    block('function roadmapBody(', 'function pRoad('),
+    block('function pStatic(', 'const pNF=')
+  ]) assert.doesNotMatch(section, /[\u0B80-\u0BFF]/, 'safe public UI copy must be English');
+});
 
 test('public navigation does not expose Admin or Super Admin entry points', () => {
   assert.match(preview, /const nav=\[\['home','Home'\],\['govt','Government Jobs'\],\['seeker','Job Seekers'\],\['employer','Employers'\],\['roadmap','Features'\]\];/);
