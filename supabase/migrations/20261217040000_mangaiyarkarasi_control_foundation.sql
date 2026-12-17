@@ -9,7 +9,7 @@ create table if not exists public.mangai_owner_config (
   updated_at timestamptz not null default now()
 );
 
-do $$
+do $mangai_owner$
 declare
   v_owner_ids uuid[];
 begin
@@ -38,7 +38,7 @@ begin
     raise exception 'Existing Mangaiyarkarasi Master Owner binding does not match the sole Super Admin. Resolve it explicitly before migration.';
   end if;
 end;
-$;
+$mangai_owner$;
 
 create table if not exists public.mangai_control_modules (
   module_key text primary key,
