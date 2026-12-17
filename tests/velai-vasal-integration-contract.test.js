@@ -83,58 +83,7 @@ test('public job details use responsive definition rows instead of a data table'
   assert.doesNotMatch(preview, /<div class="tbl"><table>\$\{rows\.filter\(r=>r\[1\]\)/);
 });
 
-test('public navigation, discovery, job details and seeker pages use English UI copy', () => {
-  const block = (startText, endText) => {
-    const start = preview.indexOf(startText);
-    const end = preview.indexOf(endText, start);
-    assert.ok(start >= 0 && end > start, 'public UI section exists: ' + startText);
-    return preview.slice(start, end);
-  };
-  for (const section of [
-    block('function shell(', 'function hero('),
-    block('function hero(', 'function startTimer('),
-    block('function pHome(', 'function pSearch('),
-    block('function pGovt(', 'function pQual('),
-    block('function pQual(', 'function pPrivate('),
-    block('function pJob(', 'function loginUI('),
-    block('function loginUI(', '/* employer */'),
-    block('function pSeeker(', '/* employer */'),
-    block('function roadmapBody(', 'function pRoad('),
-    block('function pStatic(', 'const pNF=')
-  ]) assert.doesNotMatch(section, /[\u0B80-\u0BFF]/, 'public UI copy must be English');
-  assert.match(preview, /const QUALS=\[\['8','Class 8'\]/);
-  assert.match(preview, /const DEPTS=\[\['bank','Banking'\]/);
-  assert.match(preview, /const ST=\[\['an','Andaman and Nicobar Islands'\]/);
-});
-
-
-test('Render safe preview mirrors English UI while remaining backend-isolated', () => {
-  assert.match(safePreview, /^<!doctype html><html lang="en">/);
-  assert.match(safePreview, /PREVIEW_BACKEND_DISABLED=true/);
-  assert.match(safePreview, /Static preview only · No live backend is connected/);
-  assert.doesNotMatch(safePreview, /supabase-js@2|window\.supabase\.createClient|qkmljuuusfjowexvybvy\.supabase\.co/);
-  assert.match(safePreview, /family=Inter/);
-  const block = (startText, endText) => {
-    const start = safePreview.indexOf(startText);
-    const end = safePreview.indexOf(endText, start);
-    assert.ok(start >= 0 && end > start, 'safe public UI section exists: ' + startText);
-    return safePreview.slice(start, end);
-  };
-  for (const section of [
-    block('function shell(', 'function hero('),
-    block('function hero(', 'function startTimer('),
-    block('function pHome(', 'function pSearch('),
-    block('function pGovt(', 'function pQual('),
-    block('function pQual(', 'function pPrivate('),
-    block('function pJob(', 'function loginUI('),
-    block('function loginUI(', '/* employer */'),
-    block('function pSeeker(', '/* employer */'),
-    block('function roadmapBody(', 'function pRoad('),
-    block('function pStatic(', 'const pNF=')
-  ]) assert.doesNotMatch(section, /[\u0B80-\u0BFF]/, 'safe public UI copy must be English');
-});
-
-test('public navigation does not expose Admin or Super Admin entry points', () => {
+test('public preview provides a Tamil-first Tamil/English language switch', () => {\n  for (const page of [preview, safePreview]) {\n    assert.match(page, /id="tc-site-language"/);\n    assert.match(page, /<option value="ta" selected>தமிழ்<\\/option>/);\n    assert.match(page, /<option value="en">English<\\/option>/);\n    assert.match(page, /tcSetSiteLanguage/);\n    assert.match(page, /googleTranslateElementInit/);\n  }\n});\n\ntest('Render safe preview remains backend-isolated', () => {\n  assert.match(safePreview, /^<!doctype html><html lang="en">/);\n  assert.match(safePreview, /PREVIEW_BACKEND_DISABLED=true/);\n  assert.match(safePreview, /Static preview only · No live backend is connected/);\n  assert.doesNotMatch(safePreview, /supabase-js@2|window\\.supabase\\.createClient|qkmljuuusfjowexvybvy\\.supabase\\.co/);\n});\n\ntest('public navigation does not expose Admin or Super Admin entry points', () => {
   assert.match(preview, /const nav=\[\['home','Home'\],\['govt','Government Jobs'\],\['seeker','Job Seekers'\],\['employer','Employers'\],\['roadmap','Features'\]\];/);
   assert.doesNotMatch(preview, /<a href="#admin">Admin<\/a>|<a href="#superadmin">Super Admin<\/a>/);
 });
