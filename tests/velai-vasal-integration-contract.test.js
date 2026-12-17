@@ -82,7 +82,7 @@ test('public job details use responsive definition rows instead of a data table'
   assert.doesNotMatch(preview, /<div class="tbl"><table>\$\{rows\.filter\(r=>r\[1\]\)/);
 });
 
-test('primary public shell and government discovery views use English UI copy', () => {
+test('public navigation, discovery, job details and seeker pages use English UI copy', () => {
   const block = (startText, endText) => {
     const start = preview.indexOf(startText);
     const end = preview.indexOf(endText, start);
@@ -93,11 +93,19 @@ test('primary public shell and government discovery views use English UI copy', 
     block('function shell(', 'function hero('),
     block('function hero(', 'function startTimer('),
     block('function pHome(', 'function pSearch('),
-    block('function pGovt(', 'function pQual(')
-  ]) assert.doesNotMatch(section, /[\u0B80-\u0BFF]/, 'primary public UI copy must be English');
-  assert.match(preview, /const QUALS=\\[\\['8','Class 8'\\]/);
-  assert.match(preview, /const DEPTS=\\[\\['bank','Banking'\\]/);
+    block('function pGovt(', 'function pQual('),
+    block('function pQual(', 'function pPrivate('),
+    block('function pJob(', 'function loginUI('),
+    block('function loginUI(', '/* employer */'),
+    block('function pSeeker(', '/* employer */'),
+    block('function roadmapBody(', 'function pRoad('),
+    block('function pStatic(', 'const pNF=')
+  ]) assert.doesNotMatch(section, /[\u0B80-\u0BFF]/, 'public UI copy must be English');
+  assert.match(preview, /const QUALS=\[\['8','Class 8'\]/);
+  assert.match(preview, /const DEPTS=\[\['bank','Banking'\]/);
+  assert.match(preview, /const ST=\[\['an','Andaman and Nicobar Islands'\]/);
 });
+
 
 test('public navigation does not expose Admin or Super Admin entry points', () => {
   assert.match(preview, /const nav=\[\['home','Home'\],\['govt','Government Jobs'\],\['seeker','Job Seekers'\],\['employer','Employers'\],\['roadmap','Features'\]\];/);
@@ -116,8 +124,8 @@ test('job detail fallback copy matches the responsive details layout', () => {
 
 test('preview seeker registration does not collect data before redirecting to secure auth', () => {
   const form = preview.match(/<form data-f="seekReg" class="frm">[\s\S]*?<\/form>/)?.[0] || '';
-  assert.match(form, /பாதுகாப்பான பதிவு தொடரவும்/);
-  assert.match(form, /இந்த Preview-ல் உங்கள் தனிப்பட்ட தகவல்கள் சேகரிக்கப்படாது/);
+  assert.match(form, /Continue to Secure Registration/);
+  assert.match(form, /This preview does not collect personal information/);
   assert.doesNotMatch(form, /name="(?:mobile|email|dob|comm|passport|resume|pref)"/);
   assert.match(preview, /seekReg:f=>\{window\.location\.href='\.\.\/job-seeker-auth\.html\?mode=register&redirect=preview%2Fvelai-vasal-demo-reference\.html'\}/);
 });
