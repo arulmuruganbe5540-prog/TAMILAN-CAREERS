@@ -170,7 +170,7 @@ try {
   assert.ok(await page.locator("#nav").isVisible(), "Mobile navigation should expand when the menu is tapped");
   await page.locator('#nav a[href="#govt"]').click();
   await page.waitForFunction(() => location.hash === "#govt");
-  assert.match(await page.locator("body").innerText(), /அரசு வேலை/, "Government Jobs navigation should render its section");
+  assert.match(await page.locator("body").innerText(), /Government Job Opportunities/, "Government Jobs navigation should render its English section");
   await page.waitForFunction(() => !document.querySelector("#nav")?.classList.contains("open"));
   assert.ok(await page.locator("#nav").isHidden(), "Selecting a navigation item should close the mobile menu");
 
