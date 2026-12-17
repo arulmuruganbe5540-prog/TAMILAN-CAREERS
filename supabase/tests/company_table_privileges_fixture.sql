@@ -29,5 +29,11 @@ CREATE TABLE public.companies (
   international_jobs_verification_status text
 );
 
--- Simulate the former broad client grants that the migration must remove.
+-- Simulate former broad client grants plus independently granted column-level
+-- privileges. The migration must remove the column grants even after the
+-- table-level grants are revoked; PostgreSQL stores these ACL entries separately.
 GRANT SELECT, INSERT, UPDATE ON TABLE public.companies TO anon, authenticated;
+GRANT INSERT (id, owner_user_id, verification_status)
+  ON TABLE public.companies TO anon, authenticated;
+GRANT UPDATE (company_name, owner_user_id, verification_status)
+  ON TABLE public.companies TO anon, authenticated;
