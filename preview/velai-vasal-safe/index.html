@@ -304,7 +304,7 @@ function shell(inner,route){
   const nav=[['home','Home'],['govt','Government Jobs'],['seeker','Job Seekers'],['employer','Employers'],['roadmap','Features']];
   const base=route.split('-')[0];
   const on=k=>(k===base||(k==='govt'&&['state','qual','dept'].includes(base)))?'on':'';
-  return `<header class="hd"><div class="w"><a class="logo" href="#home"><i>TC</i>TAMILAN CAREERS</a><button class="burger" data-a="burger" aria-label="Menu">☰ Menu</button><nav class="nav" id="nav">${nav.map(n=>`<a class="${on(n[0])}" href="#${n[0]}">${n[1]}</a>`).join('')}</nav></div></header>
+  return `<header class="hd"><div class="w"><a class="logo" href="#home"><i>TC</i>TAMILAN CAREERS</a><button class="burger" data-a="burger" aria-label="Menu">☰ Menu</button><nav class="nav" id="nav">${nav.map(n=>`<a class="${on(n[0])}" href="#${n[0]}">${n[1]}</a>`).join('')}</nav><div class="tc-site-language"><label for="tc-site-language">மொழி</label><select id="tc-site-language" aria-label="மொழி தேர்வு" onchange="tcSetSiteLanguage(this.value)"><option value="ta" selected>தமிழ்</option><option value="en">English</option></select></div></div></header>
   <div class="demo"><div class="w"><span>${esc(S.settings.notice)}</span><span>Check the official notification before applying.</span></div></div>
   <main>${inner}</main>
   <footer class="ft"><div class="w"><div class="cols"><div><h4>TAMILAN CAREERS</h4><p>Central and State Government job notifications with links to official sources.</p></div>
@@ -814,4 +814,4 @@ render();
 })();
 </script>
 
-</body></html>
+\n<div id="tc-google-translate" aria-hidden="true"></div>\n<script>\n(function(){const preferred=localStorage.getItem('tcSiteLanguage')||'ta';if(preferred==='ta')document.cookie='googtrans=/en/ta;path=/';else document.cookie='googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';window.tcSetSiteLanguage=function(value){const lang=value==='en'?'en':'ta';localStorage.setItem('tcSiteLanguage',lang);if(lang==='ta')document.cookie='googtrans=/en/ta;path=/';else document.cookie='googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';location.reload();};})();\nfunction googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'ta,en',autoDisplay:false},'tc-google-translate');}\n</script>\n<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>\n</body></html>
