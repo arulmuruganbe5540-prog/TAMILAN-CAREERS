@@ -44,6 +44,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .demo .w{padding-block:6px;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
 .demo a{text-decoration:underline;font-weight:600}
 @media(max-width:900px){.burger{display:block}.nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--head);flex-direction:column;align-items:stretch;padding:8px max(16px,env(safe-area-inset-left,0px)) 12px;margin:0}.nav.open{display:flex}.hd .w{position:relative}}
+@media(max-width:520px){.hd .w{gap:8px;min-height:54px}.logo{font-size:17px;gap:6px}.logo i{width:24px;height:24px;font-size:14px}.burger{padding:6px 8px;font-size:13px}.tc-site-language{margin-left:0}.tc-site-language label{display:none}.tc-site-language select{padding:6px 7px;font-size:12px}}
 /* hero */
 .hero{background:linear-gradient(160deg,var(--head),var(--brand));color:#fff;padding-block:30px 26px}
 .hero h1{font-size:clamp(28px,5.2vw,46px);font-weight:800;line-height:1.3}
@@ -305,7 +306,6 @@ function shell(inner,route){
   const base=route.split('-')[0];
   const on=k=>(k===base||(k==='govt'&&['state','qual','dept'].includes(base)))?'on':'';
   return `<header class="hd"><div class="w"><a class="logo" href="#home"><i>TC</i>TAMILAN CAREERS</a><button class="burger" data-a="burger" aria-label="Menu">☰ Menu</button><nav class="nav" id="nav">${nav.map(n=>`<a class="${on(n[0])}" href="#${n[0]}">${n[1]}</a>`).join('')}</nav><div class="tc-site-language"><label for="tc-site-language">மொழி</label><select id="tc-site-language" aria-label="மொழி தேர்வு" onchange="tcSetSiteLanguage(this.value)"><option value="ta" ${localStorage.getItem('tcSiteLanguage')==='en'?'':'selected'}>தமிழ்</option><option value="en" ${localStorage.getItem('tcSiteLanguage')==='en'?'selected':''}>English</option></select></div></div></header>
-  <div class="demo"><div class="w"><span>${esc(S.settings.notice)}</span><span>Check the official notification before applying.</span></div></div>
   <main>${inner}</main>
   <footer class="ft"><div class="w"><div class="cols"><div><h4>TAMILAN CAREERS</h4><p>Central and State Government job notifications with links to official sources.</p></div>
   <div><h4>Jobs</h4><a href="#govt">Government Jobs</a></div>
