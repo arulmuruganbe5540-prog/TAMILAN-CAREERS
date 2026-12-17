@@ -110,7 +110,7 @@ test('public preview contains no AdSense integration or visible ad placeholders'
 });
 
 test('job detail fallback copy matches the responsive details layout', () => {
-  assert.match(preview, /வேலை விவரப் பகுதியில் கல்வித் தகுதி, சம்பளம், கடைசி தேதி உள்ளிட்ட தகவல்கள் கொடுக்கப்பட்டுள்ளன/);
+  assert.match(preview, /The job details section provides eligibility, salary and deadline information/);
   assert.doesNotMatch(preview, /மேலே உள்ள அட்டவணையில்/);
 });
 
@@ -123,10 +123,10 @@ test('preview seeker registration does not collect data before redirecting to se
 });
 
 test('government job details expose official website and notification links', () => {
-  assert.match(preview, /அதிகாரப்பூர்வ இணையதளம்/);
-  assert.match(preview, /அதிகாரப்பூர்வ அறிவிப்பு/);
+  assert.match(preview, /Official Website/);
+  assert.match(preview, /Official Notification/);
   assert.match(preview, /noticeUrl&&noticeUrl!==siteUrl/);
-  assert.match(preview, /அறிவிப்பில் குறிப்பிடப்பட்டுள்ள ஆன்லைன் \/ ஆஃப்லைன் விண்ணப்ப முறையைப் பின்பற்றுங்கள்/);
+  assert.match(preview, /Follow the online or offline application process specified in the notification/);
 });
 
 test('official external links are limited to HTTP or HTTPS URLs', () => {
