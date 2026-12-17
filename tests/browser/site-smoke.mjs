@@ -171,7 +171,7 @@ try {
   await page.locator('#nav a[href="#govt"]').click();
   await page.waitForFunction(() => location.hash === "#govt");
   await page.locator('button[data-k="f.govtTab"]').first().waitFor({ state: "visible" });
-  assert.match(await page.locator("body").innerText(), /By Qualification/, "Government Jobs navigation should render its English section");
+  assert.equal(await page.locator("#tc-site-language").count(), 1, "Government Jobs page should expose the shared Tamil / English language switch");\n  assert.equal(await page.locator("#tc-site-language").inputValue(), "ta", "Tamil should be the default public language");
   await page.waitForFunction(() => !document.querySelector("#nav")?.classList.contains("open"));
   assert.ok(await page.locator("#nav").isHidden(), "Selecting a navigation item should close the mobile menu");
 
