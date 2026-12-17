@@ -94,7 +94,7 @@ test('primary public shell and government discovery views use English UI copy', 
     block('function hero(', 'function startTimer('),
     block('function pHome(', 'function pSearch('),
     block('function pGovt(', 'function pQual(')
-  ]) assert.doesNotMatch(section, /[\\u0B80-\\u0BFF]/, 'primary public UI copy must be English');
+  ]) assert.doesNotMatch(section, /[\u0B80-\u0BFF]/, 'primary public UI copy must be English');
   assert.match(preview, /const QUALS=\\[\\['8','Class 8'\\]/);
   assert.match(preview, /const DEPTS=\\[\\['bank','Banking'\\]/);
 });
