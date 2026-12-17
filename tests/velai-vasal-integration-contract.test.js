@@ -94,7 +94,7 @@ test('public preview provides a Tamil-first Tamil/English language switch', () =
 });
 
 test('Render safe preview remains backend-isolated', () => {
-  assert.match(safePreview, /^<!doctype html><html lang="en">/);
+  assert.match(safePreview, /^<!doctype html><html lang="ta">/);
   assert.match(safePreview, /PREVIEW_BACKEND_DISABLED=true/);
   assert.match(safePreview, /Static preview only · No live backend is connected/);
   assert.doesNotMatch(safePreview, /supabase-js@2|window\.supabase\.createClient|qkmljuuusfjowexvybvy\.supabase\.co/);
