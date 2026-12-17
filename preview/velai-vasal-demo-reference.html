@@ -194,7 +194,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TODAY=new Date();TODAY.setHours(0,0,0,0);
 const addDays=n=>{const d=new Date(TODAY);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
-const fmt=d=>d?new Date(d).toLocaleDateString('ta-IN',{day:'numeric',month:'long',year:'numeric'}):'—';
+const fmt=d=>d?new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}):'—';
 const left=d=>Math.round((new Date(d)-TODAY)/864e5);
 
 /* ---------- master data ---------- */
@@ -203,22 +203,22 @@ const DEPTS=[['bank','Banking'],['rail','Railways'],['ssc','SSC / Central Govern
 const PCATS=[['it','IT / மென்பொருள்','IT'],['bpo','Call Centre / BPO','BPO'],['acc','Accounts / கணக்கு','Accounts'],['adm','Admin / அலுவலகம்','Admin'],['bnk','Banking & Finance','Banking'],['con','Construction / கட்டுமானம்','Construction'],['cook','Cook / சமையல்','Cook'],['del','Delivery / டெலிவரி','Delivery'],['drv','Driver / ஓட்டுநர்','Driver'],['edu','Teaching / ஆசிரியர்','Teaching'],['ele','Electrician / மின்பணி','Electrician'],['eng','Engineer / பொறியாளர்','Engineer'],['fac','Factory / உற்பத்தி','Factory'],['hlt','Hospital / மருத்துவம்','Hospital'],['hos','Hotel / விடுதி','Hotel'],['hr','HR / மனித வளம்','HR'],['log','Logistics / Warehouse','Logistics'],['mkt','Marketing','Marketing'],['sal','Sales / விற்பனை','Sales'],['sec','Security / காவலர்','Security'],['tex','Textile / ஜவுளி','Textile'],['ret','Retail / கடை','Retail'],['agr','Agriculture / விவசாயம்','Agriculture'],['bty','Beauty / Salon','Beauty'],['dat','Data Entry','Data'],['des','Graphic Design','Graphic']];
 const ICATS=[['cook','Cook / சமையல்','Cook'],['drv','Driver / ஓட்டுநர்','Driver'],['nrs','Nurse / செவிலியர்','Nurse'],['con','Construction / கட்டுமானம்','Construction'],['wld','Welder / வெல்டர்','Welder'],['ele','Electrician / மின்பணி','Electrician'],['hos','Hotel / விடுதி','Hotel'],['sec','Security / காவலர்','Security'],['cln','Cleaner / துப்புரவு','Cleaner'],['wh','Warehouse / கிடங்கு','Warehouse'],['it','IT / மென்பொருள்','IT'],['edu','Teaching / ஆசிரியர்','Teaching'],['farm','Farm / விவசாயம்','Farm'],['care','Caregiver / பராமரிப்பு','Caregiver'],['tech','Technician / நுட்புநர்','Technician']];
 const COUNTRIES=[['uae','ஐக்கிய அரபு அமீரகம் (UAE)'],['ksa','சவுதி அரேபியா'],['qat','கத்தார்'],['kwt','குவைத்'],['omn','ஓமன்'],['bhr','பஹ்ரைன்'],['sgp','சிங்கப்பூர்'],['mys','மலேசியா'],['deu','ஜெர்மனி'],['can','கனடா'],['gbr','இங்கிலாந்து'],['aus','ஆஸ்திரேலியா'],['jpn','ஜப்பான்']];
-const ST=[['an','அந்தமான் நிக்கோபார்'],['ap','ஆந்திரப் பிரதேசம்','APPSC'],['ar','அருணாசலப் பிரதேசம்'],['as','அசாம்'],['br','பீகார்','BPSC'],['ch','சண்டிகர்'],['cg','சத்தீஸ்கர்'],['dn','தாத்ரா நகர் ஹவேலி & டாமன் டையூ'],['dl','டெல்லி'],['ga','கோவா'],['gj','குஜராத்','GPSC'],['hr','ஹரியானா','HPSC'],['hp','ஹிமாசலப் பிரதேசம்'],['jk','ஜம்மு & காஷ்மீர்'],['jh','ஜார்க்கண்ட்'],['ka','கர்நாடகா','KPSC'],['kl','கேரளா','கேரள PSC'],['la','லடாக்'],['ld','லட்சத்தீவு'],['mp','மத்தியப் பிரதேசம்','MPPSC'],['mh','மகாராஷ்டிரா','MPSC'],['mn','மணிப்பூர்'],['ml','மேகாலயா'],['mz','மிசோரம்'],['nl','நாகாலாந்து'],['od','ஒடிசா','OPSC'],['py','புதுச்சேரி'],['pb','பஞ்சாப்','PPSC'],['rj','ராஜஸ்தான்','RPSC'],['sk','சிக்கிம்'],['tn','தமிழ்நாடு','TNPSC'],['tg','தெலங்கானா','TGPSC'],['tr','திரிபுரா'],['up','உத்தரப் பிரதேசம்','UPPSC'],['uk','உத்தராகண்ட்'],['wb','மேற்கு வங்காளம்','WBPSC']].map(([id,ta,psc])=>({id,ta,psc}));
+const ST=[['an','Andaman and Nicobar Islands'],['ap','Andhra Pradesh','APPSC'],['ar','Arunachal Pradesh'],['as','Assam'],['br','Bihar','BPSC'],['ch','Chandigarh'],['cg','Chhattisgarh'],['dn','Dadra and Nagar Haveli and Daman and Diu'],['dl','Delhi'],['ga','Goa'],['gj','Gujarat','GPSC'],['hr','Haryana','HPSC'],['hp','Himachal Pradesh'],['jk','Jammu and Kashmir'],['jh','Jharkhand'],['ka','Karnataka','KPSC'],['kl','Kerala','Kerala PSC'],['la','Ladakh'],['ld','Lakshadweep'],['mp','Madhya Pradesh','MPPSC'],['mh','Maharashtra','MPSC'],['mn','Manipur'],['ml','Meghalaya'],['mz','Mizoram'],['nl','Nagaland'],['od','Odisha','OPSC'],['py','Puducherry'],['pb','Punjab','PPSC'],['rj','Rajasthan','RPSC'],['sk','Sikkim'],['tn','Tamil Nadu','TNPSC'],['tg','Telangana','TGPSC'],['tr','Tripura'],['up','Uttar Pradesh','UPPSC'],['uk','Uttarakhand'],['wb','West Bengal','WBPSC']].map(([id,ta,psc])=>({id,ta,psc}));
 const TYPE={govt:['Government Jobs','govt'],pvt:['Private Jobs','pvt'],intl:['International Jobs','intl']};
 const lab=(arr,id)=>{const x=arr.find(a=>a[0]===id);return x?x[1]:''};
 const QN=new Proxy({},{get:(_,k)=>lab(QUALS,k)});
 const sn=id=>{const s=ST.find(x=>x.id===id);return s?s.ta:''};
 const cn=id=>lab(COUNTRIES,id);
 const dn=id=>lab(DEPTS,id);
-const grpName=(sid,key)=>{if(sid==='tn')return {psc:'TNPSC (குரூப் 1, 2, 4)',police:'TNUSRB காவல் பணி',teach:'TRB / TET ஆசிரியர் தேர்வு',health:'MRB சுகாதாரத் துறை',local:'உள்ளாட்சி / கிராம நிர்வாகம்',eb:'TNEB / TANGEDCO'}[key]||dn(key);
-  const s=ST.find(x=>x.id===sid);return {psc:(s&&s.psc?s.psc:sn(sid)+' மாநில தேர்வாணையம்'),police:sn(sid)+' காவல் / சீருடைப் பணி',teach:sn(sid)+' ஆசிரியர் தேர்வு',health:sn(sid)+' சுகாதாரத் துறை',local:sn(sid)+' உள்ளாட்சி / கிராம நிர்வாகம்',eb:sn(sid)+' மின்வாரியம்'}[key]||dn(key)};
+const grpName=(sid,key)=>{const s=ST.find(x=>x.id===sid);const state=s?s.ta:'';if(sid==='tn')return {psc:'TNPSC (Group 1, 2, 4)',police:'TNUSRB Police',teach:'TRB / TET Teacher Recruitment',health:'MRB Health Department',local:'Local Government / Rural Administration',eb:'TNEB / TANGEDCO'}[key]||dn(key);
+  return {psc:(s&&s.psc?s.psc:(state+' Public Service Commission')),police:state+' Police / Uniformed Services',teach:state+' Teacher Recruitment',health:state+' Health Department',local:state+' Local Government / Rural Administration',eb:state+' Electricity Board'}[key]||dn(key)};
 
 /* ---------- app state ---------- */
 const S={jobs:[],nid:1,session:null,saved:new Set(),apps:[],logs:[],q:'',qt:'',saving:new Set(),applying:new Set(),
  f:{govtTab:'qual',stQual:'',stGrp:'',stBy:'qual',qLvl:'',dLvl:'',pCat:'',pLetter:'',pQual:'',pQ:'',pCity:'',iCountry:'',iCat:'',iLetter:'',iQ:''},
  adminTab:'dash',saTab:'ov',postType:'govt',empTab:'dash',seekTab:'dash',seekMode:'login',empMode:'login',empReg:'in',postsType:'',postsStatus:'',
  settings:{hero:{rot:true,timer:true,mq:true},ga:'G-XXXXXXXXXX',gsc:'',
-  notice:'அதிகாரப்பூர்வ அரசு வேலைவாய்ப்பு அறிவிப்புகள் · விண்ணப்பிக்கும் முன் மூல அறிவிப்பைச் சரிபார்க்கவும்.',site:'TAMILAN CAREERS – அரசு, தனியார், வெளிநாட்டு வேலைவாய்ப்பு',schema:true,sitemap:true,
+  notice:'Official Government Job Notifications · Verify the source notification before applying.',site:'TAMILAN CAREERS – அரசு, தனியார், வெளிநாட்டு வேலைவாய்ப்பு',schema:true,sitemap:true,
   kw:{govt:['அரசு வேலை 2026','latest government jobs Tamil','வேலைவாய்ப்பு அறிவிப்பு','sarkari naukri tamil','கடைசி தேதி அறிவிப்பு','அரசு வேலை விண்ணப்பம்'],pvt:['தனியார் வேலை வாய்ப்பு','private jobs Tamil','fresher jobs 2026','வேலை வாய்ப்பு இன்று','walk in interview'],intl:['வெளிநாட்டு வேலை வாய்ப்பு','gulf jobs Tamil','overseas jobs 2026','வளைகுடா வேலை','visa sponsorship jobs']},
   notif:{wa:true,tg:true,mail:true,push:false,wal:'https://whatsapp.com/channel/…',tgl:'https://t.me/…'},
   sec:{twofa:true,captcha:true,rate:true,ipb:false},plan:{feat:499,basic:0,pro:2999,db:4999}},
@@ -312,7 +312,7 @@ function hero(){
 }
 function startTimer(){
   const el=$('#tmTxt');if(!el||!S.near||!S.near.length)return;let i=0;
-  const show=()=>{const j=S.near[i%S.near.length];const n=left(j.lastDate);el.innerHTML=`<small>கடைசி தேதி நெருங்குகிறது</small><a href="#job-${j.id}">${esc(j.org)} – ${esc(j.post)}</a><small>${n===0?'இன்றே கடைசி':n+' நாட்கள் மட்டுமே'}</small>`};
+  const show=()=>{const j=S.near[i%S.near.length];const n=left(j.lastDate);el.innerHTML=`<small>Application deadline approaching</small><a href="#job-${j.id}">${esc(j.org)} – ${esc(j.post)}</a><small>${n===0?'Deadline is today':n+' days remaining'}</small>`};
   show();
   timers.push(setInterval(()=>{el.classList.add('out');setTimeout(()=>{i++;show();el.classList.remove('out')},320)},4000));
 }
@@ -328,9 +328,8 @@ function pHome(){
 function pSearch(){
   const q=S.q.toLowerCase();
   const r=pub().filter(j=>j.type==='govt'&&(!q||[j.title,j.org,j.post,loc(j),j.city,j.keywords.join(' ')].join(' ').toLowerCase().includes(q)));
-  return crumb([['முகப்பு','home'],['தேடல்']])+sectionHead('தேடல் முடிவுகள்',`"${esc(S.q)}" — ${r.length} முடிவுகள்`)+`<section class="w sec">${list(r,'பொருந்தும் வேலை கிடைக்கவில்லை. வேறு சொல்லில் தேடிப் பாருங்கள்.')}</section>`;
+  return crumb([['Home','home'],['Search']])+sectionHead('Search Results',`"${esc(S.q)}" — ${r.length} results`)+`<section class="w sec">${list(r,'No matching vacancies found. Try a different search term.')}</section>`;
 }
-/* government */
 function pGovt(){
   const t=S.f.govtTab,g=byType('govt');
   const tabs=[['qual','By Qualification'],['dept','By Department'],['state','By State'],['central','Central Government']];
@@ -348,16 +347,16 @@ function pQual(id){
   const all=byType('govt').filter(j=>j.qual.includes(id));
   const lv=S.f.qLvl;const c=all.filter(j=>j.level==='central'),s=all.filter(j=>j.level==='state');
   const states=ST.filter(x=>s.some(j=>j.state===x.id));
-  return crumb([['முகப்பு','home'],['அரசு வேலை','govt'],[q]])+sectionHead(q+' தகுதி அரசு வேலைகள்',`மொத்தம் ${all.length} அறிவிப்புகள் — மத்திய, மாநில வேலைகள் தனித்தனியாக`)+
-  `<section class="w sec" style="padding-top:8px"><div class="chips" style="margin-bottom:6px">${[['','அனைத்தும்'],['central','மத்திய அரசு ('+c.length+')'],['state','மாநில அரசு ('+s.length+')']].map(x=>`<button class="chip ${lv===x[0]?'on':''}" data-a="setF" data-k="qLvl" data-v="${x[0]}" data-force="1">${x[1]}</button>`).join('')}</div>
-  ${lv!=='state'?`<div class="grp"><h3>மத்திய அரசு வேலைகள் <span>${c.length}</span></h3>${list(c)}</div>`:''}
-  ${lv!=='central'?states.map(x=>`<div class="grp"><h3>${x.ta} <a href="#state-${x.id}" style="font-size:13px;color:var(--brand)">மாநிலப் பக்கம் →</a></h3>${list(s.filter(j=>j.state===x.id))}</div>`).join('')||`<div class="grp"><div class="empty">இந்தத் தகுதிக்கு மாநில வேலைகள் இல்லை.</div></div>`:''}${adSlot('foot')}</section>`;
+  return crumb([['Home','home'],['Government Jobs','govt'],[q]])+sectionHead(q+' Government Jobs',`${all.length} notifications — Central and State vacancies shown separately`)+
+  `<section class="w sec" style="padding-top:8px"><div class="chips" style="margin-bottom:6px">${[['','All'],['central','Central Government ('+c.length+')'],['state','State Government ('+s.length+')']].map(x=>`<button class="chip ${lv===x[0]?'on':''}" data-a="setF" data-k="qLvl" data-v="${x[0]}" data-force="1">${x[1]}</button>`).join('')}</div>
+  ${lv!=='state'? `<div class="grp"><h3>Central Government Jobs <span>${c.length}</span></h3>${list(c)}</div>`:''}
+  ${lv!=='central'?states.map(x=>`<div class="grp"><h3>${x.ta} <a href="#state-${x.id}" style="font-size:13px;color:var(--brand)">State page →</a></h3>${list(s.filter(j=>j.state===x.id))}</div>`).join('')||`<div class="grp"><div class="empty">No State Government vacancies for this qualification.</div></div>`:''}${adSlot('foot')}</section>`;
 }
 function pDept(id){
   const d=dn(id);if(!d)return pNF();
   const all=byType('govt').filter(j=>j.dept===id);const c=all.filter(j=>j.level==='central'),s=all.filter(j=>j.level==='state');
-  return crumb([['முகப்பு','home'],['அரசு வேலை','govt'],[d]])+sectionHead(d,`மொத்தம் ${all.length} அறிவிப்புகள்`)+
-  `<section class="w sec" style="padding-top:8px">${c.length?`<div class="grp"><h3>மத்திய அரசு <span>${c.length}</span></h3>${list(c)}</div>`:''}${ST.filter(x=>s.some(j=>j.state===x.id)).map(x=>`<div class="grp"><h3>${x.ta} <span>${s.filter(j=>j.state===x.id).length}</span></h3>${list(s.filter(j=>j.state===x.id))}</div>`).join('')}${!all.length?list([]):''}</section>`;
+  return crumb([['Home','home'],['Government Jobs','govt'],[d]])+sectionHead(d,`${all.length} notifications`)+
+  `<section class="w sec" style="padding-top:8px">${c.length?`<div class="grp"><h3>Central Government <span>${c.length}</span></h3>${list(c)}</div>`:''}${ST.filter(x=>s.some(j=>j.state===x.id)).map(x=>`<div class="grp"><h3>${x.ta} <span>${s.filter(j=>j.state===x.id).length}</span></h3>${list(s.filter(j=>j.state===x.id))}</div>`).join('')}${!all.length?list([]):''}</section>`;
 }
 function pState(id){
   const s=ST.find(x=>x.id===id);if(!s)return pNF();
@@ -368,13 +367,12 @@ function pState(id){
   const grpKeys=[...new Set(byType('govt').filter(j=>j.level==='state'&&j.state===id).map(j=>j.dept))];
   const qs=QUALS.filter(q=>byType('govt').some(j=>j.state===id&&j.qual.includes(q[0])));
   let body='';
-  if(!all.length)body=list([],`${s.ta} மாநிலத்தில் இந்தத் தேர்வுக்கான காலியிடங்கள் தற்போது இல்லை.`);
-  else if(F_.stBy==='qual')body=QUALS.map(q=>{const a=all.filter(j=>j.qual[0]===q[0]);return a.length?`<div class="grp"><h3>${q[1]} தகுதி <span>${a.length}</span></h3>${list(a)}</div>`:''}).join('');
+  if(!all.length)body=list([], `No vacancies currently match the selected filters in ${s.ta}.`);
+  else if(F_.stBy==='qual')body=QUALS.map(q=>{const a=all.filter(j=>j.qual[0]===q[0]);return a.length?`<div class="grp"><h3>${q[1]} qualification <span>${a.length}</span></h3>${list(a)}</div>`:''}).join('');
   else body=grpKeys.map(k=>{const a=all.filter(j=>j.dept===k);return a.length?`<div class="grp"><h3>${esc(grpName(id,k))} <span>${a.length}</span></h3>${list(a)}</div>`:''}).join('');
-  return crumb([['முகப்பு','home'],['அரசு வேலை','govt'],[s.ta]])+sectionHead(s.ta+' அரசு வேலைவாய்ப்பு',`${s.ta} மாநிலத்தின் ${total} காலியிடங்கள் — மத்திய அரசு வேலைகளுடன் கலக்காது`)+
-  `<section class="w sec" style="padding-top:8px"><div class="panel" style="margin-bottom:8px"><div class="lbl" style="margin-bottom:6px">தகுதி</div>${chips('stQual',qs.map(q=>[q[0],q[1]]),'அனைத்தும்')}<div class="lbl" style="margin:12px 0 6px">தேர்வு / துறை</div>${chips('stGrp',grpKeys.map(k=>[k,grpName(id,k)]),'அனைத்தும்')}<div class="lbl" style="margin:12px 0 6px">பிரித்துக் காட்டு</div>${chips('stBy',[['qual','தகுதி வாரியாக'],['grp','துறை வாரியாக']])}</div>${body}${adSlot('article')}</section>`;
+  return crumb([['Home','home'],['Government Jobs','govt'],[s.ta]])+sectionHead(s.ta+' Government Jobs',`${total} vacancies in ${s.ta}. State vacancies are kept separate from Central Government jobs.`)+
+  `<section class="w sec" style="padding-top:8px"><div class="panel" style="margin-bottom:8px"><div class="lbl" style="margin-bottom:6px">Qualification</div>${chips('stQual',qs.map(q=>[q[0],q[1]]),'All qualifications')}<div class="lbl" style="margin:12px 0 6px">Exam / Department</div>${chips('stGrp',grpKeys.map(k=>[k,grpName(id,k)]),'All departments')}<div class="lbl" style="margin:12px 0 6px">Group by</div>${chips('stBy',[['qual','Qualification'],['grp','Department']])}</div>${body}${adSlot('article')}</section>`;
 }
-/* private */
 function pPrivate(){
   const f=S.f;let a=byType('pvt');
   const cats=[...PCATS].sort((x,y)=>x[2].localeCompare(y[2]));
@@ -408,25 +406,25 @@ function pJob(id){
   const safeExternal=value=>/^https?:\/\//i.test(String(value||''))?String(value):'';
   const siteUrl=safeExternal(j.site),noticeUrl=safeExternal(j.officialUrl),pdfUrl=safeExternal(j.pdfUrl);
   document.title=j.title;
-  const rows=[['நிறுவனம் / துறை',j.org],['பதவி',j.post],['காலியிடங்கள்',j.vac],['கல்வித் தகுதி',j.qual.map(q=>QN[q]).join(', ')],['சம்பளம்',j.salary],['கடைசி தேதி',j.lastDate?(fmt(j.lastDate)+' ('+(left(j.lastDate)<0?'முடிந்தது':left(j.lastDate)+' நாள் மீதம்')+')'):'அறிவிப்பில் குறிப்பிடப்படவில்லை'],['வெளியிட்ட தேதி',fmt(j.posted)]];
-  if(j.type==='govt')rows.push(['இடம்',loc(j)],['துறை',dn(j.dept)],['தேர்வு / குரூப்',j.grp||grpName(j.state||'',j.dept)],['வயது வரம்பு',j.age],['விண்ணப்பக் கட்டணம்',j.fee],['தேர்வு முறை',j.sel],['அறிவிப்பு எண்',j.notif]);
-  if(j.type==='pvt')rows.push(['வேலை வகை',lab(PCATS,j.cat)],['இடம்',j.city],['அனுபவம்',j.exp],['பணி முறை',j.mode||j.jtype],['திறன்கள்',j.skills]);
-  if(j.type==='intl')rows.push(['நாடு',cn(j.country)],['வேலை வகை',lab(ICATS,j.cat)],['ஒப்பந்த காலம்',j.contract],['விசா',j.visa],['தங்குமிடம்',j.acc?'நிறுவனம் வழங்கும்':'இல்லை'],['உணவு',j.food?'நிறுவனம் வழங்கும்':'இல்லை'],['விமானச் சீட்டு',j.ticket?'நிறுவனம் வழங்கும்':'இல்லை'],['நேர்காணல்',j.interview],['பாலினம்',j.gender],['ஏஜென்சி உரிமம் எண்',j.lic],['சரிபார்ப்பு',j.verified?'TAMILAN CAREERS குழுவால் சரிபார்க்கப்பட்டது':'சரிபார்ப்பில் உள்ளது']);
-  [['அறிவிப்பு தேதி',j.noticeDate],['விண்ணப்ப தொடக்கம்',j.startDate],['தேர்வு தேதி',j.examDate],['இட ஒதுக்கீடு வாரியாக காலியிடம்',j.resv],['அதிகாரப்பூர்வ இணையதளம்',j.site],['தொடர்பு',j.contact],['தகவல் மூலம்',j.autoSrc]].forEach(r=>{if(r[1])rows.push([r[0],/^\d{4}-\d\d-\d\d$/.test(r[1])?fmt(r[1]):r[1]])});
-  const desc=(j.desc||`${j.org} நிறுவனம் ${j.post} பணிக்கு தகுதியுள்ளவர்களிடமிருந்து விண்ணப்பங்களை வரவேற்கிறது.\nவேலை விவரப் பகுதியில் கல்வித் தகுதி, சம்பளம், கடைசி தேதி உள்ளிட்ட தகவல்கள் கொடுக்கப்பட்டுள்ளன.\nவிண்ணப்பிக்கும் முன் முழு அறிவிப்பையும் கவனமாகப் படியுங்கள்.`).split(/\n+/).map(p=>`<p style="margin-top:8px">${esc(p)}</p>`).join('');
-  const steps=j.type==='govt'?['அதிகாரப்பூர்வ அறிவிப்பைப் படித்து தகுதியை உறுதி செய்யுங்கள்','தேவையான ஆவணங்கள் (கல்விச் சான்று, சாதிச் சான்று, புகைப்படம், கையொப்பம்) தயார் செய்யுங்கள்','அறிவிப்பில் குறிப்பிடப்பட்டுள்ள ஆன்லைன் / ஆஃப்லைன் விண்ணப்ப முறையைப் பின்பற்றுங்கள்','கட்டணம் செலுத்தி, விண்ணப்ப நகலைப் பாதுகாத்து வையுங்கள்']:j.type==='pvt'?['உங்கள் சுயவிவரத்தைப் பதிவு செய்யுங்கள்','"விண்ணப்பிக்க" பொத்தானை அழுத்துங்கள்','நிறுவனம் உங்களை தொலைபேசி / மின்னஞ்சலில் தொடர்பு கொள்ளும்']:['பாஸ்போர்ட் செல்லுபடியாகும் காலத்தைச் சரிபார்க்கவும்','"விண்ணப்பிக்க" பொத்தானை அழுத்துங்கள்','சரிபார்க்கப்பட்ட ஏஜென்சி நேர்காணலுக்கு அழைக்கும்','எந்தக் கட்டணத்தையும் முன்கூட்டியே செலுத்தாதீர்கள்; ஒப்பந்தத்தை எழுத்தில் பெறுங்கள்'];
+  const rows=[['Company / Department',j.org],['Position',j.post],['Vacancies',j.vac],['Educational Qualification',j.qual.map(q=>QN[q]).join(', ')],['Salary',j.salary],['Last Date',j.lastDate?(fmt(j.lastDate)+' ('+(left(j.lastDate)<0?'Closed':left(j.lastDate)+' days remaining')+')'):'Not specified in the notification'],['Published Date',fmt(j.posted)]];
+  if(j.type==='govt')rows.push(['Location',loc(j)],['Department',dn(j.dept)],['Exam / Group',j.grp||grpName(j.state||'',j.dept)],['Age Limit',j.age],['Application Fee',j.fee],['Selection Process',j.sel],['Notification Number',j.notif]);
+  if(j.type==='pvt')rows.push(['Job Category',lab(PCATS,j.cat)],['Location',j.city],['Experience',j.exp],['Work Mode',j.mode||j.jtype],['Skills',j.skills]);
+  if(j.type==='intl')rows.push(['Country',cn(j.country)],['Job Category',lab(ICATS,j.cat)],['Contract Duration',j.contract],['Visa',j.visa],['Accommodation',j.acc?'Provided by Employer':'No'],['Food',j.food?'Provided by Employer':'No'],['Air Ticket',j.ticket?'Provided by Employer':'No'],['Interview',j.interview],['Gender',j.gender],['Agency Licence Number',j.lic],['Verification',j.verified?'Verified by TAMILAN CAREERS':'Under Review']);
+  [['Notification Date',j.noticeDate],['Application Start Date',j.startDate],['Exam Date',j.examDate],['Category-wise Vacancies',j.resv],['Official Website',j.site],['Contact',j.contact],['Source',j.autoSrc]].forEach(r=>{if(r[1])rows.push([r[0],/^\d{4}-\d\d-\d\d$/.test(r[1])?fmt(r[1]):r[1]])});
+  const desc=(j.desc||`${j.org} Employer ${j.post} பணிக்கு invites applications from eligible candidates.\nவேலை விவரப் பகுதியில் Educational Qualification, Salary, Last Date உள்ளிட்ட தகவல்கள் கொடுக்கப்பட்டுள்ளன.\nRead the complete official notification carefully before applying.`).split(/\n+/).map(p=>`<p style="margin-top:8px">${esc(p)}</p>`).join('');
+  const steps=j.type==='govt'?['Read the official notification and confirm your eligibility','Prepare the required documents, including education and community certificates, photograph and signature','Follow the online or offline application process specified in the notification','Pay the applicable fee and keep a copy of your application']:j.type==='pvt'?['Create your profile','"Apply" button','Employer உங்களை தொலைபேசி / மின்னஞ்சலில் Contact கொள்ளும்']:['Check your passport validity','"Apply" button','The verified agency will contact you for an interview','Do not pay any fee in advance; obtain a written contract'];
   const rel=pub().filter(x=>x.id!==j.id&&x.type===j.type&&(x.qual.some(q=>j.qual.includes(q))||x.state===j.state)).slice(0,4);
   const link=encodeURIComponent(j.title+' ');
-  return crumb([['முகப்பு','home'],[TYPE[j.type][0],j.type==='pvt'?'private':j.type],...(j.type==='govt'&&j.level==='state'?[[sn(j.state),'state-'+j.state]]:[]),['வேலை விவரம்']])+
-  `<div class="w"><div class="ptitle"><div class="jc-top" style="margin-bottom:6px"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.demo?'<span class="tag mute">மாதிரி தரவு</span>':''}${j.verified?'<span class="tag t-pvt">சரிபார்க்கப்பட்டது</span>':''}</div><h1>${esc(j.title)}</h1></div></div>
+  return crumb([['Home','home'],[TYPE[j.type][0],j.type==='pvt'?'private':j.type],...(j.type==='govt'&&j.level==='state'?[[sn(j.state),'state-'+j.state]]:[]),['Job Details']])+
+  `<div class="w"><div class="ptitle"><div class="jc-top" style="margin-bottom:6px"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.demo?'<span class="tag mute">Sample Data</span>':''}${j.verified?'<span class="tag t-pvt">Verified</span>':''}</div><h1>${esc(j.title)}</h1></div></div>
   <section class="w sec" style="padding-top:12px"><div class="two"><div>
-  <div class="panel"><div class="acts" style="margin-bottom:14px"><button class="btn" data-a="apply" data-id="${j.id}">${j.type==='govt'?'அதிகாரப்பூர்வ தளத்தில் விண்ணப்பிக்க':'விண்ணப்பிக்க'}</button><button class="btn alt" data-a="save" data-id="${j.id}" ${S.saving.has(j.id)?'disabled':''}>${S.saved.has(j.id)?'சேமிக்கப்பட்டது ✓':'சேமிக்க'}</button>${j.type==='govt'?`<button class="btn alt" data-a="markApplied" data-id="${j.id}" ${S.applying.has(j.id)?'disabled':''}>${S.apps.some(a=>a.job===j.id)?'விண்ணப்பம் பதிவு செய்யப்பட்டது ✓':'நான் விண்ணப்பித்துவிட்டேன்'}</button>`:''}<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=${link}">WhatsApp பகிர்வு</a></div>
-  <dl class="job-details">${rows.filter(r=>r[1]).map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl><div class="acts" style="margin-top:12px;flex-wrap:wrap">${siteUrl?`<a class="btn alt" href="${esc(siteUrl)}" target="_blank" rel="noopener noreferrer">அதிகாரப்பூர்வ இணையதளம்</a>`:''}${noticeUrl&&noticeUrl!==siteUrl?`<a class="btn alt" href="${esc(noticeUrl)}" target="_blank" rel="noopener noreferrer">அதிகாரப்பூர்வ அறிவிப்பு</a>`:''}</div></div>
-  ${adSlot('article')}<div class="panel"><h3>வேலை பற்றிய விளக்கம்</h3>${desc}${pdfUrl?`<p style="margin-top:10px"><a href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--brand);font-weight:600">அதிகாரப்பூர்வ அறிவிப்பு (PDF)</a></p>`:''}${j.auto?`<p class="hint" style="margin-top:10px">இந்தப் பதிவு அதிகாரப்பூர்வ மூலத்தின் உண்மை விவரங்களை (தேதி, காலியிடம், தகுதி) எடுத்து எங்கள் சொந்த நடையில் எழுதப்பட்டது. இறுதி உறுதிக்கு மூல இணைப்பைப் பாருங்கள்: <a href="${esc(j.applyUrl)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(j.autoSrc)}</a></p>`:''}</div>
-  <div class="panel" style="margin-top:14px"><h3>விண்ணப்பிக்கும் முறை</h3><ol class="steps">${steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+  <div class="panel"><div class="acts" style="margin-bottom:14px"><button class="btn" data-a="apply" data-id="${j.id}">${j.type==='govt'?'Apply on Official Website':'Apply'}</button><button class="btn alt" data-a="save" data-id="${j.id}" ${S.saving.has(j.id)?'disabled':''}>${S.saved.has(j.id)?'Saved ✓':'Save Job'}</button>${j.type==='govt'?`<button class="btn alt" data-a="markApplied" data-id="${j.id}" ${S.applying.has(j.id)?'disabled':''}>${S.apps.some(a=>a.job===j.id)?'Application Recorded ✓':'I Have Applied'}</button>`:''}<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=${link}">Share on WhatsApp</a></div>
+  <dl class="job-details">${rows.filter(r=>r[1]).map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl><div class="acts" style="margin-top:12px;flex-wrap:wrap">${siteUrl?`<a class="btn alt" href="${esc(siteUrl)}" target="_blank" rel="noopener noreferrer">Official Website</a>`:''}${noticeUrl&&noticeUrl!==siteUrl?`<a class="btn alt" href="${esc(noticeUrl)}" target="_blank" rel="noopener noreferrer">Official Notification</a>`:''}</div></div>
+  ${adSlot('article')}<div class="panel"><h3>Job Description</h3>${desc}${pdfUrl?`<p style="margin-top:10px"><a href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--brand);font-weight:600">Official Notification (PDF)</a></p>`:''}${j.auto?`<p class="hint" style="margin-top:10px">This post summarizes verified facts from the official source in original wording. Check the source link for final confirmation: <a href="${esc(j.applyUrl)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(j.autoSrc)}</a></p>`:''}</div>
+  <div class="panel" style="margin-top:14px"><h3>Applyும் முறை</h3><ol class="steps">${steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
   ${j.type==='intl'?`<div class="warnbox" style="margin-top:14px">இந்த வாய்ப்புக்கு முன்கூட்டிய பணம் எதுவும் செலுத்த வேண்டாம். சந்தேகம் இருந்தால் எங்களுக்குத் தெரிவிக்கவும்.</div>`:''}
-  <div class="rel"><small style="width:100%;color:var(--muted)">தொடர்புடைய தேடல்கள்</small>${j.keywords.map(k=>`<span>${esc(k)}</span>`).join('')}</div></div>
-  <aside><div class="panel"><h3>தொடர்புடைய வேலைகள்</h3><div style="display:grid;gap:10px">${rel.map(jobCard).join('')||'<span class="hint">இல்லை</span>'}</div></div>${adSlot('side')}</aside></div></section>`;
+  <div class="rel"><small style="width:100%;color:var(--muted)">Contactடைய தேடல்கள்</small>${j.keywords.map(k=>`<span>${esc(k)}</span>`).join('')}</div></div>
+  <aside><div class="panel"><h3>Contactடைய வேலைகள்</h3><div style="display:grid;gap:10px">${rel.map(jobCard).join('')||'<span class="hint">No</span>'}</div></div>${adSlot('side')}</aside></div></section>`;
 }
 /* seeker */
 function loginUI(role){
