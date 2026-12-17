@@ -1,17 +1,11 @@
 name: Supabase Backup Restore Verification
 
 on:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - .github/workflows/supabase-restore-verify.yml
   workflow_dispatch:
     inputs:
       backup_run_id:
         description: GitHub Actions run ID containing the encrypted database backup artifact
         required: true
-        default: "46924250094"
 
 permissions:
   actions: read
@@ -27,7 +21,7 @@ jobs:
     timeout-minutes: 50
     services:
       postgres:
-        image: public.ecr.aws/supabase/postgres:17.11.0.006
+        image: public.ecr.aws/supabase/postgres:17.11.0.019
         env:
           POSTGRES_USER: supabase_admin
           POSTGRES_PASSWORD: postgres
@@ -42,7 +36,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
-      BACKUP_RUN_ID: ${{ github.event.inputs.backup_run_id || '46924250094' }}
+      BACKUP_RUN_ID: ${{ github.event.inputs.backup_run_id }}
 
     steps:
       - name: Checkout repository

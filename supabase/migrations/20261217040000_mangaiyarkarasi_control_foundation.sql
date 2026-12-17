@@ -9,7 +9,7 @@ create table if not exists public.mangai_owner_config (
   updated_at timestamptz not null default now()
 );
 
-do $$
+do $mangai_owner$
 declare
   v_owner_ids uuid[];
 begin
@@ -26,7 +26,19 @@ begin
   insert into public.mangai_owner_config(singleton, owner_user_id)
   values (true, v_owner_ids[1])
   on conflict (singleton) do nothing;
-end $$;
+
+  -- Never silently keep a stale or differently bound Master Owner.
+  -- Fail closed so an operator must resolve the mismatch explicitly.
+  if not exists (
+    select 1
+    from public.mangai_owner_config
+    where singleton = true
+      and owner_user_id = v_owner_ids[1]
+  ) then
+    raise exception 'Existing Mangaiyarkarasi Master Owner binding does not match the sole Super Admin. Resolve it explicitly before migration.';
+  end if;
+end;
+$mangai_owner$;
 
 create table if not exists public.mangai_control_modules (
   module_key text primary key,

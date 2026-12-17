@@ -106,7 +106,7 @@ window.supabase = {
       from: (table) => {
         const query = new Proxy({}, {
           get(_target, key) {
-            if (key === "then") return (resolve, reject) => Promise.resolve({ data: [], error: null }).then(resolve, reject);
+            if (key === "then") return (resolve, reject) => Promise.resolve({ data: table === "government_jobs" ? [governmentFixture] : [], error: null }).then(resolve, reject);
             if (key === "single" || key === "maybeSingle") return async () => ({
               data: table === "government_jobs" ? governmentFixture : table === "private_jobs" ? privateFixture : table === "international_jobs" ? internationalFixture : null,
               error: null
@@ -150,6 +150,65 @@ try {
     assert.equal(response.status(), 200, path + " should load successfully");
     await page.locator("body").waitFor();
   };
+
+  // Velai Vaasal: exercise the actual noindex government-only preview on a 390px viewport.
+  const velaiPreviewErrors = [];
+  const captureVelaiPreviewError = (error) => velaiPreviewErrors.push(error.message);
+  page.on("pageerror", captureVelaiPreviewError);
+  await load("preview/velai-vasal-demo-reference.html");
+  await page.waitForFunction(() => document.querySelector("#app")?.children.length > 0);
+  assert.match(await page.title(), /^TAMILAN CAREERS$/i, "Preview should set the branded runtime page title");
+  assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex,nofollow");
+  assert.match(await page.locator("body").innerText(), /TAMILAN CAREERS/i);
+  assert.equal(await page.locator('select[name="t"] option').count(), 1, "Velai Vaasal public search should expose Government Jobs only");
+  assert.equal(await page.locator('a[href="#private"], a[href="#intl"]').count(), 0, "Private and International markets must not appear in public navigation");
+  assert.equal(await page.locator('script[src*="adsbygoogle"], ins.adsbygoogle').count(), 0, "Preview must not load AdSense or show ad widgets");
+  // Exercise the actual mobile navigation control and confirm it routes to Government Jobs.
+  const velaiMenu = page.locator('button[data-a="burger"]');
+  assert.ok(await velaiMenu.isVisible(), "Mobile navigation menu button should be visible");
+  await velaiMenu.click();
+  assert.ok(await page.locator("#nav").isVisible(), "Mobile navigation should expand when the menu is tapped");
+  await page.locator('#nav a[href="#govt"]').click();
+  await page.waitForFunction(() => location.hash === "#govt");
+  await page.locator('button[data-k="f.govtTab"]').first().waitFor({ state: "visible" });
+  assert.equal(await page.locator("#tc-site-language").count(), 1, "Government Jobs page should expose the shared Tamil / English language switch");\n  assert.equal(await page.locator("#tc-site-language").inputValue(), "ta", "Tamil should be the default public language");
+  await page.waitForFunction(() => !document.querySelector("#nav")?.classList.contains("open"));
+  assert.ok(await page.locator("#nav").isHidden(), "Selecting a navigation item should close the mobile menu");
+
+  // The Government Jobs Apply action must open the official application/notification URL, never a demo URL.
+  await page.evaluate(() => { location.hash = "#job-1"; });
+  await page.locator('button[data-a="apply"][data-id="1"]').waitFor({ state: "visible" });
+  await page.evaluate(() => {
+    window.__openedExternal = null;
+    window.open = (url) => { window.__openedExternal = String(url); return null; };
+  });
+  await page.locator('button[data-a="apply"][data-id="1"]').click();
+  assert.equal(await page.evaluate(() => window.__openedExternal), "https://tiruvarur.nic.in/notice/applications-are-invited-for-support-person-dcpu/", "Government Apply should open the official notification URL from the published job record");
+
+  // Guest protection: saving a published job or recording an application must route to secure seeker sign-in.
+  await page.evaluate(() => { location.hash = "#job-1"; });
+  await page.waitForSelector('button[data-a="save"][data-id="1"]');
+  await page.locator('button[data-a="save"][data-id="1"]').click();
+  await page.waitForFunction(() => location.hash === "#seeker");
+  await page.locator('form[data-f="seekLogin"]').waitFor({ state: "visible" });
+  assert.ok(await page.locator('form[data-f="seekLogin"]').isVisible(), "Guest Save Job should route to the secure seeker login form");
+  await page.evaluate(() => { location.hash = "#job-1"; });
+  await page.waitForSelector('button[data-a="markApplied"][data-id="1"]');
+  await page.locator('button[data-a="markApplied"][data-id="1"]').click();
+  await page.waitForFunction(() => location.hash === "#seeker");
+  await page.locator('form[data-f="seekLogin"]').waitFor({ state: "visible" });
+  assert.ok(await page.locator('form[data-f="seekLogin"]').isVisible(), "Guest application-history action should route to the secure seeker login form");
+
+  const velaiMobileWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(velaiMobileWidth.page <= velaiMobileWidth.viewport, "Velai Vaasal preview should not overflow horizontally on a 390px mobile viewport");
+  // Re-check the same preview at a desktop viewport to catch wide-layout regressions.
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const velaiDesktopWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  assert.ok(velaiDesktopWidth.viewport >= 1280, "Desktop viewport should be applied for the wide-layout check");
+  assert.ok(velaiDesktopWidth.page <= velaiDesktopWidth.viewport, "Velai Vaasal preview should not overflow horizontally on a 1440px desktop viewport");
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(velaiPreviewErrors.length, 0, "Velai Vaasal preview should render without uncaught JavaScript errors");
+  page.off("pageerror", captureVelaiPreviewError);
 
   // The legacy Community Preview URL must now route directly to the real TC NOVA page.
   await load("community-preview.html");

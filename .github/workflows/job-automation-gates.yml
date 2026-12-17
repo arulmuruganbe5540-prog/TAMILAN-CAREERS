@@ -6,13 +6,20 @@ on:
       - "supabase/functions/**"
       - "supabase/migrations/**"
       - "supabase/tests/verified_external_job_publisher*"
+      - "supabase/tests/verified_government_job_publisher_sql_smoke.sql"
+      - "supabase/tests/company_table_privileges_*.sql"
+      - "supabase/migrations/20261217014000_restrict_company_table_privileges.sql"
       - ".github/workflows/job-automation-gates.yml"
   push:
     branches:
       - job-automation-rollout
+      - feature/velai-vasal-demo-integration
     paths:
       - "supabase/functions/**"
       - "supabase/migrations/**"
+      - "supabase/tests/verified_government_job_publisher_sql_smoke.sql"
+      - "supabase/tests/company_table_privileges_*.sql"
+      - "supabase/migrations/20261217014000_restrict_company_table_privileges.sql"
       - ".github/workflows/job-automation-gates.yml"
 
 permissions:
@@ -64,3 +71,54 @@ jobs:
         run: deno test --no-check supabase/functions/_shared/external-job-publication-gates.test.ts
       - name: Run publisher gate tests with type checking
         run: deno test supabase/functions/_shared/external-job-publication-gates.test.ts
+
+  disposable-postgres-migration-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and start PostgreSQL on the ephemeral runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql postgresql-client
+          sudo service postgresql start
+          sudo -u postgres createdb publisher_smoke
+      - name: Prepare minimal Supabase auth and table fixture
+        run: |
+          sudo -u postgres psql -d publisher_smoke -v ON_ERROR_STOP=1 -f supabase/tests/verified_government_job_publisher_sql_bootstrap.sql
+      - name: Apply publisher migration to disposable PostgreSQL
+        run: |
+          sudo -u postgres psql -d publisher_smoke -v ON_ERROR_STOP=1 -f supabase/migrations/20261129230000_verified_government_job_publisher.sql
+      - name: Verify NULL-safe gates and service-role-only grants
+        run: |
+          sudo -u postgres psql -d publisher_smoke -v ON_ERROR_STOP=1 -f supabase/tests/verified_government_job_publisher_sql_smoke.sql
+
+  company-table-privileges-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.11
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Prepare legacy broad and column-level grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/company_table_privileges_fixture.sql
+      - name: Apply company privilege hardening migration to disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261217014000_restrict_company_table_privileges.sql
+      - name: Verify all broad and independent column-level writes are removed
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/company_table_privileges_smoke.sql

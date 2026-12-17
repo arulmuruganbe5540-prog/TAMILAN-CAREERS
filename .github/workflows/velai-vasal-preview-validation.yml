@@ -1,0 +1,134 @@
+name: Velai Vaasal and Employer/Admin integration validation
+
+on:
+  push:
+    branches:
+      - feature/velai-vasal-demo-integration
+    paths:
+      - 'preview/velai-vasal-demo-reference.html'
+      - 'preview/velai-vasal-safe-demo.html'
+      - 'preview/velai-vasal-safe/index.html'
+      - 'company-job-portal.html'
+      - 'student-profile.html'
+      - 'employer-auth.html'
+      - 'super-admin-companies.html'
+      - 'tests/velai-vasal-integration-contract.test.js'
+      - '.github/workflows/velai-vasal-preview-validation.yml'
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'preview/velai-vasal-demo-reference.html'
+      - 'preview/velai-vasal-safe-demo.html'
+      - 'preview/velai-vasal-safe/index.html'
+      - 'company-job-portal.html'
+      - 'student-profile.html'
+      - 'employer-auth.html'
+      - 'super-admin-companies.html'
+      - 'tests/velai-vasal-integration-contract.test.js'
+      - '.github/workflows/velai-vasal-preview-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate preview, employer backend UI and secure company review
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const files = [
+            ['preview/velai-vasal-demo-reference.html', [
+              'async function loadTamilanGovernmentJobs',
+              'government_jobs',
+              'candidate_saved_jobs',
+              'government_job_applications',
+              'async function syncPortalSession',
+              'markApplied:async',
+              'persistSession:true',
+              "window.location.replace('../company-job-portal.html')",
+              "window.location.replace('../super-admin-login.html')"
+            ]],
+            ['preview/velai-vasal-safe-demo.html', [
+              'PREVIEW_BACKEND_DISABLED=true',
+              'Preview backend is isolated',
+              'const TC_SB={',
+              'const previewBackendError='
+            ]],
+            ['preview/velai-vasal-safe/index.html', [
+              'PREVIEW_BACKEND_DISABLED=true',
+              'Preview backend is isolated',
+              'const TC_SB={',
+              'const previewBackendError='
+            ]],
+            ['company-job-portal.html', [
+              'tc_submit_company_market_verification',
+              'tc_submit_company_job_draft_for_review',
+              'company_verification_requests',
+              'company-verification',
+              'company_members',
+              'private_jobs',
+              'international_jobs'
+            ]],
+            ['employer-auth.html', [
+              'register_portal_role',
+              'company_member',
+              'signInWithPassword',
+              'signUp'
+            ]],
+            ['student-profile.html', [
+              'async function loadResumes',
+              'candidate_resumes',
+              'Unable to load resumes. Check your connection and try again.'
+            ]],
+            ['super-admin-companies.html', [
+              'data-documents',
+              'createSignedUrl',
+              'tc_review_company_market_verification',
+              'tcRequireAdminMfa'
+            ]]
+          ];
+          for (const [file, markers] of files) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(x => x.trim());
+            if (!scripts.length) throw new Error('No inline application script found: ' + file);
+            for (const marker of markers) {
+              if (!html.includes(marker)) throw new Error('Missing required integration marker in ' + file + ': ' + marker);
+            }
+            if (file.includes('velai-vasal')) {
+              for (const forbidden of ['function mkRaw(', 'function rewrite(', 'admin123', 'govt123', 'emp123', 'seeker123', 'super123']) {
+                if (html.includes(forbidden)) throw new Error('Unsafe demo behaviour remains: ' + forbidden);
+              }
+            }
+            if (file === 'preview/velai-vasal-safe-demo.html' || file === 'preview/velai-vasal-safe/index.html') {
+              for (const forbidden of ['qkmljuuusfjowexvybvy.supabase.co', 'sb_publishable_', '@supabase/supabase-js', 'window.supabase.createClient', 'fetch(', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'sendBeacon']) {
+                if (html.includes(forbidden)) throw new Error('Safe preview must not access production/backend services: ' + forbidden);
+              }
+            }
+            fs.writeFileSync('/tmp/' + file.split('/').pop() + '.js', scripts.join('\n'));
+          }
+          NODE
+          node --check /tmp/velai-vasal-demo-reference.html.js
+          node --check /tmp/velai-vasal-safe-demo.html.js
+          node --check /tmp/company-job-portal.html.js
+          node --check /tmp/employer-auth.html.js
+          node --check /tmp/student-profile.html.js
+          node --check /tmp/super-admin-companies.html.js
+      - name: Verify backend ownership and private evidence contracts
+        run: node --test tests/velai-vasal-integration-contract.test.js
+      - name: Upload isolated static preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: velai-vasal-safe-static-preview
+          path: preview/velai-vasal-safe/index.html
+          if-no-files-found: error
+          retention-days: 7

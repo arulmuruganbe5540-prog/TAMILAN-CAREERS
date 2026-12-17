@@ -113,5 +113,5 @@ jobs:
           path: |
             tamilan-careers-db-backup.tar.gz.gpg
             tamilan-careers-db-backup.sha256
-          retention-days: 7
+          retention-days: 30
           if-no-files-found: error

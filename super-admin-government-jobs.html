@@ -244,16 +244,39 @@ function showDetails(r){
  $('detailBody').innerHTML=fields.map(([k,v])=>'<div class="detail"><b>'+esc(k)+'</b>'+((String(k).includes('Link')||String(k).includes('Website'))&&v?'<a target="_blank" rel="noopener noreferrer" href="'+esc(v)+'">'+esc(v)+'</a>':esc(v))+'</div>').join('');
  $('detailDialog').showModal();
 }
+function validateGovernmentPublication(row){
+ if(!row)return 'Unable to load this job record. Refresh the directory and try again.';
+ if(!String(row.job_title||'').trim())return 'A job title is required before publication.';
+ if(!String(row.description||'').trim())return 'A job description is required before publication.';
+ if(!String(row.employer_name||row.recruitment_authority||row.department_name||'').trim())return 'A department or recruitment authority is required before publication.';
+ if(!String(row.education_level||row.qualification_tags||'').trim())return 'Educational qualification details are required before publication.';
+ const notice=String(row.official_notification_url||'').trim();
+ if(!notice)return 'An official Government notification URL is required before publication.';
+ try{const url=new URL(notice);if(!['http:','https:'].includes(url.protocol))throw new Error('Invalid protocol');}
+ catch{return 'The official notification URL must be a valid HTTP or HTTPS link.';}
+ if(row.application_deadline){
+  const deadline=Date.parse(row.application_deadline);
+  if(!Number.isFinite(deadline))return 'The application deadline is not a valid date. Correct it before publication.';
+  if(deadline<Date.now())return 'This application deadline has already passed. Update the deadline or keep the job unpublished.';
+ }
+ return '';
+}
 async function saveநிலை(id,button){
  const select=$('st-'+id),next=select?.value,old=currentRows.find(r=>r.id===id)?.status;
  if(button.disabled)return;
  if(!select||!old)return note('Unable to identify this job record. Please refresh the directory.',true);
  if(!statuses.some(([value])=>value===next))return note('Choose a valid publication status.',true);
  if(next===old)return note('No status change required.');
+ if(next==='published'){
+  const record=currentRows.find(r=>r.id===id),gateError=validateGovernmentPublication(record);
+  if(gateError){select.value=old;return note('Publication blocked: '+gateError,true);}
+ }
  if(!confirm('Change this job status to "'+next+'"?')){select.value=old;return;}
  button.disabled=true;select.disabled=true;
  try{
-  const {data,error}=await sb.from('government_jobs').update({status:next,updated_at:new Date().toISOString()}).eq('id',id).select('id,status').maybeSingle();
+  const updatePayload={status:next,updated_at:new Date().toISOString()};
+  if(next==='published'&&old!=='published')updatePayload.published_at=new Date().toISOString();
+  const {data,error}=await sb.from('government_jobs').update(updatePayload).eq('id',id).select('id,status').maybeSingle();
   if(error)throw new Error(error.message);
   if(!data||data.status!==next)throw new Error('The database did not confirm this status change. The record may have changed or access may have been denied.');
   note('Job status updated successfully.');
