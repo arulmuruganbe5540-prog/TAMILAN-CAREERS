@@ -69,9 +69,9 @@ test('preview document metadata stays inside the HTML head and remains noindex',
   assert.doesNotMatch(body, /<title>|<meta name="description"|<link rel="preconnect"/);
 });
 
-test('public homepage and search expose government jobs only', () => {
-  assert.match(preview, /மத்திய அரசு வேலை/);
-  assert.match(preview, /<select name="t" aria-label="வேலை வகை"><option value="govt">அரசு வேலை<\/option><\/select>/);
+test('public homepage and search expose English government jobs only', () => {
+  assert.match(preview, /Central Government Jobs/);
+  assert.match(preview, /<select name="t" aria-label="Job category"><option value="govt">Government Jobs<\/option><\/select>/);
   assert.match(preview, /j\.type==='govt'&&\(!q\|\|/);
   assert.doesNotMatch(preview, /<a href="#private">|<a href="#intl">|<option value="pvt">|<option value="intl">/);
 });
@@ -83,7 +83,7 @@ test('public job details use responsive definition rows instead of a data table'
 });
 
 test('public navigation does not expose Admin or Super Admin entry points', () => {
-  assert.match(preview, /const nav=\[\['home','முகப்பு'\],\['govt','அரசு வேலை'\],\['seeker','வேலை தேடுபவர்'\],\['employer','நிறுவனங்கள்'\],\['roadmap','வசதிகள்'\]\];/);
+  assert.match(preview, /const nav=\[\['home','Home'\],\['govt','Government Jobs'\],\['seeker','Job Seekers'\],\['employer','Employers'\],\['roadmap','Features'\]\];/);
   assert.doesNotMatch(preview, /<a href="#admin">Admin<\/a>|<a href="#superadmin">Super Admin<\/a>/);
 });
 
