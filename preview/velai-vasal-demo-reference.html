@@ -271,13 +271,13 @@ const CK=(n,items)=>items.map(([v,l])=>`<label class="ck"><input type="checkbox"
 const OPT=(arr,first)=>[['',first||'தேர்வு செய்க'],...arr.map(a=>[a[0],a[1]])];
 const stOpts=OPT(ST.map(s=>[s.id,s.ta]),'மாநிலம்');
 const chips=(key,items,all)=>`<div class="chips">${all?`<button class="chip ${!S.f[key]?'on':''}" data-a="setF" data-k="${key}" data-v="">${all}</button>`:''}${items.map(([v,l,c])=>`<button class="chip ${S.f[key]===v?'on':''}" data-a="setF" data-k="${key}" data-v="${esc(v)}">${esc(l)}${c!=null?` (${c})`:''}</button>`).join('')}</div>`;
-const loc=j=>j.type==='govt'?(j.level==='central'?'இந்தியா முழுவதும்':sn(j.state)):j.type==='pvt'?(j.city||'—'):cn(j.country);
-const dleft=d=>{if(!d)return 'கடைசி தேதி குறிப்பிடப்படவில்லை';const n=left(d);return n<0?'<span class="bad">முடிந்தது</span>':n===0?'<span class="bad">இன்றே கடைசி</span>':`<span class="${n<=7?'warn':'ok'}">${n} நாள் மீதம்</span>`};
+const loc=j=>j.type==='govt'?(j.level==='central'?'All India':sn(j.state)):j.type==='pvt'?(j.city||'—'):cn(j.country);
+const dleft=d=>{if(!d)return 'Deadline not specified';const n=left(d);return n<0?'<span class="bad">Closed</span>':n===0?'<span class="bad">Deadline today</span>':`<span class="${n<=7?'warn':'ok'}">${n} days left</span>`};
 function jobCard(j){
-  return `<a class="jc" href="#job-${j.id}"><div class="jc-top"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.featured?'<span class="tag feat">சிறப்பு</span>':''}${j.demo?'<span class="tag mute">மாதிரி</span>':''}${j.status!=='published'?`<span class="tag mute">${j.status==='draft'?'வரைவு':'அனுமதி காத்திருப்பு'}</span>`:''}</div>
+  return `<a class="jc" href="#job-${j.id}"><div class="jc-top"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.featured?'<span class="tag feat">Featured</span>':''}${j.demo?'<span class="tag mute">Sample</span>':''}${j.status!=='published'?`<span class="tag mute">${j.status==='draft'?'Draft':'Pending Approval'}</span>`:''}</div>
   <h3>${esc(j.title)}</h3><p class="org">${esc(j.org)} · ${esc(j.post)}</p>
-  <div class="meta">${j.vac?`<span>காலியிடம்: <b>${j.vac}</b></span>`:''}<span>${esc(loc(j))}</span>${j.qual.length?`<span>${j.qual.slice(0,2).map(q=>esc(QN[q])).join(', ')}</span>`:''}<span>${dleft(j.lastDate)}</span></div></a>`}
-const list=(arr,empty)=>arr.length?`<div class="grid g2">${arr.map(jobCard).join('')}</div>`:`<div class="empty">${empty||'இந்தப் பிரிவில் தற்போது காலியிடங்கள் இல்லை. புதிய அறிவிப்புகள் வந்ததும் இங்கே காட்டப்படும்.'}</div>`;
+  <div class="meta">${j.vac?`<span>Vacancies: <b>${j.vac}</b></span>`:''}<span>${esc(loc(j))}</span>${j.qual.length?`<span>${j.qual.slice(0,2).map(q=>esc(QN[q])).join(', ')}</span>`:''}<span>${dleft(j.lastDate)}</span></div></a>`}
+const list=(arr,empty)=>arr.length?`<div class="grid g2">${arr.map(jobCard).join('')}</div>`:`<div class="empty">${empty||'No vacancies are currently available in this section. Check back for new notifications.'}</div>`;
 const adSlot=()=>'';
 const crumb=a=>`<div class="w crumb">${a.map(([l,h])=>h?`<a href="#${h}">${esc(l)}</a>`:esc(l)).join(' › ')}</div>`;
 const sectionHead=(t,sub,cls)=>`<div class="w"><div class="ptitle"><h1 class="${cls||''}">${t}</h1><p style="color:var(--muted);margin-top:4px">${sub||''}</p></div></div>`;
@@ -747,7 +747,7 @@ async function syncPortalSession(){
   S.session={id:user.id,role:'seeker'};S.seekers=[u];
   const jobIds=new Set((S.jobs||[]).map(j=>j.dbId));
   S.saved=new Set((savedRes.data||[]).filter(x=>jobIds.has(x.job_id)).map(x=>(S.jobs.find(j=>j.dbId===x.job_id)||{}).id).filter(Boolean));
-  S.apps=(appsRes.data||[]).map(a=>({id:a.id,job:(S.jobs.find(j=>j.dbId===a.job_id)||{}).id,seeker:user.id,status:a.status==='applied'?'அதிகாரப்பூர்வ தளத்தில் விண்ணப்பித்ததாக உறுதிப்படுத்தினார்':a.status,date:a.applied_at,jobTitle:(S.jobs.find(j=>j.dbId===a.job_id)||{}).post||'அரசு வேலை'}));
+  S.apps=(appsRes.data||[]).map(a=>({id:a.id,job:(S.jobs.find(j=>j.dbId===a.job_id)||{}).id,seeker:user.id,status:a.status==='applied'?'Confirmed application submitted on official website':a.status,date:a.applied_at,jobTitle:(S.jobs.find(j=>j.dbId===a.job_id)||{}).post||'Government Job'}));
 }
 async function loadTamilanGovernmentJobs(){
   const client=TC_SB;
@@ -776,8 +776,8 @@ async function loadTamilanGovernmentJobs(){
     const id=index+1;
     const salary=(r.salary_min!=null||r.salary_max!=null)?[r.salary_min,r.salary_max].filter(v=>v!=null).map(v=>'₹'+Number(v).toLocaleString('en-IN')).join(' – ')+(r.salary_period==='monthly'?'/மாதம்':''):'';
     const official=r.official_notification_url||r.official_website_url||'';
-    return {id,dbId:r.id,type:'govt',level,state,dept,org:r.recruitment_authority||r.department_name||'அரசுத் துறை',
-      post:r.job_title||'அரசு வேலைவாய்ப்பு',title:r.job_title||'அரசு வேலைவாய்ப்பு',
+    return {id,dbId:r.id,type:'govt',level,state,dept,org:r.recruitment_authority||r.department_name||'Government Department',
+      post:r.job_title||'Government Vacancy',title:r.job_title||'Government Vacancy',
       slug:r.job_slug||'',slugText:r.job_slug||r.job_title||'',vac:r.vacancies||0,qual,salary,
       lastDate:r.application_deadline?r.application_deadline.slice(0,10):'',posted:r.published_at||r.created_at||'',
       views:0,status:'published',demo:false,desc:r.description||'',age:r.age_limit||'',fee:r.application_fee||'',
@@ -789,9 +789,9 @@ async function loadTamilanGovernmentJobs(){
   });
 }
 
-S.settings.notice='அரசு வேலைவாய்ப்புகள் ஏற்றப்படுகின்றன…';render();
-try{S.jobs=await loadTamilanGovernmentJobs();S.nid=S.jobs.reduce((n,j)=>Math.max(n,j.id+1),1);if(!S.jobs.length)S.settings.notice='தற்போது வெளியிடப்பட்ட அரசு வேலைகள் இல்லை. புதிய அதிகாரப்பூர்வ அறிவிப்புகள் வந்ததும் இங்கே காட்டப்படும்.';}catch(err){console.error('TAMILAN CAREERS job feed:',err);S.jobs=[];S.settings.notice='அரசு வேலைவாய்ப்பு தகவல்களை இப்போது ஏற்ற முடியவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.';}
-try{await syncPortalSession()}catch(err){console.error('TAMILAN CAREERS account data:',err);S.settings.notice='உங்கள் கணக்குத் தகவலை ஏற்ற முடியவில்லை. மீண்டும் உள்நுழைந்து முயற்சிக்கவும்.'}
+S.settings.notice='Loading Government Job notifications…';render();
+try{S.jobs=await loadTamilanGovernmentJobs();S.nid=S.jobs.reduce((n,j)=>Math.max(n,j.id+1),1);if(!S.jobs.length)S.settings.notice='No published Government Jobs are currently available. New official notifications will appear here.';}catch(err){console.error('TAMILAN CAREERS job feed:',err);S.jobs=[];S.settings.notice='Government Job data could not be loaded. Please try again later.';}
+try{await syncPortalSession()}catch(err){console.error('TAMILAN CAREERS account data:',err);S.settings.notice='Your account information could not be loaded. Please sign in again.'}
 TC_SB.auth.onAuthStateChange((event,session)=>{setTimeout(async()=>{try{if(event==='SIGNED_OUT'||!session){S.session=null;S.seekers=[];S.saved.clear();S.apps=[];render()}else{await syncPortalSession();render()}}catch(err){console.error('Auth state sync failed',err)}},0)});
 render();
 })();
