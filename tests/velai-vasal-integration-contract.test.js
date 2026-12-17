@@ -118,7 +118,7 @@ test('public preview contains no AdSense integration or visible ad placeholders'
 });
 
 test('job detail fallback copy matches the responsive details layout', () => {
-  assert.match(preview, /The job details section provides eligibility, salary and deadline information/);
+  assert.match(preview, /Review the eligibility, salary and application deadline details below/);
   assert.doesNotMatch(preview, /மேலே உள்ள அட்டவணையில்/);
 });
 
