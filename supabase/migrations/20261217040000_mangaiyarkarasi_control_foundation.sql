@@ -37,7 +37,8 @@ begin
   ) then
     raise exception 'Existing Mangaiyarkarasi Master Owner binding does not match the sole Super Admin. Resolve it explicitly before migration.';
   end if;
-end $;
+end;
+$;
 
 create table if not exists public.mangai_control_modules (
   module_key text primary key,
