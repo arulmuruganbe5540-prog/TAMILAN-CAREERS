@@ -198,13 +198,13 @@ const fmt=d=>d?new Date(d).toLocaleDateString('ta-IN',{day:'numeric',month:'long
 const left=d=>Math.round((new Date(d)-TODAY)/864e5);
 
 /* ---------- master data ---------- */
-const QUALS=[['8','8-ஆம் வகுப்பு'],['10','10-ஆம் வகுப்பு (SSLC)'],['12','12-ஆம் வகுப்பு (HSC)'],['iti','ஐடிஐ'],['dip','டிப்ளமோ'],['deg','பட்டப்படிப்பு (Degree)'],['pg','முதுகலை (PG)'],['eng','பொறியியல் (B.E / B.Tech)'],['med','மருத்துவம் / நர்சிங்'],['law','சட்டம் (LLB)']];
-const DEPTS=[['bank','வங்கி வேலை'],['rail','ரயில்வே வேலை'],['ssc','SSC / மத்திய அரசு அலுவலகம்'],['upsc','UPSC'],['def','பாதுகாப்புப் படை'],['post','தபால் துறை'],['ins','காப்பீடு / PSU'],['court','நீதிமன்றம்'],['police','காவல் / சீருடைப் பணி'],['teach','ஆசிரியர் தேர்வு'],['health','சுகாதாரம் / மருத்துவம்'],['psc','மாநில தேர்வாணையம்'],['local','உள்ளாட்சி / கிராம நிர்வாகம்'],['eb','மின்வாரியம் / மாநில PSU']];
+const QUALS=[['8','Class 8'],['10','Class 10 (SSLC)'],['12','Class 12 (HSC)'],['iti','ITI'],['dip','Diploma'],['deg','Bachelor’s Degree'],['pg','Postgraduate (PG)'],['eng','Engineering (B.E / B.Tech)'],['med','Medical / Nursing'],['law','Law (LLB)']];
+const DEPTS=[['bank','Banking'],['rail','Railways'],['ssc','SSC / Central Government Offices'],['upsc','UPSC'],['def','Defence Forces'],['post','Postal Department'],['ins','Insurance / PSU'],['court','Courts'],['police','Police / Uniformed Services'],['teach','Teaching / Education'],['health','Healthcare / Medical'],['psc','State Public Service Commissions'],['local','Local Government / Rural Administration'],['eb','Electricity Board / State PSU']];
 const PCATS=[['it','IT / மென்பொருள்','IT'],['bpo','Call Centre / BPO','BPO'],['acc','Accounts / கணக்கு','Accounts'],['adm','Admin / அலுவலகம்','Admin'],['bnk','Banking & Finance','Banking'],['con','Construction / கட்டுமானம்','Construction'],['cook','Cook / சமையல்','Cook'],['del','Delivery / டெலிவரி','Delivery'],['drv','Driver / ஓட்டுநர்','Driver'],['edu','Teaching / ஆசிரியர்','Teaching'],['ele','Electrician / மின்பணி','Electrician'],['eng','Engineer / பொறியாளர்','Engineer'],['fac','Factory / உற்பத்தி','Factory'],['hlt','Hospital / மருத்துவம்','Hospital'],['hos','Hotel / விடுதி','Hotel'],['hr','HR / மனித வளம்','HR'],['log','Logistics / Warehouse','Logistics'],['mkt','Marketing','Marketing'],['sal','Sales / விற்பனை','Sales'],['sec','Security / காவலர்','Security'],['tex','Textile / ஜவுளி','Textile'],['ret','Retail / கடை','Retail'],['agr','Agriculture / விவசாயம்','Agriculture'],['bty','Beauty / Salon','Beauty'],['dat','Data Entry','Data'],['des','Graphic Design','Graphic']];
 const ICATS=[['cook','Cook / சமையல்','Cook'],['drv','Driver / ஓட்டுநர்','Driver'],['nrs','Nurse / செவிலியர்','Nurse'],['con','Construction / கட்டுமானம்','Construction'],['wld','Welder / வெல்டர்','Welder'],['ele','Electrician / மின்பணி','Electrician'],['hos','Hotel / விடுதி','Hotel'],['sec','Security / காவலர்','Security'],['cln','Cleaner / துப்புரவு','Cleaner'],['wh','Warehouse / கிடங்கு','Warehouse'],['it','IT / மென்பொருள்','IT'],['edu','Teaching / ஆசிரியர்','Teaching'],['farm','Farm / விவசாயம்','Farm'],['care','Caregiver / பராமரிப்பு','Caregiver'],['tech','Technician / நுட்புநர்','Technician']];
 const COUNTRIES=[['uae','ஐக்கிய அரபு அமீரகம் (UAE)'],['ksa','சவுதி அரேபியா'],['qat','கத்தார்'],['kwt','குவைத்'],['omn','ஓமன்'],['bhr','பஹ்ரைன்'],['sgp','சிங்கப்பூர்'],['mys','மலேசியா'],['deu','ஜெர்மனி'],['can','கனடா'],['gbr','இங்கிலாந்து'],['aus','ஆஸ்திரேலியா'],['jpn','ஜப்பான்']];
 const ST=[['an','அந்தமான் நிக்கோபார்'],['ap','ஆந்திரப் பிரதேசம்','APPSC'],['ar','அருணாசலப் பிரதேசம்'],['as','அசாம்'],['br','பீகார்','BPSC'],['ch','சண்டிகர்'],['cg','சத்தீஸ்கர்'],['dn','தாத்ரா நகர் ஹவேலி & டாமன் டையூ'],['dl','டெல்லி'],['ga','கோவா'],['gj','குஜராத்','GPSC'],['hr','ஹரியானா','HPSC'],['hp','ஹிமாசலப் பிரதேசம்'],['jk','ஜம்மு & காஷ்மீர்'],['jh','ஜார்க்கண்ட்'],['ka','கர்நாடகா','KPSC'],['kl','கேரளா','கேரள PSC'],['la','லடாக்'],['ld','லட்சத்தீவு'],['mp','மத்தியப் பிரதேசம்','MPPSC'],['mh','மகாராஷ்டிரா','MPSC'],['mn','மணிப்பூர்'],['ml','மேகாலயா'],['mz','மிசோரம்'],['nl','நாகாலாந்து'],['od','ஒடிசா','OPSC'],['py','புதுச்சேரி'],['pb','பஞ்சாப்','PPSC'],['rj','ராஜஸ்தான்','RPSC'],['sk','சிக்கிம்'],['tn','தமிழ்நாடு','TNPSC'],['tg','தெலங்கானா','TGPSC'],['tr','திரிபுரா'],['up','உத்தரப் பிரதேசம்','UPPSC'],['uk','உத்தராகண்ட்'],['wb','மேற்கு வங்காளம்','WBPSC']].map(([id,ta,psc])=>({id,ta,psc}));
-const TYPE={govt:['அரசு வேலை','govt'],pvt:['தனியார் வேலை','pvt'],intl:['வெளிநாட்டு வேலை','intl']};
+const TYPE={govt:['Government Jobs','govt'],pvt:['Private Jobs','pvt'],intl:['International Jobs','intl']};
 const lab=(arr,id)=>{const x=arr.find(a=>a[0]===id);return x?x[1]:''};
 const QN=new Proxy({},{get:(_,k)=>lab(QUALS,k)});
 const sn=id=>{const s=ST.find(x=>x.id===id);return s?s.ta:''};
@@ -284,32 +284,30 @@ const sectionHead=(t,sub,cls)=>`<div class="w"><div class="ptitle"><h1 class="${
 
 /* ---------- shell ---------- */
 function shell(inner,route){
-  const nav=[['home','முகப்பு'],['govt','அரசு வேலை'],['seeker','வேலை தேடுபவர்'],['employer','நிறுவனங்கள்'],['roadmap','வசதிகள்']];
+  const nav=[['home','Home'],['govt','Government Jobs'],['seeker','Job Seekers'],['employer','Employers'],['roadmap','Features']];
   const base=route.split('-')[0];
   const on=k=>(k===base||(k==='govt'&&['state','qual','dept'].includes(base)))?'on':'';
-  return `<header class="hd"><div class="w"><a class="logo" href="#home"><i>வ</i>TAMILAN CAREERS</a><button class="burger" data-a="burger" aria-label="மெனு">☰ மெனு</button><nav class="nav" id="nav">${nav.map(n=>`<a class="${on(n[0])}" href="#${n[0]}">${n[1]}</a>`).join('')}</nav></div></header>
-  <div class="demo"><div class="w"><span>${esc(S.settings.notice)}</span><span>அதிகாரப்பூர்வ அறிவிப்புகளைச் சரிபார்த்து விண்ணப்பிக்கவும்.</span></div></div>
+  return `<header class="hd"><div class="w"><a class="logo" href="#home"><i>TC</i>TAMILAN CAREERS</a><button class="burger" data-a="burger" aria-label="Menu">☰ Menu</button><nav class="nav" id="nav">${nav.map(n=>`<a class="${on(n[0])}" href="#${n[0]}">${n[1]}</a>`).join('')}</nav></div></header>
+  <div class="demo"><div class="w"><span>${esc(S.settings.notice)}</span><span>Check the official notification before applying.</span></div></div>
   <main>${inner}</main>
-  <footer class="ft"><div class="w"><div class="cols"><div><h4>TAMILAN CAREERS</h4><p>மத்திய மற்றும் மாநில அரசு வேலைவாய்ப்பு அறிவிப்புகள் தமிழில் — அதிகாரப்பூர்வ மூலங்களுடன்.</p></div>
-  <div><h4>வேலைகள்</h4><a href="#govt">அரசு வேலை</a></div>
-  <div><h4>பயனர்கள்</h4><a href="#seeker">வேலை தேடுபவர்</a><a href="#employer">நிறுவனம் / ஏஜென்சி</a><a href="#roadmap">வசதிகள்</a></div>
-  <div><h4>தகவல்</h4><a href="#about">எங்களைப் பற்றி</a><a href="#contact">தொடர்புக்கு</a><a href="#privacy">தனியுரிமைக் கொள்கை</a><a href="#terms">விதிமுறைகள்</a><a href="#disclaimer">மறுப்புரை</a></div></div>
-  <small>© 2026 TAMILAN CAREERS · டெமோ பதிப்பு. இந்த இணையதளம் எந்த அரசு நிறுவனத்தின் அதிகாரப்பூர்வ தளம் அல்ல. விண்ணப்பிக்கும் முன் அதிகாரப்பூர்வ அறிவிப்பை சரிபார்க்கவும்.</small></div></footer>`;
+  <footer class="ft"><div class="w"><div class="cols"><div><h4>TAMILAN CAREERS</h4><p>Central and State Government job notifications with links to official sources.</p></div>
+  <div><h4>Jobs</h4><a href="#govt">Government Jobs</a></div>
+  <div><h4>Users</h4><a href="#seeker">Job Seekers</a><a href="#employer">Employers / Agencies</a><a href="#roadmap">Features</a></div>
+  <div><h4>Information</h4><a href="#about">About Us</a><a href="#contact">Contact</a><a href="#privacy">Privacy Policy</a><a href="#terms">Terms</a><a href="#disclaimer">Disclaimer</a></div></div>
+  <small>© 2026 TAMILAN CAREERS · Preview version. This website is not an official government website. Verify every notification on the official source before applying.</small></div></footer>`;
 }
-
-/* ---------- public pages ---------- */
 function hero(){
   const H=S.settings.hero,p=pub();
   const near=p.filter(j=>left(j.lastDate)>=0).sort((a,b)=>left(a.lastDate)-left(b.lastDate)).slice(0,8);
   S.near=near;
   const mq=p.slice(0,14).map(j=>`<a href="#job-${j.id}">${esc(j.title)}</a>`).join('');
   return `<section class="hero"><div class="w">
-  <h1>${H.rot?`உங்கள் அடுத்த <span class="rotbox"><div><b>மத்திய அரசு வேலை</b><b>தமிழ்நாடு அரசு வேலை</b><b>அனைத்து மாநில அரசு வேலை</b><b>மத்திய அரசு வேலை</b></div></span><br>`:'உங்கள் அடுத்த '}வேலை இங்கே தொடங்கும்</h1>
-  <p class="sub">மத்திய அரசு மற்றும் அனைத்து மாநில அரசு வேலைவாய்ப்பு அறிவிப்புகள் — அதிகாரப்பூர்வ தகவல்கள், தகுதி, கடைசி தேதி மற்றும் விண்ணப்ப இணைப்புகள் தமிழில்.</p>
-  <form class="sbar" data-f="search"><select name="t" aria-label="வேலை வகை"><option value="govt">அரசு வேலை</option></select><input name="q" placeholder="பதவி, துறை, மாநிலம், நகரம் தேடுக…" aria-label="தேடல்"><button class="btn ac">தேடு</button></form>
+  <h1>${H.rot?`Your next <span class="rotbox"><div><b>Central Government Jobs</b><b>Tamil Nadu Government Jobs</b><b>All State Government Jobs</b><b>Central Government Jobs</b></div></span><br>`:'Your next '}career starts here</h1>
+  <p class="sub">Central and State Government job notifications, eligibility details, important dates and official application links.</p>
+  <form class="sbar" data-f="search"><select name="t" aria-label="Job category"><option value="govt">Government Jobs</option></select><input name="q" placeholder="Search by post, department, state or location…" aria-label="Search"><button class="btn ac">Search</button></form>
   <div class="hrow">${H.timer&&near.length?`<div class="tmcard"><div class="timer"><svg viewBox="0 0 44 44"><circle class="tr-bg" cx="22" cy="22" r="19"/><circle class="tr" cx="22" cy="22" r="19"/></svg></div><div id="tmTxt"></div></div>`:'<div></div>'}
-  <div class="mini govt-only"><a href="#govt">அரசு வேலை<small>${byType('govt').length} வெளியிடப்பட்ட அறிவிப்புகள்</small></a></div></div>
-  ${H.mq?`<div class="mq" aria-label="சமீபத்திய அறிவிப்புகள்"><div>${mq}</div></div>`:''}
+  <div class="mini govt-only"><a href="#govt">Government Jobs<small>${byType('govt').length} published notifications</small></a></div></div>
+  ${H.mq?`<div class="mq" aria-label="Latest notifications"><div>${mq}</div></div>`:''}
   </div></section>`;
 }
 function startTimer(){
@@ -320,12 +318,12 @@ function startTimer(){
 }
 function pHome(){
   const sc=(t,n,d,h)=>`<a class="secard ${t}" href="#${h}"><div class="n">${byType(t).length}</div><h3>${n}</h3><p>${d}</p></a>`;
-  const blk=(t,h)=>`<section class="w sec"><div class="sh"><h2>சமீபத்திய ${TYPE[t][0]}கள்</h2><a href="#${h}">அனைத்தையும் பார்க்க →</a></div>${list(byType(t).slice(0,4))}</section>`;
+  const blk=(t,h)=>`<section class="w sec"><div class="sh"><h2>Latest ${TYPE[t][0]}</h2><a href="#${h}">View all →</a></div>${list(byType(t).slice(0,4))}</section>`;
   return `${hero()}
-  <section class="w sec"><div class="three">${sc('govt','அரசு வேலை','மத்திய & மாநில அரசு — தகுதி, துறை, மாநில வாரியாக','govt')}</div>${adSlot('head')}</section>
+  <section class="w sec"><div class="three">${sc('govt','Government Jobs','Central and State Government vacancies by qualification, department and state','govt')}</div>${adSlot('head')}</section>
   ${blk('govt','govt')}
-  <section class="w sec"><div class="two"><div class="panel"><h3>வயது தகுதி கணிப்பான்</h3><form data-f="age" class="frm">${F('பிறந்த தேதி','dob',{t:'date',req:1,val:'2000-01-01'})}${F('கணக்கிட வேண்டிய தேதி','asof',{t:'date',req:1,val:addDays(60)})}<div class="fld full"><button class="btn">வயதைக் கணக்கிடு</button></div></form><div id="ageOut" class="hint"></div></div>
-  <div class="panel"><h3>வேலை அறிவிப்பு எச்சரிக்கை</h3><p style="color:var(--muted);font-size:14px">உங்கள் தகுதி, மாநிலம் தேர்வு செய்தால் புதிய அறிவிப்பு வந்ததும் WhatsApp / மின்னஞ்சலில் தெரிவிக்கப்படும்.</p><p style="margin-top:12px"><a class="btn" href="#seeker">இலவசமாகப் பதிவு செய்க</a></p></div></div></section>`;
+  <section class="w sec"><div class="two"><div class="panel"><h3>Age Eligibility Calculator</h3><form data-f="age" class="frm">${F('Date of birth','dob',{t:'date',req:1,val:'2000-01-01'})}${F('Calculate age as of','asof',{t:'date',req:1,val:addDays(60)})}<div class="fld full"><button class="btn">Calculate age</button></div></form><div id="ageOut" class="hint"></div></div>
+  <div class="panel"><h3>Job Notification Alerts</h3><p style="color:var(--muted);font-size:14px">Choose your qualification and state to receive new notification alerts by WhatsApp or email.</p><p style="margin-top:12px"><a class="btn" href="#seeker">Create a free account</a></p></div></div></section>`;
 }
 function pSearch(){
   const q=S.q.toLowerCase();
@@ -335,15 +333,15 @@ function pSearch(){
 /* government */
 function pGovt(){
   const t=S.f.govtTab,g=byType('govt');
-  const tabs=[['qual','தகுதி வாரியாக'],['dept','துறை வாரியாக'],['state','மாநில வாரியாக'],['central','மத்திய அரசு']];
+  const tabs=[['qual','By Qualification'],['dept','By Department'],['state','By State'],['central','Central Government']];
   let body='';
   if(t==='qual')body=`<div class="grid">${QUALS.map(q=>`<a class="tile" href="#qual-${q[0]}"><span>${q[1]}</span><b>${g.filter(j=>j.qual.includes(q[0])).length}</b></a>`).join('')}</div>`;
   if(t==='dept')body=`<div class="grid">${DEPTS.map(d=>`<a class="tile" href="#dept-${d[0]}"><span>${d[1]}</span><b>${g.filter(j=>j.dept===d[0]).length}</b></a>`).join('')}</div>`;
-  if(t==='state')body=`<p class="hint" style="margin:0 0 10px">28 மாநிலங்கள் + 8 யூனியன் பிரதேசங்கள் — ஒவ்வொன்றிலும் அந்த மாநில வேலைகள் மட்டுமே காட்டப்படும்.</p><div class="grid">${ST.map(s=>`<a class="tile" href="#state-${s.id}"><span>${s.ta}</span><b>${g.filter(j=>j.state===s.id).length}</b></a>`).join('')}</div>`;
+  if(t==='state')body=`<p class="hint" style="margin:0 0 10px">All States and Union Territories. Each page displays vacancies for the selected state only.</p><div class="grid">${ST.map(s=>`<a class="tile" href="#state-${s.id}"><span>${s.ta}</span><b>${g.filter(j=>j.state===s.id).length}</b></a>`).join('')}</div>`;
   if(t==='central')body=list(g.filter(j=>j.level==='central'));
-  return crumb([['முகப்பு','home'],['அரசு வேலை']])+sectionHead('அரசு வேலை வாய்ப்புகள்','தகுதி, துறை அல்லது மாநிலம் — உங்களுக்கு ஏற்றதைத் தேர்வு செய்க','')+
+  return crumb([['Home','home'],['Government Jobs']])+sectionHead('Government Job Opportunities','Choose a qualification, department or state')+
   `<section class="w sec" style="padding-top:12px"><div class="tabs">${tabs.map(x=>`<button class="${t===x[0]?'on':''}" data-a="setTab" data-k="f.govtTab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${body}${adSlot('article')}
-  ${t!=='central'?`<div class="sh" style="margin-top:22px"><h2>புதிய அரசு அறிவிப்புகள்</h2></div>${list(g.slice(0,6))}`:''}</section>`;
+  ${t!=='central'?`<div class="sh" style="margin-top:22px"><h2>Latest Government Notifications</h2></div>${list(g.slice(0,6))}`:''}</section>`;
 }
 function pQual(id){
   const q=lab(QUALS,id);if(!q)return pNF();
