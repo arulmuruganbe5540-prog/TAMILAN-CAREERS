@@ -392,8 +392,9 @@ test('company verification uploads are isolated by company, member and request w
   assert.match(section, /upsert:false/);
   assert.match(section, /contentType:x\.file\.type/);
   assert.match(section, /storage\.from\('company-verification'\)\.upload\(path,x\.file/);
-  assert.match(section, /createSignedUrl\(path,300\)/);
-  assert.match(section, /tcRequireAdminMfa/);
+  assert.match(admin, /createSignedUrl\(path,300\)/);
+  assert.match(admin, /tcRequireAdminMfa/);
+  assert.match(admin, /company-verification/);
 });
 
 test('candidate resume access is scoped to the authenticated candidate and uses short-lived links', () => {
