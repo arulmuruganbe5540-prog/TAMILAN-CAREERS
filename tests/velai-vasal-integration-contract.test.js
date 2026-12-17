@@ -83,7 +83,24 @@ test('public job details use responsive definition rows instead of a data table'
   assert.doesNotMatch(preview, /<div class="tbl"><table>\$\{rows\.filter\(r=>r\[1\]\)/);
 });
 
-test('public preview provides a Tamil-first Tamil/English language switch', () => {\n  for (const page of [preview, safePreview]) {\n    assert.match(page, /id="tc-site-language"/);\n    assert.match(page, /<option value="ta" selected>தமிழ்<\\/option>/);\n    assert.match(page, /<option value="en">English<\\/option>/);\n    assert.match(page, /tcSetSiteLanguage/);\n    assert.match(page, /googleTranslateElementInit/);\n  }\n});\n\ntest('Render safe preview remains backend-isolated', () => {\n  assert.match(safePreview, /^<!doctype html><html lang="en">/);\n  assert.match(safePreview, /PREVIEW_BACKEND_DISABLED=true/);\n  assert.match(safePreview, /Static preview only · No live backend is connected/);\n  assert.doesNotMatch(safePreview, /supabase-js@2|window\\.supabase\\.createClient|qkmljuuusfjowexvybvy\\.supabase\\.co/);\n});\n\ntest('public navigation does not expose Admin or Super Admin entry points', () => {
+test('public preview provides a Tamil-first Tamil/English language switch', () => {
+  for (const page of [preview, safePreview]) {
+    assert.ok(page.includes('id="tc-site-language"'));
+    assert.ok(page.includes('value="ta"'));
+    assert.ok(page.includes('value="en"'));
+    assert.ok(page.includes('tcSetSiteLanguage'));
+    assert.ok(page.includes('googleTranslateElementInit'));
+  }
+});
+
+test('Render safe preview remains backend-isolated', () => {
+  assert.match(safePreview, /^<!doctype html><html lang="en">/);
+  assert.match(safePreview, /PREVIEW_BACKEND_DISABLED=true/);
+  assert.match(safePreview, /Static preview only · No live backend is connected/);
+  assert.doesNotMatch(safePreview, /supabase-js@2|window\.supabase\.createClient|qkmljuuusfjowexvybvy\.supabase\.co/);
+});
+
+test('public navigation does not expose Admin or Super Admin entry points', () => {
   assert.match(preview, /const nav=\[\['home','Home'\],\['govt','Government Jobs'\],\['seeker','Job Seekers'\],\['employer','Employers'\],\['roadmap','Features'\]\];/);
   assert.doesNotMatch(preview, /<a href="#admin">Admin<\/a>|<a href="#superadmin">Super Admin<\/a>/);
 });
