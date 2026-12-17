@@ -1,4 +1,4 @@
-<!doctype html><html lang="ta"><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><!-- Supabase SDK intentionally omitted: isolated static preview --><title>TAMILAN CAREERS — Government Jobs</title>
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><!-- Supabase SDK intentionally omitted: isolated static preview --><title>TAMILAN CAREERS — Government Jobs</title>
 <meta name="description" content="Tamil Nadu and India government job updates, official notifications and application links.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -216,7 +216,7 @@ const grpName=(sid,key)=>{const s=ST.find(x=>x.id===sid);const state=s?s.ta:'';i
 
 /* ---------- app state ---------- */
 const S={jobs:[],nid:1,session:null,saved:new Set(),apps:[],logs:[],q:'',qt:'',saving:new Set(),applying:new Set(),
- f:{govtTab:'qual',stQual:'',stGrp:'',stBy:'qual',qLvl:'',dLvl:'',pCat:'',pLetter:'',pQual:'',pQ:'',pCity:'',iCountry:'',iCat:'',iLetter:'',iQ:''},
+ f:{govtTab:'allstate',stQual:'',stGrp:'',stBy:'qual',qLvl:'',dLvl:'',pCat:'',pLetter:'',pQual:'',pQ:'',pCity:'',iCountry:'',iCat:'',iLetter:'',iQ:''},
  adminTab:'dash',saTab:'ov',postType:'govt',empTab:'dash',seekTab:'dash',seekMode:'login',empMode:'login',empReg:'in',postsType:'',postsStatus:'',
  settings:{hero:{rot:true,timer:true,mq:true},ga:'G-XXXXXXXXXX',gsc:'',
   notice:'அதிகாரப்பூர்வ அரசு வேலைவாய்ப்பு அறிவிப்புகள் · விண்ணப்பிக்கும் முன் மூல அறிவிப்பைச் சரிபார்க்கவும்.',site:'TAMILAN CAREERS – அரசு, தனியார், வெளிநாட்டு வேலைவாய்ப்பு',schema:true,sitemap:true,
@@ -305,7 +305,7 @@ function shell(inner,route){
   const nav=[['home','Home'],['govt','Government Jobs'],['seeker','Job Seekers'],['employer','Employers'],['roadmap','Features']];
   const base=route.split('-')[0];
   const on=k=>(k===base||(k==='govt'&&['state','qual','dept'].includes(base)))?'on':'';
-  return `<header class="hd"><div class="w"><a class="logo" href="#home"><i>TC</i>TAMILAN CAREERS</a><button class="burger" data-a="burger" aria-label="Menu">☰ Menu</button><nav class="nav" id="nav">${nav.map(n=>`<a class="${on(n[0])}" href="#${n[0]}">${n[1]}</a>`).join('')}</nav><div class="tc-site-language"><label for="tc-site-language">மொழி</label><select id="tc-site-language" aria-label="மொழி தேர்வு" onchange="tcSetSiteLanguage(this.value)"><option value="ta" ${localStorage.getItem('tcSiteLanguage')==='en'?'':'selected'}>தமிழ்</option><option value="en" ${localStorage.getItem('tcSiteLanguage')==='en'?'selected':''}>English</option></select></div></div></header>
+  return `<header class="hd"><div class="w"><a class="logo" href="#home"><i>TC</i>TAMILAN CAREERS</a><button class="burger" data-a="burger" aria-label="Menu">☰ Menu</button><nav class="nav" id="nav">${nav.map(n=>`<a class="${on(n[0])}" href="#${n[0]}">${n[1]}</a>`).join('')}</nav></div></header>
   <main>${inner}</main>
   <footer class="ft"><div class="w"><div class="cols"><div><h4>TAMILAN CAREERS</h4><p>Central and State Government job notifications with links to official sources.</p></div>
   <div><h4>Jobs</h4><a href="#govt">Government Jobs</a></div>
@@ -349,15 +349,12 @@ function pSearch(){
 }
 function pGovt(){
   const t=S.f.govtTab,g=byType('govt');
-  const tabs=[['qual','By Qualification'],['dept','By Department'],['state','By State'],['central','Central Government']];
-  let body='';
-  if(t==='qual')body=`<div class="grid">${QUALS.map(q=>`<a class="tile" href="#qual-${q[0]}"><span>${q[1]}</span><b>${g.filter(j=>j.qual.includes(q[0])).length}</b></a>`).join('')}</div>`;
-  if(t==='dept')body=`<div class="grid">${DEPTS.map(d=>`<a class="tile" href="#dept-${d[0]}"><span>${d[1]}</span><b>${g.filter(j=>j.dept===d[0]).length}</b></a>`).join('')}</div>`;
-  if(t==='state')body=`<p class="hint" style="margin:0 0 10px">All States and Union Territories. Each page displays vacancies for the selected state only.</p><div class="grid">${ST.map(s=>`<a class="tile" href="#state-${s.id}"><span>${s.ta}</span><b>${g.filter(j=>j.state===s.id).length}</b></a>`).join('')}</div>`;
-  if(t==='central')body=list(g.filter(j=>j.level==='central'));
-  return crumb([['Home','home'],['Government Jobs']])+sectionHead('Government Job Opportunities','Choose a qualification, department or state')+
-  `<section class="w sec" style="padding-top:12px"><div class="tabs">${tabs.map(x=>`<button class="${t===x[0]?'on':''}" data-a="setTab" data-k="f.govtTab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${body}${adSlot('article')}
-  ${t!=='central'?`<div class="sh" style="margin-top:22px"><h2>Latest Government Notifications</h2></div>${list(g.slice(0,6))}`:''}</section>`;
+  const tabs=[['central','Central Government Jobs'],['allstate','All State Government Jobs']];
+  const body=t==='central'
+    ?list(g.filter(j=>j.level==='central'),'No central government vacancies are currently listed.')
+    :list(g.filter(j=>j.level==='state'),'No state government vacancies are currently listed.');
+  return crumb([['Home','home'],['Government Jobs']])+sectionHead('Government Job Opportunities','Browse verified Central and State Government vacancies')+
+  `<section class="w sec" style="padding-top:12px"><div class="tabs">${tabs.map(x=>`<button class="${t===x[0]?'on':''}" data-a="setTab" data-k="f.govtTab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${body}${adSlot('article')}</section>`;
 }
 function pQual(id){
   const q=lab(QUALS,id);if(!q)return pNF();
@@ -815,30 +812,4 @@ render();
 </script>
 
 \n
-<style>
-.tc-site-language{display:flex;align-items:center;gap:6px;margin-left:auto;font:600 13px system-ui,sans-serif;color:var(--fg,#16211c)}
-.tc-site-language select{border:1px solid var(--line,#cbd5cc);border-radius:8px;padding:7px 9px;background:var(--surface,#fff);color:inherit;font:inherit}
-.goog-te-banner-frame.skiptranslate{display:none!important}
-body{top:0!important}
-#tc-google-translate{display:none!important}
-</style>
-<div id="tc-google-translate" aria-hidden="true"></div>
-<script>
-(function(){
-  const preferred=localStorage.getItem('tcSiteLanguage')||'ta';document.documentElement.lang=preferred;
-  if(preferred==='ta') document.cookie='googtrans=/en/ta;path=/';
-  else document.cookie='googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
-  window.tcSetSiteLanguage=function(value){
-    const lang=value==='en'?'en':'ta';
-    localStorage.setItem('tcSiteLanguage',lang);
-    if(lang==='ta') document.cookie='googtrans=/en/ta;path=/';
-    else document.cookie='googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
-    location.reload();
-  };
-})();
-function googleTranslateElementInit(){
-  new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'ta,en',autoDisplay:false},'tc-google-translate');
-}
-</script>
-<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
 </body></html>
