@@ -165,3 +165,40 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
  .quick small{font-size:10px}
  .rightcol{display:none}
 }
+
+
+/* Exact visual language from the approved Tamilan Careers demo reference. */
+:root{
+ --tc-ref-bg:#faf7ff;--tc-ref-surface:#fff;--tc-ref-fg:#1b1233;--tc-ref-muted:#5a5375;--tc-ref-line:#e6dff5;
+ --tc-ref-brand:#6d28d9;--tc-ref-brand-fg:#fff;--tc-ref-head:#14083f;--tc-ref-accent:#fbbf24;
+ --tc-ref-govt:#1d4ed8;--tc-ref-private:#047857;--tc-ref-international:#be185d;
+}
+body{background:radial-gradient(900px 520px at 100% -8%,rgba(236,72,153,.07),transparent),radial-gradient(800px 520px at -10% 32%,rgba(34,211,238,.07),transparent),var(--tc-ref-bg);color:var(--tc-ref-fg);font-family:'Noto Sans Tamil','Anek Tamil',system-ui,sans-serif}
+.site-header{background:linear-gradient(90deg,#14083f,#2d1075 55%,#4c1d95);color:#fff;border-bottom:2px solid #ec4899}
+.site-header h1{font-family:'Anek Tamil','Noto Sans Tamil',system-ui,sans-serif}
+.nav-wrap{background:#14083f;border-bottom:2px solid #fbbf24}
+.nav-wrap nav a{border-radius:8px}
+.announcement{background:#fff4d6;color:#5b3b00;border-color:#f4d58b}
+.home-hero{background:radial-gradient(520px 260px at 88% 0%,rgba(236,72,153,.5),transparent 70%),radial-gradient(480px 280px at 0% 100%,rgba(34,211,238,.38),transparent 70%),linear-gradient(160deg,#14083f,#3b0f8c);color:#fff}
+.home-hero h2{font-family:'Anek Tamil','Noto Sans Tamil',system-ui,sans-serif;color:#fff}
+.home-hero-copy>p{color:#e9e2ff}
+.home-hero-eyebrow{border-color:rgba(251,191,36,.45);background:rgba(255,255,255,.1);color:#fbbf24}
+.home-hero-eyebrow span{color:#fbbf24}
+.home-hero-primary{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff!important}
+.home-hero-secondary{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff!important}
+.home-hero-points span{color:#e9e2ff}
+.home-hero-points b{background:rgba(52,211,153,.2);color:#6ee7b7}
+.intro,.table-section,.home-job-card,.premium-job-card,.public-gadget{border-color:var(--tc-ref-line);background:var(--tc-ref-surface);border-radius:16px;box-shadow:0 8px 24px rgba(76,29,149,.08)}
+.intro h2,.table-section h2,.home-job-card h3,.premium-job-card h3{color:var(--tc-ref-fg)}
+.table-section h2:before{background:linear-gradient(90deg,#7c3aed,#db2777,#fbbf24)}
+.home-job-card:hover,.premium-job-card:hover{border-color:#a78bfa;box-shadow:0 12px 30px rgba(76,29,149,.16)}
+.home-job-card-foot,.premium-job-card-foot{background:#faf7ff;border-color:#e6dff5}
+.home-job-card-foot a,.premium-job-view{background:linear-gradient(135deg,#7c3aed,#db2777);border-radius:9px}
+.featured-links{background:#faf7ff}
+.featured-links a{border-radius:12px}
+.featured-links a:nth-child(1){background:linear-gradient(90deg,#1d4ed8,#22d3ee)}
+.featured-links a:nth-child(2){background:linear-gradient(90deg,#059669,#a3e635)}
+.featured-links a:nth-child(3){background:linear-gradient(90deg,#db2777,#f59e0b)}
+footer{background:linear-gradient(160deg,#14083f,#2d1075);color:#e9e2ff}
+footer a{color:#d7ccff}
+@media(max-width:700px){.site-header{background:linear-gradient(90deg,#14083f,#2d1075)}.home-hero{background:linear-gradient(160deg,#14083f,#3b0f8c)}}
