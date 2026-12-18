@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   refresh:
@@ -151,15 +152,18 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
-      - name: Commit refreshed sitemap files
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Include deletions too; quote the glob so Git expands it as a pathspec.
-          git add -A -- sitemap.xml sitemap-static.xml 'job-sitemap-*.xml'
-          if git diff --cached --quiet; then
-            echo "Sitemaps are already up to date."
-          else
-            git commit -m "Refresh all independent job sitemaps"
-            git push
-          fi
+      - name: Create or update sitemap pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/refresh-job-sitemaps
+          delete-branch: true
+          commit-message: "Refresh all independent job sitemaps"
+          title: "chore: refresh job sitemaps"
+          body: |
+            Automated sitemap refresh from currently published, non-expired job records.
+            Review the generated XML changes before merging. The workflow does not write directly to protected main.
+          add-paths: |
+            sitemap.xml
+            sitemap-static.xml
+            job-sitemap-*.xml
