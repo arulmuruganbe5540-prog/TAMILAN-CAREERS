@@ -137,3 +137,45 @@ body:has(.wrap .ad-placement) button{background:var(--tc-demo-brand)!important;c
  body:has(.auth-shell) .auth-shell,body:has(.pw) .card{padding:16px!important}
  body:has(.wrap .ad-placement) .wrap{padding:14px 11px 30px}
 }
+
+
+/* Final shared polish: carry the demo's premium header, surface and responsive rhythm
+   through remaining informational, results, category and guide pages. */
+body:not(:has(.tc-demo-hero)){
+ background:radial-gradient(820px 420px at 100% -8%,#ec489910,transparent 72%),radial-gradient(760px 420px at -8% 30%,#22d3ee10,transparent 72%),var(--tc-demo-bg)!important;
+ color:var(--tc-demo-ink)!important
+}
+body:not(:has(.tc-demo-hero))>header,body:not(:has(.tc-demo-hero)) header:not(.hd),
+body:not(:has(.tc-demo-hero)) .site-header,body:not(:has(.tc-demo-hero)) .top,body:not(:has(.tc-demo-hero)) .topbar{
+ background:linear-gradient(100deg,#14083f,#2d1075 58%,#4c1d95)!important;color:#fff!important;
+ border-bottom:2px solid var(--tc-demo-accent)!important;box-shadow:0 6px 22px #14083f20
+}
+body:not(:has(.tc-demo-hero))>header a,body:not(:has(.tc-demo-hero)) header:not(.hd) a,
+body:not(:has(.tc-demo-hero)) .site-header a,body:not(:has(.tc-demo-hero)) .top a,body:not(:has(.tc-demo-hero)) .topbar a{color:#fff!important}
+body:not(:has(.tc-demo-hero)) footer,body:not(:has(.tc-demo-hero)) .ft{
+ background:linear-gradient(100deg,#14083f,#2d1075 58%,#4c1d95)!important;color:#e9e2ff!important;border-top:2px solid var(--tc-demo-accent)!important
+}
+body:not(:has(.tc-demo-hero)) footer a,body:not(:has(.tc-demo-hero)) .ft a{color:#e9e2ff!important}
+.lead{color:var(--tc-demo-muted)!important;font-size:clamp(15px,1.6vw,17px);line-height:1.75}
+.note{background:#fff8df!important;border:1px solid #f5dfa0!important;border-left:4px solid var(--tc-demo-accent)!important;border-radius:10px!important;color:#59420a!important}
+.steps li{background:#fff!important;border:1px solid var(--tc-demo-line)!important;border-radius:12px!important;box-shadow:0 5px 16px #4c1d950a!important}
+.steps li:before{background:#f0eafd!important;color:var(--tc-demo-brand)!important}
+.email{background:#f0eafd!important;color:var(--tc-demo-brand)!important;border:1px solid var(--tc-demo-line)!important;border-radius:9px!important}
+.item h2,.item h3,.panel h2,.panel h3{color:var(--tc-demo-head)!important}
+.item .meta,.item .desc,.panel .muted{color:var(--tc-demo-muted)!important}
+.actions a{background:var(--tc-demo-brand)!important;color:#fff!important;border:1px solid var(--tc-demo-brand)!important;border-radius:9px!important}
+.actions a.secondary{background:#f0eafd!important;color:var(--tc-demo-head)!important;border-color:var(--tc-demo-line)!important}
+.status{background:#f0eafd!important;border-left:4px solid var(--tc-demo-brand)!important;color:var(--tc-demo-head)!important;border-radius:9px!important}
+#pager button,.job-pager button{background:var(--tc-demo-brand)!important;color:#fff!important;border:1px solid var(--tc-demo-brand)!important}
+#pager button:disabled,.job-pager button:disabled{opacity:.45!important}
+body:has(.wrap .ad-placement) .top{padding:16px clamp(14px,3vw,28px)!important}
+body:has(.wrap .ad-placement) .panel,body:has(.wrap .ad-placement) .card{padding:clamp(15px,2.2vw,20px)!important}
+body:has(.wrap .ad-placement) label{color:var(--tc-demo-head)!important;font-weight:700}
+body:has(.wrap .ad-placement) input:focus,body:has(.wrap .ad-placement) select:focus{outline:3px solid #fbbf2455!important;border-color:var(--tc-demo-brand)!important}
+@media(max-width:700px){
+ body:not(:has(.tc-demo-hero))>header,body:not(:has(.tc-demo-hero)) header:not(.hd),
+ body:not(:has(.tc-demo-hero)) .site-header,body:not(:has(.tc-demo-hero)) .top,body:not(:has(.tc-demo-hero)) .topbar{padding:14px!important}
+ body:not(:has(.tc-demo-hero)) main{padding:15px 11px 32px!important}
+ .lead{font-size:15px}.item,.panel{padding:14px!important}
+ .actions a{min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+}
