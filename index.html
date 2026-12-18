@@ -357,61 +357,43 @@ link.classList.add('is-selected');
 </script>
 
 
-<section class="home-hero" aria-labelledby="home-hero-title">
-  <div class="home-hero-inner">
-    <div class="home-hero-copy">
-      <span class="home-hero-eyebrow"><span aria-hidden="true">✦</span> TAMILAN CAREERS · GOVERNMENT JOBS</span>
-      <h2 id="home-hero-title">Your next government career starts here.</h2>
-      <p>Discover verified Central and State Government recruitment updates, understand eligibility and important dates, and continue to the official application details with confidence.</p>
-      <div class="home-hero-actions">
-        <a class="home-hero-primary" href="central-government-jobs.html">Explore Central Jobs <span aria-hidden="true">→</span></a>
-        <a class="home-hero-secondary" href="state-government-jobs.html">Explore All State Jobs</a>
-      </div>
-      <div class="home-hero-points" aria-label="Website features">
-        <span><b aria-hidden="true">✓</b> Official notification links</span>
-        <span><b aria-hidden="true">✓</b> Eligibility and vacancy details</span>
-        <span><b aria-hidden="true">✓</b> Mobile-friendly job updates</span>
-      </div>
-    </div>
-    <div class="home-hero-art" aria-hidden="true">
-      <div class="home-hero-orbit home-hero-orbit-one"></div><div class="home-hero-orbit home-hero-orbit-two"></div>
-      <div class="home-hero-document"><div class="home-hero-doc-mark">TC</div><div class="home-hero-doc-line long"></div><div class="home-hero-doc-line"></div><div class="home-hero-doc-line short"></div><div class="home-hero-doc-check">✓</div></div>
-      <div class="home-hero-float home-hero-float-top"><span>✓</span> Verified updates</div>
-      <div class="home-hero-float home-hero-float-bottom"><span>↗</span> Official job details</div>
-    </div>
+<section class="tc-demo-hero" aria-labelledby="home-hero-title">
+ <div class="tc-demo-wrap">
+  <h2 id="home-hero-title">உங்கள் அடுத்த <span class="tc-rot"><span>அரசு வேலை</span><span>தனியார் வேலை</span><span>வெளிநாட்டு வேலை</span></span><br>வேலை இங்கே தொடங்கும்</h2>
+  <p class="tc-demo-sub">மத்திய & மாநில அரசு வேலைகள், இந்திய தனியார் நிறுவனங்கள், வெளிநாட்டு வாய்ப்புகள் — மூன்றும் தனித்தனியாக, தமிழில்.</p>
+  <form class="tc-demo-search" id="tc-home-search">
+   <select id="tc-home-type" aria-label="வேலை வகை"><option value="">அனைத்து வேலைகள்</option><option value="central">மத்திய அரசு</option><option value="state">மாநில அரசு</option></select>
+   <input id="tc-home-query" type="search" placeholder="பதவி, துறை, மாநிலம், நகரம் தேடுக…" aria-label="வேலை தேடல்">
+   <button type="submit">தேடு</button>
+  </form>
+  <div class="tc-demo-quick">
+   <a href="central-government-jobs.html">மத்திய அரசு வேலைகள்<small>அதிகாரப்பூர்வ அறிவிப்புகள்</small></a>
+   <a href="state-government-jobs.html">அனைத்து மாநில வேலைகள்<small>மாநிலம் வாரியாகத் தேடுங்கள்</small></a>
+   <a href="private-jobs.html">தனியார் வேலைகள்<small>தனியார் வேலை வாய்ப்புகள்</small></a>
+   <a href="international-jobs.html">வெளிநாட்டு வேலைகள்<small>நாடு வாரியான வாய்ப்புகள்</small></a>
   </div>
+  <div class="tc-demo-mq" aria-label="வேலை அறிவிப்பு தகவல்"><span>அதிகாரப்பூர்வ அறிவிப்புகளைச் சரிபார்த்து விண்ணப்பிக்கவும்</span><span>தகுதி · காலியிடங்கள் · சம்பளம் · கடைசி தேதி</span><span>தமிழன் கேரியர்ஸ் — வேலைவாய்ப்பு தகவல்கள்</span></div>
+ </div>
 </section>
-
 <main>
-<div class="intro"><h2>Government Job Notifications</h2><p>Explore verified Central Government and All State Government recruitment notifications. Open each job for eligibility, vacancies, salary, important dates and official application details. Always read the official notification before applying.</p></div>
-
-
-
-
-
-
-
-<section class="table-section" id="central-jobs">
-<h2>Central Government Jobs</h2><p>Recruitment notifications published for Central Government departments and authorities. Maximum 10 records per page with Previous and Next navigation.</p>
-<div class="home-job-grid" id="central-body" aria-live="polite"><div class="home-job-empty">Loading published jobs…</div></div><div class="pager" id="central-pager"></div>
-</section>
-
-<section class="table-section" id="tn-jobs">
-<h2>All State Government Jobs</h2><p>Recruitment notifications published by State Government departments across India. Select a state and qualification on the dedicated page to narrow the results. Maximum 10 records per page.</p>
-<div class="home-job-grid" id="tn-body" aria-live="polite"><div class="home-job-empty">Loading published jobs…</div></div><div class="pager" id="tn-pager"></div>
-</section>
-
-
-
-
-
-
-
-
-
-
-<!-- Ad placement 3: after the complete Admit Cards table and pagination -->
-
+ <section class="tc-demo-wrap tc-demo-categories" aria-label="வேலை வகைகள்">
+  <a class="tc-demo-category govt" href="central-government-jobs.html"><span class="tc-demo-count">01</span><h2>அரசு வேலை</h2><p>மத்திய & மாநில அரசு — தகுதி, துறை, மாநில வாரியாக</p><b>வேலைகளைப் பார்க்க →</b></a>
+  <a class="tc-demo-category pvt" href="private-jobs.html"><span class="tc-demo-count">02</span><h2>தனியார் வேலை</h2><p>இந்தியா முழுவதும் பல்வேறு துறைகளில் வேலை வாய்ப்புகள்</p><b>வேலைகளைப் பார்க்க →</b></a>
+  <a class="tc-demo-category intl" href="international-jobs.html"><span class="tc-demo-count">03</span><h2>வெளிநாட்டு வேலை</h2><p>நாடு வாரியான வேலை வாய்ப்புகள் மற்றும் தகவல்கள்</p><b>வேலைகளைப் பார்க்க →</b></a>
+ </section>
+ <section class="tc-demo-wrap tc-demo-intro"><h2>சமீபத்திய அரசு வேலை அறிவிப்புகள்</h2><p>மத்திய மற்றும் மாநில அரசு வேலை அறிவிப்புகளைப் பாருங்கள். தகுதி, காலியிடங்கள், சம்பளம், முக்கிய தேதிகள் மற்றும் அதிகாரப்பூர்வ விண்ணப்ப விவரங்களைத் தெரிந்துகொள்ளுங்கள். விண்ணப்பிக்கும் முன் அதிகாரப்பூர்வ அறிவிப்பைச் சரிபார்க்கவும்.</p></section>
+ <section class="table-section tc-demo-jobs" id="central-jobs">
+  <h2>மத்திய அரசு வேலைகள்</h2><p>மத்திய அரசு துறைகள் மற்றும் ஆணையங்களின் வெளியிடப்பட்ட வேலை அறிவிப்புகள்.</p>
+  <div class="home-job-grid" id="central-body" aria-live="polite"><div class="home-job-empty">வேலை அறிவிப்புகள் ஏற்றப்படுகின்றன…</div></div><div class="pager" id="central-pager"></div>
+ </section>
+ <section class="table-section tc-demo-jobs" id="tn-jobs">
+  <h2>அனைத்து மாநில அரசு வேலைகள்</h2><p>இந்தியா முழுவதும் மாநில அரசு துறைகள் வெளியிடும் வேலை அறிவிப்புகள். மாநிலம் மற்றும் கல்வித் தகுதி அடிப்படையில் தேடலாம்.</p>
+  <div class="home-job-grid" id="tn-body" aria-live="polite"><div class="home-job-empty">வேலை அறிவிப்புகள் ஏற்றப்படுகின்றன…</div></div><div class="pager" id="tn-pager"></div>
+ </section>
+ <section class="tc-demo-wrap tc-demo-tools">
+  <div class="tc-demo-panel"><h2>வயது தகுதி கணிப்பான்</h2><p>உங்கள் பிறந்த தேதியைத் தேர்வு செய்து வயதைக் கணக்கிடுங்கள்.</p><label for="tc-dob">பிறந்த தேதி</label><input type="date" id="tc-dob"><label for="tc-asof">கணக்கிட வேண்டிய தேதி</label><input type="date" id="tc-asof"><button type="button" id="tc-age-calc">வயதைக் கணக்கிடு</button><p id="tc-age-result" aria-live="polite"></p></div>
+  <div class="tc-demo-panel tc-demo-alert"><h2>வேலை அறிவிப்பு எச்சரிக்கை</h2><p>உங்கள் கணக்கில் உள்நுழைந்து புதிய வேலை அறிவிப்புகள் மற்றும் கணக்கு அறிவிப்புகளைப் பெறுங்கள்.</p><a href="job-seeker-auth.html">இலவசமாகப் பதிவு செய்க →</a></div>
+ </section>
 </main>
 
 
@@ -515,7 +497,26 @@ if(category.includes('central'))return 'central';
 if(category.includes('state')||category.includes('tamil nadu'))return 'state';
 return '';
 }
+
+function bindDemoHome(){
+ const form=$('tc-home-search');
+ if(form&&!form.dataset.bound){form.dataset.bound='1';form.addEventListener('submit',e=>{
+  e.preventDefault();const q=String($('tc-home-query')?.value||'').trim().toLowerCase(),type=$('tc-home-type')?.value||'';
+  const matches=jobs.filter(j=>{const jt=governmentType(j);const hay=[j.job_title,j.department_name,j.employer_name,j.recruitment_authority,j.state_name,j.location,j.education_level].join(' ').toLowerCase();return (!type||jt===type)&&(!q||hay.includes(q));});
+  const central=matches.filter(j=>governmentType(j)==='central'),state=matches.filter(j=>governmentType(j)==='state');
+  pages.central=1;pages.tn=1;jobRows('central',central);jobRows('tn',state);
+  $('central-jobs')?.scrollIntoView({behavior:'smooth',block:'start'});
+ });}
+ const dob=$('tc-dob'),asof=$('tc-asof'),calc=$('tc-age-calc');
+ if(asof&&!asof.value)asof.value=new Date().toISOString().slice(0,10);
+ if(calc&&!calc.dataset.bound){calc.dataset.bound='1';calc.addEventListener('click',()=>{
+  const a=new Date(dob.value+'T00:00:00'),b=new Date(asof.value+'T00:00:00'),out=$('tc-age-result');
+  if(!dob.value||!asof.value||isNaN(a)||isNaN(b)||a>b){out.textContent='சரியான பிறந்த தேதி மற்றும் கணக்கிடும் தேதியைத் தேர்வு செய்யுங்கள்.';return;}
+  let y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();if(d<0){m--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate();}if(m<0){y--;m+=12;}out.textContent='உங்கள் வயது: '+y+' ஆண்டு, '+m+' மாதம், '+d+' நாட்கள்.';
+ });}
+}
 function renderAll(){
+bindDemoHome();
 jobRows('latest',jobs);
 jobRows('central',jobs.filter(j=>governmentType(j)==='central'));
 jobRows('tn',jobs.filter(j=>governmentType(j)==='state'));
