@@ -1,0 +1,107 @@
+/* Final demo visual override layer. Presentation only; preserve all page content and behavior. */
+:root{--tc-demo-bg:#faf7ff;--tc-demo-surface:#fff;--tc-demo-ink:#1b1233;--tc-demo-muted:#5a5375;--tc-demo-line:#e6dff5;--tc-demo-brand:#6d28d9;--tc-demo-head:#14083f;--tc-demo-accent:#fbbf24}
+html:has(body:not(.admin):not([data-admin])){background:#faf7ff}
+body:not(.admin):not([data-admin]){
+ background:radial-gradient(900px 500px at 100% 0%,#ec489914,transparent 70%),#faf7ff!important;
+ color:#1b1233!important;font-family:'Noto Sans Tamil','Anek Tamil',system-ui,sans-serif!important
+}
+body:not(.admin):not([data-admin])>header,
+body:not(.admin):not([data-admin]) .site-header,
+body:not(.admin):not([data-admin]) .topbar,
+body:not(.admin):not([data-admin]) .top,
+body:not(.admin):not([data-admin]) header:not(.hd){
+ background:linear-gradient(100deg,#14083f,#2d1075 58%,#4c1d95)!important;
+ color:#fff!important;border-bottom:3px solid #fbbf24!important;
+ box-shadow:0 8px 24px #14083f25!important
+}
+body:not(.admin):not([data-admin])>header h1,
+body:not(.admin):not([data-admin]) .site-header h1,
+body:not(.admin):not([data-admin]) header h1{color:#fff!important;font-family:'Anek Tamil','Noto Sans Tamil',sans-serif!important;font-weight:800!important}
+body:not(.admin):not([data-admin])>header p,
+body:not(.admin):not([data-admin]) .site-header p,
+body:not(.admin):not([data-admin]) header p,
+body:not(.admin):not([data-admin]) header small{color:#e9e2ff!important}
+body:not(.admin):not([data-admin]) .nav-wrap,
+body:not(.admin):not([data-admin]) nav.navbar{
+ background:#14083f!important;border-bottom:3px solid #fbbf24!important
+}
+body:not(.admin):not([data-admin]) .nav-wrap a,
+body:not(.admin):not([data-admin]) nav.navbar a{color:#fff!important;border-radius:9px!important}
+body:not(.admin):not([data-admin]) main{color:#1b1233!important}
+body:not(.admin):not([data-admin]) h1,
+body:not(.admin):not([data-admin]) h2,
+body:not(.admin):not([data-admin]) h3,
+body:not(.admin):not([data-admin]) h4{color:#14083f!important;font-family:'Anek Tamil','Noto Sans Tamil',sans-serif!important;font-weight:800!important}
+body:not(.admin):not([data-admin]) .home-hero,
+body:not(.admin):not([data-admin]) .hero,
+body:not(.admin):not([data-admin]) .portal-banner,
+body:not(.admin):not([data-admin]) .update-hero,
+body:not(.admin):not([data-admin]) .detail-hero{
+ background:radial-gradient(520px 260px at 88% 0%,#ec489955,transparent 70%),linear-gradient(135deg,#14083f,#6d28d9)!important;
+ color:#fff!important;border:0!important;border-radius:17px!important;box-shadow:0 12px 30px #4c1d9520!important
+}
+body:not(.admin):not([data-admin]) .home-hero h1,
+body:not(.admin):not([data-admin]) .hero h1,
+body:not(.admin):not([data-admin]) .portal-banner h1,
+body:not(.admin):not([data-admin]) .portal-banner h2,
+body:not(.admin):not([data-admin]) .detail-hero h2{color:#fff!important}
+body:not(.admin):not([data-admin]) .home-hero p,
+body:not(.admin):not([data-admin]) .hero p,
+body:not(.admin):not([data-admin]) .portal-banner p{color:#eee8ff!important}
+body:not(.admin):not([data-admin]) .panel,
+body:not(.admin):not([data-admin]) .card,
+body:not(.admin):not([data-admin]) .tile,
+body:not(.admin):not([data-admin]) .job-card,
+body:not(.admin):not([data-admin]) .result-card,
+body:not(.admin):not([data-admin]) .info-box,
+body:not(.admin):not([data-admin]) .info-card,
+body:not(.admin):not([data-admin]) .directory-panel,
+body:not(.admin):not([data-admin]) .prep-section,
+body:not(.admin):not([data-admin]) .update-section,
+body:not(.admin):not([data-admin]) .update-detail{
+ background:#fff!important;color:#1b1233!important;border:1px solid #e6dff5!important;
+ border-radius:14px!important;box-shadow:0 8px 24px #4c1d9510!important
+}
+body:not(.admin):not([data-admin]) button,
+body:not(.admin):not([data-admin]) .btn,
+body:not(.admin):not([data-admin]) .primary,
+body:not(.admin):not([data-admin]) .actions a,
+body:not(.admin):not([data-admin]) .job-card a,
+body:not(.admin):not([data-admin]) .detail-cta{
+ background:#6d28d9!important;color:#fff!important;border:1px solid #6d28d9!important;
+ border-radius:9px!important;font-weight:800!important
+}
+body:not(.admin):not([data-admin]) .secondary,
+body:not(.admin):not([data-admin]) .btn.alt{
+ background:#f0eafd!important;color:#14083f!important;border:1px solid #e6dff5!important
+}
+body:not(.admin):not([data-admin]) input,
+body:not(.admin):not([data-admin]) select,
+body:not(.admin):not([data-admin]) textarea{
+ background:#fff!important;color:#1b1233!important;border:1px solid #e6dff5!important;border-radius:9px!important
+}
+body:not(.admin):not([data-admin]) table{background:#fff!important;color:#1b1233!important;border-color:#e6dff5!important}
+body:not(.admin):not([data-admin]) th{background:#f0eafd!important;color:#14083f!important}
+body:not(.admin):not([data-admin]) footer,
+body:not(.admin):not([data-admin]) .ft{
+ background:linear-gradient(100deg,#14083f,#2d1075 58%,#4c1d95)!important;
+ color:#e9e2ff!important;border-top:3px solid #fbbf24!important
+}
+body:not(.admin):not([data-admin]) footer a,
+body:not(.admin):not([data-admin]) .ft a{color:#e9e2ff!important}
+body:not(.admin):not([data-admin]) .notice{background:#fff8df!important;color:#59420a!important;border-color:#f5dfa0!important}
+body:not(.admin):not([data-admin]) .muted,
+body:not(.admin):not([data-admin]) .meta{color:#5a5375!important}
+@media(max-width:700px){
+ body:not(.admin):not([data-admin]) main{padding:15px 11px 32px!important}
+ body:not(.admin):not([data-admin]) .panel,
+ body:not(.admin):not([data-admin]) .card{padding:14px!important;border-radius:12px!important}
+ body:not(.admin):not([data-admin]) .box-grid,
+ body:not(.admin):not([data-admin]) .info-grid{gap:9px!important}
+}
+
+/* Preserve the dark section-title strip used by the audited job-details preview. */
+body:has(.hero) .panel h2{
+ background:#10233f!important;color:#fff!important;
+ border-radius:9px 9px 0 0!important;padding:12px 15px!important
+}
