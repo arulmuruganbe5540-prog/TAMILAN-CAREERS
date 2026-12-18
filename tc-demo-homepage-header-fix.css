@@ -42,3 +42,16 @@ body:has(.tc-demo-hero) .announcement-track{color:#241800!important}
  body:has(.tc-demo-hero) .nav-wrap nav a{min-height:36px!important;padding:6px 10px!important;font-size:12px!important}
 }
 @media(prefers-reduced-motion:reduce){body:has(.tc-demo-hero) *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Brand mark and complete primary navigation row, matching the supplied demo shell. */
+body:has(.tc-demo-hero) .site-brand{display:flex!important;align-items:center!important;gap:10px!important}
+body:has(.tc-demo-hero) .tc-brand-mark{display:grid!important;flex:0 0 34px!important;place-items:center!important;width:34px!important;height:34px!important;border-radius:9px!important;background:#fbbf24!important;color:#241800!important;font-family:'Anek Tamil','Noto Sans Tamil',sans-serif!important;font-size:20px!important;font-weight:900!important;box-shadow:0 3px 10px #0003!important}
+body:has(.tc-demo-hero) .tc-brand-copy{min-width:0!important}
+body:has(.tc-demo-hero) .nav-wrap nav{justify-content:flex-end!important;overflow-x:auto!important;scrollbar-width:thin!important}
+body:has(.tc-demo-hero) .nav-wrap nav a[aria-current="page"]{background:#fbbf24!important;border-color:#fbbf24!important;color:#241800!important}
+@media(max-width:700px){
+ body:has(.tc-demo-hero) .site-brand{flex:1 1 calc(100% - 125px)!important;gap:8px!important}
+ body:has(.tc-demo-hero) .tc-brand-mark{flex-basis:30px!important;width:30px!important;height:30px!important;font-size:18px!important}
+ body:has(.tc-demo-hero) .nav-wrap nav{justify-content:flex-start!important;overflow-x:auto!important;scroll-snap-type:x proximity!important}
+ body:has(.tc-demo-hero) .nav-wrap nav a{scroll-snap-align:start!important}
+}
