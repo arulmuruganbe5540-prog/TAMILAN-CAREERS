@@ -1,0 +1,76 @@
+/* TAMILAN CAREERS — production pages aligned to the supplied demo palette.
+   This is a presentation-only layer. It does not alter content, APIs, forms, auth or data. */
+@import url('https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap');
+:root{
+ --bg:#faf7ff;--surface:#fff;--fg:#1b1233;--muted:#5a5375;--line:#e6dff5;
+ --brand:#6d28d9;--brand-fg:#fff;--head:#14083f;--accent:#fbbf24;--accent-fg:#241800;
+ --govt:#1d4ed8;--pvt:#047857;--intl:#be185d;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;
+ color-scheme:light;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg)!important;color:var(--fg)!important;font-family:'Noto Sans Tamil','Anek Tamil',system-ui,sans-serif!important}
+h1,h2,h3,h4,.site-brand,.logo{font-family:'Anek Tamil','Noto Sans Tamil',system-ui,sans-serif!important}
+a{ text-underline-offset:3px }
+button,input,select,textarea{font-family:inherit}
+.site-header,.top,.topbar,body>header,header:not(.hd){
+ background:var(--head)!important;color:#fff!important;
+}
+.site-header p,.top p,header p{color:#e9e2ff!important}
+.site-header h1,.top h1,header h1{color:#fff!important}
+.featured-links{background:var(--surface)!important;border-bottom:1px solid var(--line)!important}
+.featured-links a{border-radius:10px!important;box-shadow:0 5px 16px #4c1d951c!important}
+.featured-links a:nth-child(1),.featured-links .featured-government{background:var(--govt)!important}
+.featured-links a:nth-child(2),.featured-links .featured-private{background:var(--pvt)!important}
+.featured-links a:nth-child(3),.featured-links .featured-international{background:var(--intl)!important}
+.nav-wrap,nav.navbar{background:var(--head)!important;border-bottom:3px solid var(--accent)!important}
+.nav-wrap nav a,nav.navbar a{border-radius:8px!important}
+.announcement,.demo{background:var(--accent)!important;color:var(--accent-fg)!important;border-color:#f0c44d!important}
+.home-hero,.hero,.portal-banner,.update-hero,.detail-hero{
+ background:radial-gradient(520px 260px at 88% 0%,#ec489955,transparent 70%),radial-gradient(480px 280px at 0% 100%,#22d3ee38,transparent 70%),linear-gradient(135deg,#14083f,#3b0f8c)!important;
+ color:#fff!important;border:0!important;border-radius:16px!important;
+}
+.home-hero h1,.hero h1,.portal-banner h1,.portal-banner h2,.update-hero h2,.detail-hero h2{color:#fff!important}
+.home-hero p,.hero p,.portal-banner p,.update-hero p,.detail-hero p{color:#eee8ff!important}
+main{color:var(--fg)}
+.intro,.section-nav,.table-section{color:var(--fg)}
+.intro h2,.table-section h2,.table-section h3,h2{color:var(--head)}
+.section-nav a,.crumb a,.back{color:var(--brand)!important}
+.home-job-card,.premium-job-card,.fresh-card,.fresh-jobs,.secard,.jc,.tile,.panel,.update-section,.update-detail,.share-panel,.prep-section,.portal-card,.job-card,.result-card{
+ background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:14px!important;
+ box-shadow:0 7px 22px #4c1d950d!important;color:var(--fg)!important;
+}
+.home-job-card h3,.premium-job-card h3,.jc h3,.job-card h3,.result-card h3{color:var(--head)!important}
+.home-job-meta,.premium-job-facts,.muted,.intro p,.fresh-meta,.update-detail b{color:var(--muted)!important}
+.home-job-type,.premium-job-category,.t-govt{background:#e8efff!important;color:var(--govt)!important}
+.t-pvt{background:#e5f5ed!important;color:var(--pvt)!important}
+.t-intl{background:#fce7f3!important;color:var(--intl)!important}
+.home-job-new,.premium-job-fresh,.feat{background:#fff3c4!important;color:#854d0e!important}
+button,.btn,.primary,.send,.career-community-action,.actions a,.update-links a,.home-job-card-foot a,.premium-job-view,.fresh-open{
+ background:var(--brand)!important;color:#fff!important;border:1px solid var(--brand)!important;border-radius:9px!important;
+ box-shadow:0 5px 14px #6d28d926!important;
+}
+button:hover,.btn:hover,.primary:hover,.actions a:hover{filter:brightness(1.08)}
+.btn.alt,.secondary,.share-actions .copy{background:var(--surface)!important;color:var(--fg)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.btn.ac{background:var(--accent)!important;color:var(--accent-fg)!important;border-color:var(--accent)!important}
+.filters input,.filters select,input,select,textarea{border:1px solid var(--line)!important;border-radius:9px!important;background:#fff!important;color:var(--fg)!important}
+.filters label,label{color:var(--fg)}
+table{background:#fff!important;color:var(--fg)!important;border-color:var(--line)!important}
+th{background:#f0eafd!important;color:var(--head)!important;border-color:var(--line)!important}
+td{border-color:var(--line)!important}
+tbody tr:nth-child(even){background:#fcfaff!important}
+.table-scroll,.tbl,.orbit-table-wrap{border-color:var(--line)!important;border-radius:12px!important}
+.career-community-home,.career-community-home *{color:#fff!important}
+.career-community-home{background:linear-gradient(120deg,#14083f,#4c1d95)!important;border-radius:16px!important}
+footer,.ft{background:var(--head)!important;color:#e9e2ff!important}
+footer h4,.ft h4{color:var(--accent)!important}
+footer a,.ft a,footer p,.ft p,footer small,.ft small{color:#e9e2ff!important}
+.update-detail{background:#faf7ff!important}
+.detail-cta{background:var(--brand)!important;color:#fff!important}
+.detail-cta.pdf{background:#f0eafd!important;color:var(--head)!important}
+.detail-cta.pdf b{color:var(--head)!important}
+.share-actions .wa{background:#15803d!important}
+.share-actions .instagram{background:#be185d!important}
+@media(max-width:700px){
+ .home-hero,.hero,.portal-banner,.update-hero,.detail-hero{border-radius:12px!important}
+ .home-job-grid,.fresh-grid{grid-template-columns:1fr}
+}
