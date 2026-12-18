@@ -85,3 +85,55 @@ body:has(.detail-premium.govt) .detail-premium.govt .premium-section,
 body:has(.detail-premium.govt) .detail-premium.govt .job-overview-fact{
  background:#fff!important;border-color:var(--tc-demo-line)!important
 }
+
+
+/* Match remaining legacy auth and study pages to the supplied demo palette. */
+:root{color-scheme:light}
+body:has(.auth-shell),body:has(.card form),body:has(.wrap .ad-placement){
+ background:var(--tc-demo-bg)!important;color:var(--tc-demo-ink)!important
+}
+body:has(.auth-shell) .site-header,body:has(.top) .top{
+ background:var(--tc-demo-head)!important;color:#fff!important;border-color:#3b246b!important
+}
+body:has(.auth-shell) .site-header a,body:has(.top) .top a{color:#fff!important}
+body:has(.auth-shell) .auth-shell,body:has(.top) .card{
+ background:#fff!important;color:var(--tc-demo-ink)!important;border:1px solid var(--tc-demo-line)!important;
+ border-radius:16px!important;box-shadow:0 10px 30px #4c1d9514!important
+}
+body:has(.auth-shell) h1,body:has(.auth-shell) h2,body:has(.top) h1,body:has(.top) h2{
+ color:var(--tc-demo-head)!important;font-family:'Anek Tamil','Noto Sans Tamil',sans-serif
+}
+body:has(.auth-shell) .tabs button,body:has(.top) .tabs button{
+ background:#f0eafd!important;color:var(--tc-demo-head)!important;border:1px solid var(--tc-demo-line)!important
+}
+body:has(.auth-shell) .tabs button.active,body:has(.top) .tabs button.active{
+ background:var(--tc-demo-brand)!important;color:#fff!important;border-color:var(--tc-demo-brand)!important
+}
+body:has(.auth-shell) .primary,body:has(.top) .primary,body:has(.top) .btn{
+ background:var(--tc-demo-brand)!important;color:#fff!important;border-color:var(--tc-demo-brand)!important
+}
+body:has(.auth-shell) .secondary,body:has(.top) .secondary{
+ background:#f0eafd!important;color:var(--tc-demo-head)!important;border:1px solid var(--tc-demo-line)!important
+}
+body:has(.auth-shell) .notice,body:has(.top) .notice{
+ background:#fff8df!important;color:#59420a!important;border:1px solid #f5dfa0!important
+}
+body:has(.wrap .ad-placement) .top{background:var(--tc-demo-head)!important;color:#fff!important}
+body:has(.wrap .ad-placement) .brand{color:#fff!important}
+body:has(.wrap .ad-placement) .wrap{max-width:1160px;padding:22px clamp(12px,2.5vw,24px) 44px}
+body:has(.wrap .ad-placement) .panel,body:has(.wrap .ad-placement) .card{
+ background:#fff!important;color:var(--tc-demo-ink)!important;border:1px solid var(--tc-demo-line)!important;
+ border-radius:14px!important;box-shadow:0 7px 22px #4c1d950d!important
+}
+body:has(.wrap .ad-placement) h1,body:has(.wrap .ad-placement) h2,body:has(.wrap .ad-placement) h3{
+ color:var(--tc-demo-head)!important
+}
+body:has(.wrap .ad-placement) .muted{color:var(--tc-demo-muted)!important}
+body:has(.wrap .ad-placement) input,body:has(.wrap .ad-placement) select{
+ background:#fff!important;color:var(--tc-demo-ink)!important;border:1px solid var(--tc-demo-line)!important
+}
+body:has(.wrap .ad-placement) button{background:var(--tc-demo-brand)!important;color:#fff!important}
+@media(max-width:600px){
+ body:has(.auth-shell) .auth-shell,body:has(.top) .card{padding:16px!important}
+ body:has(.wrap .ad-placement) .wrap{padding:14px 11px 30px}
+}
