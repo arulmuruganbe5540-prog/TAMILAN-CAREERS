@@ -1,0 +1,48 @@
+/* AB Government Jobs design system — presentation only; production data and actions stay unchanged. */
+:root{--ab-navy:#101d3a;--ab-blue:#176b9e;--ab-ink:#17243b;--ab-muted:#63738a;--ab-line:#dce4ef;--ab-bg:#f3f6fb}
+body{background:var(--ab-bg)!important;color:var(--ab-ink)!important}
+body>header,header.top,.top{background:var(--ab-navy)!important;color:#fff!important}
+body>header a,header.top a,.top a{color:#fff}
+main,.wrap{max-width:1080px!important}
+.crumb{color:var(--ab-muted)}
+.crumb a,.back{color:#075e9b!important}
+h1,h2,h3,.section-title{color:var(--ab-navy)}
+.intro,.muted,.note{color:var(--ab-muted)}
+.filters{gap:12px}
+.filters label{color:#233a57}
+.filters input,.filters select,.filters textarea{border:1px solid #cbd5e1!important;border-radius:8px!important;background:#fff!important;min-height:43px;padding:10px 12px}
+.tags{gap:8px}
+.tags a,.qtag{border:1px solid #cbd7e6!important;border-radius:7px!important;background:#fff;color:#175e91!important;padding:8px 11px}
+.tags a.active,.qtag.active{background:var(--ab-blue)!important;color:#fff!important;border-color:var(--ab-blue)!important}
+.job-card-grid,.job-card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0 20px}
+.job-card,.job-card-list .job-card{min-width:0;overflow:hidden;border:1px solid var(--ab-line)!important;border-radius:13px!important;background:#fff!important;box-shadow:0 3px 12px rgba(16,29,58,.07)!important}
+.job-card-head,.job-card-header{background:linear-gradient(110deg,#132849,var(--ab-blue))!important;color:#fff!important;padding:14px 15px!important}
+.job-card-head h3,.job-card-header h3,.job-card h3{color:#fff!important}
+.job-card-head p,.job-card-header p{color:#e4edf7!important}
+.job-card-facts{gap:8px!important;padding:12px 14px!important}
+.job-card-facts>div{background:#f0f5fa!important;border:0!important;border-radius:8px!important;padding:9px!important}
+.job-card-facts span,.job-card-facts small{color:#63738a!important}
+.job-card-facts strong,.job-card-facts b{color:#203b59!important}
+.job-card-foot,.job-card-footer{border-top:1px solid #edf1f6!important;padding:11px 14px!important}
+.job-card-foot a,.job-card-footer a{background:#176b9e!important;color:#fff!important;border-radius:7px!important}
+.job-card-grid>.empty,.job-card-list>.empty,.empty{border-radius:10px}
+footer{background:var(--ab-navy)!important;color:#d6e5f6!important}
+footer a{color:#fff!important}
+.detail-premium.govt .detail-hero,.update-hero{background:linear-gradient(120deg,#102849,#176b9e)!important}
+.detail-premium.govt .detail-cta{background:linear-gradient(115deg,#176b9e,#102849)!important}
+.detail-premium.govt .detail-cta.pdf{background:linear-gradient(115deg,#eaf4ff,#dcecff)!important}
+.detail-premium.govt .job-overview-fact{background:#fff!important;border:1px solid var(--ab-line)!important;box-shadow:0 3px 10px rgba(16,29,58,.05)!important}
+.detail-premium.govt .premium-section{background:#fff!important;border:1px solid var(--ab-line)!important;border-radius:12px!important}
+.detail-premium.govt .premium-section h2,.detail-premium.govt .premium-section h3{color:var(--ab-navy)!important}
+.ab-job-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.ab-job-card{min-width:0;overflow:hidden;background:#fff;border:1px solid var(--ab-line);border-radius:13px;box-shadow:0 3px 12px rgba(16,29,58,.07)}
+.ab-job-card-head{padding:14px 15px;background:linear-gradient(110deg,#132849,#176b9e);color:#fff}
+.ab-job-card-head h3{margin:0;color:#fff;font-size:17px;line-height:1.4;overflow-wrap:anywhere}
+.ab-job-card-head p{margin:5px 0 0;color:#e4edf7;font-size:12px}
+.ab-job-card-facts{display:flex;flex-wrap:wrap;gap:7px;padding:12px 14px 6px}
+.ab-job-card-facts span{background:#f0f5fa;color:#38536e;border-radius:30px;padding:6px 9px;font-size:11px}
+.ab-job-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #edf1f6;padding:11px 14px;font-size:12px;color:var(--ab-muted)}
+.ab-job-card-foot a{display:inline-flex;padding:8px 11px;border-radius:7px;background:#176b9e;color:#fff!important;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+.ab-job-grid>.empty{grid-column:1/-1}
+@media(max-width:650px){.job-card-grid,.job-card-list,.ab-job-grid{grid-template-columns:1fr;gap:10px}.job-card-head,.job-card-header,.ab-job-card-head{padding:13px}.ab-job-card-head h3{font-size:16px}.ab-job-card-foot{padding:10px 12px}.detail-action-panel{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){.job-card,.ab-job-card{transition:none!important}}
