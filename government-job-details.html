@@ -233,7 +233,7 @@ const fields=[
 ['Experience',j.experience_requirement],['Application Fee',j.application_fee],['Location',j.location],
 ['Salary / Honorarium',salaryDisplay],
 ['Notification Date',fmt(j.notification_date)],['Application Start Date',fmt(j.application_start_date)],['Last Date to Apply',fmt(j.application_deadline)],['Exam Date',fmt(j.exam_date)],
-['Selection Process',j.selection_process],['How to Apply',j.how_to_apply],['Additional Information',String(j.additional_info||'').replace(/\\[TAMILAN_CAREERS_POST_TYPE: [^\\]]+\\]\\s*/g,'').replace(/\\[TAMILAN_CAREERS_POST_FIELDS: \\{[^\\]]*\\}\\]\\s*/g,'').trim()],['Job Description',j.description]
+['Selection Process',j.selection_process],['How to Apply',j.how_to_apply],['Additional Information',String(j.additional_info||'').replace(/\[TAMILAN_CAREERS_POST_TYPE: [^\]]+\]\s*/g,'').replace(/\[TAMILAN_CAREERS_POST_FIELDS: \{[^\]]*\}\]\s*/g,'').trim()],['Job Description',j.description]
 ];
 const notification=url(j.official_notification_url),apply=url(j.application_url,true),official=url(j.official_website_url),jobImage=url(j.job_image_url);
 const isOfflineApplication=!apply&&/(offline|post|courier|registered post|send.*application|அஞ்சல்|தபால்|கூரியர்|நேரில்)/i.test(String(j.how_to_apply||''));
