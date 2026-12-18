@@ -799,9 +799,19 @@ test("TC NOVA has isolated views, guest/member states, live Following/Voice/Aler
 });
 
 
+test("homepage loads the final demo visual layer after legacy theme styles", () => {
+  const homepage = read("index.html");
+  const visual = read("tc-demo-live-polish.css");
+  includes(homepage, /tc-demo-live-polish\.css\?v=20261218-2/, "Homepage must load the final cache-busted visual layer");
+  includes(visual, /#faf7ff/, "Demo lavender background palette must be present");
+  includes(visual, /#6d28d9/, "Demo purple brand palette must be present");
+  includes(visual, /@keyframes tcDemoRise/, "Demo entrance animation must be present");
+  includes(visual, /@keyframes tcDemoOrbit/, "Demo hero orbit animation must be present");
+});
+
 test("service worker invalidates the previous cached website shell", () => {
   const worker = read("service-worker.js");
-  includes(worker, /CACHE_NAME = ["']tamilan-careers-shell-v2-tc-nova["']/, "TC NOVA release must advance the service-worker cache version");
+  includes(worker, /CACHE_NAME = ["']tamilan-careers-shell-v3-demo-refresh["']/, "Demo visual refresh must advance the service-worker cache version");
   includes(worker, /keys\.filter\(key => key !== CACHE_NAME\)/, "Service worker activation must remove older cached shells");
 });
 

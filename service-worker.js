@@ -1,4 +1,4 @@
-const CACHE_NAME = "tamilan-careers-shell-v2-tc-nova";
+const CACHE_NAME = "tamilan-careers-shell-v3-demo-refresh";
 const OFFLINE_URL = "/offline.html";
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
