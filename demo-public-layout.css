@@ -179,3 +179,22 @@ body:has(.wrap .ad-placement) input:focus,body:has(.wrap .ad-placement) select:f
  .lead{font-size:15px}.item,.panel{padding:14px!important}
  .actions a{min-height:42px;display:inline-flex;align-items:center;justify-content:center}
 }
+
+
+/* Preserve the existing user-selected dark mode over the light demo defaults. */
+html[data-color-mode="dark"] body:not(:has(.tc-demo-hero)){
+ background:#101827!important;color:#e7edf7!important
+}
+html[data-color-mode="dark"] body:has(.wrap .ad-placement){color-scheme:dark}
+html[data-color-mode="dark"] body:has(.detail-premium.govt) .detail-premium.govt .premium-section,
+html[data-color-mode="dark"] body:has(.detail-premium.govt) .detail-premium.govt .job-overview-fact,
+html[data-color-mode="dark"] body:has(.detail-premium.govt) .detail-premium.govt .detail-section{
+ background:#182337!important;color:#e7edf7!important;border-color:#34445b!important
+}
+html[data-color-mode="dark"] body:has(.detail-premium.govt) .detail-premium.govt .premium-section h2,
+html[data-color-mode="dark"] body:has(.detail-premium.govt) .detail-premium.govt .premium-section h3,
+html[data-color-mode="dark"] body:has(.detail-premium.govt) .detail-premium.govt .premium-section p,
+html[data-color-mode="dark"] body:has(.detail-premium.govt) .detail-premium.govt .premium-section li,
+html[data-color-mode="dark"] body:has(.detail-premium.govt) .detail-premium.govt .job-overview-fact{
+ color:#e7edf7!important
+}
