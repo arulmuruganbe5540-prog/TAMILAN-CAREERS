@@ -88,8 +88,7 @@ body:has(.detail-premium.govt) .detail-premium.govt .job-overview-fact{
 
 
 /* Match remaining legacy auth and study pages to the supplied demo palette. */
-:root{color-scheme:light}
-body:has(.auth-shell),body:has(.card form),body:has(.wrap .ad-placement){
+body:has(.auth-shell),body:has(.wrap .ad-placement){
  background:var(--tc-demo-bg)!important;color:var(--tc-demo-ink)!important
 }
 body:has(.auth-shell) .site-header,body:has(.pw) .top{
@@ -118,6 +117,7 @@ body:has(.auth-shell) .secondary,body:has(.pw) .secondary{
 body:has(.auth-shell) .notice,body:has(.pw) .notice{
  background:#fff8df!important;color:#59420a!important;border:1px solid #f5dfa0!important
 }
+body:has(.wrap .ad-placement){color-scheme:light}
 body:has(.wrap .ad-placement) .top{background:var(--tc-demo-head)!important;color:#fff!important}
 body:has(.wrap .ad-placement) .brand{color:#fff!important}
 body:has(.wrap .ad-placement) .wrap{max-width:1160px;padding:22px clamp(12px,2.5vw,24px) 44px}
