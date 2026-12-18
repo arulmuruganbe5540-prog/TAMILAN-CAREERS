@@ -160,3 +160,6 @@ body:not(.admin):not([data-admin]) input,body:not(.admin):not([data-admin]) sele
 @keyframes tcDemoOrbit{to{transform:rotate(360deg)}}
 @media(max-width:700px){body:not(.admin):not([data-admin]) .tc-demo-categories{grid-template-columns:1fr!important;gap:10px!important}body:not(.admin):not([data-admin]) .tc-demo-category{min-height:140px!important;padding:17px!important}body:not(.admin):not([data-admin]) .tc-demo-jobs{width:calc(100% - 22px)!important;padding:14px!important}body:not(.admin):not([data-admin]) .tc-demo-tools{grid-template-columns:1fr!important}body:not(.admin):not([data-admin]) .tc-demo-quick{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(prefers-reduced-motion:reduce){body:not(.admin):not([data-admin]) .tc-demo-hero:before,body:not(.admin):not([data-admin]) .tc-demo-hero h2,body:not(.admin):not([data-admin]) .tc-demo-category{animation:none!important;transition:none!important}}
+
+/* Keep the audited job-details section title bar high-contrast after the global heading reset. */
+body:not(.admin):not([data-admin]) .panel h2{background:#10233f!important;color:#fff!important;padding:10px 14px!important;border-radius:8px!important}
