@@ -316,7 +316,7 @@ try {
   await load("government-job-details.html?id=11111111-1111-4111-8111-111111111111");
   await page.locator(".detail-premium.govt .detail-hero h2").waitFor({ state: "visible" });
   assert.match(await page.locator(".detail-hero h2").innerText(), /திருவாரூர் DCPU/);
-  assert.match(await page.locator(".detail-premium").innerText(), /₹10,000 per case/);
+  assert.match(await page.locator(".detail-premium").innerText(), /Not specified; see the official notification/, "unknown government-job salary must not be guessed");
   assert.match(await page.locator(".detail-premium").innerText(), /Apply Offline \/ Read Official Notice/);
   const offlineCta = page.locator(".detail-action-panel a.detail-cta").first();
   assert.equal(await offlineCta.getAttribute("href"), "https://tiruvarur.nic.in/notice/applications-are-invited-for-support-person-dcpu/", "offline CTA should lead to the official notice when no application URL exists");
