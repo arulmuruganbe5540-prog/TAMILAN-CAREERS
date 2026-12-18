@@ -99,3 +99,9 @@ body:not(.admin):not([data-admin]) .meta{color:#5a5375!important}
  body:not(.admin):not([data-admin]) .box-grid,
  body:not(.admin):not([data-admin]) .info-grid{gap:9px!important}
 }
+
+/* Preserve the dark section-title strip used by the audited job-details preview. */
+body:has(.hero) .panel h2{
+ background:#10233f!important;color:#fff!important;
+ border-radius:9px 9px 0 0!important;padding:12px 15px!important
+}
