@@ -42,3 +42,46 @@ footer{margin-top:28px}
  .job-table-wrap,.table-scroll,.tablewrap{border-radius:10px}
 }
 @media(max-width:420px){.info-grid,.box-grid,.qual-grid,.role-grid,.study-grid{grid-template-columns:1fr}}
+
+/* Normalize the former AB government-page palette to the supplied demo palette. */
+body:has(.ab-job-grid),body:has(.job-card-grid),body:has(.detail-premium.govt){
+ background:var(--tc-demo-bg)!important;color:var(--tc-demo-ink)!important
+}
+body:has(.ab-job-grid)>header,body:has(.job-card-grid)>header,body:has(.detail-premium.govt)>header,
+body:has(.ab-job-grid) header.top,body:has(.job-card-grid) header.top{
+ background:var(--tc-demo-head)!important;color:#fff!important
+}
+body:has(.ab-job-grid) footer,body:has(.job-card-grid) footer,body:has(.detail-premium.govt) footer{
+ background:var(--tc-demo-head)!important;color:#e9e2ff!important
+}
+body:has(.ab-job-grid) footer a,body:has(.job-card-grid) footer a,body:has(.detail-premium.govt) footer a{color:#e9e2ff!important}
+body:has(.ab-job-grid) h1,body:has(.ab-job-grid) h2,body:has(.ab-job-grid) h3,
+body:has(.job-card-grid) h1,body:has(.job-card-grid) h2,body:has(.job-card-grid) h3,
+body:has(.detail-premium.govt) h1,body:has(.detail-premium.govt) h2,body:has(.detail-premium.govt) h3{
+ color:var(--tc-demo-head)!important
+}
+body:has(.ab-job-grid) .job-card-head,body:has(.ab-job-grid) .job-card-header,body:has(.ab-job-grid) .ab-job-card-head,
+body:has(.job-card-grid) .job-card-head,body:has(.job-card-grid) .job-card-header,body:has(.job-card-grid) .ab-job-card-head{
+ background:linear-gradient(120deg,#14083f,#6d28d9)!important;color:#fff!important
+}
+body:has(.ab-job-grid) .job-card-head h3,body:has(.ab-job-grid) .job-card-header h3,body:has(.ab-job-grid) .ab-job-card-head h3,
+body:has(.job-card-grid) .job-card-head h3,body:has(.job-card-grid) .job-card-header h3,body:has(.job-card-grid) .ab-job-card-head h3{color:#fff!important}
+body:has(.ab-job-grid) .job-card-facts>div,body:has(.ab-job-grid) .ab-job-card-facts span,
+body:has(.job-card-grid) .job-card-facts>div,body:has(.job-card-grid) .ab-job-card-facts span{
+ background:#f0eafd!important;color:var(--tc-demo-head)!important;border:1px solid var(--tc-demo-line)!important
+}
+body:has(.ab-job-grid) .job-card-foot a,body:has(.ab-job-grid) .job-card-footer a,body:has(.ab-job-grid) .ab-job-card-foot a,
+body:has(.job-card-grid) .job-card-foot a,body:has(.job-card-grid) .job-card-footer a,body:has(.job-card-grid) .ab-job-card-foot a{
+ background:var(--tc-demo-brand)!important;color:#fff!important;border-color:var(--tc-demo-brand)!important
+}
+body:has(.detail-premium.govt) .detail-premium.govt .detail-hero,
+body:has(.detail-premium.govt) .update-hero{
+ background:linear-gradient(120deg,#14083f,#6d28d9)!important;color:#fff!important
+}
+body:has(.detail-premium.govt) .detail-premium.govt .detail-cta{
+ background:var(--tc-demo-brand)!important;color:#fff!important
+}
+body:has(.detail-premium.govt) .detail-premium.govt .premium-section,
+body:has(.detail-premium.govt) .detail-premium.govt .job-overview-fact{
+ background:#fff!important;border-color:var(--tc-demo-line)!important
+}
