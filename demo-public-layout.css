@@ -92,30 +92,30 @@ body:has(.detail-premium.govt) .detail-premium.govt .job-overview-fact{
 body:has(.auth-shell),body:has(.card form),body:has(.wrap .ad-placement){
  background:var(--tc-demo-bg)!important;color:var(--tc-demo-ink)!important
 }
-body:has(.auth-shell) .site-header,body:has(.top) .top{
+body:has(.auth-shell) .site-header,body:has(.pw) .top{
  background:var(--tc-demo-head)!important;color:#fff!important;border-color:#3b246b!important
 }
-body:has(.auth-shell) .site-header a,body:has(.top) .top a{color:#fff!important}
-body:has(.auth-shell) .auth-shell,body:has(.top) .card{
+body:has(.auth-shell) .site-header a,body:has(.pw) .top a{color:#fff!important}
+body:has(.auth-shell) .auth-shell,body:has(.pw) .card{
  background:#fff!important;color:var(--tc-demo-ink)!important;border:1px solid var(--tc-demo-line)!important;
  border-radius:16px!important;box-shadow:0 10px 30px #4c1d9514!important
 }
-body:has(.auth-shell) h1,body:has(.auth-shell) h2,body:has(.top) h1,body:has(.top) h2{
+body:has(.auth-shell) h1,body:has(.auth-shell) h2,body:has(.pw) h1,body:has(.pw) h2{
  color:var(--tc-demo-head)!important;font-family:'Anek Tamil','Noto Sans Tamil',sans-serif
 }
-body:has(.auth-shell) .tabs button,body:has(.top) .tabs button{
+body:has(.auth-shell) .tabs button,body:has(.pw) .tabs button{
  background:#f0eafd!important;color:var(--tc-demo-head)!important;border:1px solid var(--tc-demo-line)!important
 }
-body:has(.auth-shell) .tabs button.active,body:has(.top) .tabs button.active{
+body:has(.auth-shell) .tabs button.active,body:has(.pw) .tabs button.active{
  background:var(--tc-demo-brand)!important;color:#fff!important;border-color:var(--tc-demo-brand)!important
 }
-body:has(.auth-shell) .primary,body:has(.top) .primary,body:has(.top) .btn{
+body:has(.auth-shell) .primary,body:has(.pw) .primary,body:has(.pw) .btn{
  background:var(--tc-demo-brand)!important;color:#fff!important;border-color:var(--tc-demo-brand)!important
 }
-body:has(.auth-shell) .secondary,body:has(.top) .secondary{
+body:has(.auth-shell) .secondary,body:has(.pw) .secondary{
  background:#f0eafd!important;color:var(--tc-demo-head)!important;border:1px solid var(--tc-demo-line)!important
 }
-body:has(.auth-shell) .notice,body:has(.top) .notice{
+body:has(.auth-shell) .notice,body:has(.pw) .notice{
  background:#fff8df!important;color:#59420a!important;border:1px solid #f5dfa0!important
 }
 body:has(.wrap .ad-placement) .top{background:var(--tc-demo-head)!important;color:#fff!important}
@@ -134,6 +134,6 @@ body:has(.wrap .ad-placement) input,body:has(.wrap .ad-placement) select{
 }
 body:has(.wrap .ad-placement) button{background:var(--tc-demo-brand)!important;color:#fff!important}
 @media(max-width:600px){
- body:has(.auth-shell) .auth-shell,body:has(.top) .card{padding:16px!important}
+ body:has(.auth-shell) .auth-shell,body:has(.pw) .card{padding:16px!important}
  body:has(.wrap .ad-placement) .wrap{padding:14px 11px 30px}
 }
