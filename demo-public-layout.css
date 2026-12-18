@@ -198,3 +198,76 @@ html[data-color-mode="dark"] body:has(.detail-premium.govt) .detail-premium.govt
 html[data-color-mode="dark"] body:has(.detail-premium.govt) .detail-premium.govt .job-overview-fact{
  color:#e7edf7!important
 }
+
+
+/* Page-by-page finish pass: bring legacy category, directory, result and community
+   surfaces into the supplied demo's purple / white visual language. */
+body:has(.portal-banner) .box-grid .tile{
+ --tile:var(--tc-demo-brand)!important;
+ background:linear-gradient(135deg,#14083f,#6d28d9)!important;
+ color:#fff!important;border:1px solid #ffffff55!important
+}
+body:has(.portal-banner) .job-table th{
+ background:#f0eafd!important;color:var(--tc-demo-head)!important
+}
+body:has(.portal-banner) .info-box b{color:var(--tc-demo-brand)!important}
+body:has(.portal-banner) .notice{
+ background:#fff8df!important;color:#59420a!important;border-color:#f5dfa0!important
+}
+body:has(.cards .tile) .cards .tile{
+ background:linear-gradient(135deg,#14083f,#6d28d9)!important;
+ border:1px solid #ffffff55!important;color:#fff!important;
+ box-shadow:0 7px 18px #4c1d9518!important
+}
+body:has(.cards .tile) .stats .stat strong{color:var(--tc-demo-brand)!important}
+body:has(.cards .tile) .crumb a,body:has(.cards .tile) .back{color:var(--tc-demo-brand)!important}
+body:has(#items) .item{border-radius:14px!important;padding:18px!important}
+body:has(#items) .item h2{color:var(--tc-demo-head)!important}
+body:has(#items) #pager button{background:var(--tc-demo-brand)!important;color:#fff!important}
+body:has(#guard) .panel,body:has(#app) .panel{
+ background:#fff!important;border:1px solid var(--tc-demo-line)!important;
+ border-radius:14px!important;box-shadow:0 7px 22px #4c1d950d!important
+}
+body:has(#guard) h2,body:has(#app) h2,body:has(#guard) h3,body:has(#app) h3{
+ color:var(--tc-demo-head)!important
+}
+body:has(#guard) .status,body:has(#app) .status{
+ background:#f0eafd!important;color:var(--tc-demo-head)!important
+}
+body:has(.tc-community-nav) .tc-community-nav{
+ background:#fff!important;border-bottom:1px solid var(--tc-demo-line)!important;
+ box-shadow:0 4px 14px #4c1d9508!important
+}
+body:has(.tc-community-nav) .tc-community-nav button{
+ color:var(--tc-demo-head)!important;border-radius:9px!important
+}
+body:has(.tc-community-nav) .tc-community-nav button[aria-current="page"],
+body:has(.tc-community-nav) .tc-community-nav button.active{
+ background:#f0eafd!important;color:var(--tc-demo-brand)!important
+}
+body:has(.tc-community-nav) .quick a,
+body:has(.tc-community-nav) .panel,
+body:has(.tc-community-nav) .conversation{
+ border-color:var(--tc-demo-line)!important;border-radius:14px!important;
+ box-shadow:0 7px 22px #4c1d950d!important
+}
+body:has(.tc-community-nav) .quick i,
+body:has(.tc-community-nav) .tc-chat-avatar{
+ background:#f0eafd!important;color:var(--tc-demo-brand)!important
+}
+body:has(.tc-community-nav) .side-links button.active,
+body:has(.tc-community-nav) .side-links button:hover,
+body:has(.tc-community-nav) .tabs button.active{
+ background:#f0eafd!important;color:var(--tc-demo-brand)!important
+}
+body:has(.tc-community-nav) .send{
+ background:var(--tc-demo-brand)!important;color:#fff!important
+}
+body:has(.tc-community-nav) .bubble.mine{
+ background:#f0eafd!important;color:var(--tc-demo-head)!important
+}
+@media(max-width:700px){
+ body:has(.portal-banner) .box-grid .tile{min-height:48px}
+ body:has(.cards .tile) .cards .tile{min-height:82px}
+ body:has(.tc-community-nav) .wrap{padding:16px 11px 70px}
+}
