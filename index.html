@@ -315,7 +315,7 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fbff}
   <link rel="stylesheet" href="/tc-demo-homepage-header-fix.css?v=20261218">
 </head>
 <body>
-<header class="site-header"><div class="site-brand"><h1 id="siteName">TAMILAN CAREERS</h1><p id="siteHeadline">Find Your Next Career Opportunity</p><small id="siteSubtitle" style="display:block;max-width:680px;color:inherit;opacity:.82">Verified job opportunities across India</small></div><div class="header-actions"><div id="tcAlertRoot" aria-live="polite"><button id="tcAlertBell" type="button" aria-expanded="false" aria-controls="tcAlertPanel"><span class="tc-alert-icon" aria-hidden="true">🔔</span><span id="tcAlertLabel">Notification Alerts</span><span id="tcAlertCount">0</span></button><section id="tcAlertPanel" hidden><div class="tc-alert-actions"><h3>Notification Alerts</h3><button type="button" id="tcAlertMarkAll">Mark all read</button></div><div id="tcAlertItems"><div class="tc-alert-empty">Sign in to receive personal job and account alerts.</div></div><p style="margin:10px 0 0"><a href="job-seeker-auth.html" id="tcAlertSignIn">Sign in / Register</a></p></section></div><a class="header-account" id="accountNavLink" href="job-seeker-auth.html">Account</a></div></header>
+<header class="site-header"><div class="site-brand"><span class="tc-brand-mark" aria-hidden="true">T</span><div class="tc-brand-copy"><h1 id="siteName">TAMILAN CAREERS</h1><p id="siteHeadline">Find Your Next Career Opportunity</p><small id="siteSubtitle" style="display:block;max-width:680px;color:inherit;opacity:.82">Verified job opportunities across India</small></div></div><div class="header-actions"><div id="tcAlertRoot" aria-live="polite"><button id="tcAlertBell" type="button" aria-expanded="false" aria-controls="tcAlertPanel"><span class="tc-alert-icon" aria-hidden="true">🔔</span><span id="tcAlertLabel">Notification Alerts</span><span id="tcAlertCount">0</span></button><section id="tcAlertPanel" hidden><div class="tc-alert-actions"><h3>Notification Alerts</h3><button type="button" id="tcAlertMarkAll">Mark all read</button></div><div id="tcAlertItems"><div class="tc-alert-empty">Sign in to receive personal job and account alerts.</div></div><p style="margin:10px 0 0"><a href="job-seeker-auth.html" id="tcAlertSignIn">Sign in / Register</a></p></section></div><a class="header-account" id="accountNavLink" href="job-seeker-auth.html">Account</a></div></header>
 <script>
 (function(){
  const title=document.getElementById('siteName');
@@ -344,8 +344,14 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fbff}
 
 
 <div class="nav-wrap"><nav aria-label="Main navigation">
+<a href="index.html" aria-current="page">Home</a>
 <a href="central-government-jobs.html">Central Government Jobs</a>
 <a href="state-government-jobs.html">All State Government Jobs</a>
+<a href="exam-date.html">Exam Dates</a>
+<a href="admit-card.html">Admit Cards</a>
+<a href="results.html">Results</a>
+<a href="about-us.html">About Us</a>
+<a href="contact-us.html">Contact</a>
 </nav></div>
 <div class="announcement" aria-label="Announcements"><div class="announcement-track">TAMILAN CAREERS — Government Job Notifications and Exam Updates · Check official notifications before applying · New published updates appear automatically every 5 minutes ·</div></div>
 <!-- Private and International job sections intentionally hidden from the public homepage. -->
@@ -411,9 +417,7 @@ const SUPABASE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const sb=window.supabase&&window.supabase.createClient?(window.tcSupabaseClient||(window.tcSupabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY))):null;
 if(sb)sb.from('site_settings').select('site_name,headline,subtitle,primary_color,layout_config').eq('setting_key','homepage').maybeSingle().then(({data,error})=>{
  if(!error&&data){
-  if(data.site_name)document.getElementById('siteName').textContent=data.site_name;
-  if(data.headline)document.getElementById('siteHeadline').textContent=data.headline;
-  if(data.subtitle)document.getElementById('siteSubtitle').textContent=data.subtitle;
+  // Keep the public brand copy aligned with the approved demo; admin data must not restore legacy header text.
   if(data.primary_color&&/^#[0-9a-f]{6}$/i.test(data.primary_color)){const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',data.primary_color);}
   const allowed=['latest-jobs','central-jobs','tn-jobs','qualification-jobs','answer-keys','results','exam-dates','admit-cards','government-directory'];
   const hidden=Array.isArray(data.layout_config?.hidden_sections)?data.layout_config.hidden_sections.filter(id=>allowed.includes(id)):[];
@@ -431,8 +435,8 @@ if(sb){
   const cfg=data;
   const title=String(cfg.basic?.title||'').trim();
   const description=String(cfg.meta?.enable_search_description&&cfg.meta?.search_description?cfg.meta.search_description:cfg.basic?.description||'').trim();
-  if(title){const node=$('siteName');if(node)node.textContent=title;document.title=title+' | Government Jobs & Exam Updates';}
-  if(cfg.basic?.description){const node=$('siteSubtitle');if(node)node.textContent=cfg.basic.description;}
+  // Public brand text is intentionally fixed to the approved demo; retain configured SEO description below.
+  if(title){document.title='TAMILAN CAREERS | Government Jobs & Exam Updates';}
   if(description){const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=description;const og=document.querySelector('meta[property="og:description"]');if(og)og.content=description;}
   if(cfg.basic?.language)document.documentElement.lang=String(cfg.basic.language).toLowerCase()==='tamil'?'ta':'en';
   if(cfg.basic?.favicon_url){try{const u=new URL(cfg.basic.favicon_url);if(u.protocol==='https:'){let icon=document.querySelector('link[rel~="icon"]');if(!icon){icon=document.createElement('link');icon.rel='icon';document.head.append(icon)}icon.href=u.href;icon.type='image/png'}}catch(e){}}
