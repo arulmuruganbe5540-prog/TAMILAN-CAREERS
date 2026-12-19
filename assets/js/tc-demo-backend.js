@@ -462,7 +462,10 @@
       job_id: jobId, applicant_id: user.id,
       cover_note: coverNote || null, resume_path: resumePath || null
     }).select('*').single();
-    if (result.error) throw result.error;
+    if (result.error) {
+      if (result.error.code === '23505') throw new Error('இந்த வேலைக்கு ஏற்கனவே விண்ணப்பித்துள்ளீர்கள்.');
+      throw result.error;
+    }
     return result.data;
   }
 
