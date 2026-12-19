@@ -5,3 +5,5 @@ test('prototype records are cleared before database data loads',()=>{assert.matc
 test('auth, applications, saved jobs and moderation use Supabase adapter',()=>{for(const m of ['signIn','signUp','registerEmployer','submitEmployerVerification','signOut','createJob','listEmployerApplications','submitApplication','toggleSavedJob','updateJobStatus'])assert.match(bridge,new RegExp('B\\.'+m+'\\('));});
 test('prototype-only features do not claim fake success',()=>{assert.match(bridge,/பாதுகாப்பான Server இணைப்பு முடிந்ததும் இயக்கப்படும்/);assert.doesNotMatch(bridge,/Backup தயார் \(டெமோ\)|சோதனை அறிவிப்பு அனுப்பப்பட்டது \(டெமோ\)/);});
 test('employer application feed does not expose applicant profile rows',()=>{assert.match(adapter,/jobs!inner\(id,title,organization,employer_id,category\)/);assert.doesNotMatch(adapter,/profiles!job_applications_applicant_id_fkey/);});
+
+test('seeker alert form persists only the signed-in user preferences',()=>{assert.match(bridge,/FORMS\.alerts=async f=>/);assert.match(bridge,/B\.saveJobAlertPreferences/);assert.match(bridge,/d\.getAll\('via'\)/);assert.match(bridge,/விருப்பங்கள் பாதுகாப்பாகச் சேமிக்கப்பட்டன/);});
