@@ -3,10 +3,24 @@ import re
 import subprocess
 import tempfile
 from html.parser import HTMLParser
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 PRIVACY = (ROOT / "privacy.html").read_text(encoding="utf-8")
+ROBOTS = (ROOT / "robots.txt").read_text(encoding="utf-8")
+SITEMAP = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+assert "User-agent: *" in ROBOTS
+assert "Allow: /" in ROBOTS
+assert "Sitemap: https://tamilancareers.in/sitemap.xml" in ROBOTS
+sitemap_root = ET.fromstring(SITEMAP)
+sitemap_ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+sitemap_urls = {node.text for node in sitemap_root.findall("sm:url/sm:loc", sitemap_ns)}
+assert sitemap_urls == {
+    "https://tamilancareers.in/",
+    "https://tamilancareers.in/privacy.html",
+    "https://tamilancareers.in/disclaimer.html",
+}
 assert "registration, sign-in and account identification" in PRIVACY
 assert "saved-job" not in PRIVACY.lower()
 assert "Supabase provides the website's authentication" in PRIVACY
