@@ -268,3 +268,12 @@ assert ".eq('category','government')" in HTML
 assert ".eq('status','published')" in HTML
 assert "function active(j)" in HTML
 assert "10*864e5" in HTML or "10 * 864e5" in HTML
+
+
+# First-admin provisioning is a mandatory owner-controlled release gate.
+SETUP = (ROOT / "docs/PRODUCTION_AUTH_SETUP.md").read_text(encoding="utf-8")
+assert "First administrator provisioning" in SETUP
+assert "zero rows" in SETUP
+assert "Do not guess a UUID" in SETUP
+assert "Do not grant the first administrator through a public signup flow" in SETUP
+assert "The first administrator is provisioned and verified by the project owner." in SETUP
