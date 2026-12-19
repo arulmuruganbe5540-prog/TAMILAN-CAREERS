@@ -50,6 +50,20 @@ jobs:
           test "${#BACKUP_ENCRYPTION_KEY}" -ge 32 || { echo "::error::BACKUP_ENCRYPTION_KEY must be at least 32 characters"; exit 1; }
           [[ "$BACKUP_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::Backup run ID must be numeric"; exit 1; }
 
+      - name: Validate selected backup run
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_json="$(gh run view "$BACKUP_RUN_ID" --repo "$GITHUB_REPOSITORY" --json conclusion,event,workflowName)"
+          printf '%s' "$run_json" | jq -e '
+            .conclusion == "success"
+            and .event == "workflow_dispatch"
+            and .workflowName == "Secure Supabase Database Backup"
+          ' >/dev/null || {
+            echo "::error::Selected run is not a successful manual Secure Supabase Database Backup run in this repository."
+            exit 1
+          }
+
       - name: Download the selected encrypted backup artifact
         shell: bash
         run: |
