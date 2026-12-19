@@ -7,3 +7,5 @@ test('prototype-only features do not claim fake success',()=>{assert.match(bridg
 test('employer application feed does not expose applicant profile rows',()=>{assert.match(adapter,/jobs!inner\(id,title,organization,employer_id,category\)/);assert.doesNotMatch(adapter,/profiles!job_applications_applicant_id_fkey/);});
 
 test('seeker alert form persists only the signed-in user preferences',()=>{assert.match(bridge,/FORMS\.alerts=async f=>/);assert.match(bridge,/B\.saveJobAlertPreferences/);assert.match(bridge,/d\.getAll\('via'\)/);assert.match(bridge,/விருப்பங்கள் பாதுகாப்பாகச் சேமிக்கப்பட்டன/);});
+
+test('seeker profile edit form saves only supported profile fields through Supabase',()=>{assert.match(html,/data-f="seekProfile"/);assert.match(html,/data-a="setTab" data-k="seekTab" data-v="profile"/);assert.match(bridge,/FORMS\.seekProfile=async f=>/);assert.match(bridge,/B\.updateProfile\(fields\)/);assert.match(bridge,/skills:v\(d,'skills'\)\.split\(','\)/);assert.match(bridge,/job_preferences:d\.getAll\('pref'\)/);});
