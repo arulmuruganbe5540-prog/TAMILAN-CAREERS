@@ -344,11 +344,21 @@
   }
 
   async function submitEmployerVerification(application, files) {
-    const employer = await completeEmployerRegistration(application);
-    const request = await createVerificationRequest(employer.id);
+    const user = requireUser(await currentUser());
+    const employer = await completeEmployerRegistration(application || {});
+    if (employer.verification_status === 'verified') throw new Error('இந்த நிறுவனம் ஏற்கனவே சரிபார்க்கப்பட்டுள்ளது.');
+    const existing = await db.from('employer_verification_requests')
+      .select('id,documents,status').eq('employer_id', employer.id).eq('submitted_by', user.id)
+      .in('status', ['pending','under_review','more_information'])
+      .order('created_at', { ascending: false }).limit(1).maybeSingle();
+    if (existing.error) throw existing.error;
+    const request = existing.data || await createVerificationRequest(employer.id);
     const uploaded = {};
     for (const [documentType, file] of Object.entries(files || {})) {
       if (file) uploaded[documentType] = await uploadCompanyVerificationFile(employer.id, request.id, documentType, file);
+    }
+    if (!Object.keys(uploaded).length && !Object.keys(request.documents || {}).length) {
+      throw new Error('சரிபார்ப்பு ஆவணத்தைத் தேர்வு செய்யுங்கள்.');
     }
     return { employer, request, uploaded };
   }
