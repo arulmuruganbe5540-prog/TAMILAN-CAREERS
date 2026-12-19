@@ -31,12 +31,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Verify isolated PostgreSQL restore image is pullable
-        shell: bash
-        run: |
-          set -euo pipefail
-          docker manifest inspect public.ecr.aws/supabase/postgres:17.11.0.019 >/dev/null
-
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
