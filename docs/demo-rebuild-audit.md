@@ -49,6 +49,8 @@ Current access rules require verified employers to submit jobs; employer-created
 - Applied migration `20261219114432_extend_demo_portal_profile_job_fields`: added registration, employer-verification and job-detail fields without deleting existing rows.
 - Applied migration `20261219114455_capture_registration_profile_metadata`: Auth signup trigger now captures supported seeker profile fields from signup metadata.
 - Applied migration `20261219114620_scope_admin_job_permissions`: only `super_admin`/`admin` receive full administration; government and private/international editors are scoped to their categories.
+- Applied migration `20261219114703_restore_employer_verification_storage_access`: added an RLS-protected employer verification request workflow and repaired the existing private document-storage policy so it uses the current `employers` table rather than removed legacy tables.
+- Added resume and company-verification document upload helpers to the adapter, matching the existing private bucket rules and file-size limits. GitHub Actions Node syntax check passed after the adapter updates.
 
 ## Deployment rule
 This branch is a staging workspace. Do not merge or deploy to `main` until all demo routes work with real backend data and the security checks pass. Preserve the custom-domain `CNAME` file and the existing live-site safeguards.
