@@ -44,9 +44,10 @@ with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
     subprocess.run(["node", "--check", f.name], check=True)
 
 
-safe_url = re.search(r"function safeUrl\\(value\\)\\{.*?\\}", HTML)
-assert safe_url, "HTTPS URL validator missing"
-url_test = safe_url.group(0) + """
+safe_start = HTML.index("function safeUrl(value)")
+safe_end = HTML.index("function showJob(", safe_start)
+safe_url = HTML[safe_start:safe_end].strip()
+url_test = safe_url + """
 const assert = require('node:assert/strict');
 assert.equal(safeUrl('https://recruitment.gov.in/notice'), 'https://recruitment.gov.in/notice');
 assert.equal(safeUrl('http://recruitment.gov.in/notice'), '');
