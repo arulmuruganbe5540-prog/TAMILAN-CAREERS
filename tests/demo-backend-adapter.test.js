@@ -49,3 +49,5 @@ test('job alert preferences are authenticated, user-scoped and channel-whitelist
   assert.match(adapter, /onConflict: 'user_id'/);
   assert.match(adapter, /getJobAlertPreferences,\s*saveJobAlertPreferences/);
 });
+
+test('broadcast notification RPC is Super Admin-only and validated',()=>{assert.match(adapter,/tc_send_broadcast_notification/);assert.match(adapter,/context\.adminRole !== 'super_admin'/);assert.match(adapter,/p_title:/);assert.match(adapter,/p_body:/);assert.match(adapter,/p_target_url:/);});
