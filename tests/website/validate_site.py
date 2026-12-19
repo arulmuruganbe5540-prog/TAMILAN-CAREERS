@@ -132,7 +132,7 @@ with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
 
 
 # The public RLS policy must expose only current government jobs to anonymous users.
-POLICY = (ROOT / "supabase/migrations/20261220041500_limit_public_job_reads_to_active_government.sql").read_text(encoding="utf-8")
+POLICY = (ROOT / "supabase/migrations/20261219224921_limit_public_job_reads_to_active_government.sql").read_text(encoding="utf-8")
 assert "drop policy if exists jobs_public_read" in POLICY.lower()
 assert "status = 'published'" in POLICY
 assert "category = 'government'" in POLICY
