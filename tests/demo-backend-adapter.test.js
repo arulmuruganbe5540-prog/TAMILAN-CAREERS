@@ -19,6 +19,14 @@ test('public job feed is published-only and category mapped', () => {
   assert.match(adapter, /official_apply_url/);
 });
 
+test('duplicate job applications return a clear Tamil message using the database unique constraint', () => {
+  const start = adapter.indexOf('async function submitApplication');
+  const end = adapter.indexOf('async function listMyApplications', start);
+  const fn = adapter.slice(start, end);
+  assert.match(fn, /result\.error\.code === '23505'/);
+  assert.match(fn, /இந்த வேலைக்கு ஏற்கனவே விண்ணப்பித்துள்ளீர்கள்/);
+});
+
 test('seeker activity is tied to the authenticated user', () => {
   assert.match(adapter, /applicant_id: user\.id/);
   assert.match(adapter, /eq\('applicant_id', user\.id\)/);
