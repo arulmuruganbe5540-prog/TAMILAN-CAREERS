@@ -1,4 +1,5 @@
 name: Demo rebuild backend checks
+# Re-run the syntax check whenever the adapter or this workflow changes.
 
 on:
   push:
