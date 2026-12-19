@@ -126,3 +126,10 @@ This branch is a staging workspace. Do not merge or deploy to `main` until all d
 - The table is written by `private.record_tamil_translation_audit()` only through a SECURITY DEFINER trigger function owned by `postgres` (`rolbypassrls=true`), with an empty search_path. The linter still flags the table because RLS is disabled. Do not enable RLS automatically: if enabled without policies, direct role access will be blocked; the trigger writer should continue to bypass RLS as owner. Owner must decide whether to add RLS now, and what policy model (if any) is required.
 - The other current security warnings remain: leaked-password protection disabled in Supabase Auth, and the authenticated-executable Super Admin broadcast SECURITY DEFINER RPC (which performs its own `auth.uid()` and `super_admin` role check). Do not weaken the RPC guard.
 - Release remains blocked: PR is still Draft; no browser visual parity or authenticated end-to-end tests; canonical baseline migration is still missing; no admin role configured. No live deployment has occurred.
+
+
+## RLS remediation applied — 2026-12-19
+- Owner approved and applied `ALTER TABLE private.translation_review_audit ENABLE ROW LEVEL SECURITY` to project `qkmljuuusfjowexvybvy`.
+- Verified `relrowsecurity=true`, `relforcerowsecurity=false`, zero policies, and no direct SELECT privilege for either `anon` or `authenticated`. This keeps the audit table inaccessible through ordinary client roles; no policy was added.
+- A follow-up catalog check found no non-internal trigger currently attached to `private.record_tamil_translation_audit()`; therefore do not claim audit writes were verified. The SECURITY DEFINER function exists, owned by `postgres` with BYPASSRLS, but its trigger attachment was not found.
+- Remaining Supabase security warnings: leaked-password protection disabled; authenticated users can execute the guarded Super Admin broadcast SECURITY DEFINER RPC. These remain release follow-ups.
