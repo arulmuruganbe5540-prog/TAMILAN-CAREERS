@@ -154,6 +154,9 @@ assert 'pattern="[0-9]{6}"' in HTML
 assert "sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}})" in HTML
 assert "sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin,data:{full_name:f.get('name')}}})" in HTML
 assert "sb.auth.verifyOtp({email,token:String(f.get('token')||'').trim(),type:'email'})" in HTML
+assert 'id="resendotp" hidden>Resend email code</button>' in HTML
+assert "async function resendOtp()" in HTML
+assert "$('#resendotp').onclick=resendOtp" in HTML
 assert "sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}})" in HTML
 assert "Google sign-in could not start. Check your connection and try again." in HTML
 
