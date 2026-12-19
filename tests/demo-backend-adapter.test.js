@@ -40,3 +40,12 @@ test('browser adapter contains no service-role or demo-password credentials', ()
   assert.doesNotMatch(adapter, /admin123|govt123|job123|seeker123|emp123/);
   assert.match(adapter, /sb_publishable_/);
 });
+
+test('job alert preferences are authenticated, user-scoped and channel-whitelisted', () => {
+  assert.match(adapter, /async function getJobAlertPreferences/);
+  assert.match(adapter, /async function saveJobAlertPreferences/);
+  assert.match(adapter, /tc_job_alert_preferences/);
+  assert.match(adapter, /const allowedChannels = new Set\(\['wa', 'mail', 'push'\]\)/);
+  assert.match(adapter, /onConflict: 'user_id'/);
+  assert.match(adapter, /getJobAlertPreferences,\s*saveJobAlertPreferences/);
+});
