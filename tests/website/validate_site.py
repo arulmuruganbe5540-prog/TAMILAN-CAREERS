@@ -27,6 +27,8 @@ assert "$('#otpbox input').required=true" in HTML
 assert "profiles').select('full_name')" in HTML
 assert "request!==accountRequest||user?.id!==uid" in HTML
 assert "request!==adminRequest||user?.id!==uid" in HTML
+assert "Connection problem while loading jobs. Please try again." in HTML
+assert "Could not check your sign-in session. Please refresh." in HTML
 assert "Sign out" in HTML
 assert "onAuthStateChange((_e,s)=>{user=s?.user||null;queueMicrotask(()=>{account();admin()})})" in HTML
 assert "Google sign-in could not start. Check your connection and try again." in HTML
