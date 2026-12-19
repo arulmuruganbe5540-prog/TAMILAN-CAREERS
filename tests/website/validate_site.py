@@ -27,9 +27,23 @@ assert "Supabase provides the website's authentication" in PRIVACY
 assert '<html lang="en">' in PRIVACY
 
 class Parser(HTMLParser):
-    pass
+    def __init__(self):
+        super().__init__()
+        self.ids = []
+        self.aria_controls = []
 
-Parser().feed(HTML)
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            self.ids.append(attrs["id"])
+        if "aria-controls" in attrs:
+            self.aria_controls.append(attrs["aria-controls"])
+
+
+parser = Parser()
+parser.feed(HTML)
+assert len(parser.ids) == len(set(parser.ids)), "Duplicate HTML id found"
+assert set(parser.aria_controls).issubset(set(parser.ids)), "aria-controls points to a missing element"
 assert '<html lang="en">' in HTML
 assert 'aria-label="Primary navigation"' in HTML
 assert 'aria-label="Toggle dark mode"' in HTML
