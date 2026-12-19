@@ -85,6 +85,37 @@ class RestoreSqlPreparationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Unexpected path"):
                 validate_backup_archive(archive_path)
 
+    def test_archive_validator_rejects_non_directory_root_and_empty_dump(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / "wrong-root.tar.gz"
+            with tarfile.open(archive_path, "w:gz") as archive:
+                root_payload = b"not a directory"
+                root = tarfile.TarInfo("secure-backup")
+                root.size = len(root_payload)
+                archive.addfile(root, io.BytesIO(root_payload))
+                for name in ("roles.sql", "schema.sql", "data.sql"):
+                    payload = b"sql"
+                    info = tarfile.TarInfo(f"secure-backup/{name}")
+                    info.size = len(payload)
+                    archive.addfile(info, io.BytesIO(payload))
+            with self.assertRaisesRegex(ValueError, "root entry must be a directory"):
+                validate_backup_archive(archive_path)
+
+    def test_archive_validator_rejects_empty_sql_dump(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / "empty-dump.tar.gz"
+            with tarfile.open(archive_path, "w:gz") as archive:
+                root = tarfile.TarInfo("secure-backup")
+                root.type = tarfile.DIRTYPE
+                archive.addfile(root)
+                for name in ("roles.sql", "schema.sql", "data.sql"):
+                    payload = b"" if name == "schema.sql" else b"sql"
+                    info = tarfile.TarInfo(f"secure-backup/{name}")
+                    info.size = len(payload)
+                    archive.addfile(info, io.BytesIO(payload))
+            with self.assertRaisesRegex(ValueError, "Empty SQL dump"):
+                validate_backup_archive(archive_path)
+
     def test_unterminated_skipped_copy_block_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "terminator"):
             filter_application_data("COPY auth.users (id) FROM stdin;\nrow\n")
