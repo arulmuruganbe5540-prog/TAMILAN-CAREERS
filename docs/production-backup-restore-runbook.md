@@ -44,6 +44,7 @@ A workflow run that merely starts is not a verified backup. A successful artifac
 
 - Do not restore over Production as a test.
 - Use only a genuinely free isolated environment. Do not create a billable Supabase Preview Branch without explicit cost approval.
+- Match the isolated PostgreSQL restore image to the production engine version. The current Production project reports PostgreSQL `17.11.0.019`; the restore workflow is pinned to that exact image tag. Re-check the project version before each rehearsal and update the image tag deliberately if Production is upgraded.
 - Restore roles, schema, and data in the documented order using the supported Supabase/Postgres restore procedure.
 - Before applying the schema dump to a new Supabase-compatible target, revoke target-side default privileges owned by `postgres` for `anon` and `authenticated` on tables, functions, and sequences. The current production catalog shows these grants are attached to `postgres` in `public`; revoke that role's defaults explicitly, then let the source schema dump re-apply the source project's reviewed default ACLs. This prevents unrelated target defaults from silently widening access.
 - Recreate and verify bucket configuration separately; restore object binaries separately if any exist.
