@@ -22,20 +22,22 @@ def normalize_database_url(value: str) -> str:
     if scheme not in {"postgres", "postgresql"}:
         raise ValueError("Database URL scheme must be postgres or postgresql")
 
-    authority, separator, suffix = remainder.partition("/")
-    if not separator or "@" not in authority:
-        raise ValueError("Database URL must include username, password, and host")
-
-    userinfo, at, hostport = authority.rpartition("@")
-    if not at or ":" not in userinfo or not hostport:
+    userinfo, at, host_path = remainder.rpartition("@")
+    if not at or ":" not in userinfo or not host_path:
         raise ValueError("Database URL authority is malformed")
     username, password = userinfo.split(":", 1)
     if not username or not password:
         raise ValueError("Database URL username and password are required")
 
+    # Split the host/path only after locating the final userinfo separator.
+    # This allows raw '/', '?', '#', and '@' characters inside legacy passwords.
+    hostport, slash, path_and_query = host_path.partition("/")
+    if not hostport or not slash:
+        raise ValueError("Database URL host and database path are required")
+
     encoded_user = quote(unquote(username), safe="")
     encoded_password = quote(unquote(password), safe="")
-    normalized = f"{scheme}://{encoded_user}:{encoded_password}@{hostport}/{suffix}"
+    normalized = f"{scheme}://{encoded_user}:{encoded_password}@{hostport}/{path_and_query}"
 
     parsed = urlsplit(normalized)
     if not parsed.hostname:
