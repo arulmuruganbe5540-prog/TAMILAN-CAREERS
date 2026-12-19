@@ -576,7 +576,9 @@
   }
 
   async function markNotificationRead(notificationId) {
-    const result = await db.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', notificationId).select('*').single();
+    const user = requireUser(await currentUser());
+    const result = await db.from('notifications').update({ read_at: new Date().toISOString() })
+      .eq('id', notificationId).eq('user_id', user.id).select('*').single();
     if (result.error) throw result.error;
     return result.data;
   }
