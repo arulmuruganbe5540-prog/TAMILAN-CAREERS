@@ -67,6 +67,10 @@ assert "Sign in with an authorised admin account before saving a draft." in HTML
 assert 'name="source_verified" type="checkbox" value="yes" required' in HTML
 assert "if(p.source_verified!=='yes')" in HTML
 assert "delete p.source_verified" in HTML
+assert "p.category='government';p.status='draft';p.created_by=user.id" in HTML
+assert "tc_can_manage_job(category)" in POLICY
+assert "role = 'govt_editor' AND p_category = 'government'" in HTML or "govt_editor" in HTML
+assert "Only authorised admins can publish them." in HTML
 assert "Could not save the draft. Check your connection and permissions." in HTML
 assert "Authentication → Email Templates → Magic Link" not in HTML
 assert "service_role" not in HTML.lower()
