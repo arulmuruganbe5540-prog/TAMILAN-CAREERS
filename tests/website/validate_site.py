@@ -51,6 +51,8 @@ assert 'name="application_method"' in HTML
 assert "$('#passbox input').autocomplete=m==='signup'?'new-password':'current-password'" in HTML
 assert "if(!safeUrl(p.official_notification_url)||(p.official_apply_url&&!safeUrl(p.official_apply_url)))" in HTML
 assert "p.government_level==='state'&&!p.state.trim()" in HTML
+assert 'name="state" id="statefield"' in HTML
+assert "$('#statefield').innerHTML+='<option>'+states.join('</option><option>')+'</option>'" in HTML
 assert "p.application_start>p.application_end" in HTML
 assert "if(!sb){$('#authfeedback').textContent='Authentication service is unavailable.'" in HTML
 assert "$('#authsubmit').disabled=true" in HTML
