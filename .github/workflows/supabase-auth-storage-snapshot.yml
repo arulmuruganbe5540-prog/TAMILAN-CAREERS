@@ -55,7 +55,6 @@ jobs:
               'email_confirmed_at', email_confirmed_at, 'phone', phone,
               'phone_confirmed_at', phone_confirmed_at, 'confirmed_at', confirmed_at,
               'created_at', created_at, 'updated_at', updated_at,
-              'raw_app_meta_data', raw_app_meta_data,
               'is_sso_user', is_sso_user, 'is_anonymous', is_anonymous,
               'deleted_at', deleted_at
             ) ORDER BY created_at), '[]'::jsonb)::text FROM auth.users" \
