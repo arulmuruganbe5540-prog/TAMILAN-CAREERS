@@ -316,8 +316,10 @@
     ];
     if (!allowedTypes.includes(documentType)) throw new Error('ஆவண வகை சரியாக இல்லை.');
     if (!file) throw new Error('ஆவணக் கோப்பைத் தேர்வு செய்யுங்கள்.');
-    const extension = String(file.name || '').split('.').pop().toLowerCase();
-    if (!['pdf','jpg','jpeg','png','webp'].includes(extension)) throw new Error('PDF, JPG, PNG அல்லது WEBP கோப்புகள் மட்டுமே அனுமதி.');
+    let extension = String(file.name || '').split('.').pop().toLowerCase();
+    if (extension === 'jpeg') extension = 'jpg';
+    if (!['pdf','jpg','png','webp'].includes(extension)) throw new Error('PDF, JPG, PNG அல்லது WEBP கோப்புகள் மட்டுமே அனுமதி.');
+    if (file.size > 10 * 1024 * 1024) throw new Error('சரிபார்ப்பு ஆவணம் 10 MB-க்குள் இருக்க வேண்டும்.');
     const path = [
       employerId, user.id, requestId,
       documentType + '-' + Date.now() + '-' + randomHex(4) + '.' + extension
