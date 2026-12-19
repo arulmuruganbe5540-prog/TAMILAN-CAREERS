@@ -45,6 +45,12 @@ jobs:
             .github/workflows/supabase-restore-verify.yml \
             .github/workflows/backup-workflow-lint.yml
 
+      - name: Test isolated restore SQL preparation
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts/restore python3 -m unittest discover -s tests/restore -v
+
   validate-restore-image:
     runs-on: ubuntu-latest
     timeout-minutes: 10
