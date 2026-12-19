@@ -38,12 +38,15 @@ def prepare_roles(source: str) -> str:
     output: list[str] = []
     for line in source.splitlines(keepends=True):
         match = ROLE_CREATE.match(line.rstrip("\r\n"))
+        # The Supabase restore image deliberately omits this managed platform
+        # role. Skip its CREATE/ALTER/GRANT statements rather than failing the
+        # application restore when the source role dump references it.
+        if re.search(r'(?<![A-Za-z0-9_$])"?supabase_realtime_admin"?(?![A-Za-z0-9_$])', line, re.IGNORECASE):
+            continue
         if not match:
             output.append(line)
             continue
         role_name = unquote_identifier(match.group(1))
-        if role_name == "supabase_realtime_admin":
-            continue
         literal = role_name.replace("'", "''")
         output.append(
             "SELECT format('CREATE ROLE %I', "
