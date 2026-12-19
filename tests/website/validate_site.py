@@ -43,4 +43,19 @@ with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
     f.flush()
     subprocess.run(["node", "--check", f.name], check=True)
 
+
+safe_url = re.search(r"function safeUrl\\(value\\)\\{.*?\\}", HTML)
+assert safe_url, "HTTPS URL validator missing"
+url_test = safe_url.group(0) + """
+const assert = require('node:assert/strict');
+assert.equal(safeUrl('https://recruitment.gov.in/notice'), 'https://recruitment.gov.in/notice');
+assert.equal(safeUrl('http://recruitment.gov.in/notice'), '');
+assert.equal(safeUrl('javascript:alert(1)'), '');
+assert.equal(safeUrl('not a URL'), '');
+"""
+with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
+    f.write(url_test)
+    f.flush()
+    subprocess.run(["node", f.name], check=True)
+
 print("Public website validation passed.")
