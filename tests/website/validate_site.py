@@ -42,6 +42,12 @@ assert "Google sign-in could not start. Check your connection and try again." in
 assert "b.disabled=true" in HTML and "Connecting to Google…" in HTML
 assert "function safeUrl(value)" in HTML and "u.protocol==='https:'" in HTML
 assert 'name="official_apply_url" type="url"' in HTML
+assert 'name="application_start" type="date"' in HTML
+assert 'name="application_end" type="date"' in HTML
+assert 'name="application_fee_text"' in HTML
+assert 'name="selection_process"' in HTML
+assert 'name="application_method"' in HTML
+assert "$('passbox input').autocomplete=m==='signup'?'new-password':'current-password'" in HTML
 assert "if(!safeUrl(p.official_notification_url)||(p.official_apply_url&&!safeUrl(p.official_apply_url)))" in HTML
 assert "if(!sb){$('#authfeedback').textContent='Authentication service is unavailable.'" in HTML
 assert "$('#authsubmit').disabled=true" in HTML
