@@ -101,3 +101,24 @@ test('notification read updates are explicitly scoped to the signed-in owner', (
   assert.match(fn, /requireUser\(await currentUser\(\)\)/);
   assert.match(fn, /eq\('id', notificationId\)\.eq\('user_id', user\.id\)/);
 });
+
+test('employer application status changes require an authenticated employer and verify job ownership', () => {
+  const start = adapter.indexOf('async function updateApplicationStatus');
+  const end = adapter.indexOf('async function updateJobStatus', start);
+  const fn = adapter.slice(start, end);
+  assert.match(fn, /sessionContext\(\)/);
+  assert.match(fn, /requireUser\(context\.user\)/);
+  assert.match(fn, /!context\.employer && !context\.adminRole/);
+  assert.match(fn, /jobs!inner\(employer_id\)/);
+  assert.match(fn, /\.eq\('jobs\.employer_id', context\.employer\.id\)/);
+});
+
+test('job status changes require an authenticated employer or admin and scope employer jobs', () => {
+  const start = adapter.indexOf('async function updateJobStatus');
+  const end = adapter.indexOf('async function saveSiteSetting', start);
+  const fn = adapter.slice(start, end);
+  assert.match(fn, /sessionContext\(\)/);
+  assert.match(fn, /requireUser\(context\.user\)/);
+  assert.match(fn, /!context\.employer && !context\.adminRole/);
+  assert.match(fn, /query = query\.eq\('employer_id', context\.employer\.id\)/);
+});
