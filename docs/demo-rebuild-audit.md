@@ -118,3 +118,11 @@ This branch is a staging workspace. Do not merge or deploy to `main` until all d
 - Supabase Auth leaked-password protection remains disabled and must be enabled in the project Auth security settings before production release.
 - No admin role is configured. Do not assign one until the owner explicitly confirms the authorized account identity.
 - Release gate: keep PR #148 in draft until browser visual parity, real authenticated flows, reproducible schema baseline, and remaining security settings are checked. Preserve `CNAME`, existing Auth users, storage buckets/objects, and all existing live-site content/data.
+
+
+## Final security gate update — 2026-12-19
+- Latest PR #148 head `9d33c78a0b4bf045146ec51b008b02f2563a1c17` passed GitHub Actions run `50508431869`; all syntax and contract-test steps completed successfully.
+- A fresh all-schema Supabase table audit found `private.translation_review_audit` with RLS disabled. `anon` and `authenticated` currently have no direct SELECT or INSERT table privileges; the `private` schema itself grants USAGE to both roles. No policies exist on the audit table.
+- The table is written by `private.record_tamil_translation_audit()` only through a SECURITY DEFINER trigger function owned by `postgres` (`rolbypassrls=true`), with an empty search_path. The linter still flags the table because RLS is disabled. Do not enable RLS automatically: if enabled without policies, direct role access will be blocked; the trigger writer should continue to bypass RLS as owner. Owner must decide whether to add RLS now, and what policy model (if any) is required.
+- The other current security warnings remain: leaked-password protection disabled in Supabase Auth, and the authenticated-executable Super Admin broadcast SECURITY DEFINER RPC (which performs its own `auth.uid()` and `super_admin` role check). Do not weaken the RPC guard.
+- Release remains blocked: PR is still Draft; no browser visual parity or authenticated end-to-end tests; canonical baseline migration is still missing; no admin role configured. No live deployment has occurred.
