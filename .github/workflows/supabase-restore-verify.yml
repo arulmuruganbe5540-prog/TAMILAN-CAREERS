@@ -129,35 +129,9 @@ jobs:
           set -euo pipefail
           db_url="postgresql://supabase_admin:postgres@127.0.0.1:5432/postgres"
           backup_dir="$RUNNER_TEMP/backup-unpacked/secure-backup"
-          # The Supabase image pre-creates platform roles. Make CREATE ROLE idempotent
-          # while retaining the dump's subsequent ALTER ROLE / GRANT statements.
-          python3 - "$backup_dir/roles.sql" "$RUNNER_TEMP/roles-local.sql" <<'PY'
-          import re
-          import sys
-
-          source, target = sys.argv[1:]
-          output = []
-          pattern = re.compile(r'^CREATE ROLE ("(?:[^"]|"")*"|[^;\s]+);\s*$')
-          with open(source, encoding="utf-8") as stream:
-              for line in stream:
-                  match = pattern.match(line.rstrip("\n"))
-                  if match:
-                      raw_name = match.group(1)
-                      role_name = raw_name[1:-1].replace('""', '"') if raw_name.startswith('"') else raw_name
-                      if role_name == "supabase_realtime_admin":
-                          continue
-                      literal = role_name.replace("'", "''")
-                      output.append(
-                          "SELECT format('CREATE ROLE %I', "
-                          f"'{literal}') WHERE NOT EXISTS "
-                          f"(SELECT 1 FROM pg_roles WHERE rolname = '{literal}')\n"
-                          + r"\gexec" + "\n"
-                      )
-                  else:
-                      output.append(line)
-          with open(target, "w", encoding="utf-8") as stream:
-              stream.writelines(output)
-          PY
+          # Prepare SQL dumps with tested, schema-aware filtering. This keeps public
+          # tables whose names happen to contain "auth" or "storage" intact.
+          python3 scripts/restore/prepare_restore_sql.py roles "$backup_dir/roles.sql" "$RUNNER_TEMP/roles-local.sql"
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/roles-local.sql"
           psql "$db_url" -v ON_ERROR_STOP=1 <<'SQL'
           CREATE SCHEMA IF NOT EXISTS auth;
@@ -173,23 +147,14 @@ jobs:
           AS $func$ SELECT coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role') $func$;
           RESET ROLE;
           SQL
-          # Supabase's target database may carry broad default ACLs. Clear them
-          # before schema restore; the source dump can then re-apply its own reviewed ACLs.
+          # Clear target-side default ACLs before restoring the source schema.
           psql "$db_url" -v ON_ERROR_STOP=1 <<'SQL'
           ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
           ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;
           ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;
           SQL
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$backup_dir/schema.sql"
-          # Auth and Storage are platform-managed schemas with versioned layouts.
-          # Their data is intentionally excluded from this application-database restore test.
-          awk '
-            /^COPY .*audit_log_entries/ { skip = 1; next }
-            /^COPY .*auth.*[.]/ { skip = 1; next }
-            /^COPY .*storage.*[.]/ { skip = 1; next }
-            skip && $0 == sprintf("%c.", 92) { skip = 0; next }
-            !skip && $0 !~ /^SELECT pg_catalog[.]setval[(].*(auth|storage)[.]/ { print }
-          ' "$backup_dir/data.sql" > "$RUNNER_TEMP/data-local.sql"
+          python3 scripts/restore/prepare_restore_sql.py data "$backup_dir/data.sql" "$RUNNER_TEMP/data-local.sql"
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/data-local.sql"
           echo "Application roles, schema, and data restore commands completed; Auth/Storage data excluded by design."
 
