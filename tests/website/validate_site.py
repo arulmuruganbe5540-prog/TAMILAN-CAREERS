@@ -68,8 +68,6 @@ assert 'name="source_verified" type="checkbox" value="yes" required' in HTML
 assert "if(p.source_verified!=='yes')" in HTML
 assert "delete p.source_verified" in HTML
 assert "p.category='government';p.status='draft';p.created_by=user.id" in HTML
-assert "tc_can_manage_job(category)" in POLICY
-assert "role = 'govt_editor' AND p_category = 'government'" in HTML or "govt_editor" in HTML
 assert "Only authorised admins can publish them." in HTML
 assert "Could not save the draft. Check your connection and permissions." in HTML
 assert "Authentication → Email Templates → Magic Link" not in HTML
@@ -147,6 +145,8 @@ assert "coalesce(published_at, created_at) >= now() - interval '10 days'" in POL
 assert "application_end is null or application_end >= current_date" in POLICY
 assert "or tc_can_manage_job(category)" in POLICY
 assert "e.owner_id = (select auth.uid())" in POLICY
+assert "tc_can_manage_job(category)" in POLICY
+assert "govt_editor" in HTML
 
 print("Public website validation passed.")
 # Authentication controls must match the documented Supabase OTP and OAuth flows.
