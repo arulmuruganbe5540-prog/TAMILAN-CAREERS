@@ -51,3 +51,12 @@ test('job alert preferences are authenticated, user-scoped and channel-whitelist
 });
 
 test('broadcast notification RPC is Super Admin-only and validated',()=>{assert.match(adapter,/tc_send_broadcast_notification/);assert.match(adapter,/context\.adminRole !== 'super_admin'/);assert.match(adapter,/p_title:/);assert.match(adapter,/p_body:/);assert.match(adapter,/p_target_url:/);});
+
+
+test('notification read updates are explicitly scoped to the signed-in owner', () => {
+  const start = adapter.indexOf('async function markNotificationRead');
+  const end = adapter.indexOf('\n  }', start);
+  const fn = adapter.slice(start, end);
+  assert.match(fn, /requireUser\(await currentUser\(\)\)/);
+  assert.match(fn, /eq\('id', notificationId\)\.eq\('user_id', user\.id\)/);
+});
