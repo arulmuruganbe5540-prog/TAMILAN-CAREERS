@@ -175,3 +175,6 @@ assert "setTimeout(tick,1000)" in HTML
 
 # Admin lookup must tolerate users who have more than one assigned role.
 assert ".in('role',['super_admin','admin','govt_editor']).limit(1).maybeSingle()" in HTML
+
+# Published jobs with missing published_at must not be sorted ahead of dated listings.
+assert ".order('published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false})" in HTML
