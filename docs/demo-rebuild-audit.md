@@ -220,3 +220,11 @@ This branch is a staging workspace. Do not merge or deploy to `main` until all d
 - The latest head commit only changes this audit document; the workflow path filters do not include `docs/**`, so GitHub correctly did not start a new CI run for that documentation-only commit.
 - Re-read the live migration ledger: it still records the three post-reset applied migrations under versions `20261219134828`, `20261219135514`, and `20261219144112`, while the release branch SQL files use different versions/names for those migrations and include an unrecorded job-alert-preferences migration file. The replay mismatch remains unresolved.
 - No production changes were made. Do not mark PR ready, merge, or deploy until the backup/export, isolated restore, visual comparison, and authenticated flow gates are complete.
+
+
+## Backup workflow failure root-cause check — 2026-12-19
+- Retrieved the two historical `Secure Supabase Database Backup` workflow job logs (run IDs `45864387343` and `45864239065`) from the pre-reset backup branch.
+- Both runs stopped in the initial required-secret validation step, before URL parsing, DNS lookup, database connection, or any pg_dump command. The explicit log message is `Missing SUPABASE_DB_URL repository secret`; the environment showed the secret was empty. Therefore the earlier assumption that these two runs failed because of DNS/host resolution was incorrect and is superseded by this log evidence.
+- The logs do not reveal whether `BACKUP_ENCRYPTION_KEY` is configured because validation exits immediately on the missing database URL. No secret values were printed or accessed.
+- Correct blocker: the repository Actions secret `SUPABASE_DB_URL` is absent or unavailable to those workflow runs. The backup cannot begin until a valid database connection string is configured as a GitHub Actions secret; then the workflow must be rerun and its URL parsing, network connectivity, dump, encryption, and restore verification stages inspected.
+- No workflow was dispatched in this pass, no secrets were changed, and no production database or user data was touched.
