@@ -93,7 +93,7 @@ def filter_application_data(source: str) -> str:
 
 def validate_backup_archive(archive_path: Path) -> None:
     expected = {
-        "secure-backup/",
+        "secure-backup",
         "secure-backup/roles.sql",
         "secure-backup/schema.sql",
         "secure-backup/data.sql",
