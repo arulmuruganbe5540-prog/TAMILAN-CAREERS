@@ -36,16 +36,19 @@ Current access rules require verified employers to submit jobs; employer-created
 - Settings and audit history: `site_settings` and `audit_logs`.
 
 ## Required work before production
-1. Reconcile the demo's full job/profile/employer fields with the actual database columns and add only reviewed schema changes.
-2. Record the manually-created foundation schema as reproducible migrations; current database schema and migration history are not yet aligned.
+1. [Partially completed] Added profile, employer and job fields required by the demo through migration `20261219114432_extend_demo_portal_profile_job_fields`; finish mapping every form field before UI integration.
+2. Record the manually-created foundation schema as reproducible migrations; current database schema and migration history are not yet aligned. The three follow-up hardening/extension migrations are now stored in this branch, but the original nine-table foundation SQL still needs a canonical baseline.
 3. [Completed in Supabase] Restrict application updates to the status column; applicants may only withdraw active applications, employers may perform allowed review transitions, and admins retain privileged review. Verified the column grants and trigger.
-4. Replace all simulated actions with authenticated Supabase operations and handle email-confirmation states.
-5. Configure the intended Super Admin identity explicitly; no admin role is currently assigned.
+4. [Started] Added `assets/js/tc-demo-backend.js` for Supabase Auth, profiles, employers, published jobs, applications, saved jobs and notifications. UI event handlers still need to be connected, and email-confirmation flows need end-to-end testing.
+5. [Pending owner input] Configure the intended Super Admin identity explicitly; no admin role is currently assigned. Admin checks now separate `super_admin`/`admin` from `govt_editor` and `job_editor`, with category-scoped job access.
 6. Run mobile/desktop browser tests, RLS tests, auth tests, route checks, and a production smoke test before merging to `main`.
 
 ## Completed backend hardening in this rebuild
 - Applied migration `20261219114327_restrict_public_table_grants`: removed blanket `anon`/`authenticated` table grants and restored only required per-table privileges. Verified `anon` has read-only access to `jobs` and no access to private account/application tables.
-- Applied migration `20261219114352_secure_job_application_status_updates`: authenticated clients can update only `job_applications.status`; a trigger enforces applicant withdrawal and employer review transitions. Verified table-level UPDATE is revoked, status-column UPDATE is granted, and the trigger is installed.
+- Applied migration `20261219114352_secure_job_application_status_updates`: authenticated clients can update only `job_applications.status`; a trigger enforces applicant withdrawal and employer review transitions. Verified table-level UPDATE is revoked, status-column UPDATE is granted, and a temporary transaction test confirmed allowed withdrawal and rejected invalid status transitions.
+- Applied migration `20261219114432_extend_demo_portal_profile_job_fields`: added registration, employer-verification and job-detail fields without deleting existing rows.
+- Applied migration `20261219114455_capture_registration_profile_metadata`: Auth signup trigger now captures supported seeker profile fields from signup metadata.
+- Applied migration `20261219114620_scope_admin_job_permissions`: only `super_admin`/`admin` receive full administration; government and private/international editors are scoped to their categories.
 
 ## Deployment rule
 This branch is a staging workspace. Do not merge or deploy to `main` until all demo routes work with real backend data and the security checks pass. Preserve the custom-domain `CNAME` file and the existing live-site safeguards.
