@@ -37,7 +37,7 @@ assert "let authEventSeen=false" in HTML
 assert "authEventSeen=true;user=s?.user||null" in HTML
 assert "if(!authEventSeen){user=data.session?.user||null;account();admin()}" in HTML
 assert "Sign out" in HTML
-assert "onAuthStateChange((_e,s)=>{user=s?.user||null;queueMicrotask(()=>{account();admin()})})" in HTML
+assert "onAuthStateChange((_e,s)=>{authEventSeen=true;user=s?.user||null;queueMicrotask(()=>{account();admin()})})" in HTML
 assert "Google sign-in could not start. Check your connection and try again." in HTML
 assert "b.disabled=true" in HTML and "Connecting to Google…" in HTML
 assert "function safeUrl(value)" in HTML and "u.protocol==='https:'" in HTML
