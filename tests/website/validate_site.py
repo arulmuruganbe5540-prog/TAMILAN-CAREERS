@@ -178,3 +178,21 @@ assert ".in('role',['super_admin','admin','govt_editor']).limit(1).maybeSingle()
 
 # Published jobs with missing published_at must not be sorted ahead of dated listings.
 assert ".order('published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false})" in HTML
+
+
+# Admin job creation must be source-verified, government-only, and draft-only.
+assert 'id="jobform"' in HTML
+assert 'name="official_notification_url"' in HTML
+assert 'name="source_verified" type="checkbox" value="yes" required' in HTML
+draft_start = HTML.index("async function draft(e)")
+draft_end = HTML.index("document.querySelectorAll('a[href=\"#central\"]')", draft_start)
+DRAFT = HTML[draft_start:draft_end]
+assert "p.source_verified!=='yes'" in DRAFT
+assert "p.government_level==='state'&&!p.state.trim()" in DRAFT
+assert "p.application_start>p.application_end" in DRAFT
+assert "!safeUrl(p.official_notification_url)" in DRAFT
+assert "p.category='government'" in DRAFT
+assert "p.status='draft'" in DRAFT
+assert "p.created_by=user.id" in DRAFT
+assert "sb.from('jobs').insert(p)" in DRAFT
+assert "p.status='published'" not in DRAFT
