@@ -110,6 +110,11 @@ def validate_backup_archive(archive_path: Path) -> None:
                 raise ValueError(f"Unexpected path in backup archive: {member.name!r}")
             if member.name in seen:
                 raise ValueError(f"Duplicate path in backup archive: {member.name!r}")
+            if member.name == "secure-backup":
+                if not member.isdir():
+                    raise ValueError("Backup root entry must be a directory.")
+            elif not member.isfile():
+                raise ValueError(f"SQL dump entry must be a regular file: {member.name!r}")
             seen.add(member.name)
             if member.isfile() and member.size <= 0:
                 raise ValueError(f"Empty SQL dump in backup archive: {member.name!r}")
