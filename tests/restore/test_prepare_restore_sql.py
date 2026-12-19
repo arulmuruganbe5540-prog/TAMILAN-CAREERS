@@ -14,6 +14,8 @@ class RestoreSqlPreparationTests(unittest.TestCase):
             "ALTER ROLE anon WITH NOLOGIN;\n"
             'CREATE ROLE "odd role";\n'
             "CREATE ROLE supabase_realtime_admin;\n"
+            'GRANT SET ON PARAMETER "log_min_messages" TO "supabase_realtime_admin";\n'
+            "ALTER ROLE supabase_realtime_admin WITH NOLOGIN;\n"
             "GRANT anon TO postgres;\n"
         )
         result = prepare_roles(source)
@@ -22,7 +24,7 @@ class RestoreSqlPreparationTests(unittest.TestCase):
         self.assertIn("ALTER ROLE anon WITH NOLOGIN;", result)
         self.assertIn("GRANT anon TO postgres;", result)
         self.assertIn("odd role", result)
-        self.assertNotIn("CREATE ROLE supabase_realtime_admin", result)
+        self.assertNotIn("supabase_realtime_admin", result)
 
     def test_data_filter_skips_only_platform_schemas_and_audit_log_entries(self):
         source = (
