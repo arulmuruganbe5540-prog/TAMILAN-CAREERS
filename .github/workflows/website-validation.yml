@@ -1,0 +1,21 @@
+name: Website Validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, build/new-tamilan-careers-from-demo]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-public-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate public website and inline JavaScript
+        run: python3 tests/website/validate_site.py
