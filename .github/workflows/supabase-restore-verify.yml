@@ -108,6 +108,21 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y postgresql-client
 
+      - name: Verify isolated PostgreSQL engine version
+        shell: bash
+        run: |
+          set -euo pipefail
+          db_url="postgresql://supabase_admin:postgres@127.0.0.1:5432/postgres"
+          actual_version="$(psql "$db_url" -v ON_ERROR_STOP=1 -Atqc "SHOW server_version")"
+          echo "Isolated restore engine: $actual_version"
+          case "$actual_version" in
+            17.11.*) ;;
+            *)
+              echo "::error::Restore container is not running PostgreSQL 17.11.x, the version recorded for Production."
+              exit 1
+              ;;
+          esac
+
       - name: Restore roles, schema, and data into isolated local database
         shell: bash
         run: |
