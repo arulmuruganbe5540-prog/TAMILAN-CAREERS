@@ -101,3 +101,5 @@ This branch is a staging workspace. Do not merge or deploy to `main` until all d
 - Checked the live `profiles` table schema before wiring fields. Skills are stored as a PostgreSQL text array and are normalized to/from comma-separated form in the UI.
 - Added frontend contract coverage. GitHub Actions run `50494671201` completed successfully: both JS syntax checks, inline HTML JS syntax, and backend/frontend contract suites passed.
 - Browser-level interaction and exact visual comparison are still outstanding; no production deployment.
+
+- Employer verification review: Admin and Super Admin panels load real request rows through existing RLS, create 5-minute signed links for private verification documents, and call a SECURITY INVOKER RPC to update the request and employer status atomically. No admin role was assigned; the database currently has zero admin_roles rows, so activation requires an explicitly authorized admin identity.
