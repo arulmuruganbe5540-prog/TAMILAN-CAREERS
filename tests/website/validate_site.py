@@ -23,6 +23,8 @@ assert "shouldCreateUser:false" in HTML
 assert "profiles').select('full_name')" in HTML
 assert "Sign out" in HTML
 assert "function safeUrl(value)" in HTML and "u.protocol==='https:'" in HTML
+assert "if(!sb){$('#authfeedback').textContent='Authentication service is unavailable.'" in HTML
+assert "Authentication → Email Templates → Magic Link" not in HTML
 assert "service_role" not in HTML.lower()
 assert "<table" not in HTML.lower()
 for forbidden in ("#private", "#intl", "Private Jobs", "International Jobs", "Latest Government Jobs"):
