@@ -404,7 +404,7 @@
     const context = await sessionContext();
     if (!context.employer && !context.adminRole) throw new Error('நிறுவன அல்லது Admin அனுமதி தேவை.');
     let query = db.from('job_applications')
-      .select('*, jobs!inner(id,title,organization,employer_id,category), profiles!job_applications_applicant_id_fkey(id,full_name,city,state,qualification,experience_years,skills)')
+      .select('*, jobs!inner(id,title,organization,employer_id,category)')
       .order('created_at', { ascending: false });
     if (context.employer) query = query.eq('jobs.employer_id', context.employer.id);
     const result = await query;
