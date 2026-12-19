@@ -22,8 +22,8 @@ assert "verifyOtp" in HTML and "type:'email'" in HTML
 assert "shouldCreateUser:false" in HTML
 assert 'name="name" autocomplete="name" required' in HTML
 assert 'name="password" type="password" minlength="8" autocomplete="current-password" required' in HTML
-assert "$('passbox input').required=m!=='otp'" in HTML
-assert "$('otpbox input').required=true" in HTML
+assert "$('#passbox input').required=m!=='otp'" in HTML
+assert "$('#otpbox input').required=true" in HTML
 assert "profiles').select('full_name')" in HTML
 assert "Sign out" in HTML
 assert "function safeUrl(value)" in HTML and "u.protocol==='https:'" in HTML
