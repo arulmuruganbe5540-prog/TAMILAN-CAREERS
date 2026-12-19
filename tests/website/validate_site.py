@@ -64,6 +64,9 @@ assert "$('#authsubmit').disabled=true" in HTML
 assert "Unable to complete sign-in. Check your connection and try again." in HTML
 assert "finally{$('#authsubmit').disabled=false}" in HTML
 assert "Sign in with an authorised admin account before saving a draft." in HTML
+assert 'name="source_verified" type="checkbox" value="yes" required' in HTML
+assert "if(p.source_verified!=='yes')" in HTML
+assert "delete p.source_verified" in HTML
 assert "Could not save the draft. Check your connection and permissions." in HTML
 assert "Authentication → Email Templates → Magic Link" not in HTML
 assert "service_role" not in HTML.lower()
