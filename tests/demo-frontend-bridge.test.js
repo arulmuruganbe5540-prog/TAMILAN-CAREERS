@@ -9,3 +9,14 @@ test('employer application feed does not expose applicant profile rows',()=>{ass
 test('seeker alert form persists only the signed-in user preferences',()=>{assert.match(bridge,/FORMS\.alerts=async f=>/);assert.match(bridge,/B\.saveJobAlertPreferences/);assert.match(bridge,/d\.getAll\('via'\)/);assert.match(bridge,/விருப்பங்கள் பாதுகாப்பாகச் சேமிக்கப்பட்டன/);});
 
 test('seeker profile edit form saves only supported profile fields through Supabase',()=>{assert.match(html,/data-f="seekProfile"/);assert.match(html,/\['profile','சுயவிவரத்தைத் திருத்து'\]/);assert.match(bridge,/FORMS\.seekProfile=async f=>/);assert.match(bridge,/B\.updateProfile\(fields\)/);assert.match(bridge,/skills:v\(d,'skills'\)\.split\(','\)/);assert.match(bridge,/job_preferences:d\.getAll\('pref'\)/);});
+
+test('Admin company verification review uses the secured RPC and signed document links',()=>{
+  assert.match(adapter,/async function listEmployerVerificationRequests\(\)/);
+  assert.match(adapter,/B\.rpc\('review_employer_verification_request'/);
+  assert.match(adapter,/if \(!context\.adminRole\) throw new Error\('Admin அனுமதி தேவை\.'/);
+  assert.match(bridge,/B\.listEmployerVerificationRequests\(\)/);
+  assert.match(bridge,/A\.reviewVerification=async t=>/);
+  assert.match(html,/data-a="reviewVerification"/);
+  assert.match(html,/\['emp','நிறுவன சரிபார்ப்பு'\]/);
+  assert.match(adapter,/createSignedUrl\(path, 300\)/);
+});
