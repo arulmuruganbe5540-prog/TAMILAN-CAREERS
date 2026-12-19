@@ -172,3 +172,6 @@ assert "Date.now()+30000" in HTML
 assert "Please wait ${remaining} seconds before requesting another code." in HTML
 assert "Resend in 30s" in HTML
 assert "setTimeout(tick,1000)" in HTML
+
+# Admin lookup must tolerate users who have more than one assigned role.
+assert ".in('role',['super_admin','admin','govt_editor']).limit(1).maybeSingle()" in HTML
