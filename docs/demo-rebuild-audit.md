@@ -1,0 +1,128 @@
+# Demo rebuild integration audit
+
+## Source of truth
+- User-approved visual reference: `Tamilan Careers – டெமோ வெப்சைட்.html` (133,523 characters; 179,688 bytes).
+- Preserve its Tamil copy, layout, typography, colour system, dark theme, mobile navigation, animations, cards, menus and route names.
+- Do not publish this file unchanged: it is a browser-only prototype, not a production application.
+
+## Route inventory
+`home`, `search`, `govt`, `qual`, `dept`, `state`, `private`, `intl`, `job`, `seeker`, `employer`, `admin`, `superadmin`, `roadmap`, `about`, `contact`, `privacy`, `terms`, `disclaimer`.
+
+## Prototype-only behaviour to replace
+- In-memory state is reset on reload; there is no Supabase client or persistent backend in the demo.
+- Seeded job/company/candidate records are illustrative and must not be represented as real openings or verified employers.
+- Demo usernames/passwords and the client-side Super Admin gate must be removed entirely.
+- Demo auto-publisher, notifications, backup, approvals, candidate contact, and application flows are simulations; never show a success message until a real server operation succeeds.
+- Placeholder application URLs and sample AdSense/analytics identifiers must not be published.
+- Keep the UI components and user-facing copy while replacing only the data/auth/action layer.
+
+## Reference reconciliation
+- The existing open PR #115 preview is a different layout and is not the user-uploaded HTML reference. It must not be substituted for the approved file.
+- The uploaded reference is 133,523 bytes with 955 lines and one inline application script. Its Tamil labels, typography, colour system, responsive navigation, route names and animation must be preserved in the eventual integration.
+- The reference contains illustrative job/employer/seeker records, plaintext demo passwords, a client-side Super Admin gate, simulated auto-posting, and placeholder analytics/AdSense settings. None of those are production-safe and must be replaced or disabled before publishing.
+
+## Current production backend foundation
+The active Supabase project currently has these RLS-enabled public tables:
+- `profiles`: user profile basics.
+- `employers`: company records with owner and verification status.
+- `jobs`: public job records and official-source URLs.
+- `job_applications`, `saved_jobs`, `notifications`.
+- `admin_roles`, `site_settings`, `audit_logs`.
+
+Current access rules require verified employers to submit jobs; employer-created jobs remain draft/pending, and admins publish. Admin role assignments currently have not been configured. Never infer or bootstrap the Super Admin account from a guessed email.
+
+## Integration mapping
+- Seeker sign-in/registration: Supabase Auth; profile rows are created by the Auth trigger.
+- Employer registration: Supabase Auth plus a pending employer record; verification remains an admin-controlled workflow.
+- Public listings and job detail pages: published rows from `jobs`.
+- Save/apply: `saved_jobs` and `job_applications`.
+- Alerts: `notifications`.
+- Admin access: server-side role check against `admin_roles`; never trust user-editable metadata or browser state.
+- Settings and audit history: `site_settings` and `audit_logs`.
+
+## Required work before production
+1. [Partially completed] Added profile, employer and job fields required by the demo through migration `20261219114432_extend_demo_portal_profile_job_fields`; finish mapping every form field before UI integration.
+2. Record the manually-created foundation schema as reproducible migrations; current database schema and migration history are not yet aligned. The three follow-up hardening/extension migrations are now stored in this branch, but the original nine-table foundation SQL still needs a canonical baseline.
+3. [Completed in Supabase] Restrict application updates to the status column; applicants may only withdraw active applications, employers may perform allowed review transitions, and admins retain privileged review. Verified the column grants and trigger.
+4. [Backend adapter expanded] `assets/js/tc-demo-backend.js` now covers Supabase Auth, profiles, employers, published jobs, employer job lists, applications, saved jobs, notifications, employer verification requests, private document uploads, resume uploads and site settings. The exact uploaded HTML UI is not yet wired to this adapter; email-confirmation and authenticated end-to-end flows remain unverified.
+5. [Pending owner input] Configure the intended Super Admin identity explicitly; no admin role is currently assigned. Admin checks now separate `super_admin`/`admin` from `govt_editor` and `job_editor`, with category-scoped job access.
+6. Run mobile/desktop browser tests, RLS tests, auth tests, route checks, and a production smoke test before merging to `main`.
+
+## Completed backend hardening in this rebuild
+- Applied migration `20261219114327_restrict_public_table_grants`: removed blanket `anon`/`authenticated` table grants and restored only required per-table privileges. Verified `anon` has read-only access to `jobs` and no access to private account/application tables.
+- Applied migration `20261219114352_secure_job_application_status_updates`: authenticated clients can update only `job_applications.status`; a trigger enforces applicant withdrawal and employer review transitions. Verified table-level UPDATE is revoked, status-column UPDATE is granted, and a temporary transaction test confirmed allowed withdrawal and rejected invalid status transitions.
+- Applied migration `20261219114432_extend_demo_portal_profile_job_fields`: added registration, employer-verification and job-detail fields without deleting existing rows.
+- Applied migration `20261219114455_capture_registration_profile_metadata`: Auth signup trigger now captures supported seeker profile fields from signup metadata.
+- Applied migration `20261219114620_scope_admin_job_permissions`: only `super_admin`/`admin` receive full administration; government and private/international editors are scoped to their categories.
+- Applied migration `20261219114703_restore_employer_verification_storage_access`: added an RLS-protected employer verification request workflow and repaired the existing private document-storage policy so it uses the current `employers` table rather than removed legacy tables.
+- Added resume and company-verification document upload helpers to the adapter, matching the existing private bucket rules and file-size limits. GitHub Actions Node syntax check passed after the adapter updates.
+
+## Deployment rule
+This branch is a staging workspace. Do not merge or deploy to `main` until all demo routes work with real backend data and the security checks pass. Preserve the custom-domain `CNAME` file and the existing live-site safeguards.
+
+
+## Latest continuation checkpoint
+- Extended the Supabase adapter with employer job listings, employer application review, role-scoped job status changes, application status transitions, and Super Admin site-setting reads/writes.
+- Publication status changes now set or clear `published_at`; removed a browser delete method because the current RLS model intentionally does not grant direct job deletion.
+- Added `tests/demo-backend-adapter.test.js` covering Auth/session roles, published-only job reads, user-scoped saved/application data, employer/admin operation presence, and absence of demo credentials/service-role secrets.
+- GitHub Actions backend adapter syntax and contract tests passed on commit `430faa654612ecb3ac104713a71ec75fa7b5a894` (run 50484110933 for the subsequent workflow commit `33ce4d8bdc2c48e62853f745321f7c6af375fd56` completed successfully).
+- A further correction to publication timestamps and removal of unsupported delete action is committed as `5e6b4eb23b144563320652c1bfcd724ab82928a7`; validation is being rerun.
+- No frontend integration, merge to `main`, or live deployment has been performed. The current `main/index.html` remains the blank 194-byte shell; the full website must not be represented as restored.
+
+
+## Frontend integration checkpoint — 2026-12-19
+- Staging homepage now uses the supplied Tamil demo UI structure, visual system, animations, responsive navigation, and route design.
+- Removed fake seeded jobs, sample candidate/employer/admin accounts, demo login passwords, and the browser-only Super Admin challenge gate.
+- Added a Supabase frontend bridge for sign-in, seeker registration, employer registration, job posting, published-job reads, saved jobs, applications, logout, and job status transitions.
+- Public ad slots are disabled while AdSense approval is pending. Unsupported server-dependent features are disabled rather than reporting fake success.
+- Added frontend bridge contract tests and expanded CI for HTML inline JavaScript, backend adapter, frontend bridge, and both test suites.
+- No merge to main and no live deployment. Remaining: browser visual regression, real Supabase role tests, employer document verification, profile editing, notifications/complaints/backup/settings APIs, and secure server worker for automated job discovery.
+
+
+## Security and data-integrity follow-up — 2026-12-19
+- Confirmed the live Supabase project is healthy and the public tables have RLS enabled. The current `profiles_select` policy exposes profile rows only to the owner or an admin.
+- Kept that policy intact. The employer application feed no longer joins private applicant profiles; candidate search/contact remains disabled until a consent-scoped access path is implemented.
+- Employer registration now submits the supplied registration/license document through the existing private verification bucket workflow when a file is provided. Employer job/application views use the authenticated employer's RLS scope.
+- Removed sample visitor metrics and changed the Super Admin analytics panel to state that real Analytics integration is still pending.
+- Confirmed all four CSS blocks in the staging HTML are byte-for-byte identical to the uploaded reference (22,627 CSS characters). Demo passwords, fake seeded job listings, browser-only gate hashes, and placeholder AdSense/GA IDs are absent from the staging HTML.
+- GitHub Actions run `50493740062` completed successfully on the frontend privacy/analytics UI update: backend syntax, bridge syntax, inline HTML JavaScript, and both contract test suites passed. No production deployment or main-branch merge has occurred.
+
+
+## User job-alert preferences — 2026-12-19
+- Added `tc_job_alert_preferences` for per-user state, qualification, and selected channels (`wa`, `mail`, `push`). RLS is enabled with owner-only SELECT/INSERT/UPDATE/DELETE policies; verified directly in the active Supabase project.
+- Added authenticated adapter methods to read and upsert the signed-in user's preferences. Channel values are allow-listed in the browser adapter and constrained again in PostgreSQL.
+- Connected the existing Tamil seeker alert form to save those preferences and reload them into the form with the previously selected state, qualification, and channels. The UI explicitly says provider delivery is a separate integration; it does not claim WhatsApp/email/push messages were sent.
+- Added backend and frontend contract coverage. GitHub Actions run `50494040359` completed successfully, including Supabase adapter syntax, frontend bridge syntax, approved HTML inline JavaScript syntax, and both contract test suites. Production deployment remains blocked pending full end-to-end and visual verification.
+
+
+## Seeker profile editing — 2026-12-19
+- Added a Tamil "Edit profile" tab to the existing seeker dashboard. It edits name, phone, city, pincode, date of birth, gender, marital status, state, qualification, experience, skills, job preferences and passport availability.
+- Form submission uses the authenticated `updateProfile` adapter and updates the in-memory dashboard only after Supabase confirms the update. Profile RLS remains owner/admin-only; no policy was weakened.
+- Checked the live `profiles` table schema before wiring fields. Skills are stored as a PostgreSQL text array and are normalized to/from comma-separated form in the UI.
+- Added frontend contract coverage. GitHub Actions run `50494671201` completed successfully: both JS syntax checks, inline HTML JS syntax, and backend/frontend contract suites passed.
+- Browser-level interaction and exact visual comparison are still outstanding; no production deployment.
+
+- Employer verification review: Admin and Super Admin panels load real request rows through existing RLS, create 5-minute signed links for private verification documents, and call a SECURITY INVOKER RPC to update the request and employer status atomically. No admin role was assigned; the database currently has zero admin_roles rows, so activation requires an explicitly authorized admin identity.
+
+- Broadcast notifications: Super Admin-only server RPC broadcasts to confirmed, non-deleted Auth users, validates title/body and HTTPS destination, and inserts user-scoped notification rows. Super Admin notification panel displays the latest 50 rows (30 rendered). WhatsApp/email/push delivery remains a separate integration.
+
+
+## Production-readiness review — 2026-12-19 (latest)
+- The exact demo HTML is now connected to the Supabase adapter through `assets/js/tc-demo-frontend-bridge.js`; the earlier checkpoint above saying the UI was not yet wired is historical and superseded.
+- Employer verification upload is now available after email confirmation from the employer dashboard. It reuses an active verification request and uploads to the private `company-verification` bucket; accepted formats are PDF/JPG/PNG/WEBP, maximum 10 MB.
+- Latest GitHub Actions run `50506653849` passed: backend/bridge syntax, approved inline HTML JavaScript syntax, backend adapter contracts, frontend bridge contracts, and automatic job-alert migration contracts.
+- PR #148 remains an open draft on `demo-rebuild-release`; it has not been merged. The live `main` site has not been replaced by this build.
+- CSS parity check remains exact for all four CSS blocks (22,627 characters), but rendered pixel-level comparison has not been completed because no connected browser session is available.
+- Authenticated end-to-end tests (signup confirmation, sign-in, profile update, apply/save, employer verification upload and admin review) have not yet been run. Do not mark these as passed based only on static contract tests.
+- The original foundation schema still needs a canonical baseline migration so a clean Supabase project can be reconstructed from repository migrations. Existing live data and policies must be preserved while preparing that baseline.
+- Supabase Auth leaked-password protection remains disabled and must be enabled in the project Auth security settings before production release.
+- No admin role is configured. Do not assign one until the owner explicitly confirms the authorized account identity.
+- Release gate: keep PR #148 in draft until browser visual parity, real authenticated flows, reproducible schema baseline, and remaining security settings are checked. Preserve `CNAME`, existing Auth users, storage buckets/objects, and all existing live-site content/data.
+
+
+## Final security gate update — 2026-12-19
+- Latest PR #148 head `9d33c78a0b4bf045146ec51b008b02f2563a1c17` passed GitHub Actions run `50508431869`; all syntax and contract-test steps completed successfully.
+- A fresh all-schema Supabase table audit found `private.translation_review_audit` with RLS disabled. `anon` and `authenticated` currently have no direct SELECT or INSERT table privileges; the `private` schema itself grants USAGE to both roles. No policies exist on the audit table.
+- The table is written by `private.record_tamil_translation_audit()` only through a SECURITY DEFINER trigger function owned by `postgres` (`rolbypassrls=true`), with an empty search_path. The linter still flags the table because RLS is disabled. Do not enable RLS automatically: if enabled without policies, direct role access will be blocked; the trigger writer should continue to bypass RLS as owner. Owner must decide whether to add RLS now, and what policy model (if any) is required.
+- The other current security warnings remain: leaked-password protection disabled in Supabase Auth, and the authenticated-executable Super Admin broadcast SECURITY DEFINER RPC (which performs its own `auth.uid()` and `super_admin` role check). Do not weaken the RPC guard.
+- Release remains blocked: PR is still Draft; no browser visual parity or authenticated end-to-end tests; canonical baseline migration is still missing; no admin role configured. No live deployment has occurred.

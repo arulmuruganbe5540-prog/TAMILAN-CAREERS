@@ -1,0 +1,28 @@
+name: Demo rebuild backend and frontend checks
+on:
+  push:
+    branches: [demo-rebuild, demo-rebuild-release]
+    paths: ["index.html","assets/js/tc-demo-backend.js","assets/js/tc-demo-frontend-bridge.js","tests/demo-backend-adapter.test.js","tests/demo-frontend-bridge.test.js","tests/auto-job-alert-migration.test.js","supabase/migrations/**",".github/workflows/demo-backend-check.yml"]
+  pull_request:
+    paths: ["index.html","assets/js/tc-demo-backend.js","assets/js/tc-demo-frontend-bridge.js","tests/demo-backend-adapter.test.js","tests/demo-frontend-bridge.test.js","tests/auto-job-alert-migration.test.js","supabase/migrations/**",".github/workflows/demo-backend-check.yml"]
+permissions:
+  contents: read
+jobs:
+  syntax-and-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Check Supabase adapter syntax
+        run: node --check assets/js/tc-demo-backend.js
+      - name: Check frontend bridge syntax
+        run: node --check assets/js/tc-demo-frontend-bridge.js
+      - name: Check approved HTML inline JavaScript syntax
+        run: node -e "const fs=require('fs');const vm=require('vm');const html=fs.readFileSync('index.html','utf8');const match=html.match(/<script>\\s*([\\s\\S]*?)\\s*<\\/script>/);if(!match)throw Error('inline app script not found');new vm.Script(match[1]);"
+      - name: Run backend adapter contract tests
+        run: node --test tests/demo-backend-adapter.test.js
+      - name: Run frontend bridge contract tests
+        run: node --test tests/demo-frontend-bridge.test.js
+      - name: Run automatic job-alert migration contract tests
+        run: node --test tests/auto-job-alert-migration.test.js
