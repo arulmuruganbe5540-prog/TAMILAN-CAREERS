@@ -50,6 +50,8 @@ assert 'name="selection_process"' in HTML
 assert 'name="application_method"' in HTML
 assert "$('#passbox input').autocomplete=m==='signup'?'new-password':'current-password'" in HTML
 assert "if(!safeUrl(p.official_notification_url)||(p.official_apply_url&&!safeUrl(p.official_apply_url)))" in HTML
+assert "p.government_level==='state'&&!p.state.trim()" in HTML
+assert "p.application_start>p.application_end" in HTML
 assert "if(!sb){$('#authfeedback').textContent='Authentication service is unavailable.'" in HTML
 assert "$('#authsubmit').disabled=true" in HTML
 assert "Unable to complete sign-in. Check your connection and try again." in HTML
