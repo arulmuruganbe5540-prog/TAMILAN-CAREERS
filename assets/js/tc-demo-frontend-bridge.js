@@ -28,7 +28,7 @@ FORMS.report=()=>toast('புகார் பதிவு API இணைக்�
 FORMS.autoSrcAdd=()=>toast('தானியங்கி மூலங்கள் Server அமைப்பில் சேமிக்கப்படும் வரை இந்த வசதி நிறுத்தப்பட்டுள்ளது.');
 FORMS.mAdd=()=>toast('பட்டியல் மாற்ற API இணைக்கப்படும் வரை இந்த வசதி நிறுத்தப்பட்டுள்ளது.');
 FORMS.newAdmin=()=>toast('புதிய Admin உருவாக்கம் பாதுகாப்பான Admin API இணைந்த பிறகு கிடைக்கும்.');
-FORMS.alerts=()=>toast('அறிவிப்பு சேமிப்பு வசதி அடுத்த Backend கட்டத்தில் இணைக்கப்படும்.');
+FORMS.alerts=async f=>{const d=data(f);try{const preferences=await B.saveJobAlertPreferences({state:v(d,'state'),qualification:v(d,'qual'),channels:d.getAll('via')});if(S.session)S.session.jobAlerts=preferences;toast('உங்கள் வேலை அறிவிப்பு விருப்பங்கள் பாதுகாப்பாகச் சேமிக்கப்பட்டன. அறிவிப்புகளை அனுப்பும் சேவை தனியாக இணைக்கப்படும்.');}catch(e){err(e);}};
 document.addEventListener('change',e=>{if(e.target.matches('[data-su], [data-s]')){e.stopImmediatePropagation();e.preventDefault();toast('இந்த அமைப்பு பாதுகாப்பான Server சேமிப்பு இணைந்ததும் செயல்படும்.');}},true);
 clearDemo();refresh();w.addEventListener('focus',refresh);w.addEventListener('online',refresh);w.TCDemoBridge=Object.freeze({refresh});
 })(window);
