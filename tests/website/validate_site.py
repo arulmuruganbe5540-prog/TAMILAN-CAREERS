@@ -6,6 +6,11 @@ from html.parser import HTMLParser
 
 ROOT = Path(__file__).resolve().parents[2]
 HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+PRIVACY = (ROOT / "privacy.html").read_text(encoding="utf-8")
+assert "registration, sign-in and account identification" in PRIVACY
+assert "saved-job" not in PRIVACY.lower()
+assert "Supabase provides the website's authentication" in PRIVACY
+assert '<html lang="en">' in PRIVACY
 
 class Parser(HTMLParser):
     pass
