@@ -196,3 +196,21 @@ assert "p.status='draft'" in DRAFT
 assert "p.created_by=user.id" in DRAFT
 assert "sb.from('jobs').insert(p)" in DRAFT
 assert "p.status='published'" not in DRAFT
+
+
+# Public homepage must remain English-only and government-jobs-only.
+assert "Central Government Jobs" in HTML
+assert "All State Government Jobs" in HTML
+assert "Latest Government Jobs" not in HTML
+assert "<table" not in HTML.lower()
+assert "International Jobs" not in HTML
+assert "Private Jobs" not in HTML
+assert "தமிழ்" not in HTML
+assert "lang-switch" not in HTML
+assert "language-selector" not in HTML
+
+# Public job retrieval must restrict category/status and enforce expiry in the client.
+assert ".eq('category','government')" in HTML
+assert ".eq('status','published')" in HTML
+assert "function active(j)" in HTML
+assert "10*864e5" in HTML or "10 * 864e5" in HTML
