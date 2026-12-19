@@ -1,7 +1,7 @@
 # Demo rebuild integration audit
 
 ## Source of truth
-- User-approved visual reference: `Tamilan Careers – டெமோ வெப்சைட்.html` (133,523 bytes).
+- User-approved visual reference: `Tamilan Careers – டெமோ வெப்சைட்.html` (133,523 characters; 179,688 bytes).
 - Preserve its Tamil copy, layout, typography, colour system, dark theme, mobile navigation, animations, cards, menus and route names.
 - Do not publish this file unchanged: it is a browser-only prototype, not a production application.
 
