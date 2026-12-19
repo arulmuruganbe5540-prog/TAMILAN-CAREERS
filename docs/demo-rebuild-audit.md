@@ -1,7 +1,7 @@
 # Demo rebuild integration audit
 
 ## Source of truth
-- User-approved visual reference: `Tamilan Careers – டெமோ வெப்சைட்.html` (179,688 bytes).
+- User-approved visual reference: `Tamilan Careers – டெமோ வெப்சைட்.html` (133,523 bytes).
 - Preserve its Tamil copy, layout, typography, colour system, dark theme, mobile navigation, animations, cards, menus and route names.
 - Do not publish this file unchanged: it is a browser-only prototype, not a production application.
 
@@ -15,6 +15,11 @@
 - Demo auto-publisher, notifications, backup, approvals, candidate contact, and application flows are simulations; never show a success message until a real server operation succeeds.
 - Placeholder application URLs and sample AdSense/analytics identifiers must not be published.
 - Keep the UI components and user-facing copy while replacing only the data/auth/action layer.
+
+## Reference reconciliation
+- The existing open PR #115 preview is a different layout and is not the user-uploaded HTML reference. It must not be substituted for the approved file.
+- The uploaded reference is 133,523 bytes with 955 lines and one inline application script. Its Tamil labels, typography, colour system, responsive navigation, route names and animation must be preserved in the eventual integration.
+- The reference contains illustrative job/employer/seeker records, plaintext demo passwords, a client-side Super Admin gate, simulated auto-posting, and placeholder analytics/AdSense settings. None of those are production-safe and must be replaced or disabled before publishing.
 
 ## Current production backend foundation
 The active Supabase project currently has these RLS-enabled public tables:
@@ -39,7 +44,7 @@ Current access rules require verified employers to submit jobs; employer-created
 1. [Partially completed] Added profile, employer and job fields required by the demo through migration `20261219114432_extend_demo_portal_profile_job_fields`; finish mapping every form field before UI integration.
 2. Record the manually-created foundation schema as reproducible migrations; current database schema and migration history are not yet aligned. The three follow-up hardening/extension migrations are now stored in this branch, but the original nine-table foundation SQL still needs a canonical baseline.
 3. [Completed in Supabase] Restrict application updates to the status column; applicants may only withdraw active applications, employers may perform allowed review transitions, and admins retain privileged review. Verified the column grants and trigger.
-4. [Started] Added `assets/js/tc-demo-backend.js` for Supabase Auth, profiles, employers, published jobs, applications, saved jobs and notifications. UI event handlers still need to be connected, and email-confirmation flows need end-to-end testing.
+4. [Backend adapter expanded] `assets/js/tc-demo-backend.js` now covers Supabase Auth, profiles, employers, published jobs, employer job lists, applications, saved jobs, notifications, employer verification requests, private document uploads, resume uploads and site settings. The exact uploaded HTML UI is not yet wired to this adapter; email-confirmation and authenticated end-to-end flows remain unverified.
 5. [Pending owner input] Configure the intended Super Admin identity explicitly; no admin role is currently assigned. Admin checks now separate `super_admin`/`admin` from `govt_editor` and `job_editor`, with category-scoped job access.
 6. Run mobile/desktop browser tests, RLS tests, auth tests, route checks, and a production smoke test before merging to `main`.
 
@@ -54,3 +59,12 @@ Current access rules require verified employers to submit jobs; employer-created
 
 ## Deployment rule
 This branch is a staging workspace. Do not merge or deploy to `main` until all demo routes work with real backend data and the security checks pass. Preserve the custom-domain `CNAME` file and the existing live-site safeguards.
+
+
+## Latest continuation checkpoint
+- Extended the Supabase adapter with employer job listings, employer application review, role-scoped job status changes, application status transitions, and Super Admin site-setting reads/writes.
+- Publication status changes now set or clear `published_at`; removed a browser delete method because the current RLS model intentionally does not grant direct job deletion.
+- Added `tests/demo-backend-adapter.test.js` covering Auth/session roles, published-only job reads, user-scoped saved/application data, employer/admin operation presence, and absence of demo credentials/service-role secrets.
+- GitHub Actions backend adapter syntax and contract tests passed on commit `430faa654612ecb3ac104713a71ec75fa7b5a894` (run 50484110933 for the subsequent workflow commit `33ce4d8bdc2c48e62853f745321f7c6af375fd56` completed successfully).
+- A further correction to publication timestamps and removal of unsupported delete action is committed as `5e6b4eb23b144563320652c1bfcd724ab82928a7`; validation is being rerun.
+- No frontend integration, merge to `main`, or live deployment has been performed. The current `main/index.html` remains the blank 194-byte shell; the full website must not be represented as restored.
