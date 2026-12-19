@@ -27,3 +27,5 @@ jobs:
           node-version: 22
       - name: Check Supabase adapter syntax
         run: node --check assets/js/tc-demo-backend.js
+      - name: Run backend adapter contract tests
+        run: node --test tests/demo-backend-adapter.test.js
