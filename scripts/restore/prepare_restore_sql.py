@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import argparse
 import re
-from pathlib import Path
+import tarfile
+from pathlib import Path, PurePosixPath
 
 ROLE_CREATE = re.compile(r'^CREATE ROLE ("(?:[^"]|"")*"|[^;\s]+);\s*$')
 COPY_HEADER = re.compile(
@@ -90,12 +91,41 @@ def filter_application_data(source: str) -> str:
     return "".join(output)
 
 
+def validate_backup_archive(archive_path: Path) -> None:
+    expected = {
+        "secure-backup/",
+        "secure-backup/roles.sql",
+        "secure-backup/schema.sql",
+        "secure-backup/data.sql",
+    }
+    seen: set[str] = set()
+    with tarfile.open(archive_path, "r:gz") as archive:
+        for member in archive.getmembers():
+            path = PurePosixPath(member.name)
+            if path.is_absolute() or ".." in path.parts:
+                raise ValueError(f"Unsafe path in backup archive: {member.name!r}")
+            if member.issym() or member.islnk() or not (member.isdir() or member.isfile()):
+                raise ValueError(f"Unsupported file type in backup archive: {member.name!r}")
+            if member.name not in expected:
+                raise ValueError(f"Unexpected path in backup archive: {member.name!r}")
+            if member.name in seen:
+                raise ValueError(f"Duplicate path in backup archive: {member.name!r}")
+            seen.add(member.name)
+            if member.isfile() and member.size <= 0:
+                raise ValueError(f"Empty SQL dump in backup archive: {member.name!r}")
+    if seen != expected:
+        raise ValueError(f"Backup archive contents differ from expected files: {sorted(seen)}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("roles", "data"))
+    parser.add_argument("mode", choices=("roles", "data", "archive"))
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
     args = parser.parse_args()
+    if args.mode == "archive":
+        validate_backup_archive(args.source)
+        return
     source = args.source.read_text(encoding="utf-8")
     result = prepare_roles(source) if args.mode == "roles" else filter_application_data(source)
     args.target.write_text(result, encoding="utf-8")
