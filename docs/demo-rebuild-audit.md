@@ -68,3 +68,12 @@ This branch is a staging workspace. Do not merge or deploy to `main` until all d
 - GitHub Actions backend adapter syntax and contract tests passed on commit `430faa654612ecb3ac104713a71ec75fa7b5a894` (run 50484110933 for the subsequent workflow commit `33ce4d8bdc2c48e62853f745321f7c6af375fd56` completed successfully).
 - A further correction to publication timestamps and removal of unsupported delete action is committed as `5e6b4eb23b144563320652c1bfcd724ab82928a7`; validation is being rerun.
 - No frontend integration, merge to `main`, or live deployment has been performed. The current `main/index.html` remains the blank 194-byte shell; the full website must not be represented as restored.
+
+
+## Frontend integration checkpoint — 2026-12-19
+- Staging homepage now uses the supplied Tamil demo UI structure, visual system, animations, responsive navigation, and route design.
+- Removed fake seeded jobs, sample candidate/employer/admin accounts, demo login passwords, and the browser-only Super Admin challenge gate.
+- Added a Supabase frontend bridge for sign-in, seeker registration, employer registration, job posting, published-job reads, saved jobs, applications, logout, and job status transitions.
+- Public ad slots are disabled while AdSense approval is pending. Unsupported server-dependent features are disabled rather than reporting fake success.
+- Added frontend bridge contract tests and expanded CI for HTML inline JavaScript, backend adapter, frontend bridge, and both test suites.
+- No merge to main and no live deployment. Remaining: browser visual regression, real Supabase role tests, employer document verification, profile editing, notifications/complaints/backup/settings APIs, and secure server worker for automated job discovery.
