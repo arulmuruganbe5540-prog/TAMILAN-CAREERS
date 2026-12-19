@@ -116,6 +116,36 @@ class RestoreSqlPreparationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Empty SQL dump"):
                 validate_backup_archive(archive_path)
 
+    def test_archive_validator_rejects_symlinks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / "symlink.tar.gz"
+            with tarfile.open(archive_path, "w:gz") as archive:
+                root = tarfile.TarInfo("secure-backup")
+                root.type = tarfile.DIRTYPE
+                archive.addfile(root)
+                for name in ("roles.sql", "schema.sql", "data.sql"):
+                    info = tarfile.TarInfo(f"secure-backup/{name}")
+                    info.type = tarfile.SYMTYPE
+                    info.linkname = "../outside.sql"
+                    archive.addfile(info)
+            with self.assertRaisesRegex(ValueError, "Unsupported file type"):
+                validate_backup_archive(archive_path)
+
+    def test_archive_validator_rejects_duplicate_entries(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / "duplicate.tar.gz"
+            with tarfile.open(archive_path, "w:gz") as archive:
+                root = tarfile.TarInfo("secure-backup")
+                root.type = tarfile.DIRTYPE
+                archive.addfile(root)
+                for name in ("roles.sql", "schema.sql", "data.sql", "data.sql"):
+                    payload = b"sql"
+                    info = tarfile.TarInfo(f"secure-backup/{name}")
+                    info.size = len(payload)
+                    archive.addfile(info, io.BytesIO(payload))
+            with self.assertRaisesRegex(ValueError, "Duplicate path"):
+                validate_backup_archive(archive_path)
+
     def test_unterminated_skipped_copy_block_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "terminator"):
             filter_application_data("COPY auth.users (id) FROM stdin;\nrow\n")
