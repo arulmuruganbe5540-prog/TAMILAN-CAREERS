@@ -50,6 +50,30 @@ test('job alert preferences are authenticated, user-scoped and channel-whitelist
   assert.match(adapter, /getJobAlertPreferences,\s*saveJobAlertPreferences/);
 });
 
+
+test('job alert preferences return stored values and safe empty defaults', () => {
+  const start = adapter.indexOf('async function getJobAlertPreferences');
+  const end = adapter.indexOf('\n  async function saveJobAlertPreferences', start);
+  const fn = adapter.slice(start, end);
+  assert.match(fn, /requireUser\(await currentUser\(\)\)/);
+  assert.match(fn, /\.eq\('user_id', user\.id\)/);
+  assert.match(fn, /\.maybeSingle\(\)/);
+  assert.match(fn, /return result\.data \|\| \{ state: '', qualification: '', channels: \[\] \}/);
+});
+
+test('job alert preference writes normalize text, whitelist channels and return saved row', () => {
+  const start = adapter.indexOf('async function saveJobAlertPreferences');
+  const end = adapter.indexOf('\n  }', start);
+  const fn = adapter.slice(start, end);
+  assert.match(fn, /requireUser\(await currentUser\(\)\)/);
+  assert.match(fn, /\.filter\(channel => allowedChannels\.has\(channel\)\)/);
+  assert.match(fn, /\.slice\(0, 80\)/);
+  assert.match(fn, /\.slice\(0, 120\)/);
+  assert.match(fn, /\.upsert\(payload, \{ onConflict: 'user_id' \}\)/);
+  assert.match(fn, /\.select\('state,qualification,channels,updated_at'\)/);
+  assert.match(fn, /return result\.data/);
+});
+
 test('broadcast notification RPC is Super Admin-only and validated',()=>{assert.match(adapter,/tc_send_broadcast_notification/);assert.match(adapter,/context\.adminRole !== 'super_admin'/);assert.match(adapter,/p_title:/);assert.match(adapter,/p_body:/);assert.match(adapter,/p_target_url:/);});
 
 
