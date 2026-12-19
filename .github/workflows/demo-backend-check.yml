@@ -1,6 +1,6 @@
 name: Demo rebuild backend checks
 # Re-run the syntax check whenever the adapter or this workflow changes.
-# Includes storage file-name and size validation paths.
+# Includes storage file-name, size and publication timestamp validation paths.
 
 on:
   push:
