@@ -61,7 +61,7 @@
       user,
       profile,
       employer,
-      role: adminRole ? 'admin' : (employer ? 'employer' : 'seeker'),
+      role: adminRole === 'super_admin' ? 'super' : (adminRole ? 'admin' : (employer ? 'employer' : 'seeker')),
       adminRole
     };
   }
@@ -382,6 +382,69 @@
     return normalizeJob(result.data);
   }
 
+  async function listMyJobs() {
+    const user = requireUser(await currentUser());
+    const context = await sessionContext();
+    let query = db.from('jobs').select('*').order('created_at', { ascending: false });
+    if (context.employer) query = query.eq('employer_id', context.employer.id);
+    else if (context.adminRole) {
+      // RLS restricts editors to their assigned category; Super Admin sees all rows.
+    } else {
+      throw new Error('நிறுவன அல்லது Admin அனுமதி தேவை.');
+    }
+    const result = await query;
+    if (result.error) throw result.error;
+    return (result.data || []).map(normalizeJob);
+  }
+
+  async function listEmployerApplications() {
+    const context = await sessionContext();
+    if (!context.employer && !context.adminRole) throw new Error('நிறுவன அல்லது Admin அனுமதி தேவை.');
+    let query = db.from('job_applications')
+      .select('*, jobs!inner(id,title,organization,employer_id,category), profiles!job_applications_applicant_id_fkey(id,full_name,city,state,qualification,experience_years,skills)')
+      .order('created_at', { ascending: false });
+    if (context.employer) query = query.eq('jobs.employer_id', context.employer.id);
+    const result = await query;
+    if (result.error) throw result.error;
+    return result.data || [];
+  }
+
+  async function updateApplicationStatus(applicationId, status) {
+    const allowed = ['reviewing','shortlisted','rejected','selected'];
+    if (!allowed.includes(status)) throw new Error('விண்ணப்ப நிலை சரியாக இல்லை.');
+    const result = await db.from('job_applications').update({ status }).eq('id', applicationId).select('*').single();
+    if (result.error) throw result.error;
+    return result.data;
+  }
+
+  async function updateJobStatus(jobId, status) {
+    const allowed = ['draft','pending','published','rejected','closed'];
+    if (!allowed.includes(status)) throw new Error('வேலை நிலை சரியாக இல்லை.');
+    const result = await db.from('jobs').update({ status }).eq('id', jobId).select('*').single();
+    if (result.error) throw result.error;
+    return normalizeJob(result.data);
+  }
+
+  async function deleteJob(jobId) {
+    const result = await db.from('jobs').delete().eq('id', jobId);
+    if (result.error) throw result.error;
+  }
+
+  async function saveSiteSetting(key, value) {
+    const user = requireUser(await currentUser());
+    const result = await db.from('site_settings').upsert({
+      key, value, updated_by: user.id, updated_at: new Date().toISOString()
+    }, { onConflict: 'key' }).select('*').single();
+    if (result.error) throw result.error;
+    return result.data;
+  }
+
+  async function getSiteSetting(key) {
+    const result = await db.from('site_settings').select('key,value').eq('key', key).maybeSingle();
+    if (result.error) throw result.error;
+    return result.data ? result.data.value : null;
+  }
+
   async function submitApplication(jobId, coverNote, resumePath) {
     const user = requireUser(await currentUser());
     const result = await db.from('job_applications').insert({
@@ -452,6 +515,13 @@
     listPublicJobs,
     getPublicJob,
     createJob,
+    listMyJobs,
+    listEmployerApplications,
+    updateApplicationStatus,
+    updateJobStatus,
+    deleteJob,
+    saveSiteSetting,
+    getSiteSetting,
     submitApplication,
     listMyApplications,
     withdrawApplication,
