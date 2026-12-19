@@ -487,6 +487,36 @@
     }
   }
 
+  async function getJobAlertPreferences() {
+    const user = requireUser(await currentUser());
+    const result = await db.from('tc_job_alert_preferences')
+      .select('state,qualification,channels,updated_at')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (result.error) throw result.error;
+    return result.data || { state: '', qualification: '', channels: [] };
+  }
+
+  async function saveJobAlertPreferences(preferences) {
+    const user = requireUser(await currentUser());
+    const allowedChannels = new Set(['wa', 'mail', 'push']);
+    const channels = [...new Set((Array.isArray(preferences.channels) ? preferences.channels : [])
+      .filter(channel => allowedChannels.has(channel)))];
+    const payload = {
+      user_id: user.id,
+      state: String(preferences.state || '').trim().slice(0, 80),
+      qualification: String(preferences.qualification || '').trim().slice(0, 120),
+      channels,
+      updated_at: new Date().toISOString()
+    };
+    const result = await db.from('tc_job_alert_preferences')
+      .upsert(payload, { onConflict: 'user_id' })
+      .select('state,qualification,channels,updated_at')
+      .single();
+    if (result.error) throw result.error;
+    return result.data;
+  }
+
   async function listNotifications() {
     const user = requireUser(await currentUser());
     const result = await db.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
@@ -527,6 +557,8 @@
     withdrawApplication,
     listSavedJobs,
     toggleSavedJob,
+    getJobAlertPreferences,
+    saveJobAlertPreferences,
     listNotifications,
     markNotificationRead
   });
