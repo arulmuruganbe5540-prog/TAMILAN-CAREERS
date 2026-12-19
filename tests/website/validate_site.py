@@ -1,0 +1,33 @@
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+from html.parser import HTMLParser
+
+ROOT = Path(__file__).resolve().parents[2]
+HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+
+class Parser(HTMLParser):
+    pass
+
+Parser().feed(HTML)
+assert '<html lang="en">' in HTML
+assert 'https://tamilancareers.in/' in HTML
+assert ".eq('category','government')" in HTML
+assert ".eq('status','published')" in HTML
+assert "10*864e5" in HTML
+assert "application_end" in HTML
+assert "sb_publishable_" in HTML
+assert "service_role" not in HTML.lower()
+assert "<table" not in HTML.lower()
+for forbidden in ("#private", "#intl", "Private Jobs", "International Jobs", "Latest Government Jobs"):
+    assert forbidden.lower() not in HTML.lower(), f"Public site contains forbidden item: {forbidden}"
+
+scripts = re.findall(r"<script>(.*?)</script>", HTML, re.S)
+assert scripts, "Inline application script missing"
+with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
+    f.write(scripts[-1])
+    f.flush()
+    subprocess.run(["node", "--check", f.name], check=True)
+
+print("Public website validation passed.")
