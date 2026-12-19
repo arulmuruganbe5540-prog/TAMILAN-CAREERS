@@ -228,3 +228,10 @@ This branch is a staging workspace. Do not merge or deploy to `main` until all d
 - The logs do not reveal whether `BACKUP_ENCRYPTION_KEY` is configured because validation exits immediately on the missing database URL. No secret values were printed or accessed.
 - Correct blocker: the repository Actions secret `SUPABASE_DB_URL` is absent or unavailable to those workflow runs. The backup cannot begin until a valid database connection string is configured as a GitHub Actions secret; then the workflow must be rerun and its URL parsing, network connectivity, dump, encryption, and restore verification stages inspected.
 - No workflow was dispatched in this pass, no secrets were changed, and no production database or user data was touched.
+
+
+## Release gate refresh after backup-log investigation — 2026-12-19
+- GitHub Actions run `50512518681` for the current release PR head completed successfully. All six functional checks passed: Supabase adapter syntax, frontend bridge syntax, inline HTML JavaScript syntax, backend adapter contract tests, frontend bridge contract tests, and automatic government-job-alert migration contract tests.
+- GitHub currently reports PR #148 as open, Draft, unmerged, and `mergeable=true`. The earlier `mergeable=false` response was transient; no merge conflict is currently reported.
+- Correction to the older backup note above: the two historical backup runs inspected in run IDs `45864387343` and `45864239065` did not reach DNS or database connectivity. They both failed before that at required-secret validation because `SUPABASE_DB_URL` was empty/unavailable. The historical DNS-failure statement is not evidence for those two runs.
+- Remaining release blockers are unchanged: a protected DB URL and encryption secret must be configured before a real encrypted backup/export can run; migration ledger and branch migration files must be reconciled and replay-tested on an isolated database; visual comparison and authenticated browser flows remain unverified. No live deployment is authorized by these checks.
