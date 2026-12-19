@@ -1,0 +1,166 @@
+name: Verify Auth and Storage Snapshot Restore
+
+on:
+  workflow_dispatch:
+    inputs:
+      snapshot_run_id:
+        description: Successful run ID that contains the encrypted Auth/Storage snapshot
+        required: true
+        default: "50531800697"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: tamilan-careers-auth-storage-restore-validation
+  cancel-in-progress: false
+
+jobs:
+  isolated-restore-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: public.ecr.aws/supabase/postgres:17.11.0.019
+        env:
+          POSTGRES_USER: supabase_admin
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U supabase_admin -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+      SNAPSHOT_RUN_ID: ${{ inputs.snapshot_run_id }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Validate input and encryption secret
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SNAPSHOT_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::Snapshot run ID must be numeric"; exit 1; }
+          test -n "$BACKUP_ENCRYPTION_KEY" || { echo "::error::Missing BACKUP_ENCRYPTION_KEY"; exit 1; }
+          test "${#BACKUP_ENCRYPTION_KEY}" -ge 32 || { echo "::error::BACKUP_ENCRYPTION_KEY must be at least 32 characters"; exit 1; }
+
+      - name: Confirm selected run is the successful Auth/Storage snapshot workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_json="$(gh run view "$SNAPSHOT_RUN_ID" --repo "$GITHUB_REPOSITORY" --json conclusion,event,workflowName,headBranch)"
+          printf '%s' "$run_json" | jq -e '
+            .conclusion == "success"
+            and .event == "workflow_dispatch"
+            and .workflowName == "Secure Supabase Auth and Storage Snapshot"
+            and .headBranch == "main"
+          ' >/dev/null || {
+            echo "::error::Selected run is not a successful Auth/Storage snapshot run on main."
+            exit 1
+          }
+
+      - name: Download encrypted snapshot artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/auth-storage-input"
+          mkdir -p "$input"
+          gh run download "$SNAPSHOT_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name tamilan-careers-encrypted-auth-storage-snapshot --dir "$input"
+          test -s "$input/tamilan-careers-auth-storage.tar.gz.gpg"
+          test -s "$input/tamilan-careers-auth-storage.sha256"
+          (cd "$input" && sha256sum --check tamilan-careers-auth-storage.sha256)
+
+      - name: Decrypt snapshot and validate its manifest and payload checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          input="$RUNNER_TEMP/auth-storage-input"
+          unpacked="$RUNNER_TEMP/auth-storage-unpacked"
+          passphrase="$RUNNER_TEMP/auth-storage-passphrase"
+          archive="$RUNNER_TEMP/auth-storage.tar.gz"
+          trap 'rm -f "$passphrase" "$archive"; rm -rf "$unpacked"' EXIT
+          printf '%s' "$BACKUP_ENCRYPTION_KEY" > "$passphrase"
+          gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase" \
+            --output "$archive" --decrypt "$input/tamilan-careers-auth-storage.tar.gz.gpg"
+          mkdir -p "$unpacked"
+          tar -xzf "$archive" -C "$unpacked"
+          python3 scripts/backup/auth_storage_snapshot.py validate \
+            "$unpacked/auth-storage-snapshot" --project-ref qkmljuuusfjowexvybvy
+          echo "Encrypted snapshot decrypted; manifest, project reference, payload checksums, and excluded-secret policy verified."
+
+      - name: Stage snapshot payload in isolated PostgreSQL for restore-shape validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/auth-storage-unpacked/auth-storage-snapshot"
+          db_url="postgresql://supabase_admin:postgres@127.0.0.1:5432/postgres"
+          actual_version="$(psql "$db_url" -X -q -v ON_ERROR_STOP=1 -Atqc "SHOW server_version")"
+          case "$actual_version" in
+            17.11|17.11.*) ;;
+            *) echo "::error::Expected isolated PostgreSQL 17.11.x, got $actual_version"; exit 1 ;;
+          esac
+          psql "$db_url" -X -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE SCHEMA recovery_validation;
+          CREATE TABLE recovery_validation.auth_users_payload (payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'array'));
+          CREATE TABLE recovery_validation.auth_identities_payload (payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'array'));
+          CREATE TABLE recovery_validation.storage_buckets_payload (payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'array'));
+          CREATE TABLE recovery_validation.storage_objects_payload (payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'array'));
+          SQL
+          psql "$db_url" -X -v ON_ERROR_STOP=1 <<SQL
+          \\copy recovery_validation.auth_users_payload(payload) FROM '$input/auth-users.json'
+          \\copy recovery_validation.auth_identities_payload(payload) FROM '$input/auth-identities.json'
+          \\copy recovery_validation.storage_buckets_payload(payload) FROM '$input/storage-buckets.json'
+          \\copy recovery_validation.storage_objects_payload(payload) FROM '$input/storage-objects.json'
+          SQL
+          psql "$db_url" -X -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE
+            users_count bigint;
+            identities_count bigint;
+            buckets_count bigint;
+            objects_count bigint;
+            orphan_identities bigint;
+            duplicate_user_ids bigint;
+            duplicate_bucket_ids bigint;
+          BEGIN
+            SELECT jsonb_array_length(payload) INTO users_count FROM recovery_validation.auth_users_payload;
+            SELECT jsonb_array_length(payload) INTO identities_count FROM recovery_validation.auth_identities_payload;
+            SELECT jsonb_array_length(payload) INTO buckets_count FROM recovery_validation.storage_buckets_payload;
+            SELECT jsonb_array_length(payload) INTO objects_count FROM recovery_validation.storage_objects_payload;
+
+            SELECT count(*) INTO duplicate_user_ids
+            FROM (SELECT user_item->>'id' FROM recovery_validation.auth_users_payload,
+                  LATERAL jsonb_array_elements(payload) AS users(user_item) GROUP BY user_item->>'id' HAVING count(*) > 1) d;
+            IF duplicate_user_ids > 0 THEN RAISE EXCEPTION 'Duplicate Auth user IDs in staged restore'; END IF;
+
+            SELECT count(*) INTO orphan_identities
+            FROM jsonb_array_elements((SELECT payload FROM recovery_validation.auth_identities_payload)) AS identities(identity_row)
+            WHERE NOT EXISTS (
+              SELECT 1 FROM jsonb_array_elements((SELECT payload FROM recovery_validation.auth_users_payload)) AS users(user_row)
+              WHERE user_row->>'id' = identity_row->>'user_id'
+            );
+            IF orphan_identities > 0 THEN RAISE EXCEPTION 'Auth identity references a missing user'; END IF;
+
+            SELECT count(*) INTO duplicate_bucket_ids
+            FROM (SELECT bucket_item->>'id' FROM recovery_validation.storage_buckets_payload,
+                  LATERAL jsonb_array_elements(payload) AS buckets(bucket_item) GROUP BY bucket_item->>'id' HAVING count(*) > 1) d;
+            IF duplicate_bucket_ids > 0 THEN RAISE EXCEPTION 'Duplicate Storage bucket IDs in staged restore'; END IF;
+            IF objects_count <> 0 THEN RAISE EXCEPTION 'Storage object bytes are not present; refusing incomplete restore validation'; END IF;
+
+            RAISE NOTICE 'Isolated restore staging PASS: users=%, identities=%, buckets=%, objects=%',
+              users_count, identities_count, buckets_count, objects_count;
+          END $$;
+          SELECT 'Auth users' AS item, jsonb_array_length(payload) AS rows FROM recovery_validation.auth_users_payload
+          UNION ALL SELECT 'Auth identities', jsonb_array_length(payload) FROM recovery_validation.auth_identities_payload
+          UNION ALL SELECT 'Storage buckets', jsonb_array_length(payload) FROM recovery_validation.storage_buckets_payload
+          UNION ALL SELECT 'Storage objects', jsonb_array_length(payload) FROM recovery_validation.storage_objects_payload;
+          SQL

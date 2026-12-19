@@ -6,6 +6,7 @@ on:
       - ".github/workflows/supabase-backup.yml"
       - ".github/workflows/supabase-restore-verify.yml"
       - ".github/workflows/supabase-auth-storage-snapshot.yml"
+      - ".github/workflows/supabase-auth-storage-restore-verify.yml"
       - ".github/workflows/backup-workflow-lint.yml"
       - "docs/production-backup-restore-runbook.md"
       - "scripts/restore/**"
@@ -54,6 +55,7 @@ jobs:
             .github/workflows/supabase-backup.yml \
             .github/workflows/supabase-restore-verify.yml \
             .github/workflows/supabase-auth-storage-snapshot.yml \
+            .github/workflows/supabase-auth-storage-restore-verify.yml \
             .github/workflows/backup-workflow-lint.yml
 
       - name: Test isolated restore SQL preparation
