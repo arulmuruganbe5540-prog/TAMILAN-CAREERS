@@ -165,3 +165,10 @@ assert "{{ .Token }}" in AUTH_GUIDE
 assert "https://tamilancareers.in" in AUTH_GUIDE
 assert "https://qkmljuuusfjowexvybvy.supabase.co/auth/v1/callback" in AUTH_GUIDE
 assert "Never add the Client Secret to GitHub" in AUTH_GUIDE
+
+# OTP resend requests are rate-limited in the UI to prevent accidental repeated sends.
+assert "resendUntil=0" in HTML
+assert "Date.now()+30000" in HTML
+assert "Please wait ${remaining} seconds before requesting another code." in HTML
+assert "Resend in 30s" in HTML
+assert "setTimeout(tick,1000)" in HTML
