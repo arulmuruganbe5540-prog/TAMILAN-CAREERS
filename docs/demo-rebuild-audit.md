@@ -91,5 +91,5 @@ This branch is a staging workspace. Do not merge or deploy to `main` until all d
 ## User job-alert preferences — 2026-12-19
 - Added `tc_job_alert_preferences` for per-user state, qualification, and selected channels (`wa`, `mail`, `push`). RLS is enabled with owner-only SELECT/INSERT/UPDATE/DELETE policies; verified directly in the active Supabase project.
 - Added authenticated adapter methods to read and upsert the signed-in user's preferences. Channel values are allow-listed in the browser adapter and constrained again in PostgreSQL.
-- Connected the existing Tamil seeker alert form to save those preferences. The UI explicitly says provider delivery is a separate integration; it does not claim WhatsApp/email/push messages were sent.
-- Added backend and frontend contract coverage. CI for the current commit is running; production deployment remains blocked pending full end-to-end and visual verification.
+- Connected the existing Tamil seeker alert form to save those preferences and reload them into the form with the previously selected state, qualification, and channels. The UI explicitly says provider delivery is a separate integration; it does not claim WhatsApp/email/push messages were sent.
+- Added backend and frontend contract coverage. GitHub Actions run `50494040359` completed successfully, including Supabase adapter syntax, frontend bridge syntax, approved HTML inline JavaScript syntax, and both contract test suites. Production deployment remains blocked pending full end-to-end and visual verification.
