@@ -44,3 +44,14 @@ jobs:
             .github/workflows/supabase-backup.yml \
             .github/workflows/supabase-restore-verify.yml \
             .github/workflows/backup-workflow-lint.yml
+
+  validate-restore-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Pull the exact Production-matched PostgreSQL restore image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull public.ecr.aws/supabase/postgres:17.11.0.019
+          docker image inspect public.ecr.aws/supabase/postgres:17.11.0.019 --format '{{.Id}}'
