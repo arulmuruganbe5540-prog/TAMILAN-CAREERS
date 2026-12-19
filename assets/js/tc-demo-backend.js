@@ -425,6 +425,18 @@
   async function updateApplicationStatus(applicationId, status) {
     const allowed = ['reviewing','shortlisted','rejected','selected'];
     if (!allowed.includes(status)) throw new Error('விண்ணப்ப நிலை சரியாக இல்லை.');
+    const context = await sessionContext();
+    requireUser(context.user);
+    if (!context.employer && !context.adminRole) throw new Error('நிறுவன அல்லது Admin அனுமதி தேவை.');
+    if (context.employer) {
+      const owned = await db.from('job_applications')
+        .select('id,jobs!inner(employer_id)')
+        .eq('id', applicationId)
+        .eq('jobs.employer_id', context.employer.id)
+        .maybeSingle();
+      if (owned.error) throw owned.error;
+      if (!owned.data) throw new Error('இந்த விண்ணப்பத்தை மாற்ற அனுமதி இல்லை.');
+    }
     const result = await db.from('job_applications').update({ status }).eq('id', applicationId).select('*').single();
     if (result.error) throw result.error;
     return result.data;
@@ -433,10 +445,15 @@
   async function updateJobStatus(jobId, status) {
     const allowed = ['draft','pending','published','rejected','closed'];
     if (!allowed.includes(status)) throw new Error('வேலை நிலை சரியாக இல்லை.');
+    const context = await sessionContext();
+    requireUser(context.user);
+    if (!context.employer && !context.adminRole) throw new Error('நிறுவன அல்லது Admin அனுமதி தேவை.');
     const patch = { status };
     if (status === 'published') patch.published_at = new Date().toISOString();
     if (status === 'draft' || status === 'pending') patch.published_at = null;
-    const result = await db.from('jobs').update(patch).eq('id', jobId).select('*').single();
+    let query = db.from('jobs').update(patch).eq('id', jobId);
+    if (context.employer) query = query.eq('employer_id', context.employer.id);
+    const result = await query.select('*').single();
     if (result.error) throw result.error;
     return normalizeJob(result.data);
   }
