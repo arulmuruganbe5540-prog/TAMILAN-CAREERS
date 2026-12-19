@@ -111,12 +111,12 @@ jobs:
           pattern = re.compile(r'^CREATE ROLE ("(?:[^"]|"")*"|[^;\s]+);\s*$')
           with open(source, encoding="utf-8") as stream:
               for line in stream:
-                  if "supabase_realtime_admin" in line:
-                      continue
                   match = pattern.match(line.rstrip("\n"))
                   if match:
                       raw_name = match.group(1)
                       role_name = raw_name[1:-1].replace('""', '"') if raw_name.startswith('"') else raw_name
+                      if role_name == "supabase_realtime_admin":
+                          continue
                       literal = role_name.replace("'", "''")
                       output.append(
                           "SELECT format('CREATE ROLE %I', "
