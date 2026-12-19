@@ -54,11 +54,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          run_json="$(gh run view "$BACKUP_RUN_ID" --repo "$GITHUB_REPOSITORY" --json conclusion,event,workflowName)"
+          run_json="$(gh run view "$BACKUP_RUN_ID" --repo "$GITHUB_REPOSITORY" --json conclusion,event,workflowName,headBranch)"
           printf '%s' "$run_json" | jq -e '
             .conclusion == "success"
             and .event == "workflow_dispatch"
             and .workflowName == "Secure Supabase Database Backup"
+            and .headBranch == "main"
           ' >/dev/null || {
             echo "::error::Selected run is not a successful manual Secure Supabase Database Backup run in this repository."
             exit 1
@@ -91,6 +92,7 @@ jobs:
           gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase_file" \
             --output "$RUNNER_TEMP/backup.tar.gz" \
             --decrypt "$RUNNER_TEMP/backup-input/tamilan-careers-db-backup.tar.gz.gpg"
+          python3 scripts/restore/prepare_restore_sql.py archive "$RUNNER_TEMP/backup.tar.gz" /dev/null
           mkdir -p "$RUNNER_TEMP/backup-unpacked"
           tar -xzf "$RUNNER_TEMP/backup.tar.gz" -C "$RUNNER_TEMP/backup-unpacked"
           for dump in roles.sql schema.sql data.sql; do
