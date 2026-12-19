@@ -142,3 +142,15 @@ assert "or tc_can_manage_job(category)" in POLICY
 assert "e.owner_id = (select auth.uid())" in POLICY
 
 print("Public website validation passed.")
+# Authentication controls must match the documented Supabase OTP and OAuth flows.
+assert 'pattern="[0-9]{6}"' in HTML
+assert "sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}})" in HTML
+assert "sb.auth.verifyOtp({email,token:String(f.get('token')||'').trim(),type:'email'})" in HTML
+assert "sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}})" in HTML
+assert "Google sign-in could not start. Check your connection and try again." in HTML
+
+AUTH_GUIDE = (ROOT / "docs/PRODUCTION_AUTH_SETUP.md").read_text(encoding="utf-8")
+assert "{{ .Token }}" in AUTH_GUIDE
+assert "https://tamilancareers.in" in AUTH_GUIDE
+assert "https://qkmljuuusfjowexvybvy.supabase.co/auth/v1/callback" in AUTH_GUIDE
+assert "Never add the Client Secret to GitHub" in AUTH_GUIDE
