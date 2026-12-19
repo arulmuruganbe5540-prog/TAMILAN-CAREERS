@@ -37,7 +37,20 @@ Copy the OAuth Client ID and Client Secret into **Supabase → Authentication �
 
 Verify that the Google consent screen and OAuth client are enabled for the intended users.
 
-## 3. Required browser tests before release
+## 3. First administrator provisioning
+
+The production `public.admin_roles` table was checked during release preparation and currently contains **zero rows**. Therefore, no account can currently pass the website's admin-role check or open the admin job-draft tools.
+
+Before admin testing, the project owner must:
+
+1. Sign in to the intended owner account and confirm its exact UUID in Supabase Authentication → Users.
+2. In the Supabase SQL Editor, have the project owner (or another trusted database administrator) grant `super_admin` to that exact UUID in `public.admin_roles`.
+3. Re-query `public.admin_roles` and confirm that the expected UUID has the `super_admin` role.
+4. Sign in to the website with that account and verify the admin entry appears.
+
+Do not guess a UUID, grant a role based only on an email string, or expose a service-role key in the browser/repository. Do not grant the first administrator through a public signup flow. This is an owner-controlled database operation; it has **not** been performed by this website change.
+
+## 4. Required browser tests before release
 
 Run these tests on the actual production hostname after the configuration is saved:
 
@@ -47,17 +60,19 @@ Run these tests on the actual production hostname after the configuration is sav
 4. Try an incorrect/expired code; verify a clear error is shown and no session is created.
 5. Sign out, sign in with Google, and confirm the browser returns to `https://tamilancareers.in`.
 6. Confirm the account name is stable after refresh and sign-out returns to the public homepage.
-7. Sign in with an authorised admin account; confirm only the admin can access draft creation.
+7. Sign in with the provisioned authorised admin account; confirm only the admin can access draft creation.
 8. Confirm a normal account cannot access admin draft creation.
+9. Save a test draft and verify its source URL, source type, verification timestamp and draft status in the database. Delete the test row only after confirming it is not real recruitment data.
 
 Do not use a real user's account for test registrations. Remove test accounts only after verifying they are not production users.
 
-## 4. Release gate
+## 5. Release gate
 
 Do not merge or deploy until all of the following are true:
 
 - Website Validation workflow passes on the final PR commit.
 - Supabase email OTP template and Google provider are configured.
+- The first administrator is provisioned and verified by the project owner.
 - All browser tests above pass on the actual hostname.
 - The database policy migration has been reviewed and applied deliberately.
 - Mobile UI has been reviewed against the supplied demo.
