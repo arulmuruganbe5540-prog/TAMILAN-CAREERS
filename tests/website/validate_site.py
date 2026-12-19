@@ -130,4 +130,15 @@ with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
     f.flush()
     subprocess.run(["node", f.name], check=True)
 
+
+# The public RLS policy must expose only current government jobs to anonymous users.
+POLICY = (ROOT / "supabase/migrations/20261220041500_limit_public_job_reads_to_active_government.sql").read_text(encoding="utf-8")
+assert "drop policy if exists jobs_public_read" in POLICY.lower()
+assert "status = 'published'" in POLICY
+assert "category = 'government'" in POLICY
+assert "coalesce(published_at, created_at) >= now() - interval '10 days'" in POLICY
+assert "application_end is null or application_end >= current_date" in POLICY
+assert "or tc_can_manage_job(category)" in POLICY
+assert "e.owner_id = (select auth.uid())" in POLICY
+
 print("Public website validation passed.")
