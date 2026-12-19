@@ -133,3 +133,11 @@ This branch is a staging workspace. Do not merge or deploy to `main` until all d
 - Verified `relrowsecurity=true`, `relforcerowsecurity=false`, zero policies, and no direct SELECT privilege for either `anon` or `authenticated`. This keeps the audit table inaccessible through ordinary client roles; no policy was added.
 - A follow-up catalog check found no non-internal trigger currently attached to `private.record_tamil_translation_audit()`; therefore do not claim audit writes were verified. The SECURITY DEFINER function exists, owned by `postgres` with BYPASSRLS, but its trigger attachment was not found.
 - Remaining Supabase security warnings: leaked-password protection disabled; authenticated users can execute the guarded Super Admin broadcast SECURITY DEFINER RPC. These remain release follow-ups.
+
+
+## Migration reproducibility audit — 2026-12-19
+- Compared the live Supabase migration history with `supabase/migrations/` on `demo-rebuild-release`.
+- Live database history contains a large pre-reset history (including community, translation, CMS and other unrelated feature migrations), plus `20261218165845_blank_public_schema_reset` and the subsequent demo schema/security changes. The release branch currently contains only 10 SQL migration files and does not contain the blank-reset/base schema migration.
+- Several migration filenames/timestamps in the branch do not match the live migration ledger; some SQL was applied directly under different ledger names. In particular, the branch's alert-preferences migration `20261219150000_add_user_job_alert_preferences.sql` is not present under that version in the live migration ledger, although the table exists.
+- Therefore this branch is not yet a reproducible clean-database installation. Do not run `db reset`, `db push`, or replay the branch migrations against production. A proper baseline requires an explicit schema-only export and reconciliation of the live migration ledger, preserving all existing users, buckets, objects, and protected legacy data.
+- Latest branch head `eaedd72d75e122c2665b00df7581896088a91c74` passed Actions run `50509642791` (syntax and all three contract-test suites). PR #148 remains Draft and unmerged.
