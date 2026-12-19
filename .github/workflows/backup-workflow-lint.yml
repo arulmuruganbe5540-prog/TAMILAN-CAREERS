@@ -18,10 +18,13 @@ on:
     paths:
       - ".github/workflows/supabase-backup.yml"
       - ".github/workflows/supabase-restore-verify.yml"
+      - ".github/workflows/supabase-auth-storage-snapshot.yml"
       - ".github/workflows/backup-workflow-lint.yml"
       - "docs/production-backup-restore-runbook.md"
       - "scripts/restore/**"
+      - "scripts/backup/**"
       - "tests/restore/**"
+      - "tests/backup/**"
 
 permissions:
   contents: read
@@ -58,6 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH=scripts/restore python3 -m unittest discover -s tests/restore -v
+          PYTHONPATH=scripts/backup python3 -m unittest discover -s tests/backup -v
 
   validate-restore-image:
     runs-on: ubuntu-latest
