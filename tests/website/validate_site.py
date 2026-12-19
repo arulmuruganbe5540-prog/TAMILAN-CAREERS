@@ -81,7 +81,7 @@ with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
 
 escape_start = HTML.index("esc=s=>")
 escape_end = HTML.index(",fmt=", escape_start)
-escape_fn = "const esc=" + HTML[escape_start:escape_end] + ";"
+escape_fn = "const " + HTML[escape_start:escape_end] + ";"
 escape_test = escape_fn + """
 const assert = require('node:assert/strict');
 assert.equal(esc('<img src=x onerror=alert(1)>'), '&lt;img src=x onerror=alert(1)&gt;');
