@@ -27,3 +27,4 @@ test('signed-in user notification inbox loads owner rows and marks them read',()
 
 
 test('seeker alert settings clearly disclose in-app-only delivery and inbox unread count',()=>{assert.match(html,/வெளிப்புற அனுப்பும் சேவை இன்னும் இணைக்கப்படவில்லை/);assert.match(html,/const unreadNotifications=\(S\.userNotifications\|\|\[\]\)\.filter\(n=>!n\.read_at\)\.length/);assert.match(html,/அறிவிப்புகள்'\+\(unreadNotifications\?/);});
+test('saving job alert preferences re-fetches persisted settings before confirming',()=>{const start=bridge.indexOf("FORMS.alerts=async f=>"),end=bridge.indexOf("document.addEventListener('change'",start),handler=bridge.slice(start,end);assert.match(handler,/B\.saveJobAlertPreferences/);assert.match(handler,/await refresh\(\);toast\('உங்கள் வேலை அறிவிப்பு விருப்பங்கள் பாதுகாப்பாகச் சேமிக்கப்பட்டன/);});
