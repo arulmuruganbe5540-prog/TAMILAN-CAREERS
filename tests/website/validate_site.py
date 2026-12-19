@@ -243,6 +243,11 @@ assert "!safeUrl(p.official_notification_url)" in DRAFT
 assert "p.category='government'" in DRAFT
 assert "p.status='draft'" in DRAFT
 assert "p.created_by=user.id" in DRAFT
+assert "p.source_type='official_notice'" in DRAFT
+assert "p.source_url=p.official_notification_url" in DRAFT
+assert "p.source_verified_at=new Date().toISOString()" in DRAFT
+assert "p.description.length<100" in DRAFT
+assert "finally{if(submit)submit.disabled=false}" in DRAFT
 assert "sb.from('jobs').insert(p)" in DRAFT
 assert "p.status='published'" not in DRAFT
 
