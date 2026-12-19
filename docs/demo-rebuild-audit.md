@@ -38,10 +38,14 @@ Current access rules require verified employers to submit jobs; employer-created
 ## Required work before production
 1. Reconcile the demo's full job/profile/employer fields with the actual database columns and add only reviewed schema changes.
 2. Record the manually-created foundation schema as reproducible migrations; current database schema and migration history are not yet aligned.
-3. Tighten application status updates so applicants can only withdraw their own applications and employers/admins can perform permitted review transitions.
+3. [Completed in Supabase] Restrict application updates to the status column; applicants may only withdraw active applications, employers may perform allowed review transitions, and admins retain privileged review. Verified the column grants and trigger.
 4. Replace all simulated actions with authenticated Supabase operations and handle email-confirmation states.
 5. Configure the intended Super Admin identity explicitly; no admin role is currently assigned.
 6. Run mobile/desktop browser tests, RLS tests, auth tests, route checks, and a production smoke test before merging to `main`.
+
+## Completed backend hardening in this rebuild
+- Applied migration `20261219114327_restrict_public_table_grants`: removed blanket `anon`/`authenticated` table grants and restored only required per-table privileges. Verified `anon` has read-only access to `jobs` and no access to private account/application tables.
+- Applied migration `20261219114352_secure_job_application_status_updates`: authenticated clients can update only `job_applications.status`; a trigger enforces applicant withdrawal and employer review transitions. Verified table-level UPDATE is revoked, status-column UPDATE is granted, and the trigger is installed.
 
 ## Deployment rule
 This branch is a staging workspace. Do not merge or deploy to `main` until all demo routes work with real backend data and the security checks pass. Preserve the custom-domain `CNAME` file and the existing live-site safeguards.
