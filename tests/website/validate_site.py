@@ -43,6 +43,7 @@ assert "b.disabled=true" in HTML and "Connecting to Google…" in HTML
 assert "function safeUrl(value)" in HTML and "u.protocol==='https:'" in HTML
 assert 'name="official_apply_url" type="url"' in HTML
 assert 'name="application_start" type="date"' in HTML
+assert "p.application_start=p.application_start||null;p.application_end=p.application_end||null" in HTML
 assert 'name="application_end" type="date"' in HTML
 assert 'name="application_fee_text"' in HTML
 assert 'name="selection_process"' in HTML
