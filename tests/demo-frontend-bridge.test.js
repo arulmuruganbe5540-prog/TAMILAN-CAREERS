@@ -30,3 +30,25 @@ test('seeker alert settings clearly disclose in-app-only delivery and inbox unre
 test('saving job alert preferences explicitly re-reads and verifies persisted settings before confirmation',()=>{const start=bridge.indexOf("FORMS.alerts=async f=>"),end=bridge.indexOf("document.addEventListener('change'",start),handler=bridge.slice(start,end);assert.match(handler,/B\.saveJobAlertPreferences/);assert.match(handler,/const verified=await B\.getJobAlertPreferences\(\)/);assert.match(handler,/JSON\.stringify\(verified\)!==JSON\.stringify\(preferences\)/);assert.match(handler,/if\(S\.session\)S\.session\.jobAlerts=verified/);assert.match(handler,/catch\(e\)\{err\(e\);\}/);});
 
 test('confirmed employer can upload verification documents from dashboard and reuse an active request',()=>{assert.match(html,/data-f="empVerificationUpload"/);assert.match(html,/மின்னஞ்சல் உறுதிப்படுத்திய பிறகும்/);assert.match(bridge,/FORMS\.empVerificationUpload=async f=>/);assert.match(bridge,/B\.submitEmployerVerification\(\{\}, \{\[kind\]:file\}\)/);assert.match(adapter,/\.in\('status', \['pending','under_review','more_information'\]\)/);assert.match(adapter,/existing\.data \|\| await createVerificationRequest\(employer\.id\)/);});
+
+
+test('seeker registration persists profile metadata, handles email confirmation, and loads the authenticated dashboard',()=>{
+  const start=bridge.indexOf("FORMS.seekReg=async f=>"),end=bridge.indexOf("FORMS.empLogin=",start),handler=bridge.slice(start,end);
+  assert.match(handler,/B\.signUp\(v\(d,'email'\),pw/);
+  for(const field of ['full_name','phone','date_of_birth','state','qualification','experience_years','skills','job_preferences','passport_available'])assert.match(handler,new RegExp(field));
+  assert.match(handler,/if\(r\.needsEmailConfirmation\)\{toast\(/);
+  assert.ok(handler.indexOf('if(r.needsEmailConfirmation)')<handler.indexOf("B.uploadResume"));
+  assert.match(handler,/await refresh\(\);S\.seekTab='dash';render\(\)/);
+  assert.match(adapter,/emailRedirectTo: global\.location\.origin \+ '\/#seeker'/);
+});
+
+test('employer registration preserves application metadata through email confirmation and supports immediate document submission',()=>{
+  const start=bridge.indexOf("FORMS.empReg=async f=>"),end=bridge.indexOf("FORMS.admLogin=",start),handler=bridge.slice(start,end);
+  assert.match(handler,/B\.registerEmployer\(v\(d,'email'\),pw,a\)/);
+  assert.match(handler,/if\(r\.needsEmailConfirmation\)\{toast\(/);
+  assert.ok(handler.indexOf('if(r.needsEmailConfirmation)')<handler.indexOf("B.submitEmployerVerification"));
+  assert.match(handler,/await refresh\(\);S\.empTab='dash';render\(\)/);
+  assert.match(adapter,/employer_application: application/);
+  assert.match(adapter,/emailRedirectTo: global\.location\.origin \+ '\/#employer'/);
+  assert.match(adapter,/if \(!result\.data\.session\)/);
+});
