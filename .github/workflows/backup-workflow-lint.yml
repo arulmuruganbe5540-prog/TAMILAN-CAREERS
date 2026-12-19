@@ -5,10 +5,13 @@ on:
     paths:
       - ".github/workflows/supabase-backup.yml"
       - ".github/workflows/supabase-restore-verify.yml"
+      - ".github/workflows/supabase-auth-storage-snapshot.yml"
       - ".github/workflows/backup-workflow-lint.yml"
       - "docs/production-backup-restore-runbook.md"
       - "scripts/restore/**"
+      - "scripts/backup/**"
       - "tests/restore/**"
+      - "tests/backup/**"
   push:
     branches:
       - work/restore-pipeline-clean-base
@@ -47,6 +50,7 @@ jobs:
           go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 \
             .github/workflows/supabase-backup.yml \
             .github/workflows/supabase-restore-verify.yml \
+            .github/workflows/supabase-auth-storage-snapshot.yml \
             .github/workflows/backup-workflow-lint.yml
 
       - name: Test isolated restore SQL preparation
