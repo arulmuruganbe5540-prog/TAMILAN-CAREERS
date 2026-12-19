@@ -100,9 +100,130 @@ jobs:
           set -euo pipefail
           db_url="postgresql://supabase_admin:postgres@127.0.0.1:5432/postgres"
           backup_dir="$RUNNER_TEMP/backup-unpacked/secure-backup"
-          # Supabase's managed realtime-admin role is not modifiable in the local image.
-          # Filter only that platform-managed role statement; restore all remaining roles strictly.
-          sed '/supabase_realtime_admin/d' "$backup_dir/roles.sql" > "$RUNNER_TEMP/roles-local.sql"
+          # The Supabase image pre-creates platform roles. Make CREATE ROLE idempotent
+          # while retaining the dump's subsequent ALTER ROLE / GRANT statements.
+          python3 - "$backup_dir/roles.sql" "$RUNNER_TEMP/roles-local.sql" <<'PY'
+          import re
+          import sys
+
+          source, target = sys.argv[1:]
+          output = []
+          pattern = re.compile(r'^CREATE ROLE ("(?:[^"]|"")*"|[^;\\s]+);\\s*
+          psql "$db_url" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE SCHEMA IF NOT EXISTS auth;
+          SET ROLE supabase_admin;
+          CREATE OR REPLACE FUNCTION auth.jwt() RETURNS jsonb
+          LANGUAGE sql STABLE
+          AS $func$ SELECT coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $func$;
+          CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid
+          LANGUAGE sql STABLE
+          AS $func$ SELECT coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $func$;
+          CREATE OR REPLACE FUNCTION auth.role() RETURNS text
+          LANGUAGE sql STABLE
+          AS $func$ SELECT coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role') $func$;
+          RESET ROLE;
+          SQL
+          psql "$db_url" -v ON_ERROR_STOP=1 -f "$backup_dir/schema.sql"
+          # Auth and Storage are platform-managed schemas with versioned layouts.
+          # Their data is intentionally excluded from this application-database restore test.
+          awk '
+            /^COPY .*audit_log_entries/ { skip = 1; next }
+            /^COPY .*auth.*[.]/ { skip = 1; next }
+            /^COPY .*storage.*[.]/ { skip = 1; next }
+            skip && $0 == sprintf("%c.", 92) { skip = 0; next }
+            !skip && $0 !~ /^SELECT pg_catalog[.]setval[(].*(auth|storage)[.]/ { print }
+          ' "$backup_dir/data.sql" > "$RUNNER_TEMP/data-local.sql"
+          psql "$db_url" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/data-local.sql"
+          echo "Application roles, schema, and data restore commands completed; Auth/Storage data excluded by design."
+
+      - name: Verify restored database objects and application data
+        shell: bash
+        run: |
+          set -euo pipefail
+          db_url="postgresql://supabase_admin:postgres@127.0.0.1:5432/postgres"
+          psql "$db_url" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE
+            required_table text;
+          BEGIN
+            FOREACH required_table IN ARRAY ARRAY[
+              'profiles',
+              'employers',
+              'jobs',
+              'job_applications',
+              'saved_jobs',
+              'notifications',
+              'admin_roles',
+              'site_settings',
+              'employer_verification_requests',
+              'tc_job_alert_preferences',
+              'tc_job_alert_deliveries'
+            ]
+            LOOP
+              IF to_regclass('public.' || required_table) IS NULL THEN
+                RAISE EXCEPTION 'Restore verification failed: public.% is missing', required_table;
+              END IF;
+            END LOOP;
+
+            IF EXISTS (
+              SELECT 1
+              FROM unnest(ARRAY[
+                'profiles',
+                'employers',
+                'jobs',
+                'job_applications',
+                'saved_jobs',
+                'notifications',
+                'admin_roles',
+                'site_settings',
+                'employer_verification_requests',
+                'tc_job_alert_preferences',
+                'tc_job_alert_deliveries'
+              ]) AS expected(table_name)
+              JOIN pg_class c ON c.oid = to_regclass('public.' || expected.table_name)
+              WHERE NOT c.relrowsecurity
+            ) THEN
+              RAISE EXCEPTION 'Restore verification failed: an application table is missing row-level security';
+            END IF;
+          END $$;
+
+          SELECT table_name, row_count
+          FROM (
+            SELECT 'profiles' AS table_name, count(*) AS row_count FROM public.profiles
+            UNION ALL SELECT 'employers', count(*) FROM public.employers
+            UNION ALL SELECT 'jobs', count(*) FROM public.jobs
+            UNION ALL SELECT 'job_applications', count(*) FROM public.job_applications
+            UNION ALL SELECT 'saved_jobs', count(*) FROM public.saved_jobs
+            UNION ALL SELECT 'notifications', count(*) FROM public.notifications
+            UNION ALL SELECT 'admin_roles', count(*) FROM public.admin_roles
+            UNION ALL SELECT 'site_settings', count(*) FROM public.site_settings
+            UNION ALL SELECT 'employer_verification_requests', count(*) FROM public.employer_verification_requests
+            UNION ALL SELECT 'tc_job_alert_preferences', count(*) FROM public.tc_job_alert_preferences
+            UNION ALL SELECT 'tc_job_alert_deliveries', count(*) FROM public.tc_job_alert_deliveries
+          ) AS restored
+          ORDER BY table_name;
+          SQL
+          echo "Current Tamilan Careers application schema and RLS restore checks passed on the isolated local database. Production was not modified."
+)
+          with open(source, encoding="utf-8") as stream:
+              for line in stream:
+                  if "supabase_realtime_admin" in line:
+                      continue
+                  match = pattern.match(line.rstrip("\\n"))
+                  if match:
+                      raw_name = match.group(1)
+                      role_name = raw_name[1:-1].replace('""', '"') if raw_name.startswith('"') else raw_name
+                      literal = role_name.replace("'", "''")
+                      output.append(
+                          "SELECT format('CREATE ROLE %I', "
+                          f"'{literal}') WHERE NOT EXISTS "
+                          f"(SELECT 1 FROM pg_roles WHERE rolname = '{literal}') \\\\gexec\\n"
+                      )
+                  else:
+                      output.append(line)
+          with open(target, "w", encoding="utf-8") as stream:
+              stream.writelines(output)
+          PY
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/roles-local.sql"
           psql "$db_url" -v ON_ERROR_STOP=1 <<'SQL'
           CREATE SCHEMA IF NOT EXISTS auth;
