@@ -6,14 +6,14 @@ import argparse
 import re
 from pathlib import Path
 
-ROLE_CREATE = re.compile(r'^CREATE ROLE ("(?:[^"]|"")*"|[^;\\s]+);\\s*$')
+ROLE_CREATE = re.compile(r'^CREATE ROLE ("(?:[^"]|"")*"|[^;\s]+);\s*$')
 COPY_HEADER = re.compile(
-    r'^COPY\\s+((?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_$]*)'
-    r'(?:\\.(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_$]*))?)\\s+\\(',
+    r'^COPY\s+(?P<name>(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_$]*)'
+    r'(?:\.(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_$]*))?)\s+\(',
     re.IGNORECASE,
 )
 SETVAL = re.compile(
-    r"^SELECT\\s+pg_catalog\\.setval\\('((?:[^']|'')*)'::regclass",
+    r"^SELECT\s+pg_catalog\.setval\('((?:[^']|'')*)'::regclass",
     re.IGNORECASE,
 )
 
@@ -25,7 +25,6 @@ def unquote_identifier(value: str) -> str:
 
 
 def split_qualified_name(value: str) -> tuple[str, str]:
-    # The dump emits either schema.table or an unqualified relation name.
     parts = re.findall(r'"(?:[^"]|"")*"|[^.]+', value)
     if len(parts) == 1:
         return "public", unquote_identifier(parts[0])
@@ -37,7 +36,7 @@ def split_qualified_name(value: str) -> tuple[str, str]:
 def prepare_roles(source: str) -> str:
     output: list[str] = []
     for line in source.splitlines(keepends=True):
-        match = ROLE_CREATE.match(line.rstrip("\\r\\n"))
+        match = ROLE_CREATE.match(line.rstrip("\r\n"))
         if not match:
             output.append(line)
             continue
@@ -48,8 +47,8 @@ def prepare_roles(source: str) -> str:
         output.append(
             "SELECT format('CREATE ROLE %I', "
             f"'{literal}') WHERE NOT EXISTS "
-            f"(SELECT 1 FROM pg_roles WHERE rolname = '{literal}')\\n"
-            + r"\\gexec" + "\\n"
+            f"(SELECT 1 FROM pg_roles WHERE rolname = '{literal}')\n"
+            + r"\gexec" + "\n"
         )
     return "".join(output)
 
@@ -58,7 +57,7 @@ def should_skip_copy(header: str) -> bool:
     match = COPY_HEADER.match(header)
     if not match:
         return False
-    schema, table = split_qualified_name(match.group(1))
+    schema, table = split_qualified_name(match.group("name"))
     return schema in {"auth", "storage"} or table == "audit_log_entries"
 
 
@@ -80,14 +79,14 @@ def filter_application_data(source: str) -> str:
             if skipping_copy:
                 continue
         if skipping_copy:
-            if line.rstrip("\\r\\n") == r"\\.":
+            if line.rstrip("\r\n") == r"\.":
                 skipping_copy = False
             continue
         if should_skip_setval(line):
             continue
         output.append(line)
     if skipping_copy:
-        raise ValueError("SQL dump ended before a skipped COPY block terminator (\\\\.).")
+        raise ValueError("SQL dump ended before a skipped COPY block terminator (\\.).")
     return "".join(output)
 
 
