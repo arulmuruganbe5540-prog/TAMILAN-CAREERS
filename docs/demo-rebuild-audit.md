@@ -105,3 +105,16 @@ This branch is a staging workspace. Do not merge or deploy to `main` until all d
 - Employer verification review: Admin and Super Admin panels load real request rows through existing RLS, create 5-minute signed links for private verification documents, and call a SECURITY INVOKER RPC to update the request and employer status atomically. No admin role was assigned; the database currently has zero admin_roles rows, so activation requires an explicitly authorized admin identity.
 
 - Broadcast notifications: Super Admin-only server RPC broadcasts to confirmed, non-deleted Auth users, validates title/body and HTTPS destination, and inserts user-scoped notification rows. Super Admin notification panel displays the latest 50 rows (30 rendered). WhatsApp/email/push delivery remains a separate integration.
+
+
+## Production-readiness review — 2026-12-19 (latest)
+- The exact demo HTML is now connected to the Supabase adapter through `assets/js/tc-demo-frontend-bridge.js`; the earlier checkpoint above saying the UI was not yet wired is historical and superseded.
+- Employer verification upload is now available after email confirmation from the employer dashboard. It reuses an active verification request and uploads to the private `company-verification` bucket; accepted formats are PDF/JPG/PNG/WEBP, maximum 10 MB.
+- Latest GitHub Actions run `50506653849` passed: backend/bridge syntax, approved inline HTML JavaScript syntax, backend adapter contracts, frontend bridge contracts, and automatic job-alert migration contracts.
+- PR #148 remains an open draft on `demo-rebuild-release`; it has not been merged. The live `main` site has not been replaced by this build.
+- CSS parity check remains exact for all four CSS blocks (22,627 characters), but rendered pixel-level comparison has not been completed because no connected browser session is available.
+- Authenticated end-to-end tests (signup confirmation, sign-in, profile update, apply/save, employer verification upload and admin review) have not yet been run. Do not mark these as passed based only on static contract tests.
+- The original foundation schema still needs a canonical baseline migration so a clean Supabase project can be reconstructed from repository migrations. Existing live data and policies must be preserved while preparing that baseline.
+- Supabase Auth leaked-password protection remains disabled and must be enabled in the project Auth security settings before production release.
+- No admin role is configured. Do not assign one until the owner explicitly confirms the authorized account identity.
+- Release gate: keep PR #148 in draft until browser visual parity, real authenticated flows, reproducible schema baseline, and remaining security settings are checked. Preserve `CNAME`, existing Auth users, storage buckets/objects, and all existing live-site content/data.
