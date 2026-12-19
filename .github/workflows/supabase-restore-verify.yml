@@ -161,9 +161,9 @@ jobs:
           # Supabase's target database may carry broad default ACLs. Clear them
           # before schema restore; the source dump can then re-apply its own reviewed ACLs.
           psql "$db_url" -v ON_ERROR_STOP=1 <<'SQL'
-          ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
-          ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;
-          ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+          ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
+          ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;
+          ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;
           SQL
           psql "$db_url" -v ON_ERROR_STOP=1 -f "$backup_dir/schema.sql"
           # Auth and Storage are platform-managed schemas with versioned layouts.
