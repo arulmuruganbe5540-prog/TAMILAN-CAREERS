@@ -93,3 +93,11 @@ This branch is a staging workspace. Do not merge or deploy to `main` until all d
 - Added authenticated adapter methods to read and upsert the signed-in user's preferences. Channel values are allow-listed in the browser adapter and constrained again in PostgreSQL.
 - Connected the existing Tamil seeker alert form to save those preferences and reload them into the form with the previously selected state, qualification, and channels. The UI explicitly says provider delivery is a separate integration; it does not claim WhatsApp/email/push messages were sent.
 - Added backend and frontend contract coverage. GitHub Actions run `50494040359` completed successfully, including Supabase adapter syntax, frontend bridge syntax, approved HTML inline JavaScript syntax, and both contract test suites. Production deployment remains blocked pending full end-to-end and visual verification.
+
+
+## Seeker profile editing — 2026-12-19
+- Added a Tamil "Edit profile" tab to the existing seeker dashboard. It edits name, phone, city, pincode, date of birth, gender, marital status, state, qualification, experience, skills, job preferences and passport availability.
+- Form submission uses the authenticated `updateProfile` adapter and updates the in-memory dashboard only after Supabase confirms the update. Profile RLS remains owner/admin-only; no policy was weakened.
+- Checked the live `profiles` table schema before wiring fields. Skills are stored as a PostgreSQL text array and are normalized to/from comma-separated form in the UI.
+- Added frontend contract coverage. GitHub Actions run `50494671201` completed successfully: both JS syntax checks, inline HTML JS syntax, and backend/frontend contract suites passed.
+- Browser-level interaction and exact visual comparison are still outstanding; no production deployment.
