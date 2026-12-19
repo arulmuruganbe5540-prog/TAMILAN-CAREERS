@@ -2,7 +2,7 @@ name: Demo rebuild backend and frontend checks
 on:
   push:
     branches: [demo-rebuild]
-    paths: ["index.html","assets/js/tc-demo-backend.js","assets/js/tc-demo-frontend-bridge.js","tests/demo-backend-adapter.test.js","tests/demo-frontend-bridge.test.js",".github/workflows/demo-backend-check.yml"]
+    paths: ["index.html","assets/js/tc-demo-backend.js","assets/js/tc-demo-frontend-bridge.js","tests/demo-backend-adapter.test.js","tests/demo-frontend-bridge.test.js","tests/auto-job-alert-migration.test.js","supabase/migrations/**",".github/workflows/demo-backend-check.yml"]
   pull_request:
     paths: ["index.html","assets/js/tc-demo-backend.js","assets/js/tc-demo-frontend-bridge.js","tests/demo-backend-adapter.test.js","tests/demo-frontend-bridge.test.js",".github/workflows/demo-backend-check.yml"]
 permissions:
