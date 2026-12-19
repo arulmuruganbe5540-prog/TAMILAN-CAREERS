@@ -69,6 +69,9 @@
   function normalizeJob(row) {
     return {
       id: row.id,
+      employerId: row.employer_id || null,
+      posted: row.created_at || null,
+      views: 0,
       type: categoryToUi[row.category] || row.category,
       level: row.government_level,
       dept: row.department,
