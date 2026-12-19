@@ -27,6 +27,8 @@ assert "$('#otpbox input').required=true" in HTML
 assert "profiles').select('full_name')" in HTML
 assert "Sign out" in HTML
 assert "onAuthStateChange((_e,s)=>{user=s?.user||null;queueMicrotask(()=>{account();admin()})})" in HTML
+assert "Google sign-in could not start. Check your connection and try again." in HTML
+assert "b.disabled=true" in HTML and "Connecting to Google…" in HTML
 assert "function safeUrl(value)" in HTML and "u.protocol==='https:'" in HTML
 assert 'name="official_apply_url" type="url"' in HTML
 assert "if(!safeUrl(p.official_notification_url)||(p.official_apply_url&&!safeUrl(p.official_apply_url)))" in HTML
