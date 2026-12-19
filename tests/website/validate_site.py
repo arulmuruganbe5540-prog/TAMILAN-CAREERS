@@ -197,6 +197,10 @@ assert "sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin,
 assert "sb.auth.verifyOtp({email,token:String(f.get('token')||'').trim(),type:'email'})" in HTML
 assert 'id="resendotp" hidden>Resend email code</button>' in HTML
 assert "async function resendOtp()" in HTML
+assert "}authmode('signin');async function authsubmit(e)" in HTML
+assert "$('#namebox input').required=m==='signup'" in HTML
+assert "$('#passbox input').required=m!=='otp'" in HTML
+assert "$('#otpbox input').required=false" in HTML
 assert "$('#resendotp').onclick=resendOtp" in HTML
 assert "sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}})" in HTML
 assert "Google sign-in could not start. Check your connection and try again." in HTML
