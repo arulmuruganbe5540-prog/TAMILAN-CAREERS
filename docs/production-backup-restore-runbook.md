@@ -26,9 +26,13 @@ Before release, separately record and protect:
 
 ## Run and verify a backup
 
+GitHub only accepts the `workflow_dispatch` event for a workflow file that exists on the repository's default branch. These workflow files are currently proposed in a draft pull request, so they cannot be dispatched until that pull request has been reviewed and merged into `main`. Do not merge solely to make a backup workflow runnable; complete the normal review and release approval first.
+
+After the workflow is present on the default branch:
+
 1. In GitHub, open Actions and select **Secure Supabase Database Backup**.
 2. Confirm both required repository secrets are configured. Do not reveal their values.
-3. Run the workflow manually against the intended production project.
+3. Select the intended source branch (normally `main`) and run the workflow manually against the intended production project.
 4. Confirm every workflow step succeeds and the encrypted artifact is uploaded.
 5. Download the artifact; verify its SHA-256 file with `sha256sum -c tamilan-careers-db-backup.sha256`.
 6. Confirm the archive can be decrypted using the separately held encryption key, and that it contains the roles, schema, and data SQL files.
