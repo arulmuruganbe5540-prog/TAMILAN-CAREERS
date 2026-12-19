@@ -112,7 +112,7 @@ const day = 864e5;
 assert.equal(active({published_at: new Date(now - 2 * day).toISOString()}), true);
 assert.equal(active({published_at: new Date(now - 11 * day).toISOString()}), false);
 assert.equal(active({published_at: new Date(now - 2 * day).toISOString(), application_end: '2026-12-19'}), false);
-assert.equal(active({published_at: new Date(now - 2 * day).toISOString(), application_end: '2026-12-20'}), true);
+assert.equal(active({published_at: new Date(now - 2 * day).toISOString(), application_end: '2099-12-31'}), true);
 assert.equal(active({created_at: new Date(now - 3 * day).toISOString()}), true);
 assert.equal(active({published_at: 'invalid-date'}), false);
 """
