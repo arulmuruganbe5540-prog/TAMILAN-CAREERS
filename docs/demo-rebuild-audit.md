@@ -77,3 +77,12 @@ This branch is a staging workspace. Do not merge or deploy to `main` until all d
 - Public ad slots are disabled while AdSense approval is pending. Unsupported server-dependent features are disabled rather than reporting fake success.
 - Added frontend bridge contract tests and expanded CI for HTML inline JavaScript, backend adapter, frontend bridge, and both test suites.
 - No merge to main and no live deployment. Remaining: browser visual regression, real Supabase role tests, employer document verification, profile editing, notifications/complaints/backup/settings APIs, and secure server worker for automated job discovery.
+
+
+## Security and data-integrity follow-up — 2026-12-19
+- Confirmed the live Supabase project is healthy and the public tables have RLS enabled. The current `profiles_select` policy exposes profile rows only to the owner or an admin.
+- Kept that policy intact. The employer application feed no longer joins private applicant profiles; candidate search/contact remains disabled until a consent-scoped access path is implemented.
+- Employer registration now submits the supplied registration/license document through the existing private verification bucket workflow when a file is provided. Employer job/application views use the authenticated employer's RLS scope.
+- Removed sample visitor metrics and changed the Super Admin analytics panel to state that real Analytics integration is still pending.
+- Confirmed all four CSS blocks in the staging HTML are byte-for-byte identical to the uploaded reference (22,627 CSS characters). Demo passwords, fake seeded job listings, browser-only gate hashes, and placeholder AdSense/GA IDs are absent from the staging HTML.
+- Latest completed CI runs for backend/frontend contracts have passed; the current head's run is being checked separately. No production deployment or main-branch merge has occurred.
