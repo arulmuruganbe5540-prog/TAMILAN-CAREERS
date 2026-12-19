@@ -18,6 +18,11 @@ assert ".eq('status','published')" in HTML
 assert "10*864e5" in HTML
 assert "application_end" in HTML
 assert "sb_publishable_" in HTML
+assert "verifyOtp" in HTML and "type:'email'" in HTML
+assert "shouldCreateUser:false" in HTML
+assert "profiles').select('full_name')" in HTML
+assert "Sign out" in HTML
+assert "function safeUrl(value)" in HTML and "u.protocol==='https:'" in HTML
 assert "service_role" not in HTML.lower()
 assert "<table" not in HTML.lower()
 for forbidden in ("#private", "#intl", "Private Jobs", "International Jobs", "Latest Government Jobs"):
