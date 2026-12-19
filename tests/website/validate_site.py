@@ -33,6 +33,9 @@ assert "user.email?.split('@')[0]||'Account'" in HTML
 assert "Could not sign out. Please try again." in HTML
 assert "Connection problem while loading jobs. Please try again." in HTML
 assert "Could not check your sign-in session. Please refresh." in HTML
+assert "let authEventSeen=false" in HTML
+assert "authEventSeen=true;user=s?.user||null" in HTML
+assert "if(!authEventSeen){user=data.session?.user||null;account();admin()}" in HTML
 assert "Sign out" in HTML
 assert "onAuthStateChange((_e,s)=>{user=s?.user||null;queueMicrotask(()=>{account();admin()})})" in HTML
 assert "Google sign-in could not start. Check your connection and try again." in HTML
