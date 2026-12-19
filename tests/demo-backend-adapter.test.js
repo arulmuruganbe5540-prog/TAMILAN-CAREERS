@@ -34,6 +34,15 @@ test('seeker activity is tied to the authenticated user', () => {
   assert.match(adapter, /async function uploadResume/);
 });
 
+test('application withdrawal is authenticated and scoped to the applicant', () => {
+  const start = adapter.indexOf('async function withdrawApplication');
+  const end = adapter.indexOf('async function listSavedJobs', start);
+  const fn = adapter.slice(start, end);
+  assert.match(fn, /requireUser\(await currentUser\(\)\)/);
+  assert.match(fn, /\.eq\('id', applicationId\)\.eq\('applicant_id', user\.id\)/);
+  assert.match(fn, /status: 'withdrawn'/);
+});
+
 test('employer and admin operations use server-enforced role and RLS paths', () => {
   assert.match(adapter, /verification_status !== 'verified'/);
   assert.match(adapter, /async function listMyJobs/);
