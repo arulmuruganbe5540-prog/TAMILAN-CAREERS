@@ -1,6 +1,10 @@
+import io
+import tarfile
+import tempfile
 import unittest
+from pathlib import Path
 
-from prepare_restore_sql import filter_application_data, prepare_roles
+from prepare_restore_sql import filter_application_data, prepare_roles, validate_backup_archive
 
 
 class RestoreSqlPreparationTests(unittest.TestCase):
@@ -42,6 +46,44 @@ class RestoreSqlPreparationTests(unittest.TestCase):
         self.assertNotIn("auth.users", result)
         self.assertNotIn("storage.objects", result)
         self.assertNotIn("audit_log_entries", result)
+
+
+    def test_archive_validator_accepts_expected_dump_set(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / "backup.tar.gz"
+            with tarfile.open(archive_path, "w:gz") as archive:
+                root = tarfile.TarInfo("secure-backup/")
+                root.type = tarfile.DIRTYPE
+                archive.addfile(root)
+                for name in ("roles.sql", "schema.sql", "data.sql"):
+                    payload = b"-- valid sql dump\n"
+                    info = tarfile.TarInfo(f"secure-backup/{name}")
+                    info.size = len(payload)
+                    archive.addfile(info, io.BytesIO(payload))
+            validate_backup_archive(archive_path)
+
+    def test_archive_validator_rejects_path_traversal(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / "unsafe.tar.gz"
+            with tarfile.open(archive_path, "w:gz") as archive:
+                payload = b"malicious"
+                info = tarfile.TarInfo("../outside.txt")
+                info.size = len(payload)
+                archive.addfile(info, io.BytesIO(payload))
+            with self.assertRaisesRegex(ValueError, "Unsafe path"):
+                validate_backup_archive(archive_path)
+
+    def test_archive_validator_rejects_unexpected_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / "extra.tar.gz"
+            with tarfile.open(archive_path, "w:gz") as archive:
+                for name in ("secure-backup/roles.sql", "secure-backup/schema.sql", "secure-backup/data.sql", "secure-backup/other.txt"):
+                    payload = b"sql"
+                    info = tarfile.TarInfo(name)
+                    info.size = len(payload)
+                    archive.addfile(info, io.BytesIO(payload))
+            with self.assertRaisesRegex(ValueError, "Unexpected path"):
+                validate_backup_archive(archive_path)
 
     def test_unterminated_skipped_copy_block_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "terminator"):
