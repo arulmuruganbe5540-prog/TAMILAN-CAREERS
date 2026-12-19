@@ -27,6 +27,10 @@ assert "$('#otpbox input').required=true" in HTML
 assert "profiles').select('full_name')" in HTML
 assert "request!==accountRequest||user?.id!==uid" in HTML
 assert "request!==adminRequest||user?.id!==uid" in HTML
+assert "Could not load your account name. Please refresh." in HTML
+assert "Could not verify admin access. Please refresh." in HTML
+assert "user.email?.split('@')[0]||'Account'" in HTML
+assert "Could not sign out. Please try again." in HTML
 assert "Connection problem while loading jobs. Please try again." in HTML
 assert "Could not check your sign-in session. Please refresh." in HTML
 assert "Sign out" in HTML
