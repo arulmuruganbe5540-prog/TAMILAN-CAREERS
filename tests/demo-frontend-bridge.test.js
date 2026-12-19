@@ -6,7 +6,7 @@ test('auth, applications, saved jobs and moderation use Supabase adapter',()=>{f
 test('prototype-only features do not claim fake success',()=>{assert.match(bridge,/பாதுகாப்பான Server இணைப்பு முடிந்ததும் இயக்கப்படும்/);assert.doesNotMatch(bridge,/Backup தயார் \(டெமோ\)|சோதனை அறிவிப்பு அனுப்பப்பட்டது \(டெமோ\)/);});
 test('employer application feed does not expose applicant profile rows',()=>{assert.match(adapter,/jobs!inner\(id,title,organization,employer_id,category\)/);assert.doesNotMatch(adapter,/profiles!job_applications_applicant_id_fkey/);});
 
-test('seeker alert form persists only the signed-in user preferences',()=>{assert.match(bridge,/FORMS\.alerts=async f=>/);assert.match(bridge,/B\.saveJobAlertPreferences/);assert.match(bridge,/d\.getAll\('via'\)/);assert.match(bridge,/விருப்பங்கள் பாதுகாப்பாகச் சேமிக்கப்பட்டன/);});
+test('seeker alert form persists only the signed-in user preferences',()=>{assert.match(bridge,/FORMS\.alerts=async f=>/);assert.match(bridge,/B\.saveJobAlertPreferences/);assert.match(bridge,/d\.getAll\('via'\)/);assert.match(bridge,/விருப்பங்கள் சேமிக்கப்பட்டு மீண்டும் சரிபார்க்கப்பட்டன/);});
 
 test('seeker profile edit form saves only supported profile fields through Supabase',()=>{assert.match(html,/data-f="seekProfile"/);assert.match(html,/\['profile','சுயவிவரத்தைத் திருத்து'\]/);assert.match(bridge,/FORMS\.seekProfile=async f=>/);assert.match(bridge,/B\.updateProfile\(fields\)/);assert.match(bridge,/skills:v\(d,'skills'\)\.split\(','\)/);assert.match(bridge,/job_preferences:d\.getAll\('pref'\)/);});
 
