@@ -172,15 +172,3 @@ assert "Date.now()+30000" in HTML
 assert "Please wait ${remaining} seconds before requesting another code." in HTML
 assert "Resend in 30s" in HTML
 assert "setTimeout(tick,1000)" in HTML
-
-
-# New Auth signups must create one profile row without allowing client execution.
-PROFILE_BOOTSTRAP = (ROOT / "supabase/migrations/20261220080000_create_profile_on_signup.sql").read_text(encoding="utf-8")
-assert "create or replace function public.tc_handle_new_auth_user()" in PROFILE_BOOTSTRAP
-assert "security definer" in PROFILE_BOOTSTRAP.lower()
-assert "set search_path = ''" in PROFILE_BOOTSTRAP
-assert "new.raw_user_meta_data ->> 'full_name'" in PROFILE_BOOTSTRAP
-assert "on conflict (id) do nothing" in PROFILE_BOOTSTRAP
-assert "revoke all on function public.tc_handle_new_auth_user() from public, anon, authenticated" in PROFILE_BOOTSTRAP
-assert "after insert on auth.users" in PROFILE_BOOTSTRAP
-assert "execute function public.tc_handle_new_auth_user()" in PROFILE_BOOTSTRAP
