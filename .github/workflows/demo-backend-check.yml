@@ -1,0 +1,27 @@
+name: Demo rebuild backend checks
+
+on:
+  push:
+    branches:
+      - demo-rebuild
+    paths:
+      - "assets/js/tc-demo-backend.js"
+      - ".github/workflows/demo-backend-check.yml"
+  pull_request:
+    paths:
+      - "assets/js/tc-demo-backend.js"
+      - ".github/workflows/demo-backend-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Supabase adapter syntax
+        run: node --check assets/js/tc-demo-backend.js
