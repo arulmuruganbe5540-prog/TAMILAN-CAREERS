@@ -46,6 +46,9 @@ assert len(parser.ids) == len(set(parser.ids)), "Duplicate HTML id found"
 assert set(parser.aria_controls).issubset(set(parser.ids)), "aria-controls points to a missing element"
 assert '<html lang="en">' in HTML
 assert 'aria-label="Primary navigation"' in HTML
+assert 'class="skip-link" href="#home"' in HTML
+assert 'a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible' in HTML
+assert '<main id="home">' in HTML
 assert 'aria-label="Toggle dark mode"' in HTML
 assert 'aria-label="Search government jobs"' in HTML
 assert 'aria-labelledby="authTitle"' in HTML
