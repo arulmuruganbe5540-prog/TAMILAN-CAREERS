@@ -11,7 +11,6 @@ on:
       backup_run_id:
         description: GitHub Actions run ID containing the encrypted database backup artifact
         required: true
-        default: "46924250094"
 
 permissions:
   actions: read
@@ -42,7 +41,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
-      BACKUP_RUN_ID: ${{ github.event.inputs.backup_run_id || '46924250094' }}
+      BACKUP_RUN_ID: ${{ github.event.inputs.backup_run_id }}
 
     steps:
       - name: Checkout repository
