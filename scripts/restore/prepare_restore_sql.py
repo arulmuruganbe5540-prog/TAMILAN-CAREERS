@@ -41,7 +41,15 @@ def prepare_roles(source: str) -> str:
         # absent from the isolated restore image. It is platform configuration,
         # not required to restore the application's schema or data.
         if re.match(
-            r'^GRANT\\s+SET\\s+ON\\s+PARAMETER\\s+"log_min_messages"\\s+TO\\s+"supabase_realtime_admin";\\s*
+            r'^GRANT\s+SET\s+ON\s+PARAMETER\s+"log_min_messages"\s+TO\s+"supabase_realtime_admin";\s*$',
+            line.strip(),
+            re.IGNORECASE,
+        ):
+            continue
+        match = ROLE_CREATE.match(line.rstrip("\r\n"))
+        if not match:
+            output.append(line)
+            continue
         role_name = unquote_identifier(match.group(1))
         if role_name == "supabase_realtime_admin":
             continue
