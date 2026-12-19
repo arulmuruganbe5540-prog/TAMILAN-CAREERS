@@ -56,6 +56,8 @@ assert "const syncStateRequirement=()=>{$('#statefield').required=$('#joblevel')
 assert 'name="state" id="statefield"' in HTML
 assert "$('#statefield').innerHTML+='<option>'+states.join('</option><option>')+'</option>'" in HTML
 assert "p.application_start>p.application_end" in HTML
+assert "Number.isInteger(Number(p.vacancies))||Number(p.vacancies)<1" in HTML
+assert "p.state=p.government_level==='state'?p.state.trim():null" in HTML
 assert "if(!sb){$('#authfeedback').textContent='Authentication service is unavailable.'" in HTML
 assert "$('#authsubmit').disabled=true" in HTML
 assert "Unable to complete sign-in. Check your connection and try again." in HTML
