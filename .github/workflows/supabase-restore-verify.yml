@@ -121,7 +121,7 @@ jobs:
                       output.append(
                           "SELECT format('CREATE ROLE %I', "
                           f"'{literal}') WHERE NOT EXISTS "
-                          f"(SELECT 1 FROM pg_roles WHERE rolname = '{literal}') "
+                          f"(SELECT 1 FROM pg_roles WHERE rolname = '{literal}')\n"
                           + r"\gexec" + "\n"
                       )
                   else:
