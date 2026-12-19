@@ -1,0 +1,46 @@
+name: Backup Workflow Static Validation
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/supabase-backup.yml"
+      - ".github/workflows/supabase-restore-verify.yml"
+      - ".github/workflows/backup-workflow-lint.yml"
+      - "docs/production-backup-restore-runbook.md"
+  push:
+    branches:
+      - work/restore-pipeline-clean-base
+    paths:
+      - ".github/workflows/supabase-backup.yml"
+      - ".github/workflows/supabase-restore-verify.yml"
+      - ".github/workflows/backup-workflow-lint.yml"
+      - "docs/production-backup-restore-runbook.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-workflow-static-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.24"
+
+      - name: Validate GitHub Actions workflow syntax and expressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 \
+            .github/workflows/supabase-backup.yml \
+            .github/workflows/supabase-restore-verify.yml \
+            .github/workflows/backup-workflow-lint.yml
