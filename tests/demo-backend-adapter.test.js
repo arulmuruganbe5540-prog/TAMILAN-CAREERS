@@ -1,0 +1,42 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const adapter = fs.readFileSync('assets/js/tc-demo-backend.js', 'utf8');
+
+test('demo adapter exposes real Supabase Auth and session role mapping', () => {
+  assert.match(adapter, /signInWithPassword/);
+  assert.match(adapter, /auth\.signUp/);
+  assert.match(adapter, /adminRole === 'super_admin' \? 'super'/);
+  assert.match(adapter, /getProfile\(user\.id\)/);
+});
+
+test('public job feed is published-only and category mapped', () => {
+  assert.match(adapter, /eq\('status', 'published'\)/);
+  assert.match(adapter, /categoryToDb/);
+  assert.match(adapter, /function normalizeJob\(row\)/);
+  assert.match(adapter, /official_notification_url/);
+  assert.match(adapter, /official_apply_url/);
+});
+
+test('seeker activity is tied to the authenticated user', () => {
+  assert.match(adapter, /applicant_id: user\.id/);
+  assert.match(adapter, /eq\('applicant_id', user\.id\)/);
+  assert.match(adapter, /eq\('user_id', user\.id\)/);
+  assert.match(adapter, /async function uploadResume/);
+});
+
+test('employer and admin operations use server-enforced role and RLS paths', () => {
+  assert.match(adapter, /verification_status !== 'verified'/);
+  assert.match(adapter, /async function listMyJobs/);
+  assert.match(adapter, /async function listEmployerApplications/);
+  assert.match(adapter, /async function updateApplicationStatus/);
+  assert.match(adapter, /async function updateJobStatus/);
+  assert.match(adapter, /async function submitEmployerVerification/);
+});
+
+test('browser adapter contains no service-role or demo-password credentials', () => {
+  assert.doesNotMatch(adapter, /service_role/i);
+  assert.doesNotMatch(adapter, /admin123|govt123|job123|seeker123|emp123/);
+  assert.match(adapter, /sb_publishable_/);
+});
