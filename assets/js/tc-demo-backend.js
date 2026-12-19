@@ -549,6 +549,25 @@
     return result.data;
   }
 
+  async function listAdminNotifications() {
+    const context = await sessionContext();
+    if (context.adminRole !== 'super_admin') throw new Error('Super Admin அனுமதி தேவை.');
+    const result = await db.from('notifications').select('id,title,body,target_url,read_at,created_at').order('created_at', { ascending: false }).limit(50);
+    if (result.error) throw result.error;
+    return result.data || [];
+  }
+
+  async function sendBroadcastNotification(title, body, targetUrl) {
+    const context = await sessionContext();
+    if (context.adminRole !== 'super_admin') throw new Error('Super Admin அனுமதி தேவை.');
+    const result = await db.rpc('tc_send_broadcast_notification', {
+      p_title: String(title || '').trim(),
+      p_body: String(body || '').trim(),
+      p_target_url: String(targetUrl || '').trim() || null
+    });
+    if (result.error) throw result.error;
+    return Number(result.data || 0);
+  }
   async function listNotifications() {
     const user = requireUser(await currentUser());
     const result = await db.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
@@ -593,6 +612,8 @@
     saveJobAlertPreferences,
     listEmployerVerificationRequests,
     reviewEmployerVerification,
+    listAdminNotifications,
+    sendBroadcastNotification,
     listNotifications,
     markNotificationRead
   });
