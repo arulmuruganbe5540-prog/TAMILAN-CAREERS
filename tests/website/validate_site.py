@@ -53,6 +53,7 @@ assert "if(!safeUrl(p.official_notification_url)||(p.official_apply_url&&!safeUr
 assert "p.government_level==='state'&&!p.state.trim()" in HTML
 assert 'id="joblevel"' in HTML
 assert "const syncStateRequirement=()=>{$('#statefield').required=$('#joblevel').value==='state'}" in HTML
+assert "$('#jobform').addEventListener('reset',()=>queueMicrotask(syncStateRequirement))" in HTML
 assert 'name="state" id="statefield"' in HTML
 assert "$('#statefield').innerHTML+='<option>'+states.join('</option><option>')+'</option>'" in HTML
 assert "p.application_start>p.application_end" in HTML
