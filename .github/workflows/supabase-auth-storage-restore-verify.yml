@@ -138,21 +138,21 @@ jobs:
             SELECT jsonb_array_length(payload) INTO objects_count FROM recovery_validation.storage_objects_payload;
 
             SELECT count(*) INTO duplicate_user_ids
-            FROM (SELECT item->>'id' FROM recovery_validation.auth_users_payload,
-                  LATERAL jsonb_array_elements(payload) item GROUP BY item->>'id' HAVING count(*) > 1) d;
+            FROM (SELECT user_item->>'id' FROM recovery_validation.auth_users_payload,
+                  LATERAL jsonb_array_elements(payload) AS users(user_item) GROUP BY user_item->>'id' HAVING count(*) > 1) d;
             IF duplicate_user_ids > 0 THEN RAISE EXCEPTION 'Duplicate Auth user IDs in staged restore'; END IF;
 
             SELECT count(*) INTO orphan_identities
-            FROM jsonb_array_elements((SELECT payload FROM recovery_validation.auth_identities_payload)) identity_row
+            FROM jsonb_array_elements((SELECT payload FROM recovery_validation.auth_identities_payload)) AS identities(identity_row)
             WHERE NOT EXISTS (
-              SELECT 1 FROM jsonb_array_elements((SELECT payload FROM recovery_validation.auth_users_payload)) user_row
+              SELECT 1 FROM jsonb_array_elements((SELECT payload FROM recovery_validation.auth_users_payload)) AS users(user_row)
               WHERE user_row->>'id' = identity_row->>'user_id'
             );
             IF orphan_identities > 0 THEN RAISE EXCEPTION 'Auth identity references a missing user'; END IF;
 
             SELECT count(*) INTO duplicate_bucket_ids
-            FROM (SELECT item->>'id' FROM recovery_validation.storage_buckets_payload,
-                  LATERAL jsonb_array_elements(payload) item GROUP BY item->>'id' HAVING count(*) > 1) d;
+            FROM (SELECT bucket_item->>'id' FROM recovery_validation.storage_buckets_payload,
+                  LATERAL jsonb_array_elements(payload) AS buckets(bucket_item) GROUP BY bucket_item->>'id' HAVING count(*) > 1) d;
             IF duplicate_bucket_ids > 0 THEN RAISE EXCEPTION 'Duplicate Storage bucket IDs in staged restore'; END IF;
             IF objects_count <> 0 THEN RAISE EXCEPTION 'Storage object bytes are not present; refusing incomplete restore validation'; END IF;
 
