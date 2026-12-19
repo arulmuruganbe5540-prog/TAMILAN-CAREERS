@@ -86,3 +86,10 @@ This branch is a staging workspace. Do not merge or deploy to `main` until all d
 - Removed sample visitor metrics and changed the Super Admin analytics panel to state that real Analytics integration is still pending.
 - Confirmed all four CSS blocks in the staging HTML are byte-for-byte identical to the uploaded reference (22,627 CSS characters). Demo passwords, fake seeded job listings, browser-only gate hashes, and placeholder AdSense/GA IDs are absent from the staging HTML.
 - GitHub Actions run `50493740062` completed successfully on the frontend privacy/analytics UI update: backend syntax, bridge syntax, inline HTML JavaScript, and both contract test suites passed. No production deployment or main-branch merge has occurred.
+
+
+## User job-alert preferences — 2026-12-19
+- Added `tc_job_alert_preferences` for per-user state, qualification, and selected channels (`wa`, `mail`, `push`). RLS is enabled with owner-only SELECT/INSERT/UPDATE/DELETE policies; verified directly in the active Supabase project.
+- Added authenticated adapter methods to read and upsert the signed-in user's preferences. Channel values are allow-listed in the browser adapter and constrained again in PostgreSQL.
+- Connected the existing Tamil seeker alert form to save those preferences. The UI explicitly says provider delivery is a separate integration; it does not claim WhatsApp/email/push messages were sent.
+- Added backend and frontend contract coverage. CI for the current commit is running; production deployment remains blocked pending full end-to-end and visual verification.
