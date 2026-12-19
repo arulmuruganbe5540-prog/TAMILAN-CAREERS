@@ -21,7 +21,7 @@ Before release, separately record and protect:
 
 - Auth user recovery/export plan (never export passwords or expose tokens).
 - Storage bucket names, public/private settings, MIME restrictions, and size limits.
-- Storage object inventory and binary exports. Current audit found 7 buckets and 0 objects, but re-check immediately before a release.
+- Storage object inventory and binary exports. The latest audit found 10 buckets and 0 objects; re-check bucket settings and object inventory immediately before a release.
 - Required project configuration, Auth URL/redirect settings, Edge Function secrets, and scheduled jobs. Record names and configuration only; never record secret values.
 
 ## Run and verify a backup
@@ -55,3 +55,9 @@ Production migrations and Edge Function deployments remain blocked until:
 - The release migration list and Edge Function changes have been reviewed.
 
 If any item is incomplete, stop the release.
+
+## Current application-schema restore checks
+
+The isolated restore-verification workflow checks that the current application tables exist after restore and that row-level security is enabled on each: `profiles`, `employers`, `jobs`, `job_applications`, `saved_jobs`, `notifications`, `admin_roles`, `site_settings`, `employer_verification_requests`, `tc_job_alert_preferences`, and `tc_job_alert_deliveries`.
+
+The restore workflow requires an explicit, fresh GitHub Actions backup run ID. Do not use the historical run `46924250094`: its 7-day artifact retention has expired, and it predates the clean reset. First run the backup workflow on the intended post-reset source branch, confirm successful encrypted artifact upload, then pass that new run ID to the restore rehearsal. Auth and Storage data remain excluded from this SQL rehearsal and require separate recovery planning.
