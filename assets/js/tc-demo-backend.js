@@ -477,7 +477,9 @@
   }
 
   async function withdrawApplication(applicationId) {
-    const result = await db.from('job_applications').update({ status: 'withdrawn' }).eq('id', applicationId).select('*').single();
+    const user = requireUser(await currentUser());
+    const result = await db.from('job_applications').update({ status: 'withdrawn' })
+      .eq('id', applicationId).eq('applicant_id', user.id).select('*').single();
     if (result.error) throw result.error;
     return result.data;
   }
