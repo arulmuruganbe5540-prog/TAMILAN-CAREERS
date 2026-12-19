@@ -103,3 +103,5 @@ This branch is a staging workspace. Do not merge or deploy to `main` until all d
 - Browser-level interaction and exact visual comparison are still outstanding; no production deployment.
 
 - Employer verification review: Admin and Super Admin panels load real request rows through existing RLS, create 5-minute signed links for private verification documents, and call a SECURITY INVOKER RPC to update the request and employer status atomically. No admin role was assigned; the database currently has zero admin_roles rows, so activation requires an explicitly authorized admin identity.
+
+- Broadcast notifications: Super Admin-only server RPC broadcasts to confirmed, non-deleted Auth users, validates title/body and HTTPS destination, and inserts user-scoped notification rows. Super Admin notification panel displays the latest 50 rows (30 rendered). WhatsApp/email/push delivery remains a separate integration.
