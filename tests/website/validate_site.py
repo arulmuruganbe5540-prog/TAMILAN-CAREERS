@@ -214,6 +214,8 @@ assert "Never add the Client Secret to GitHub" in AUTH_GUIDE
 # OTP resend requests are rate-limited in the UI to prevent accidental repeated sends.
 assert "resendUntil=0" in HTML
 assert "resendUntil=Date.now()+60000" in HTML
+assert "mode==='otp'&&!otpSent&&Date.now()<resendUntil" in HTML
+assert "before requesting another code." in HTML
 assert "Please wait ${remaining} seconds before requesting another code." in HTML
 assert "Resend in 60s" in HTML
 assert "startOtpCooldown();" in HTML
