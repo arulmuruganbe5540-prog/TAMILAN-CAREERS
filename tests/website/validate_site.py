@@ -31,6 +31,11 @@ class Parser(HTMLParser):
 
 Parser().feed(HTML)
 assert '<html lang="en">' in HTML
+assert 'aria-label="Primary navigation"' in HTML
+assert 'aria-label="Toggle dark mode"' in HTML
+assert 'aria-label="Search government jobs"' in HTML
+assert 'aria-labelledby="authTitle"' in HTML
+assert 'aria-label="Government job details"' in HTML
 assert 'https://tamilancareers.in/' in HTML
 assert ".eq('category','government')" in HTML
 assert ".eq('status','published')" in HTML
