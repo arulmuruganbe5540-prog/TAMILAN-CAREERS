@@ -35,7 +35,7 @@
   }
 
   async function getEmployer(userId) {
-    const result = await db.from('employers').select('*').eq('owner_id', userId).maybeSingle();
+    const result = await db.from('employers').select('*').eq('owner_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
     if (result.error) throw result.error;
     return result.data;
   }
@@ -49,9 +49,14 @@
   async function sessionContext() {
     const user = await currentUser();
     if (!user) return { user: null, role: null, profile: null, employer: null };
-    const [profile, adminRole, employer] = await Promise.all([
-      getProfile(user.id), getAdminRole(user.id), getEmployer(user.id)
+    const [profile, adminRole] = await Promise.all([
+      getProfile(user.id), getAdminRole(user.id)
     ]);
+    let employer = await getEmployer(user.id);
+    const pendingApplication = user.user_metadata && user.user_metadata.employer_application;
+    if (!employer && pendingApplication && typeof pendingApplication === 'object') {
+      employer = await completeEmployerRegistration(pendingApplication);
+    }
     return {
       user,
       profile,
@@ -202,6 +207,27 @@
     };
   }
 
+  async function registerEmployer(email, password, application) {
+    const metadata = {
+      full_name: application.contact_person || application.person || application.company_name || '',
+      phone: application.phone || application.mobile || '',
+      city: application.city || '',
+      state: application.state || '',
+      employer_application: application
+    };
+    const result = await db.auth.signUp({
+      email: String(email).trim(),
+      password,
+      options: { data: metadata, emailRedirectTo: global.location.origin + '/#employer' }
+    });
+    if (result.error) throw result.error;
+    if (!result.data.session) {
+      return { user: result.data.user, session: null, employer: null, needsEmailConfirmation: true };
+    }
+    const employer = await completeEmployerRegistration(application);
+    return { user: result.data.user, session: result.data.session, employer, needsEmailConfirmation: false };
+  }
+
   async function signOut() {
     const result = await db.auth.signOut();
     if (result.error) throw result.error;
@@ -249,6 +275,77 @@
     const result = await db.from('employers').insert(payload).select('*').single();
     if (result.error) throw result.error;
     return result.data;
+  }
+
+  function randomHex(byteCount) {
+    const bytes = new Uint8Array(byteCount);
+    global.crypto.getRandomValues(bytes);
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function uploadResume(file) {
+    const user = requireUser(await currentUser());
+    if (!file) throw new Error('Resume கோப்பைத் தேர்வு செய்யுங்கள்.');
+    const extension = String(file.name || '').split('.').pop().toLowerCase();
+    if (!['pdf', 'doc', 'docx'].includes(extension)) throw new Error('PDF, DOC அல்லது DOCX கோப்புகள் மட்டுமே அனுமதி.');
+    if (file.size > 8 * 1024 * 1024) throw new Error('Resume கோப்பு 8 MB-க்குள் இருக்க வேண்டும்.');
+    const path = user.id + '/' + global.crypto.randomUUID() + '-' + randomHex(3) + '.' + extension;
+    const upload = await db.storage.from('candidate-resumes').upload(path, file, {
+      upsert: false,
+      contentType: file.type || 'application/octet-stream'
+    });
+    if (upload.error) throw upload.error;
+    await updateProfile({ resume_path: path });
+    return path;
+  }
+
+  async function createVerificationRequest(employerId) {
+    const user = requireUser(await currentUser());
+    const result = await db.from('employer_verification_requests').insert({
+      employer_id: employerId, submitted_by: user.id, status: 'pending', documents: {}
+    }).select('*').single();
+    if (result.error) throw result.error;
+    return result.data;
+  }
+
+  async function uploadCompanyVerificationFile(employerId, requestId, documentType, file) {
+    const user = requireUser(await currentUser());
+    const allowedTypes = [
+      'business_registration','tax_registration','registered_address_proof',
+      'authorized_signatory_id','recruitment_license','work_authorization','additional'
+    ];
+    if (!allowedTypes.includes(documentType)) throw new Error('ஆவண வகை சரியாக இல்லை.');
+    if (!file) throw new Error('ஆவணக் கோப்பைத் தேர்வு செய்யுங்கள்.');
+    const extension = String(file.name || '').split('.').pop().toLowerCase();
+    if (!['pdf','jpg','jpeg','png','webp'].includes(extension)) throw new Error('PDF, JPG, PNG அல்லது WEBP கோப்புகள் மட்டுமே அனுமதி.');
+    const path = [
+      employerId, user.id, requestId,
+      documentType + '-' + Date.now() + '-' + randomHex(4) + '.' + extension
+    ].join('/');
+    const upload = await db.storage.from('company-verification').upload(path, file, {
+      upsert: false,
+      contentType: file.type || 'application/octet-stream'
+    });
+    if (upload.error) throw upload.error;
+
+    const current = await db.from('employer_verification_requests')
+      .select('documents').eq('id', requestId).single();
+    if (current.error) throw current.error;
+    const documents = Object.assign({}, current.data.documents || {}, { [documentType]: path });
+    const update = await db.from('employer_verification_requests')
+      .update({ documents }).eq('id', requestId).select('*').single();
+    if (update.error) throw update.error;
+    return path;
+  }
+
+  async function submitEmployerVerification(application, files) {
+    const employer = await completeEmployerRegistration(application);
+    const request = await createVerificationRequest(employer.id);
+    const uploaded = {};
+    for (const [documentType, file] of Object.entries(files || {})) {
+      if (file) uploaded[documentType] = await uploadCompanyVerificationFile(employer.id, request.id, documentType, file);
+    }
+    return { employer, request, uploaded };
   }
 
   async function listPublicJobs(filters) {
@@ -342,9 +439,14 @@
     sessionContext,
     signIn,
     signUp,
+    registerEmployer,
     signOut,
     updateProfile,
     completeEmployerRegistration,
+    createVerificationRequest,
+    uploadCompanyVerificationFile,
+    submitEmployerVerification,
+    uploadResume,
     listPublicJobs,
     getPublicJob,
     createJob,
