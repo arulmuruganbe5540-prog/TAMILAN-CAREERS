@@ -20,3 +20,5 @@ test('Admin company verification review uses the secured RPC and signed document
   assert.match(html,/\['emp','நிறுவன சரிபார்ப்பு'\]/);
   assert.match(adapter,/createSignedUrl\(path, 300\)/);
 });
+
+test('Super Admin broadcast notifications use protected database RPC and history',()=>{assert.match(adapter,/async function listAdminNotifications\(\)/);assert.match(adapter,/async function sendBroadcastNotification\(title, body, targetUrl\)/);assert.match(adapter,/db\.rpc\('tc_send_broadcast_notification'/);assert.match(adapter,/context\.adminRole !== 'super_admin'/);assert.match(bridge,/B\.listAdminNotifications\(\)/);assert.match(bridge,/B\.sendBroadcastNotification\(/);assert.match(bridge,/FORMS\.broadcastNotification=async f=>/);assert.match(html,/data-f="broadcastNotification"/);assert.match(html,/அனைத்து உறுதிப்படுத்தப்பட்ட பயனர்களுக்கும் அனுப்ப ஒப்புக்கொள்கிறேன்/);});
