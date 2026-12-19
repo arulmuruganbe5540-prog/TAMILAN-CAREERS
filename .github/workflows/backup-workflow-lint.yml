@@ -17,6 +17,8 @@ on:
       - ".github/workflows/supabase-restore-verify.yml"
       - ".github/workflows/backup-workflow-lint.yml"
       - "docs/production-backup-restore-runbook.md"
+      - "scripts/restore/**"
+      - "tests/restore/**"
 
 permissions:
   contents: read
