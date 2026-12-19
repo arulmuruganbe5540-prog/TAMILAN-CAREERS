@@ -118,7 +118,7 @@ jobs:
           actual_version="$(psql "$db_url" -v ON_ERROR_STOP=1 -Atqc "SHOW server_version")"
           echo "Isolated restore engine: $actual_version"
           case "$actual_version" in
-            17.11.*) ;;
+            17.11|17.11.*) ;;
             *)
               echo "::error::Restore container is not running PostgreSQL 17.11.x, the version recorded for Production."
               exit 1
