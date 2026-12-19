@@ -420,14 +420,12 @@
   async function updateJobStatus(jobId, status) {
     const allowed = ['draft','pending','published','rejected','closed'];
     if (!allowed.includes(status)) throw new Error('வேலை நிலை சரியாக இல்லை.');
-    const result = await db.from('jobs').update({ status }).eq('id', jobId).select('*').single();
+    const patch = { status };
+    if (status === 'published') patch.published_at = new Date().toISOString();
+    if (status === 'draft' || status === 'pending') patch.published_at = null;
+    const result = await db.from('jobs').update(patch).eq('id', jobId).select('*').single();
     if (result.error) throw result.error;
     return normalizeJob(result.data);
-  }
-
-  async function deleteJob(jobId) {
-    const result = await db.from('jobs').delete().eq('id', jobId);
-    if (result.error) throw result.error;
   }
 
   async function saveSiteSetting(key, value) {
@@ -519,7 +517,6 @@
     listEmployerApplications,
     updateApplicationStatus,
     updateJobStatus,
-    deleteJob,
     saveSiteSetting,
     getSiteSetting,
     submitApplication,
