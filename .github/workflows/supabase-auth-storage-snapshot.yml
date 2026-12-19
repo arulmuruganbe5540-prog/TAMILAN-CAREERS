@@ -1,0 +1,123 @@
+name: Secure Supabase Auth and Storage Snapshot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tamilan-careers-auth-storage-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+      SUPABASE_PROJECT_REF: qkmljuuusfjowexvybvy
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Validate required secrets without exposing values
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Missing SUPABASE_DB_URL"; exit 1; }
+          test -n "$BACKUP_ENCRYPTION_KEY" || { echo "::error::Missing BACKUP_ENCRYPTION_KEY"; exit 1; }
+          test "${#BACKUP_ENCRYPTION_KEY}" -ge 32 || { echo "::error::BACKUP_ENCRYPTION_KEY must be at least 32 characters"; exit 1; }
+
+      - name: Install PostgreSQL client
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client gnupg
+
+      - name: Export minimal Auth and Storage metadata read-only
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          snapshot="$RUNNER_TEMP/auth-storage-snapshot"
+          mkdir -p "$snapshot"
+          chmod 700 "$snapshot"
+
+          # This is a read-only metadata export. Never export sessions, refresh
+          # tokens, MFA secrets, OTPs, provider tokens, or raw identity_data.
+          psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 -c "SET default_transaction_read_only = on" \
+            -c "SELECT COALESCE(jsonb_agg(jsonb_build_object(
+              'id', id, 'aud', aud, 'role', role, 'email', email,
+              'encrypted_password', encrypted_password,
+              'email_confirmed_at', email_confirmed_at, 'phone', phone,
+              'phone_confirmed_at', phone_confirmed_at, 'confirmed_at', confirmed_at,
+              'created_at', created_at, 'updated_at', updated_at,
+              'is_sso_user', is_sso_user, 'is_anonymous', is_anonymous,
+              'deleted_at', deleted_at
+            ) ORDER BY created_at), '[]'::jsonb)::text FROM auth.users" \
+            -t -A > "$snapshot/auth-users.json"
+
+          psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 -c "SET default_transaction_read_only = on" \
+            -c "SELECT COALESCE(jsonb_agg(jsonb_build_object(
+              'id', id, 'user_id', user_id, 'provider_id', provider_id,
+              'provider', provider, 'email', email, 'created_at', created_at,
+              'updated_at', updated_at, 'last_sign_in_at', last_sign_in_at
+            ) ORDER BY created_at), '[]'::jsonb)::text FROM auth.identities" \
+            -t -A > "$snapshot/auth-identities.json"
+
+          psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 -c "SET default_transaction_read_only = on" \
+            -c "SELECT COALESCE(jsonb_agg(jsonb_build_object(
+              'id', id, 'name', name, 'owner', owner, 'public', public,
+              'avif_autodetection', avif_autodetection, 'file_size_limit', file_size_limit,
+              'allowed_mime_types', allowed_mime_types, 'type', type,
+              'versioning_status', versioning_status,
+              'lifecycle_configuration', lifecycle_configuration
+            ) ORDER BY id), '[]'::jsonb)::text FROM storage.buckets" \
+            -t -A > "$snapshot/storage-buckets.json"
+
+          object_count="$(psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 -c "SET default_transaction_read_only = on" -c "SELECT count(*) FROM storage.objects WHERE COALESCE(is_delete_marker, false) = false" -t -A)"
+          if [ "$object_count" != "0" ]; then
+            echo "::error::Found Storage objects. Refusing to create a misleading metadata-only backup; binary object export must be configured first."
+            exit 1
+          fi
+          printf '[]\n' > "$snapshot/storage-objects.json"
+          python3 scripts/backup/auth_storage_snapshot.py build "$snapshot" "$SUPABASE_PROJECT_REF"
+          python3 scripts/backup/auth_storage_snapshot.py validate "$snapshot" --project-ref "$SUPABASE_PROJECT_REF"
+
+      - name: Encrypt snapshot and verify encrypted archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          snapshot="$RUNNER_TEMP/auth-storage-snapshot"
+          archive="$RUNNER_TEMP/tamilan-careers-auth-storage.tar.gz"
+          passphrase="$RUNNER_TEMP/auth-storage-passphrase"
+          verify_dir="$RUNNER_TEMP/auth-storage-verify"
+          trap 'rm -f "$passphrase" "$archive"; rm -rf "$snapshot" "$verify_dir"' EXIT
+          printf '%s' "$BACKUP_ENCRYPTION_KEY" > "$passphrase"
+          tar -czf "$archive" -C "$RUNNER_TEMP" auth-storage-snapshot
+          gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase" \
+            --symmetric --cipher-algo AES256 \
+            --output tamilan-careers-auth-storage.tar.gz.gpg "$archive"
+          gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase" \
+            --decrypt tamilan-careers-auth-storage.tar.gz.gpg | tar -tzf - >/dev/null
+          gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase" \
+            --output "$archive" --decrypt tamilan-careers-auth-storage.tar.gz.gpg
+          mkdir -p "$verify_dir"
+          tar -xzf "$archive" -C "$verify_dir"
+          python3 scripts/backup/auth_storage_snapshot.py validate \
+            "$verify_dir/auth-storage-snapshot" --project-ref "$SUPABASE_PROJECT_REF"
+          sha256sum tamilan-careers-auth-storage.tar.gz.gpg > tamilan-careers-auth-storage.sha256
+
+      - name: Upload encrypted Auth and Storage snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: tamilan-careers-encrypted-auth-storage-snapshot
+          path: |
+            tamilan-careers-auth-storage.tar.gz.gpg
+            tamilan-careers-auth-storage.sha256
+          retention-days: 7
+          if-no-files-found: error
