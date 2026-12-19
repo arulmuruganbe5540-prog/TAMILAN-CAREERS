@@ -12,7 +12,7 @@ test('seeker profile edit form saves only supported profile fields through Supab
 
 test('Admin company verification review uses the secured RPC and signed document links',()=>{
   assert.match(adapter,/async function listEmployerVerificationRequests\(\)/);
-  assert.match(adapter,/B\.rpc\('review_employer_verification_request'/);
+  assert.match(adapter,/db\.rpc\('review_employer_verification_request'/);
   assert.match(adapter,/if \(!context\.adminRole\) throw new Error\('Admin அனுமதி தேவை\.'/);
   assert.match(bridge,/B\.listEmployerVerificationRequests\(\)/);
   assert.match(bridge,/A\.reviewVerification=async t=>/);
