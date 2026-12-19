@@ -517,6 +517,38 @@
     return result.data;
   }
 
+  async function listEmployerVerificationRequests() {
+    const context = await sessionContext();
+    if (!context.adminRole) throw new Error('Admin அனுமதி தேவை.');
+    const result = await db.from('employer_verification_requests')
+      .select('id,employer_id,submitted_by,status,documents,reviewer_notes,created_at,updated_at,employers!inner(company_name,email,phone,city,state,country,company_type,industry,registration_number,contact_person,designation,website,verification_status)')
+      .order('created_at', { ascending: false });
+    if (result.error) throw result.error;
+    return await Promise.all((result.data || []).map(async row => {
+      const documentLinks = [];
+      for (const [kind, path] of Object.entries(row.documents || {})) {
+        if (typeof path !== 'string' || !path) continue;
+        const signed = await db.storage.from('company-verification').createSignedUrl(path, 300);
+        if (!signed.error && signed.data && signed.data.signedUrl) documentLinks.push({ kind, url: signed.data.signedUrl });
+      }
+      return Object.assign({}, row, { employer: row.employers, documentLinks });
+    }));
+  }
+
+  async function reviewEmployerVerification(requestId, status, notes) {
+    const context = await sessionContext();
+    if (!context.adminRole) throw new Error('Admin அனுமதி தேவை.');
+    const allowed = ['under_review', 'more_information', 'verified', 'rejected'];
+    if (!allowed.includes(status)) throw new Error('சரிபார்ப்பு நிலை சரியாக இல்லை.');
+    const result = await db.rpc('review_employer_verification_request', {
+      p_request_id: requestId,
+      p_status: status,
+      p_notes: String(notes || '').trim().slice(0, 1000) || null
+    });
+    if (result.error) throw result.error;
+    return result.data;
+  }
+
   async function listNotifications() {
     const user = requireUser(await currentUser());
     const result = await db.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
@@ -559,6 +591,8 @@
     toggleSavedJob,
     getJobAlertPreferences,
     saveJobAlertPreferences,
+    listEmployerVerificationRequests,
+    reviewEmployerVerification,
     listNotifications,
     markNotificationRead
   });
