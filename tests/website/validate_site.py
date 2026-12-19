@@ -25,6 +25,8 @@ assert 'name="password" type="password" minlength="8" autocomplete="current-pass
 assert "$('#passbox input').required=m!=='otp'" in HTML
 assert "$('#otpbox input').required=true" in HTML
 assert "profiles').select('full_name')" in HTML
+assert "request!==accountRequest||user?.id!==uid" in HTML
+assert "request!==adminRequest||user?.id!==uid" in HTML
 assert "Sign out" in HTML
 assert "onAuthStateChange((_e,s)=>{user=s?.user||null;queueMicrotask(()=>{account();admin()})})" in HTML
 assert "Google sign-in could not start. Check your connection and try again." in HTML
