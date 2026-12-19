@@ -100,4 +100,25 @@ with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
     f.flush()
     subprocess.run(["node", f.name], check=True)
 
+
+active_start = HTML.index("function active(j)")
+active_end = HTML.index("function render()", active_start)
+active_fn = HTML[active_start:active_end].strip()
+active_test = active_fn + """
+const assert = require('node:assert/strict');
+const now = Date.parse('2026-12-20T12:00:00+05:30');
+Date.now = () => now;
+const day = 864e5;
+assert.equal(active({published_at: new Date(now - 2 * day).toISOString()}), true);
+assert.equal(active({published_at: new Date(now - 11 * day).toISOString()}), false);
+assert.equal(active({published_at: new Date(now - 2 * day).toISOString(), application_end: '2026-12-19'}), false);
+assert.equal(active({published_at: new Date(now - 2 * day).toISOString(), application_end: '2026-12-20'}), true);
+assert.equal(active({created_at: new Date(now - 3 * day).toISOString()}), true);
+assert.equal(active({published_at: 'invalid-date'}), false);
+"""
+with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
+    f.write(active_test)
+    f.flush()
+    subprocess.run(["node", f.name], check=True)
+
 print("Public website validation passed.")
