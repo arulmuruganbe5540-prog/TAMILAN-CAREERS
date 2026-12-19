@@ -46,6 +46,13 @@ jobs:
           mkdir -p "$snapshot"
           chmod 700 "$snapshot"
 
+          # Normalize raw reserved characters in the password (for example '@')
+          # without ever printing the connection URI or credentials.
+          db_url_file="$RUNNER_TEMP/supabase-db-url"
+          trap 'rm -f "$db_url_file"' EXIT
+          python3 scripts/backup/normalize_postgres_url.py "$db_url_file"
+          IFS= read -r SUPABASE_DB_URL < "$db_url_file"
+
           # This is a read-only metadata export. Never export sessions, refresh
           # tokens, MFA secrets, OTPs, provider tokens, or raw identity_data.
           psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 -c "SET default_transaction_read_only = on" \
