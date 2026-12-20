@@ -31,7 +31,8 @@ assert {x.text for x in u.findall('s:url/s:loc',ns)}=={'https://tamilancareers.i
 nav=H[H.index('function shell('):H.index('/* ---------- public pages ---------- */')]
 assert "['govt','அரசு வேலை']" in nav and all(x not in nav for x in ["['private'","['intl'","['employer'",'href="#private"','href="#intl"','href="#employer"'])
 r=H[H.index('function render()'):H.index('/* ---------- events ---------- */')]
-assert "case 'private':case 'intl':case 'employer':h=pNF();break;" in r
+assert "case 'private':case 'intl':h=pNF();break;" in r
+assert "case 'employer':h=pEmployer();break;" in r
 home=H[H.index('function pHome()'):H.index('function pSearch()')]
 assert "byType('govt')" in home and "byType('pvt')" not in home and "byType('intl')" not in home
 assert 'தற்போது சரிபார்க்கப்பட்ட புதிய அரசு வேலை அறிவிப்புகள் இல்லை' in home and 'புதிய அரசு அறிவிப்புகள்' not in home
