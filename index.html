@@ -438,7 +438,7 @@ let timers=[];
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
 const F=(l,n,o={})=>{const t=o.t||'text';let c;
-  if(t==='select')c=`<select name="${n}" id="f-${n}" ${o.req?'required':''}>${o.opts.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('')}</select>`;
+  if(t==='select')c=`<select name="${n}" id="f-${n}" ${o.req?'required':''}>${o.opts.map(x=>`<option value="${esc(x[0])}" ${o.val===x[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select>`;
   else if(t==='textarea')c=`<textarea name="${n}" id="f-${n}" rows="${o.rows||4}" placeholder="${esc(o.ph||'')}" ${o.req?'required':''}></textarea>`;
   else c=`<input name="${n}" id="f-${n}" type="${t}" placeholder="${esc(o.ph||'')}" ${o.req?'required':''} ${o.val!=null?`value="${esc(o.val)}"`:''} ${o.min!=null?`min="${o.min}"`:''}>`;
   return `<div class="fld ${o.w||''}"><label for="f-${n}">${l}${o.req?' *':''}</label>${c}${o.hint?`<small>${o.hint}</small>`:''}</div>`};
@@ -622,13 +622,13 @@ function pSeeker(){
     const reg=S.seekMode==='reg';
     return crumb([['முகப்பு','home'],['வேலை தேடுபவர்']])+sectionHead('வேலை தேடுபவர்','பதிவு செய்தால் உங்களுக்கு ஏற்ற வேலைகள் தானாகப் பரிந்துரைக்கப்படும்')+`<section class="w sec" style="padding-top:8px"><div class="${reg?'':'narrow'}"><button class="gbtn" data-a="gOpen" type="button"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2 1.4-4.7 2.3-7.7 2.3-6.3 0-11.7-4-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg> Google மூலம் தொடரவும்</button><div class="tabs"><button class="${!reg?'on':''}" data-a="setTab" data-k="seekMode" data-v="login">உள்நுழைவு</button><button class="${reg?'on':''}" data-a="setTab" data-k="seekMode" data-v="reg">புதிய பதிவு</button></div>
     <div class="panel">${reg?`<form data-f="seekReg" class="frm">
-    <div class="fh" style="margin-top:0;border:0;padding:0">அடிப்படை விவரங்கள்</div>${F('முழு பெயர்','name',{req:1})}${F('மொபைல் எண்','mobile',{req:1,ph:'10 இலக்க எண்'})}${F('மின்னஞ்சல்','email',{t:'email',req:1})}${F('கடவுச்சொல்','pw',{t:'password',req:1,hint:'குறைந்தது 6 எழுத்துகள்'})}${F('பிறந்த தேதி','dob',{t:'date',req:1,hint:'அரசு வேலை வயது தகுதிக்கு'})}${F('மாநிலம்','state',{t:'select',opts:stOpts,req:1})}
+    <div class="fh" style="margin-top:0;border:0;padding:0">அடிப்படை விவரங்கள்</div>${F('முழு பெயர்','name',{req:1})}${F('மொபைல் எண்','mobile',{req:1,ph:'10 இலக்க எண்'})}${F('மின்னஞ்சல்','email',{t:'email',req:1})}${F('கடவுச்சொல்','pw',{t:'password',req:1,hint:'குறைந்தது 8 எழுத்துகள்'})}${F('பிறந்த தேதி','dob',{t:'date',req:1,hint:'அரசு வேலை வயது தகுதிக்கு'})}${F('மாநிலம்','state',{t:'select',opts:stOpts,req:1})}
     <div class="fh">கல்வி & அனுபவம்</div>${F('உயர்ந்த கல்வித் தகுதி','qual',{t:'select',opts:OPT(QUALS),req:1})}${F('பணி அனுபவம் (ஆண்டு)','exp',{t:'number',min:0,val:0})}${F('திறன்கள்','skills',{w:'full',ph:'எ.கா. MS Office, தட்டச்சு, Driving'})}
     <div class="fh">வேலை விருப்பம்</div><div class="fld full"><label>எந்த வகை வேலை தேவை?</label><div class="ckrow">${CK('pref',[['govt','அரசு வேலை']])}</div></div>${F('பாஸ்போர்ட் உள்ளதா? (வெளிநாட்டு வேலைக்கு)','passport',{t:'select',opts:[['no','இல்லை'],['yes','உள்ளது']]})}
     ${F('ரெஸ்யூம் பதிவேற்றம் (PDF)','resume',{t:'file',w:'full'})}<div class="fld full"><label class="ck"><input type="checkbox" required> விதிமுறைகள் & தனியுரிமைக் கொள்கையை ஏற்கிறேன்</label></div><div class="fld full"><button class="btn">பதிவு செய்</button></div></form>`:loginUI('seeker')+`<p class="hint">OTP மூலம் உள்நுழைவு (SMS) — உண்மையான தளத்தில் இணைக்கலாம்.</p>`}</div></div></section>`;
   }
   const u=S.seekers.find(x=>x.id===s.id);
-  const fields=[u.name,u.mobile,u.email,u.qual,u.state,u.skills,u.dob,u.pref.length,u.resume];const pc=Math.round(fields.filter(Boolean).length/fields.length*100);
+  const fields=[u.name,u.mobile,u.email,u.qual,u.state,u.city,u.pincode,u.gender,u.dob,u.skills,u.pref.length,u.resume];const pc=Math.round(fields.filter(Boolean).length/fields.length*100);
   const tabs=[['dash','என் டாஷ்போர்டு'],['profile','என் சுயவிவரம்'],['saved','சேமித்த வேலைகள்'],['apps','என் விண்ணப்பங்கள்'],['alert','வேலை அறிவிப்பு'],['cv','ரெஸ்யூம்'],...SEEK_TABS_ADD];
   const t=S.seekTab;
   const rec=pub().filter(j=>(u.pref.includes(j.type))&&(j.qual.includes(u.qual)||j.state===u.state)).slice(0,6);
