@@ -282,3 +282,15 @@ assert "zero rows" in SETUP
 assert "Do not guess a UUID" in SETUP
 assert "Do not grant the first administrator through a public signup flow" in SETUP
 assert "The first administrator is provisioned and verified by the project owner." in SETUP
+
+
+# The follow-up RLS migration must reject future-dated public jobs without
+# changing authorised admin or employer-owned row visibility.
+FUTURE_POLICY = (ROOT / "supabase/migrations/20261220090000_exclude_future_published_jobs.sql").read_text(encoding="utf-8")
+assert "status = 'published'" in FUTURE_POLICY
+assert "category = 'government'" in FUTURE_POLICY
+assert "coalesce(published_at, created_at) >= now() - interval '10 days'" in FUTURE_POLICY
+assert "coalesce(published_at, created_at) <= now()" in FUTURE_POLICY
+assert "application_end is null or application_end >= current_date" in FUTURE_POLICY
+assert "or tc_can_manage_job(category)" in FUTURE_POLICY
+assert "e.owner_id = (select auth.uid())" in FUTURE_POLICY
