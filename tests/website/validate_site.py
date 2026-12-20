@@ -323,3 +323,11 @@ assert "Broadcast function caller inventory" in AUTH_GUIDE
 assert "no direct invocation" in AUTH_GUIDE
 assert "does not prove that no external client" in AUTH_GUIDE
 assert "No grant change was made during this inventory." in AUTH_GUIDE
+
+
+# Free-tier Supabase Auth cannot enable HaveIBeenPwned leaked-password checks.
+assert "Supabase Free" in AUTH_GUIDE
+assert "available on Pro Plan and above" in AUTH_GUIDE
+assert "do not check breached-password lists" in AUTH_GUIDE
+assert "do not clear the leaked-password warning" in AUTH_GUIDE
+assert "Authentication → Sign In / Providers → Email" in AUTH_GUIDE
