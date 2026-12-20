@@ -110,3 +110,12 @@ The website's frontend uses only the Supabase publishable key. Never place a Sup
 The follow-up migration `supabase/migrations/20261220090000_exclude_future_published_jobs.sql` adds the database-side upper bound `coalesce(published_at, created_at) <= now()`. This keeps anonymous/authenticated public reads aligned with the frontend and prevents future-dated notices from appearing early. It preserves the existing 10-day lower bound, application deadline, authorised job-manager access, and employer-owned row access.
 
 This migration is committed to the review branch only. It has **not** been applied to production. The project owner must review the SQL and deliberately apply it through the approved migration process before release; then verify the resulting policy and run the production read-access checks. Do not edit the already-applied earlier migration to make this change.
+
+### Production security-warning review (20 December 2026)
+
+A read-only Supabase security review returned two warnings:
+
+- **Leaked password protection is disabled.** The project owner should review and enable Supabase Auth's leaked-password protection in the Auth password/security settings, then test signup and password changes. This is an Auth configuration change and has not been made from this review.
+- **Authenticated execution of `public.tc_send_broadcast_notification(text,text,text)`.** The function is `SECURITY DEFINER`, owned by `postgres`, and explicitly sets an empty `search_path`. Its body rejects calls unless `auth.uid()` belongs to a `super_admin` row in `public.admin_roles`, validates title/body lengths and HTTPS target URLs, and inserts notifications only for confirmed, non-deleted users. The observed ACL allows `authenticated` execution, but not `anon` or `service_role`; the notifications table has RLS enabled and currently contains zero rows. No unauthorised path was demonstrated by this inspection.
+
+The authenticated EXECUTE grant is still flagged by the linter because the database cannot infer the function's internal role guard. Do not remove the grant blindly: doing so may break any existing Super Admin broadcast workflow. Before changing it, locate and test all callers; if a future server-side-only design is adopted, move invocation behind a trusted server function and then revoke client EXECUTE. Recheck function definition, grants, and notifications RLS before release. No grants, function definitions, Auth settings, or production rows were changed during this review.
