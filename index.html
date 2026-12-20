@@ -100,7 +100,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .secard.govt .n,.secard.govt h3{color:var(--govt)}.secard.pvt .n,.secard.pvt h3{color:var(--pvt)}.secard.intl .n,.secard.intl h3{color:var(--intl)}
 .detail-list{display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.detail-row{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(0,1.2fr);gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface)}.detail-row:last-child{border-bottom:0}.detail-row strong{color:var(--muted);font-weight:700}.detail-row span{overflow-wrap:anywhere}@media(max-width:560px){.detail-row{grid-template-columns:1fr;gap:2px;padding:9px 11px}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.grid.g2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.grid.g2{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
 .tile{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-weight:500;font-size:14px;min-width:0}
 .tile span:first-child{min-width:0}
 .tile b{font-size:12px;background:color-mix(in srgb,var(--brand) 14%,var(--surface));color:var(--brand);padding:1px 9px;border-radius:99px;flex:none}
