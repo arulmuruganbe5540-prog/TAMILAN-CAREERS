@@ -345,4 +345,4 @@ assert "2 emails per hour" in AUTH_GUIDE
 assert "custom SMTP provider or a Send Email Auth Hook" in AUTH_GUIDE
 assert "60-second resend countdown is only a user-interface guard" in AUTH_GUIDE
 assert "Authentication → Rate Limits" in AUTH_GUIDE
-assert "Keep email confirmations enabled" in AUTH_GUIDE
+assert "keep email confirmations enabled" in AUTH_GUIDE
