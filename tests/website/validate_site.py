@@ -46,6 +46,9 @@ assert 'S.seekers.push(u)' not in H and 'S.employers.push(e)' not in H and 'S.ap
 assert 'PBKDF2' not in H and 'FORMS.gSign' not in H and 'function runAuto(){toast(' in H
 assert 'S.settings.auto={on:false' in H and "localStorage.setItem('tc_theme'" in H and "localStorage.getItem('tc_theme'" in H
 assert "localStorage.setItem('tc_state_v1'" not in H and "localStorage.setItem('tc_draft_v1'" not in H
+assert 'function currentGovtJob(j,now=Date.now())' in H
+assert 'published<now-10*864e5' in H and 'published>now' in H
+assert "j.application_end||j.lastDate" in H and "j.type==='govt'&&j.status==='published'&&currentGovtJob(j)" in H
 assert 'sessionStorage.setItem(RK,JSON.stringify({h:location.hash,y:window.scrollY,l:LANG,t:Date.now()}))' in H
 assert 'சமூகப் பிரிவு' not in H and 'ads:false' in H and "adsense:''" in H
 for x in ['பாதுகாப்பான உள்நுழைவு சேவை இணைக்கும் பணி நடைபெறுகிறது.','பதிவு சேவை இணைக்கும் பணி நடைபெறுகிறது.','Supabase Admin அனுமதி தேவை.','வேலை அறிவிப்பு சேமிப்பு மற்றும் அதிகாரப்பூர்வ மூலச் சரிபார்ப்பு சேவை இணைக்கப்படும் வரை வெளியிட முடியாது.']:
