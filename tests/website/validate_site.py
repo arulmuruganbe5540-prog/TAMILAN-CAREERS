@@ -125,6 +125,14 @@ assert "p.state=p.government_level==='state'?p.state.trim():null" in HTML
 assert "if(!sb){$('#authfeedback').textContent='Authentication service is unavailable.'" in HTML
 assert "$('#authsubmit').disabled=true" in HTML
 assert "Unable to complete sign-in. Check your connection and try again." in HTML
+assert "function authErrorMessage(error)" in HTML
+assert "Email or password is incorrect." in HTML
+assert "Please confirm your email address before signing in." in HTML
+assert "That email code has expired. Request a new code and try again." in HTML
+assert "That email code is invalid. Check the six digits or request a new code." in HTML
+assert "Too many attempts. Please wait a little while and try again." in HTML
+assert "r?.error?authErrorMessage(r.error)" in HTML
+assert "error?authErrorMessage(error)" in HTML
 assert "finally{$('#authsubmit').disabled=false}" in HTML
 assert "Sign in with an authorised admin account before saving a draft." in HTML
 assert 'name="source_verified" type="checkbox" value="yes" required' in HTML
