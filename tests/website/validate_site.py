@@ -316,3 +316,10 @@ assert "coalesce(published_at, created_at) <= now()" in FUTURE_POLICY
 assert "application_end is null or application_end >= current_date" in FUTURE_POLICY
 assert "or tc_can_manage_job(category)" in FUTURE_POLICY
 assert "e.owner_id = (select auth.uid())" in FUTURE_POLICY
+
+
+# Security review notes must distinguish database linter warnings from demonstrated access paths.
+assert "Broadcast function caller inventory" in AUTH_GUIDE
+assert "no direct invocation" in AUTH_GUIDE
+assert "does not prove that no external client" in AUTH_GUIDE
+assert "No grant change was made during this inventory." in AUTH_GUIDE
