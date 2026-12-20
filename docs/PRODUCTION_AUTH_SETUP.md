@@ -62,6 +62,18 @@ After running it, the SQL Editor should report one inserted row. If it reports z
 
 Do not guess a UUID, grant a role based only on an email string, or expose a service-role key in the browser/repository. Do not grant the first administrator through a public signup flow. This is an owner-controlled database operation; it has **not** been performed by this website change.
 
+### Production role-policy inspection (20 December 2026)
+
+A read-only inspection of the production database confirmed the following:
+
+- Row Level Security is enabled on `public.admin_roles`, `public.jobs`, and `public.profiles`.
+- `admin_roles_self_read` is the only listed policy on `public.admin_roles`: authenticated users can read only their own role row. No client-side INSERT, UPDATE, or DELETE policy is present. This is intentional for owner-controlled role provisioning; do not add a public role-grant path.
+- `public.tc_can_manage_job(text)` and `public.tc_is_admin()` are `SECURITY DEFINER` functions with an empty `search_path`. The job-management check reads `public.admin_roles` and grants category-specific access to `super_admin`, `admin`, `govt_editor`, or `job_editor` as appropriate.
+- Production currently has no rows in `public.admin_roles`; the first administrator still needs the owner-controlled provisioning step above.
+- The currently installed production `jobs_public_read` policy has the 10-day lower bound and application-deadline check, but does not yet have the future-publication upper bound. The separate follow-up migration below is therefore a required release step, not a completed production change.
+
+These findings are a snapshot from a read-only inspection, not a substitute for rechecking the live policies immediately before release. No production database objects or rows were changed during this inspection.
+
 ## 4. Required browser tests before release
 
 Run these tests on the actual production hostname after the configuration is saved:
