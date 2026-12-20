@@ -410,7 +410,7 @@ const OPT=(arr,first)=>[['',first||'தேர்வு செய்க'],...arr.
 const stOpts=OPT(ST.map(s=>[s.id,s.ta]),'மாநிலம்');
 const chips=(key,items,all)=>`<div class="chips">${all?`<button class="chip ${!S.f[key]?'on':''}" data-a="setF" data-k="${key}" data-v="">${all}</button>`:''}${items.map(([v,l,c])=>`<button class="chip ${S.f[key]===v?'on':''}" data-a="setF" data-k="${key}" data-v="${esc(v)}">${esc(l)}${c!=null?` (${c})`:''}</button>`).join('')}</div>`;
 const loc=j=>j.type==='govt'?(j.level==='central'?'இந்தியா முழுவதும்':sn(j.state)):j.type==='pvt'?(j.city||'—'):cn(j.country);
-const dleft=d=>{const n=left(d);return n<0?'<span class="bad">முடிந்தது</span>':n===0?'<span class="bad">இன்றே கடைசி</span>':`<span class="${n<=7?'warn':'ok'}">${n} நாள் மீதம்</span>`};
+const dleft=d=>{if(!d)return '<span class="hint">கடைசி தேதி அறிவிக்கப்படவில்லை</span>';const n=left(d);if(!Number.isFinite(n))return '<span class="hint">தேதி சரிபார்க்கப்படவில்லை</span>';return n<0?'<span class="bad">முடிந்தது</span>':n===0?'<span class="bad">இன்றே கடைசி</span>':`<span class="${n<=7?'warn':'ok'}">${n} நாள் மீதம்</span>`};
 function jobCard(j){
   return `<a class="jc" href="#job-${j.id}"><div class="jc-top"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.featured?'<span class="tag feat">சிறப்பு</span>':''}${j.status!=='published'?`<span class="tag mute">${j.status==='draft'?'வரைவு':'அனுமதி காத்திருப்பு'}</span>`:''}</div>
   <h3>${esc(j.title)}</h3><p class="org">${esc(j.org)} · ${esc(j.post)}</p>
@@ -552,7 +552,7 @@ function datTab(){const ex=S.jobs.filter(j=>j.lastDate&&left(j.lastDate)<0).leng
 function pJob(id){
   const j=S.jobs.find(x=>String(x.id)===String(id));if(!j||j.type!=='govt')return pNF();
   document.title=j.title;
-  const rows=[['நிறுவனம் / துறை',j.org],['பதவி',j.post],['காலியிடங்கள்',j.vac],['கல்வித் தகுதி',j.qualificationText||j.qual.map(q=>QN[q]).filter(Boolean).join(', ')],['சம்பளம்',j.salary],['கடைசி தேதி',fmt(j.lastDate)+' ('+(left(j.lastDate)<0?'முடிந்தது':left(j.lastDate)+' நாள் மீதம்')+')'],['வெளியிட்ட தேதி',fmt(j.posted)]];
+  const rows=[['நிறுவனம் / துறை',j.org],['பதவி',j.post],['காலியிடங்கள்',j.vac],['கல்வித் தகுதி',j.qualificationText||j.qual.map(q=>QN[q]).filter(Boolean).join(', ')],['சம்பளம்',j.salary],['கடைசி தேதி',j.lastDate?fmt(j.lastDate)+' ('+(left(j.lastDate)<0?'முடிந்தது':left(j.lastDate)+' நாள் மீதம்')+')':'அறிவிப்பில் குறிப்பிடப்படவில்லை'],['வெளியிட்ட தேதி',fmt(j.posted)]];
   if(j.type==='govt')rows.push(['இடம்',loc(j)],['துறை',j.departmentName||dn(j.dept)],['தேர்வு / குரூப்',j.grp||grpName(j.state||'',j.dept)],['வயது வரம்பு',j.age],['விண்ணப்பக் கட்டணம்',j.fee],['தேர்வு முறை',j.sel],['அறிவிப்பு எண்',j.notif]);
   if(j.type==='pvt')rows.push(['வேலை வகை',lab(PCATS,j.cat)],['இடம்',j.city],['அனுபவம்',j.exp],['பணி முறை',j.mode||j.jtype],['திறன்கள்',j.skills]);
   if(j.type==='intl')rows.push(['நாடு',cn(j.country)],['வேலை வகை',lab(ICATS,j.cat)],['ஒப்பந்த காலம்',j.contract],['விசா',j.visa],['தங்குமிடம்',j.acc?'நிறுவனம் வழங்கும்':'இல்லை'],['உணவு',j.food?'நிறுவனம் வழங்கும்':'இல்லை'],['விமானச் சீட்டு',j.ticket?'நிறுவனம் வழங்கும்':'இல்லை'],['நேர்காணல்',j.interview],['பாலினம்',j.gender],['ஏஜென்சி உரிமம் எண்',j.lic],['சரிபார்ப்பு',j.verified?'வேலை வாசல் குழுவால் சரிபார்க்கப்பட்டது':'சரிபார்ப்பில் உள்ளது']);
