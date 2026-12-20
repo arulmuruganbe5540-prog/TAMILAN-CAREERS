@@ -70,7 +70,7 @@ assert "timeZone:'Asia/Kolkata'" in HTML
 # Government recruitment dates must display consistently in India regardless of device timezone.
 fmt_expr = re.search(r"fmt=d=>d\?new Intl\.DateTimeFormat\('en-IN',\{.*?\}\)\.format\(new Date\(d\)\):'Not specified'", HTML)
 assert fmt_expr, "India-timezone date formatter missing"
-fmt_test = "const fmt = " + fmt_expr.group(0) + ";\nconst assert = require('node:assert/strict');\nassert.equal(fmt('2026-12-20'), '20 Dec 2026');\n"
+fmt_test = "const fmt = " + fmt_expr.group(0).replace("fmt=", "", 1) + ";\nconst assert = require('node:assert/strict');\nassert.equal(fmt('2026-12-20'), '20 Dec 2026');\n"
 with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
     f.write(fmt_test)
     f.flush()
