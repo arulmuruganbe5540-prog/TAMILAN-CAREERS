@@ -1,0 +1,63 @@
+from pathlib import Path
+from html.parser import HTMLParser
+import json, re, subprocess, tempfile
+import xml.etree.ElementTree as ET
+ROOT=Path(__file__).resolve().parents[2]
+H=(ROOT/'index.html').read_text(encoding='utf-8'); P=(ROOT/'privacy.html').read_text(encoding='utf-8')
+R=(ROOT/'robots.txt').read_text(encoding='utf-8'); S=(ROOT/'sitemap.xml').read_text(encoding='utf-8')
+class Doc(HTMLParser):
+ def __init__(self): super().__init__(); self.ids=[]; self.lang=''; self.head=0; self.title=0; self.in_head=False; self.title_text=[]
+ def handle_starttag(self,t,a):
+  d=dict(a)
+  if t=='html': self.lang=d.get('lang','')
+  if 'id' in d:self.ids.append(d['id'])
+  if t=='head':self.head+=1
+  if t=='title':self.title+=1;self.in_head=self.head>0
+ def handle_endtag(self,t):
+  if t=='title':self.title=max(0,self.title-1)
+  if t=='head':self.head=max(0,self.head-1)
+ def handle_data(self,d):
+  if self.title:self.title_text.append(d)
+d=Doc();d.feed(H)
+assert d.lang=='ta' and d.in_head and ''.join(d.title_text).strip()=='Tamilan Careers | Government Jobs'
+assert len(d.ids)==len(set(d.ids))
+assert '<meta name="robots" content="index,follow,max-image-preview:large">' in H
+assert '<link rel="canonical" href="https://tamilancareers.in/">' in H
+j=re.search(r'<script type="application/ld\+json">(.*?)</script>',H,re.S); assert j
+j=json.loads(j.group(1)); assert j['@type']=='WebSite' and j['name']=='Tamilan Careers' and j['url']=='https://tamilancareers.in/'
+assert 'User-agent: *' in R and 'Allow: /' in R and 'Sitemap: https://tamilancareers.in/sitemap.xml' in R
+u=ET.fromstring(S); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+assert {x.text for x in u.findall('s:url/s:loc',ns)}=={'https://tamilancareers.in/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html'}
+nav=H[H.index('function shell('):H.index('/* ---------- public pages ---------- */')]
+assert "['govt','அரசு வேலை']" in nav and all(x not in nav for x in ["['private'","['intl'","['employer'",'href="#private"','href="#intl"','href="#employer"'])
+r=H[H.index('function render()'):H.index('/* ---------- events ---------- */')]
+assert "case 'private':case 'intl':case 'employer':h=pNF();break;" in r
+home=H[H.index('function pHome()'):H.index('function pSearch()')]
+assert "byType('govt')" in home and "byType('pvt')" not in home and "byType('intl')" not in home
+assert 'தற்போது சரிபார்க்கப்பட்ட புதிய அரசு வேலை அறிவிப்புகள் இல்லை' in home and 'புதிய அரசு அறிவிப்புகள்' not in home
+job=H[H.index('function pJob('):H.index('function loginUI(')]
+assert "j.type!=='govt'" in job and '<table' not in job.lower() and 'detail-list' in job
+assert '<table' not in H[H.index('function jobCard('):H.index('const list=')].lower()
+for x in ['admin123','govt123','job123','seeker123','emp123','tc_sa','karthik@example.com','sangeetha@example.com','irfan@example.com','divya@example.com','ca-pub-0000000000000000','G-XXXXXXXXXX']:
+ assert x not in H, f'demo data/placeholder remains: {x}'
+assert 'admins:[], employers:[], seekers:[], cands:[]' in H
+assert 'No fabricated job listings are shipped.' in H and not re.search(r'(?<!function )addJob\(\{',H)
+assert 'S.seekers.push(u)' not in H and 'S.employers.push(e)' not in H and 'S.apps.push({job:' not in H
+assert 'PBKDF2' not in H and 'FORMS.gSign' not in H and 'function runAuto(){toast(' in H
+assert 'S.settings.auto={on:false' in H and "localStorage.setItem('tc_theme'" in H and "localStorage.getItem('tc_theme'" in H
+assert "localStorage.setItem('tc_state_v1'" not in H and "localStorage.setItem('tc_draft_v1'" not in H
+assert 'function currentGovtJob(j,now=Date.now())' in H
+assert 'published<now-10*864e5' in H and 'published>now' in H
+assert "j.application_end||j.lastDate" in H and "j.type==='govt'&&j.status==='published'&&currentGovtJob(j)" in H
+assert 'sessionStorage.setItem(RK,JSON.stringify({h:location.hash,y:window.scrollY,l:LANG,t:Date.now()}))' in H
+assert 'சமூகப் பிரிவு' not in H and 'ads:false' in H and "adsense:''" in H
+for x in ['பாதுகாப்பான உள்நுழைவு சேவை இணைக்கும் பணி நடைபெறுகிறது.','பதிவு சேவை இணைக்கும் பணி நடைபெறுகிறது.','Supabase Admin அனுமதி தேவை.','வேலை அறிவிப்பு சேமிப்பு மற்றும் அதிகாரப்பூர்வ மூலச் சரிபார்ப்பு சேவை இணைக்கப்படும் வரை வெளியிட முடியாது.']:
+ assert x in H
+assert 'Authentication is handled by Supabase' not in P
+assert 'Account registration, sign-in, job applications, and profile submission are not currently enabled' in P
+assert 'local storage' in P.lower()
+f=re.search(r"const fmt=d=>d\?new Date\(d\)\.toLocaleDateString\(.*?\{(.*?)\}\):'—'",H); assert f and "timeZone:'Asia/Kolkata'" in f.group(1)
+scripts=re.findall(r'<script(?![^>]*application/ld\+json)[^>]*>(.*?)</script>',H,re.S); assert scripts
+with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as t:
+ t.write('\n'.join(scripts));t.flush();subprocess.run(['node','--check',t.name],check=True)
+print('Tamilan Careers frontend validation passed.')
