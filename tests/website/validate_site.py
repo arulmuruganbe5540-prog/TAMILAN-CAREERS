@@ -50,7 +50,7 @@ assert '<meta name="robots" content="index,follow,max-image-preview:large">' in 
 assert '<meta property="og:type" content="website">' in HTML
 assert '<meta property="og:url" content="https://tamilancareers.in/">' in HTML
 assert '<meta name="twitter:card" content="summary">' in HTML
-jsonld_match = re.search(r'<script type="application/ld\\+json">(.*?)</script>', HTML, re.S)
+jsonld_match = re.search(r'<script type="application/ld\+json">(.*?)</script>', HTML, re.S)
 assert jsonld_match, "Homepage WebSite structured data missing"
 jsonld = json.loads(jsonld_match.group(1))
 assert jsonld["@type"] == "WebSite"
