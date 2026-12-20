@@ -1,3 +1,5 @@
+> **Current release status — 20 Dec 2026:** The current public frontend is Phase 1 (UI only). The account, sign-in, OTP, Google OAuth, profile, saved-job, application, employer, Admin publishing, and automated posting controls in index.html are intentionally disabled until the Supabase integration phase is completed and tested. The instructions below are preparation notes for that next phase; they do not mean those flows are currently active. Do not re-enable browser-only authentication or local Super Admin provisioning. The current frontend uses browser storage only for theme preference and temporary page navigation state. No production Auth settings, schema, roles, or rows were changed by the frontend phase.
+
 # Production authentication setup
 
 This guide is required before publishing the new Tamilan Careers frontend. Do not commit OAuth client secrets, Supabase secret keys, passwords, or email credentials to this repository.
@@ -108,7 +110,7 @@ Do not merge or deploy until all of the following are true:
 - Mobile UI has been reviewed against the supplied demo.
 - The production homepage, privacy page, robots.txt, and sitemap are checked after deployment.
 
-The website's frontend uses only the Supabase publishable key. Never place a Supabase service-role key in browser code.
+When the Supabase client is connected in the next phase, the browser must use only the Supabase publishable key. Never place a Supabase service-role key in browser code.
 
 
 ### Public job date boundary migration
