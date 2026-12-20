@@ -308,6 +308,7 @@ html,body{max-width:100%;overflow-x:clip}
 </style>
 <div id="app"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
 <script>
 (()=>{
 'use strict';
@@ -358,6 +359,30 @@ const byType=t=>pub().filter(j=>j.type===t);
 /* ---------- public Supabase jobs feed (read-only; RLS enforced) ---------- */
 const TC_SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
 const TC_SUPABASE_PUBLISHABLE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
+const tcAuthClient=window.supabase?.createClient?window.supabase.createClient(TC_SUPABASE_URL,TC_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+async function tcAuthProfile(user){
+ if(!user||!tcAuthClient)return;
+ const {data:profile,error}=await tcAuthClient.from('profiles').select('*').eq('id',user.id).maybeSingle();
+ if(error)throw error;
+ const p=profile||user.user_metadata||{};
+ const u={id:user.id,name:p.full_name||p.name||user.email||'வேலை தேடுபவர்',email:user.email||'',mobile:p.phone||p.mobile||'',dob:p.date_of_birth||p.dob||'',state:stateCode(p.state)||'tn',qual:p.qualification||p.qual||'',exp:Number(p.experience_years??p.exp??0),skills:Array.isArray(p.skills)?p.skills.join(', '):String(p.skills||''),pref:Array.isArray(p.job_preferences)?p.job_preferences:(Array.isArray(p.pref)?p.pref:['govt']),resume:p.resume_path||'',passport:p.passport_available===true?'yes':'no'};
+ S.seekers=[u];S.session={id:user.id,role:'seeker'};
+ const [saved,apps]=await Promise.all([tcAuthClient.from('saved_jobs').select('job_id').eq('user_id',user.id),tcAuthClient.from('job_applications').select('id,job_id,status,created_at').eq('applicant_id',user.id).order('created_at',{ascending:false})]);
+ if(saved.error)console.warn('Saved jobs load failed',saved.error);
+ if(apps.error)console.warn('Applications load failed',apps.error);
+ S.saved=new Set((saved.data||[]).map(x=>String(x.job_id)));
+ S.apps=(apps.data||[]).map(x=>({id:x.id,seeker:user.id,job:String(x.job_id),status:x.status,date:x.created_at}));
+ S.authReady=true;render();
+}
+async function tcRestoreAuth(){
+ if(!tcAuthClient){console.error('Supabase Auth client unavailable');return}
+ try{const {data,error}=await tcAuthClient.auth.getSession();if(error)throw error;if(data.session?.user)await tcAuthProfile(data.session.user);else S.authReady=true}
+ catch(e){console.error('Auth restore failed',e);toast('உள்நுழைவு நிலையைப் பெற முடியவில்லை')}
+}
+if(tcAuthClient)tcAuthClient.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_IN'&&session?.user)queueMicrotask(()=>tcAuthProfile(session.user).catch(e=>{console.error(e);toast('சுயவிவரத்தை ஏற்ற முடியவில்லை')}));
+ if(event==='SIGNED_OUT'){S.session=null;S.seekers=[];S.saved=new Set();S.apps=[];S.authReady=true;render()}
+});
 const stateCode=value=>{const v=String(value||'').trim().toLowerCase();if(!v)return '';const direct=ST.find(x=>x.id===v||x.ta.toLowerCase()===v);if(direct)return direct.id;const aliases={'tamil nadu':'tn','tamilnadu':'tn','andhra pradesh':'ap','arunachal pradesh':'ar','uttar pradesh':'up','madhya pradesh':'mp','west bengal':'wb','telangana':'tg','odisha':'od','orissa':'od','kerala':'kl','karnataka':'ka','maharashtra':'mh','gujarat':'gj','rajasthan':'rj','punjab':'pb','haryana':'hr','bihar':'br','assam':'as','goa':'ga','delhi':'dl','jharkhand':'jh','chhattisgarh':'cg','uttarakhand':'uk','himachal pradesh':'hp','manipur':'mn','meghalaya':'ml','mizoram':'mz','nagaland':'nl','tripura':'tr','sikkim':'sk'};return aliases[v]||''};
 function mapPublicJob(row){
  const notice=row.official_notification_url||row.source_url||'';
@@ -589,7 +614,7 @@ function pJob(id){
 /* seeker */
 function loginUI(role){
   const m={seeker:['seekLogin','மின்னஞ்சல்'],employer:['empLogin','மின்னஞ்சல்'],admin:['admLogin','மின்னஞ்சல்'],super:['saLogin','மின்னஞ்சல்']}[role];
-  return `<form data-f="${m[0]}" class="frm">${F(m[1],'id',{req:1})}${F('கடவுச்சொல்','pw',{t:'password',req:1})}<div class="fld full"><button class="btn">உள்நுழை</button></div><p class="hint">உண்மையான உள்நுழைவு சேவை இணைக்கப்பட்டதும் இந்தப் படிவம் செயல்படும்.</p></form>`;
+  return `<form data-f="${m[0]}" class="frm">${F(m[1],'id',{req:1})}${F('கடவுச்சொல்','pw',{t:'password',req:1})}<div class="fld full"><button class="btn">உள்நுழை</button></div></form>`+(role==='seeker'?'<div class="acts" style="margin-top:10px"><button type="button" class="btn alt" data-a="sendOtp">மின்னஞ்சல் OTP அனுப்பு</button></div>':'')+(role==='seeker'&&S.authOtpEmail?'<form data-f="seekOtp" class="frm" style="margin-top:12px"><div class="fld"><label>மின்னஞ்சலுக்கு வந்த 6 இலக்க OTP</label><input name="token" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><input type="hidden" name="email" value="'+esc(S.authOtpEmail)+'"><div class="fld full"><button class="btn">OTP சரிபார்த்து உள்நுழை</button></div></form>':'');
 }
 function pSeeker(){
   const s=S.session;
@@ -788,7 +813,9 @@ const setPath=(o,path,v)=>{const k=path.split('.');let c=o;while(k.length>1)c=c[
 const LISTS={QUALS,DEPTS,PCATS,ICATS,COUNTRIES};
 const A={
   burger:()=>$('#nav').classList.toggle('open'),
-  logout:()=>{S.session=null;toast('வெளியேறினீர்கள்');render()},
+  logout:async()=>{if(tcAuthClient){const {error}=await tcAuthClient.auth.signOut();if(error){toast('வெளியேற முடியவில்லை: '+error.message);return}}S.session=null;S.seekers=[];S.saved=new Set();S.apps=[];toast('வெளியேறினீர்கள்');render()},
+  sendOtp:async()=>{const email=$('form[data-f="seekLogin"] input[name="id"]')?.value?.trim();if(!email){toast('முதலில் மின்னஞ்சல் முகவரியை உள்ளிடுங்கள்');return}if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const {error}=await tcAuthClient.auth.signInWithOtp({email,options:{shouldCreateUser:false}});if(error){toast('OTP அனுப்ப முடியவில்லை: '+error.message);return}S.authOtpEmail=email;render();toast('மின்னஞ்சல் அனுப்பப்பட்டது. Inbox / Spam பார்க்கவும்.')},
+  gOpen:async()=>{if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const {error}=await tcAuthClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast('Google Login அமைப்பு செயல்படவில்லை: '+error.message)},
   setTab:t=>{setPath(S,t.dataset.k,t.dataset.v);render()},
   setF:t=>{const k=t.dataset.k,v=t.dataset.v;S.f[k]=(S.f[k]===v&&!t.dataset.force)?'':v;if(k==='pLetter')S.f.pCat='';if(k==='iLetter')S.f.iCat='';render()},
   save:()=>toast('சேமித்த வேலை வசதி கணக்கு சேவை இணைக்கப்பட்டதும் செயல்படும்.'),
@@ -823,8 +850,9 @@ document.addEventListener('input',e=>{
 const FORMS={
   search:f=>{const d=new FormData(f);S.q=(d.get('q')||'').toString();S.qt=(d.get('t')||'').toString();go('search')},
   age:f=>{const d=new FormData(f),b=new Date(d.get('dob')),c=new Date(d.get('asof'));let y=c.getFullYear()-b.getFullYear(),m=c.getMonth()-b.getMonth(),dd=c.getDate()-b.getDate();if(dd<0){m--;dd+=30}if(m<0){y--;m+=12}$('#ageOut').innerHTML=y<0?'தேதிகளைச் சரிபார்க்கவும்':`<b style="font-size:16px;color:var(--fg)">${y} வயது ${m} மாதம் ${dd} நாள்</b><br>${fmt(d.get('asof'))} அன்று உங்கள் வயது.`},
-  seekLogin:()=>toast('பாதுகாப்பான உள்நுழைவு சேவை இணைக்கும் பணி நடைபெறுகிறது.'),
-  seekReg:()=>toast('பதிவு சேவை இணைக்கும் பணி நடைபெறுகிறது. உங்கள் தகவல்கள் இந்த உலாவியில் சேமிக்கப்படவில்லை.'),
+  seekLogin:async f=>{if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const d=new FormData(f),email=String(d.get('id')||'').trim(),password=String(d.get('pw')||'');const {data,error}=await tcAuthClient.auth.signInWithPassword({email,password});if(error){toast('உள்நுழைவு தோல்வி: '+error.message);return}if(data.user){try{await tcAuthProfile(data.user);S.authOtpEmail='';toast('வெற்றிகரமாக உள்நுழைந்தீர்கள்')}catch(e){console.error(e);toast('உள்நுழைந்தீர்கள்; சுயவிவரத்தை ஏற்ற முடியவில்லை')}}},
+  seekReg:async f=>{if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const d=new FormData(f),email=String(d.get('email')||'').trim().toLowerCase(),password=String(d.get('pw')||''),mobile=String(d.get('mobile')||'').trim();if(password.length<8){toast('கடவுச்சொல் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்');return}if(!/^[6-9][0-9]{9}$/.test(mobile)){toast('சரியான 10 இலக்க இந்திய மொபைல் எண்ணை உள்ளிடுங்கள்');return}const metadata={full_name:String(d.get('name')||'').trim(),phone:mobile,date_of_birth:String(d.get('dob')||''),state:String(d.get('state')||'tn'),qualification:String(d.get('qual')||''),experience_years:String(d.get('exp')||'0'),skills:String(d.get('skills')||'').split(',').map(x=>x.trim()).filter(Boolean),job_preferences:['govt'],passport_available:String(d.get('passport')||'no')};const {data,error}=await tcAuthClient.auth.signUp({email,password,options:{data:metadata,emailRedirectTo:location.origin+location.pathname}});if(error){toast('பதிவு தோல்வி: '+error.message);return}if(data.session&&data.user){try{await tcAuthProfile(data.user);toast('பதிவு வெற்றி. கணக்கு உருவாக்கப்பட்டது.')}catch(e){console.error(e);toast('கணக்கு உருவானது; சுயவிவரத்தை ஏற்ற முடியவில்லை')}}else{S.seekMode='login';render();toast('பதிவு கோரிக்கை வெற்றி. மின்னஞ்சலை உறுதிப்படுத்தி உள்நுழையுங்கள்.')}if(f.elements.resume?.files?.length)toast('ரெஸ்யூம் பதிவேற்றம் அடுத்த கட்டத்தில் இணைக்கப்படும்.')},
+  seekOtp:async f=>{if(!tcAuthClient)return;const d=new FormData(f),email=String(d.get('email')||''),token=String(d.get('token')||'').trim();if(!/^[0-9]{6}$/.test(token)){toast('6 இலக்க OTP உள்ளிடுங்கள்');return}const {data,error}=await tcAuthClient.auth.verifyOtp({email,token,type:'email'});if(error){toast('OTP சரிபார்ப்பு தோல்வி: '+error.message);return}if(data.user){await tcAuthProfile(data.user);S.authOtpEmail='';toast('OTP சரிபார்க்கப்பட்டது. உள்நுழைந்தீர்கள்')}},
   alerts:()=>toast('எச்சரிக்கை சேமிக்கப்பட்டது'),
   empLogin:()=>toast('நிறுவன உள்நுழைவு சேவை இன்னும் இணைக்கப்படவில்லை.'),
   empReg:()=>toast('நிறுவனப் பதிவு சேவை இன்னும் இணைக்கப்படவில்லை. தகவல்கள் சேமிக்கப்படவில்லை.'),
@@ -1407,6 +1435,7 @@ window.addEventListener('pagehide',persist);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persist()});
 if(R){if(R.l)LANG=R.l;if(!location.hash&&R.h&&R.h!=='#'){try{history.replaceState(null,'',R.h)}catch(e){}}}
 try{render()}catch(e){console.error('Frontend render failed',e);$('#app').innerHTML='<div class="w sec empty">பக்கத்தை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</div>';}
+tcRestoreAuth();
 if(R&&R.y){requestAnimationFrame(()=>window.scrollTo(0,R.y));setTimeout(()=>window.scrollTo(0,R.y),150)}
 loadPublicGovtJobs();
 
