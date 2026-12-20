@@ -362,6 +362,24 @@ const TC_SUPABASE_PUBLISHABLE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y
 const tcAuthClient=window.supabase?.createClient?window.supabase.createClient(TC_SUPABASE_URL,TC_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 async function tcAuthProfile(user){
  if(!user||!tcAuthClient)return;
+ const {data:employer,error:employerError}=await tcAuthClient.from('employers').select('*').eq('owner_id',user.id).maybeSingle();
+ if(employerError)throw employerError;
+ if(employer||user.user_metadata?.tc_account_type==='employer'){
+  let company=employer;
+  if(!company){
+   const m=user.user_metadata||{};
+   const payload={owner_id:user.id,company_name:String(m.company_name||'').trim(),company_type:m.company_type==='intl'?'intl':'in',industry:m.industry||null,website:m.website||null,email:user.email||m.contact_email||null,phone:m.phone||null,city:m.city||null,state:m.state||null,country:m.country||null,registration_number:m.registration_number||null,contact_person:m.contact_person||null,designation:m.designation||null,address:m.address||null,founded_year:m.founded_year?Number(m.founded_year):null,metadata:{account_type:'employer',registration_source:'website'}};
+   const {data:created,error:createError}=await tcAuthClient.from('employers').insert(payload).select('*').single();
+   if(createError)throw createError;
+   company=created;
+  }
+  const {data:jobRows,error:jobsError}=await tcAuthClient.from('jobs').select('id,employer_id,title,category,status,organization,description,vacancies,salary_text,qualification,location,application_end,created_at').eq('employer_id',company.id).order('created_at',{ascending:false});
+  if(jobsError)throw jobsError;
+  S.employers=[{id:user.id,dbId:company.id,name:company.company_name,type:company.company_type==='intl'?'intl':'in',status:company.verification_status,email:company.email||user.email,person:company.contact_person||'',reg:company.registration_number||'',city:company.city||'',state:company.state||'',industry:company.industry||'',site:company.website||'',address:company.address||'',country:company.country||''}];
+  S.employerJobs=(jobRows||[]).map(row=>({id:String(row.id),employer_id:row.employer_id,by:'emp'+user.id,type:row.category==='international'?'intl':'pvt',status:row.status,title:row.title,org:row.organization||company.company_name,post:row.title,vac:row.vacancies==null?'':String(row.vacancies),salary:row.salary_text||'',qual:[],qualificationText:row.qualification||'',city:row.location||'',lastDate:row.application_end||'',desc:row.description||'',views:0}));
+  S.session={id:user.id,role:'employer'};
+  S.authReady=true;render();return;
+ }
  const {data:profile,error}=await tcAuthClient.from('profiles').select('*').eq('id',user.id).maybeSingle();
  if(error)throw error;
  const p=profile||user.user_metadata||{};
@@ -684,7 +702,7 @@ function pEmployer(){
     ${XEF(intl)}<div class="fh">தொடர்பு நபர்</div>${F('பெயர்','person',{req:1})}${F('பதவி','desg')}${F('அலுவலக மின்னஞ்சல்','email',{t:'email',req:1})}${F('மொபைல் எண்','mobile',{req:1})}${F('கடவுச்சொல்','pw',{t:'password',req:1})}
     ${intl?`<div class="fld full"><label class="ck"><input type="checkbox" required> வேலை தேடுபவரிடம் எந்தக் கட்டணமும் வசூலிக்க மாட்டோம்</label></div>`:''}<div class="fld full"><label class="ck"><input type="checkbox" required> விதிமுறைகளை ஏற்கிறேன்; ஆவணங்கள் சரிபார்க்கப்பட்ட பின் கணக்கு செயல்படும்</label></div><div class="fld full"><button class="btn">பதிவு செய்</button></div></form>`:loginUI('employer')}</div></div></section>`;
   }
-  const e=S.employers.find(x=>x.id===s.id);const t=S.empTab;const mine=S.jobs.filter(j=>j.by==='emp'+e.id);
+  const e=S.employers.find(x=>x.id===s.id);if(!e)return crumb([['முகப்பு','home'],['நிறுவனங்கள்']])+sectionHead('நிறுவன விவரங்கள் ஏற்றப்படவில்லை','மீண்டும் உள்நுழைந்து முயற்சிக்கவும்');const t=S.empTab;const mine=(S.employerJobs||[]).filter(j=>j.employer_id===e.dbId);
   const tabs=[['dash','டாஷ்போர்டு'],['post','புதிய வேலை பதிவு'],['mine','என் வேலைகள்'],['cands','வேலை தேடுபவர் தேடல்'],['prof','நிறுவன சுயவிவரம்'],...EMP_TABS_ADD];
   let b='';
   if(t==='dash')b=`${e.status==='verified'?'<div class="okbox">உங்கள் நிறுவனம் சரிபார்க்கப்பட்டது.</div>':'<div class="warnbox">உங்கள் ஆவணங்கள் சரிபார்ப்பில் உள்ளன. அதுவரை பதிவிடும் வேலைகள் அனுமதிக்குப் பின்னரே வெளியாகும்.</div>'}<div class="stats" style="margin-top:14px"><div class="stat"><b>${mine.length}</b><span>மொத்த வேலைகள்</span></div><div class="stat"><b>${mine.filter(j=>j.status==='published').length}</b><span>வெளியானவை</span></div><div class="stat"><b>${mine.filter(j=>j.status==='pending').length}</b><span>அனுமதிக்காக</span></div><div class="stat"><b>${S.apps.filter(a=>mine.some(j=>j.id===a.job)).length}</b><span>விண்ணப்பங்கள்</span></div></div>`;
@@ -1276,9 +1294,27 @@ function extPost(p){if(p!=='iv'&&window._st){window._st.getTracks().forEach(t=>t
   const c=$('#chb');if(c)c.scrollTop=c.scrollHeight}
 /* employer registration: extra verification fields */
 const XEF=intl=>`<div class="fh">கூடுதல் சரிபார்ப்பு விவரங்கள்</div>${F('PAN எண்','pan')}${F('நிறுவன வகை','ctype',{t:'select',opts:[['pvt','Pvt Ltd'],['llp','LLP'],['prop','உரிமையாளர் நிறுவனம்'],['pub','Public Ltd'],['ngo','அறக்கட்டளை']]})}${F('ஊழியர் எண்ணிக்கை','size',{t:'select',opts:[['1-10','1–10'],['11-50','11–50'],['51-200','51–200'],['200+','200+']]})}${F('அலுவலகத் தொலைபேசி','phone',{t:'tel'})}${F('LinkedIn / சமூக ஊடகம்','social',{t:'url',ph:'https://'})}${intl?F('இந்திய கூட்டு RA நிறுவனம் (இருந்தால்)','partner')+F('உரிமம் வழங்கிய அதிகார அமைப்பு','authority')+F('இதுவரை வேலை வழங்கிய எண்ணிக்கை (தோராயம்)','placed',{t:'number',min:0}):''}`;
-const _er=FORMS.empReg;FORMS.empReg=f=>{const d=new FormData(f);_er(f);const e=S.employers[S.employers.length-1];['pan','ctype','size','phone','social','partner','authority','placed'].forEach(k=>{if(d.has(k))e[k]=d.get(k)})};
-const _fp=FORMS.post;FORMS.post=f=>{const emp=f.dataset.who==='employer';if(emp){const e=S.employers.find(x=>x.id===S.session.id);if(e&&e.type==='intl'&&e.status!=='verified'){toast('சரிபார்ப்பு முடியும் வரை வெளிநாட்டு வேலை பதிவிட முடியாது — "சரிபார்ப்பு" தாவலைப் பார்க்கவும்');return}}
-  const n=S.jobs.length;_fp(f);if(S.jobs.length>n){const j=S.jobs[S.jobs.length-1];const h=scamHits(j);if(h.length){j.flags=h;if(j.status==='published')j.status='pending';log('சந்தேகச் சொல் கண்டறியப்பட்டது: '+h.join(', '));toast('சந்தேகச் சொல் உள்ளதால் சரிபார்ப்புக்கு அனுப்பப்பட்டது');render()}if(emp)j.by='emp'+S.session.id}};
+FORMS.empLogin=async f=>{
+ if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}
+ const d=new FormData(f),email=String(d.get('id')||'').trim().toLowerCase(),password=String(d.get('pw')||'');
+ const {data,error}=await tcAuthClient.auth.signInWithPassword({email,password});
+ if(error){toast('நிறுவன உள்நுழைவு தோல்வி: '+error.message);return}
+ try{await tcAuthProfile(data.user);if(S.session?.role!=='employer'){await tcAuthClient.auth.signOut();toast('இந்த மின்னஞ்சலில் நிறுவனக் கணக்கு இல்லை. நிறுவனப் பதிவு செய்யுங்கள்.');return}toast('நிறுவனக் கணக்கில் உள்நுழைந்தீர்கள்')}catch(e){console.error('Employer login failed',e);toast('நிறுவன விவரங்களை ஏற்ற முடியவில்லை: '+e.message)}
+};
+FORMS.empReg=async f=>{
+ if(!tcAuthClient){toast('பதிவு சேவை ஏற்றப்படவில்லை');return}
+ const d=new FormData(f),email=String(d.get('email')||'').trim().toLowerCase(),password=String(d.get('pw')||''),mobile=String(d.get('mobile')||'').trim(),name=String(d.get('name')||'').trim(),person=String(d.get('person')||'').trim(),companyType=f.dataset.type==='intl'?'intl':'in';
+ if(password.length<8){toast('கடவுச்சொல் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்');return}
+ if(!/^[6-9][0-9]{9}$/.test(mobile)){toast('சரியான 10 இலக்க இந்திய மொபைல் எண்ணை உள்ளிடுங்கள்');return}
+ if(!name||!person||!email){toast('நிறுவனம் மற்றும் தொடர்பு நபர் விவரங்களை நிரப்புங்கள்');return}
+ const metadata={tc_account_type:'employer',full_name:person,phone:mobile,company_name:name,company_type:companyType,industry:String(d.get('industry')||''),website:String(d.get('site')||''),founded_year:String(d.get('year')||''),state:String(d.get('state')||''),city:String(d.get('city')||''),country:String(d.get('country')||''),registration_number:String(d.get('reg')||''),contact_person:person,designation:String(d.get('desg')||''),address:String(d.get('addr')||''),contact_email:email};
+ const {data,error}=await tcAuthClient.auth.signUp({email,password,options:{data:metadata,emailRedirectTo:location.origin+location.pathname}});
+ if(error){toast('நிறுவனப் பதிவு தோல்வி: '+error.message);return}
+ S.empMode='login';render();
+ if(data.session&&data.user)toast('கணக்கு உருவாக்கப்பட்டது. நிறுவன விவரங்கள் சேமிக்கப்படுகின்றன.');
+ else toast('பதிவு கோரிக்கை பெறப்பட்டது. மின்னஞ்சலை உறுதிப்படுத்திய பின் உள்நுழையுங்கள்.');
+};
+const _fp=FORMS.post;FORMS.post=f=>{if(f.dataset.who==='employer'){toast('நிறுவன வேலைப் பதிவு Supabase-க்கு முழுமையாக இணைக்கப்படும் வரை இந்தப் பதிவு சேமிக்கப்படாது.');return}_fp(f)};
 
 /* ===== part 4: employer / HR tools ===== */
 const EMP_TABS_ADD=[['apps','விண்ணப்பதாரர்கள்'],['iv','நேர்காணல்கள்'],['chat','செய்திகள்'],['hr','HR குழு & அழைப்புகள்'],['ver','சரிபார்ப்பு']];
