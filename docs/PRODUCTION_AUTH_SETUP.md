@@ -8,13 +8,13 @@ Open the TamilanCareers project in the Supabase Dashboard.
 
 ### Email OTP
 
-1. Open **Authentication → Email Templates → Magic Link**.
-2. Set the email body to include the six-digit token variable `{{ .Token }}` (for example, `Your Tamilan Careers sign-in code is {{ .Token }}`).
-3. Save the template.
-4. Confirm the email provider is configured and can deliver messages.
+1. Open **Authentication → Email Templates → Magic Link** and include the six-digit token variable `{{ .Token }}` in the message body (for example, `Your Tamilan Careers sign-in code is {{ .Token }}`).
+2. Open **Authentication → Email Templates → Confirm signup** and also include `{{ .Token }}` there. New or unconfirmed addresses can receive the signup-confirmation template rather than the Magic Link template; updating only Magic Link is not sufficient for a reliable six-digit-code experience.
+3. Save both templates and keep email confirmations enabled.
+4. Confirm the email provider is configured and can deliver messages to addresses outside the project team.
 5. Keep the frontend's OTP flow aligned with Supabase email OTP: it calls `signInWithOtp({ shouldCreateUser: false })` and verifies with `verifyOtp({ type: 'email' })`.
 
-The six-digit OTP UI will not work as intended if the template sends only a clickable magic link without displaying the token.
+The six-digit OTP UI will not work as intended if either applicable template sends only a clickable magic link without displaying the token. Supabase documents a default 60-second wait between OTP requests for the same user and a default one-hour OTP expiry; the dashboard settings can change these values.
 
 ### Site URL and redirect allow-list
 
@@ -25,6 +25,12 @@ In **Authentication → URL Configuration**:
 - If the site is also tested on a separate preview hostname, add that exact hostname explicitly; remove it when no longer needed.
 
 The current Google OAuth client requests `redirectTo: location.origin`, so the exact production origin must be allowed.
+
+### Email delivery and server-side rate limits
+
+The Supabase built-in email service is for evaluation, not production delivery: it is limited to 2 emails per hour for the whole project and only sends to addresses belonging to the Supabase organisation team. This is not fixed by upgrading the Supabase plan. For public registration and OTP delivery to ordinary users, configure a custom SMTP provider or a Send Email Auth Hook; Supabase documents that these can be used on the Free plan, although the external email provider may have its own pricing and sending limits. Configure it under the project's Authentication email/SMTP settings, then verify delivery to an address that is not on the Supabase team.
+
+Review **Authentication → Rate Limits** before release. The frontend's 60-second resend countdown is only a user-interface guard; Supabase Auth must remain the authoritative server-side limiter. Keep email confirmation enabled, and consider CAPTCHA protection before opening public signup to reduce automated abuse. Official references: https://supabase.com/docs/guides/auth/auth-smtp and https://supabase.com/docs/guides/auth/rate-limits.
 
 ## 2. Google OAuth
 
