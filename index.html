@@ -333,7 +333,15 @@ const S={jobs:[],nid:1,session:null,saved:new Set(),apps:[],logs:[],q:'',qt:'',
   sec:{twofa:true,captcha:true,rate:true,ipb:false},plan:{feat:499,basic:0,pro:2999,db:4999}},
  admins:[], employers:[], seekers:[], cands:[]};
 const log=m=>S.logs.unshift({t:new Date().toLocaleTimeString('ta-IN'),m});
-const pub=()=>S.jobs.filter(j=>j.type==='govt'&&j.status==='published'&&!(S.settings.hideExpired&&j.lastDate&&new Date(j.lastDate)<TODAY)).sort((a,b)=>(b.posted>a.posted?1:b.posted<a.posted?-1:b.id-a.id));
+function currentGovtJob(j,now=Date.now()){
+ const raw=j.published_at||j.publishedAt||j.posted||j.created_at||j.createdAt;
+ const published=raw?new Date(raw).getTime():NaN;
+ if(!Number.isFinite(published)||published>now||published<now-10*864e5)return false;
+ const closing=j.application_end||j.lastDate;
+ if(closing){const end=new Date(String(closing).slice(0,10)+'T23:59:59+05:30').getTime();if(Number.isFinite(end)&&end<now)return false}
+ return true;
+}
+const pub=()=>S.jobs.filter(j=>j.type==='govt'&&j.status==='published'&&currentGovtJob(j)).sort((a,b)=>new Date(b.published_at||b.publishedAt||b.posted||b.created_at||b.createdAt)-new Date(a.published_at||a.publishedAt||a.posted||a.created_at||a.createdAt));
 const byType=t=>pub().filter(j=>j.type===t);
 
 /* ---------- SEO auto generation ---------- */
