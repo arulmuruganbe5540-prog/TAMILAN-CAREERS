@@ -51,11 +51,13 @@ assert 'published<now-10*864e5' in H and 'published>now' in H
 assert "j.application_end||j.lastDate" in H and "j.type==='govt'&&j.status==='published'&&currentGovtJob(j)" in H
 assert 'sessionStorage.setItem(RK,JSON.stringify({h:location.hash,y:window.scrollY,l:LANG,t:Date.now()}))' in H
 assert 'சமூகப் பிரிவு' not in H and 'ads:false' in H and "adsense:''" in H
-for x in ['பாதுகாப்பான உள்நுழைவு சேவை இணைக்கும் பணி நடைபெறுகிறது.','பதிவு சேவை இணைக்கும் பணி நடைபெறுகிறது.','Supabase Admin அனுமதி தேவை.','வேலை அறிவிப்பு சேமிப்பு மற்றும் அதிகாரப்பூர்வ மூலச் சரிபார்ப்பு சேவை இணைக்கப்படும் வரை வெளியிட முடியாது.']:
+for x in ['signInWithPassword','auth.signUp','signInWithOtp','verifyOtp','signInWithOAuth','tcRestoreAuth','tcAuthProfile']:
  assert x in H
-assert 'Authentication is handled by Supabase' not in P
-assert 'Account registration, sign-in, job applications, and profile submission are not currently enabled' in P
-assert 'local storage' in P.lower()
+for x in ['Supabase Admin அனுமதி தேவை.','வேலை அறிவிப்பு சேமிப்பு மற்றும் அதிகாரப்பூர்வ மூலச் சரிபார்ப்பு சேவை இணைக்கப்படும் வரை வெளியிட முடியாது.']:
+ assert x in H
+assert 'Supabase Auth' in P and 'date of birth' in P.lower()
+assert 'saved jobs' in P.lower() and 'job applications' in P.lower()
+assert 'local storage' in P.lower() and 'session' in P.lower()
 f=re.search(r"const fmt=d=>d\?new Date\(d\)\.toLocaleDateString\(.*?\{(.*?)\}\):'—'",H); assert f and "timeZone:'Asia/Kolkata'" in f.group(1)
 scripts=re.findall(r'<script(?![^>]*application/ld\+json)[^>]*>(.*?)</script>',H,re.S); assert scripts
 with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as t:
