@@ -79,3 +79,10 @@ Do not merge or deploy until all of the following are true:
 - The production homepage, privacy page, robots.txt, and sitemap are checked after deployment.
 
 The website's frontend uses only the Supabase publishable key. Never place a Supabase service-role key in browser code.
+
+
+### Public job date boundary migration
+
+The follow-up migration `supabase/migrations/20261220090000_exclude_future_published_jobs.sql` adds the database-side upper bound `coalesce(published_at, created_at) <= now()`. This keeps anonymous/authenticated public reads aligned with the frontend and prevents future-dated notices from appearing early. It preserves the existing 10-day lower bound, application deadline, authorised job-manager access, and employer-owned row access.
+
+This migration is committed to the review branch only. It has **not** been applied to production. The project owner must review the SQL and deliberately apply it through the approved migration process before release; then verify the resulting policy and run the production read-access checks. Do not edit the already-applied earlier migration to make this change.
