@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import json
 import subprocess
 import tempfile
 from html.parser import HTMLParser
@@ -45,6 +46,16 @@ parser.feed(HTML)
 assert len(parser.ids) == len(set(parser.ids)), "Duplicate HTML id found"
 assert set(parser.aria_controls).issubset(set(parser.ids)), "aria-controls points to a missing element"
 assert '<html lang="en">' in HTML
+assert '<meta name="robots" content="index,follow,max-image-preview:large">' in HTML
+assert '<meta property="og:type" content="website">' in HTML
+assert '<meta property="og:url" content="https://tamilancareers.in/">' in HTML
+assert '<meta name="twitter:card" content="summary">' in HTML
+jsonld_match = re.search(r'<script type="application/ld\\+json">(.*?)</script>', HTML, re.S)
+assert jsonld_match, "Homepage WebSite structured data missing"
+jsonld = json.loads(jsonld_match.group(1))
+assert jsonld["@type"] == "WebSite"
+assert jsonld["name"] == "Tamilan Careers"
+assert jsonld["url"] == "https://tamilancareers.in/"
 assert 'aria-label="Primary navigation"' in HTML
 assert 'class="skip-link" href="#home"' in HTML
 assert 'a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible' in HTML
