@@ -343,6 +343,28 @@ function currentGovtJob(j,now=Date.now()){
 }
 const pub=()=>S.jobs.filter(j=>j.type==='govt'&&j.status==='published'&&currentGovtJob(j)).sort((a,b)=>new Date(b.published_at||b.publishedAt||b.posted||b.created_at||b.createdAt)-new Date(a.published_at||a.publishedAt||a.posted||a.created_at||a.createdAt));
 const byType=t=>pub().filter(j=>j.type===t);
+/* ---------- public Supabase jobs feed (read-only; RLS enforced) ---------- */
+const TC_SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
+const TC_SUPABASE_PUBLISHABLE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
+const stateCode=value=>{const v=String(value||'').trim().toLowerCase();if(!v)return '';const direct=ST.find(x=>x.id===v||x.ta.toLowerCase()===v);if(direct)return direct.id;const aliases={'tamil nadu':'tn','tamilnadu':'tn','andhra pradesh':'ap','arunachal pradesh':'ar','uttar pradesh':'up','madhya pradesh':'mp','west bengal':'wb','telangana':'tg','odisha':'od','orissa':'od','kerala':'kl','karnataka':'ka','maharashtra':'mh','gujarat':'gj','rajasthan':'rj','punjab':'pb','haryana':'hr','bihar':'br','assam':'as','goa':'ga','delhi':'dl','jharkhand':'jh','chhattisgarh':'cg','uttarakhand':'uk','himachal pradesh':'hp','manipur':'mn','meghalaya':'ml','mizoram':'mz','nagaland':'nl','tripura':'tr','sikkim':'sk'};return aliases[v]||''};
+function mapPublicJob(row){
+ const notice=row.official_notification_url||row.source_url||'';
+ const apply=row.official_apply_url||'';
+ const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch{return ''}};
+ return {id:String(row.id),type:'govt',status:'published',title:String(row.title||'அரசு வேலை அறிவிப்பு'),org:String(row.organization||row.department||'அரசுத் துறை'),post:String(row.title||'அரசுப் பணி'),vac:row.vacancies==null?'':String(row.vacancies),qual:[],qualificationText:String(row.qualification||''),salary:String(row.salary_text||''),lastDate:row.application_end||'',posted:row.published_at||row.created_at||'',published_at:row.published_at||row.created_at||'',created_at:row.created_at||'',level:row.government_level||'central',state:stateCode(row.state),dept:'',departmentName:String(row.department||''),age:String(row.age_limit||''),fee:String(row.application_fee_text||''),sel:String(row.selection_process||''),notif:String(row.metadata?.notification_number||row.metadata?.advertisement_number||''),noticeDate:row.notice_date||'',startDate:row.application_start||'',examDate:row.exam_date||'',site:safeUrl(notice),pdfUrl:/\.pdf(?:$|[?#])/i.test(notice)?safeUrl(notice):'',applyUrl:safeUrl(apply),sourceUrl:safeUrl(row.source_url),auto:false,desc:String(row.description||''),keywords:Array.isArray(row.keywords)?row.keywords:[],slugText:String(row.slug||''),officialApplyUrl:safeUrl(apply),officialNoticeUrl:safeUrl(notice),sourceVerifiedAt:row.source_verified_at||''};
+}
+async function loadPublicGovtJobs(){
+ try{
+  const endpoint=TC_SUPABASE_URL+'/rest/v1/jobs?select=*&status=eq.published&category=eq.government&order=published_at.desc&limit=100';
+  const response=await fetch(endpoint,{method:'GET',headers:{apikey:TC_SUPABASE_PUBLISHABLE_KEY,Accept:'application/json'},cache:'no-store'});
+  if(!response.ok)throw new Error('Jobs API returned '+response.status);
+  const rows=await response.json();
+  const now=Date.now();
+  S.jobs=Array.isArray(rows)?rows.map(mapPublicJob).filter(j=>currentGovtJob(j,now)):[];
+  render();
+ }catch(error){console.warn('Public government jobs feed unavailable; safe empty state retained.',error)}
+}
+
 
 /* ---------- SEO auto generation ---------- */
 const slugify=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
@@ -528,10 +550,10 @@ function socTab(){const n=S.settings.notif||{};return `<div class="panel"><h3>�
 function datTab(){const ex=S.jobs.filter(j=>j.lastDate&&left(j.lastDate)<0).length,soon=pub().filter(j=>left(j.lastDate)>=0&&left(j.lastDate)<=7);return `<div class="stats"><div class="stat"><b>${ex}</b><span>காலாவதி போஸ்ட்</span></div><div class="stat"><b>${soon.length}</b><span>7 நாளில் முடிவு</span></div></div><div class="panel"><h3>தானியங்கி நீக்கம் & காப்புப் பிரதி</h3><label class="ck"><input type="checkbox" data-sh="hx" ${S.settings.hideExpired?'checked':''}> காலாவதியான போஸ்ட்களை தளத்தில் தானாக மறை</label><p style="margin-top:12px"><button class="btn sm" data-sh="csv">CSV பதிவிறக்கம்</button> <button class="btn alt sm" data-sh="bak">JSON காப்பு நகல்</button></p></div><div class="panel" style="margin-top:14px"><h3>விரைவில் முடிவடைபவை — நினைவூட்டல் பகிர்வு</h3>${soon.map(j=>`<div class="sp"><span>${esc(j.title)} · ${dleft(j.lastDate)}</span><button class="btn sm" data-sh="cp" data-id="${j.id}">உரை நகல்</button></div>`).join('')||'<span class="hint">இல்லை</span>'}</div>`}
 /* job detail */
 function pJob(id){
-  const j=S.jobs.find(x=>x.id===+id);if(!j||j.type!=='govt')return pNF();
+  const j=S.jobs.find(x=>String(x.id)===String(id));if(!j||j.type!=='govt')return pNF();
   document.title=j.title;
-  const rows=[['நிறுவனம் / துறை',j.org],['பதவி',j.post],['காலியிடங்கள்',j.vac],['கல்வித் தகுதி',j.qual.map(q=>QN[q]).join(', ')],['சம்பளம்',j.salary],['கடைசி தேதி',fmt(j.lastDate)+' ('+(left(j.lastDate)<0?'முடிந்தது':left(j.lastDate)+' நாள் மீதம்')+')'],['வெளியிட்ட தேதி',fmt(j.posted)]];
-  if(j.type==='govt')rows.push(['இடம்',loc(j)],['துறை',dn(j.dept)],['தேர்வு / குரூப்',j.grp||grpName(j.state||'',j.dept)],['வயது வரம்பு',j.age],['விண்ணப்பக் கட்டணம்',j.fee],['தேர்வு முறை',j.sel],['அறிவிப்பு எண்',j.notif]);
+  const rows=[['நிறுவனம் / துறை',j.org],['பதவி',j.post],['காலியிடங்கள்',j.vac],['கல்வித் தகுதி',j.qualificationText||j.qual.map(q=>QN[q]).filter(Boolean).join(', ')],['சம்பளம்',j.salary],['கடைசி தேதி',fmt(j.lastDate)+' ('+(left(j.lastDate)<0?'முடிந்தது':left(j.lastDate)+' நாள் மீதம்')+')'],['வெளியிட்ட தேதி',fmt(j.posted)]];
+  if(j.type==='govt')rows.push(['இடம்',loc(j)],['துறை',j.departmentName||dn(j.dept)],['தேர்வு / குரூப்',j.grp||grpName(j.state||'',j.dept)],['வயது வரம்பு',j.age],['விண்ணப்பக் கட்டணம்',j.fee],['தேர்வு முறை',j.sel],['அறிவிப்பு எண்',j.notif]);
   if(j.type==='pvt')rows.push(['வேலை வகை',lab(PCATS,j.cat)],['இடம்',j.city],['அனுபவம்',j.exp],['பணி முறை',j.mode||j.jtype],['திறன்கள்',j.skills]);
   if(j.type==='intl')rows.push(['நாடு',cn(j.country)],['வேலை வகை',lab(ICATS,j.cat)],['ஒப்பந்த காலம்',j.contract],['விசா',j.visa],['தங்குமிடம்',j.acc?'நிறுவனம் வழங்கும்':'இல்லை'],['உணவு',j.food?'நிறுவனம் வழங்கும்':'இல்லை'],['விமானச் சீட்டு',j.ticket?'நிறுவனம் வழங்கும்':'இல்லை'],['நேர்காணல்',j.interview],['பாலினம்',j.gender],['ஏஜென்சி உரிமம் எண்',j.lic],['சரிபார்ப்பு',j.verified?'வேலை வாசல் குழுவால் சரிபார்க்கப்பட்டது':'சரிபார்ப்பில் உள்ளது']);
   [['அறிவிப்பு தேதி',j.noticeDate],['விண்ணப்ப தொடக்கம்',j.startDate],['தேர்வு தேதி',j.examDate],['இட ஒதுக்கீடு வாரியாக காலியிடம்',j.resv],['அதிகாரப்பூர்வ இணையதளம்',j.site],['தொடர்பு',j.contact],['தகவல் மூலம்',j.autoSrc]].forEach(r=>{if(r[1])rows.push([r[0],/^\d{4}-\d\d-\d\d$/.test(r[1])?fmt(r[1]):r[1]])});
@@ -1373,6 +1395,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 if(R){if(R.l)LANG=R.l;if(!location.hash&&R.h&&R.h!=='#'){try{history.replaceState(null,'',R.h)}catch(e){}}}
 try{render()}catch(e){console.error('Frontend render failed',e);$('#app').innerHTML='<div class="w sec empty">பக்கத்தை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</div>';}
 if(R&&R.y){requestAnimationFrame(()=>window.scrollTo(0,R.y));setTimeout(()=>window.scrollTo(0,R.y),150)}
+loadPublicGovtJobs();
 
 /* v3 handlers */
 const cpy=s=>{const ok=()=>toast('நகலெடுக்கப்பட்டது ✓');if(navigator.clipboard)navigator.clipboard.writeText(s).then(ok,()=>prompt0(s));else prompt0(s)},prompt0=s=>{const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('நகலெடுக்கப்பட்டது ✓')}catch(e){}a.remove()};
