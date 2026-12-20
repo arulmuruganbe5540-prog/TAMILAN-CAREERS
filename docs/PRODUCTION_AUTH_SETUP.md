@@ -48,6 +48,18 @@ Before admin testing, the project owner must:
 3. Re-query `public.admin_roles` and confirm that the expected UUID has the `super_admin` role.
 4. Sign in to the website with that account and verify the admin entry appears.
 
+Example SQL for the trusted Supabase SQL Editor (replace the UUID with the exact, verified Auth user UUID; this statement only inserts a role for an existing email-confirmed account):
+
+```sql
+insert into public.admin_roles (user_id, role, granted_by)
+select id, 'super_admin', id
+from auth.users
+where id = 'REPLACE_WITH_VERIFIED_AUTH_USER_UUID'::uuid
+  and email_confirmed_at is not null;
+```
+
+After running it, the SQL Editor should report one inserted row. If it reports zero, stop and verify the account UUID and email-confirmation state. If it reports a uniqueness conflict, inspect the existing role row instead of deleting or overwriting it. Never run this statement from frontend JavaScript or a public API.
+
 Do not guess a UUID, grant a role based only on an email string, or expose a service-role key in the browser/repository. Do not grant the first administrator through a public signup flow. This is an owner-controlled database operation; it has **not** been performed by this website change.
 
 ## 4. Required browser tests before release
