@@ -339,3 +339,10 @@ assert "available on Pro Plan and above" in AUTH_GUIDE
 assert "do not check breached-password lists" in AUTH_GUIDE
 assert "do not clear the leaked-password warning" in AUTH_GUIDE
 assert "Authentication → Sign In / Providers → Email" in AUTH_GUIDE
+assert "Authentication → Email Templates → Confirm signup" in AUTH_GUIDE
+assert "only sends to addresses belonging to the Supabase organisation team" in AUTH_GUIDE
+assert "2 emails per hour" in AUTH_GUIDE
+assert "custom SMTP provider or a Send Email Auth Hook" in AUTH_GUIDE
+assert "60-second resend countdown is only a user-interface guard" in AUTH_GUIDE
+assert "Authentication → Rate Limits" in AUTH_GUIDE
+assert "Keep email confirmations enabled" in AUTH_GUIDE
