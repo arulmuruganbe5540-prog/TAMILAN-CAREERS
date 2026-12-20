@@ -829,7 +829,22 @@ const A={
   gOpen:async()=>{if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const {error}=await tcAuthClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast('Google Login அமைப்பு செயல்படவில்லை: '+error.message)},
   setTab:t=>{setPath(S,t.dataset.k,t.dataset.v);render()},
   setF:t=>{const k=t.dataset.k,v=t.dataset.v;S.f[k]=(S.f[k]===v&&!t.dataset.force)?'':v;if(k==='pLetter')S.f.pCat='';if(k==='iLetter')S.f.iCat='';render()},
-  save:()=>toast('சேமித்த வேலை வசதி கணக்கு சேவை இணைக்கப்பட்டதும் செயல்படும்.'),
+  save:async(t)=>{
+    const jobId=String(t.dataset.id||'');
+    if(!tcAuthClient||!S.session?.id){toast('வேலையைச் சேமிக்க முதலில் உள்நுழையுங்கள்');location.hash='#seeker';return}
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(jobId)){toast('இந்த வேலைக்கான சரியான அடையாளம் கிடைக்கவில்லை');return}
+    const wasSaved=S.saved.has(jobId);
+    let result;
+    if(wasSaved){
+      result=await tcAuthClient.from('saved_jobs').delete().eq('user_id',S.session.id).eq('job_id',jobId);
+    }else{
+      result=await tcAuthClient.from('saved_jobs').upsert({user_id:S.session.id,job_id:jobId},{onConflict:'user_id,job_id',ignoreDuplicates:true});
+    }
+    if(result.error){toast('சேமித்த வேலை மாற்ற முடியவில்லை: '+result.error.message);return}
+    if(wasSaved)S.saved.delete(jobId);else S.saved.add(jobId);
+    toast(wasSaved?'சேமித்த வேலைகளிலிருந்து நீக்கப்பட்டது':'வேலை உங்கள் பட்டியலில் சேமிக்கப்பட்டது');
+    render();
+  },
   apply:()=>toast('விண்ணப்ப இணைப்புகள் அதிகாரப்பூர்வ அறிவிப்பில் மட்டுமே வழங்கப்படும்.'),
   reqContact:()=>toast('தொடர்பு கோரிக்கை அனுப்பப்பட்டது (டெமோ)'),
   reseo:()=>{const f=$('form[data-f="post"]');['seoTitle','metaDesc','slug','keywords'].forEach(n=>delete f.elements[n].dataset.m);updateSEO(f)},
