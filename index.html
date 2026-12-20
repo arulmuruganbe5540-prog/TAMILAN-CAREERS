@@ -1001,7 +1001,7 @@ Object.assign(A,{
 FORMS.autoSrcAdd=f=>{const d=new FormData(f),t=f.dataset.t,n='x'+Date.now();S.settings.auto.src[t].push({id:n,st:(d.get('state')||'').toString(),name:d.get('name').toString(),url:d.get('url').toString(),on:true,gov:false});toast('மூலம் சேர்க்கப்பட்டது');render()};
 document.addEventListener('change',e=>{const t=e.target,u=t.dataset.su;if(!u)return;const [ty,id,fd]=u.split('|'),s=S.settings.auto.src[ty].find(x=>x.id===id);if(!s)return;
   if(fd==='on'){if(t.checked&&!s.url){t.checked=false;toast('முதலில் URL சேர்க்கவும்');return}s.on=t.checked}else{s.url=t.value.trim();if(!s.url)s.on=false}toast('சேமிக்கப்பட்டது')});
-document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const h=FORMS[f.dataset.f];if(h)h(f)});
+document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();if(f.dataset.busy==='1')return;const h=FORMS[f.dataset.f];if(!h)return;const submit=f.querySelector('button[type="submit"],button:not([type])');f.dataset.busy='1';if(submit){submit.disabled=true;submit.setAttribute('aria-busy','true')}try{await h(f)}catch(error){console.error('Form submission failed:',f.dataset.f,error);toast('செயல்பாட்டை முடிக்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.')}finally{delete f.dataset.busy;if(submit){submit.disabled=false;submit.removeAttribute('aria-busy')}}});
 const BR='www.tamilancareers.in'.split('').map((c,i)=>`<b style="--i:${i}" ${c==='.'?'class="dot"':''}>${c}</b>`).join('');
 const TK=Array(12).fill('<span>★ www.tamilancareers.in</span><span>◆ Central & State Government Jobs</span>').join('');
 function GH(){
