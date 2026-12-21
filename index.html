@@ -1,24 +1,25 @@
 <!doctype html><html lang="ta"><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* Hero title: prevent Tamil rotating labels from clipping or pushing the search field out of alignment. */
 .hero h1{letter-spacing:0;line-height:1.45;overflow-wrap:normal}
-.hero .rotbox{display:inline-grid;position:relative;height:1.45em;vertical-align:middle;overflow:hidden}
+.hero h1 .hero-static{font-size:.78em}
+.hero .rotbox{display:inline-grid;position:relative;height:1.65em;vertical-align:middle;overflow:hidden}
 .hero .rotbox div{display:grid;grid-template-areas:"phrase";position:relative;height:100%;animation:none!important}
-.hero .rotbox b{grid-area:phrase;position:relative;display:block;height:1.45em;line-height:1.45em;white-space:nowrap;letter-spacing:0;opacity:0;animation:heroPhraseFade 9s ease-in-out infinite}
+.hero .rotbox b{grid-area:phrase;position:relative;display:block;height:1.45em;line-height:1.45em;font-size:1.12em;white-space:nowrap;letter-spacing:0;opacity:0;animation:heroPhraseFade 9s ease-in-out infinite}
 .hero .rotbox b:nth-child(2){animation-delay:-6s}
 .hero .rotbox b:nth-child(3){animation-delay:-3s}
 @keyframes heroPhraseFade{0%,26%{opacity:1}31%,100%{opacity:0}}
 @media(max-width:560px){
   .hero{padding-block:24px 22px}
   .hero h1{font-size:clamp(23px,6.5vw,34px);line-height:1.5;letter-spacing:0}
-  .hero .rotbox{display:grid;width:max-content;max-width:100%;height:1.45em;margin:.08em 0;vertical-align:baseline}
+  .hero .rotbox{display:grid;width:max-content;max-width:100%;height:1.65em;margin:.08em 0;vertical-align:baseline}
   .hero .rotbox div{width:max-content}
-  .hero .rotbox b{height:1.45em;line-height:1.45em;font-size:.8em;white-space:nowrap;letter-spacing:0}
+  .hero .rotbox b{height:1.45em;line-height:1.45em;font-size:1.12em;white-space:nowrap;letter-spacing:0}
   .hero .sub{margin-top:9px;line-height:1.65}
   .hero .sbar{margin-top:15px}
 }
 @media(max-width:360px){
   .hero h1{font-size:23px}
-  .hero .rotbox b{font-size:.76em}
+  .hero .rotbox b{font-size:1.12em}
 }
 @media(prefers-reduced-motion:reduce){
   .hero .rotbox div{animation:none!important}
@@ -599,7 +600,7 @@ function hero(){
   S.near=near;
   const mq=p.slice(0,14).map(j=>`<a href="#job-${j.id}">${esc(j.title)}</a>`).join('');
   return `<section class="hero"><div class="w">
-  <h1>${H.rot?`உங்கள் எதிர்காலத்திற்கான <span class="rotbox"><div>${words.map(w=>`<b>${esc(w)}</b>`).join('')}</div></span> சரியான வாய்ப்பு!`:'உங்கள் எதிர்காலத்திற்கான அரசு வேலை சரியான வாய்ப்பு!'}</h1>
+  <h1>${H.rot?`<span class="hero-static">உங்கள் எதிர்காலத்திற்கான</span> <span class="rotbox"><div>${words.map(w=>`<b>${esc(w)}</b>`).join('')}</div></span> <span class="hero-static">சரியான வாய்ப்பு!</span>`:'<span class="hero-static">உங்கள் எதிர்காலத்திற்கான</span> அரசு வேலை <span class="hero-static">சரியான வாய்ப்பு!</span>'}</h1>
   <form class="sbar" data-f="search"><input type="hidden" name="t" value="all"><input name="q" placeholder="பதவி, நிறுவனம், நாடு, நகரம் தேடுக…" aria-label="தேடல்"><button class="btn ac">தேடு</button></form>
   <div class="hrow">${H.timer&&near.length?`<div class="tmcard"><div class="timer"><svg viewBox="0 0 44 44"><circle class="tr-bg" cx="22" cy="22" r="19"/><circle class="tr" cx="22" cy="22" r="19"/></svg></div><div id="tmTxt"></div></div>`:'<div></div>'}
   <div class="mini"><a href="#govt">அரசு வேலை<small>${byType('govt').length} அறிவிப்பு</small></a><a href="#private">தனியார் வேலை<small>${byType('pvt').length} அறிவிப்பு</small></a><a href="#intl">வெளிநாட்டு வேலை<small>${byType('intl').length} அறிவிப்பு</small></a></div></div>
