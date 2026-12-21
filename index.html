@@ -593,7 +593,7 @@ function hero(){
   S.near=near;
   const mq=p.slice(0,14).map(j=>`<a href="#job-${j.id}">${esc(j.title)}</a>`).join('');
   return `<section class="hero"><div class="w">
-  <h1>${H.rot?`உங்கள் அடுத்த <span class="rotbox"><div>${words.map(w=>`<b>${esc(w)}</b>`).join('')}<b>${esc(words[0])}</b></div></span>`:'உங்கள் அடுத்த அரசு வேலை'} இங்கே தொடங்கும்</h1>
+  <h1>${H.rot?`உங்கள் எதிர்காலத்திற்கான <span class="rotbox"><div>${words.map(w=>`<b>${esc(w)}</b>`).join('')}<b>${esc(words[0])}</b></div></span> சரியான வாய்ப்பு!`:'உங்கள் எதிர்காலத்திற்கான அரசு வேலை சரியான வாய்ப்பு!'}</h1>
   <form class="sbar" data-f="search"><input type="hidden" name="t" value="all"><input name="q" placeholder="பதவி, நிறுவனம், நாடு, நகரம் தேடுக…" aria-label="தேடல்"><button class="btn ac">தேடு</button></form>
   <div class="hrow">${H.timer&&near.length?`<div class="tmcard"><div class="timer"><svg viewBox="0 0 44 44"><circle class="tr-bg" cx="22" cy="22" r="19"/><circle class="tr" cx="22" cy="22" r="19"/></svg></div><div id="tmTxt"></div></div>`:'<div></div>'}
   <div class="mini"><a href="#govt">அரசு வேலை<small>${byType('govt').length} அறிவிப்பு</small></a><a href="#private">தனியார் வேலை<small>${byType('pvt').length} அறிவிப்பு</small></a><a href="#intl">வெளிநாட்டு வேலை<small>${byType('intl').length} அறிவிப்பு</small></a></div></div>
