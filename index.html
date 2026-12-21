@@ -874,7 +874,7 @@ function render(){
   switch(p){
     case 'home':h=pHome();break;case 'search':h=pSearch();break;case 'govt':h=pGovt();break;case 'qual':h=pQual(id);break;case 'dept':h=pDept(id);break;case 'state':h=pState(id);break;
     case 'private':case 'intl':h=pNF();break;case 'job':h=pJob(id);break;case 'seeker':h=pSeeker();break;case 'employer':h=pEmployer();break;
-    case 'admin':h=pAdmin();break;case 'superadmin':h=(SAV||(S.session&&S.session.role==='super'))?pSuper():pNF();break;case 'roadmap':h=pRoad();break;
+    case 'admin':h=pAdmin();break;case 'superadmin':h=pSuper();break;case 'roadmap':h=pRoad();break;
     case 'about':case 'contact':case 'privacy':case 'terms':case 'disclaimer':h=pStatic(p);break;
     default:h=EXT[p]?EXT[p](id):pNF();
   }
