@@ -164,7 +164,7 @@ td.k{width:34%;font-weight:600;background:color-mix(in srgb,var(--brand) 5%,var(
 .side button{text-align:left;background:none;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;font-weight:500;font-size:14px}
 .side button.on{background:var(--brand);color:var(--brand-fg)}
 .side button:not(.on):hover{background:var(--bg)}
-@media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:static;flex-direction:row;overflow-x:auto}.side h4{display:none}.side button{white-space:nowrap}}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:static;flex-direction:column;overflow:visible;max-height:none}.side h4{display:block}.side button{white-space:normal;width:100%}}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .stat b{display:block;font-family:var(--head-font);font-size:26px;line-height:1.2}.stat span{font-size:12.5px;color:var(--muted)}
