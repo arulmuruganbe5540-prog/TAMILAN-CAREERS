@@ -7,8 +7,8 @@
 @media(max-width:560px){
   .hero{padding-block:24px 22px}
   .hero h1{font-size:clamp(23px,6.5vw,34px);line-height:1.5;letter-spacing:0}
-  .hero .rotbox{display:block;width:max-content;max-width:100%;height:1.5em;margin:.08em 0;vertical-align:baseline}
-  .hero .rotbox b{height:1.5em;line-height:1.5em;font-size:.8em;white-space:nowrap;letter-spacing:0}
+  .hero .rotbox{display:block;width:max-content;max-width:100%;height:1.45em;margin:.08em 0;vertical-align:baseline}
+  .hero .rotbox b{height:1.45em;line-height:1.45em;font-size:.8em;white-space:nowrap;letter-spacing:0}
   .hero .sub{margin-top:9px;line-height:1.65}
   .hero .sbar{margin-top:15px}
 }
@@ -87,7 +87,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .rotbox{display:inline-block;height:1.3em;overflow:hidden;vertical-align:bottom;color:var(--accent)}
 .rotbox div{animation:rot 9s cubic-bezier(.6,0,.2,1) infinite}
 .rotbox b{display:block;height:1.3em}
-@keyframes rot{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-1.3em)}66%,94%{transform:translateY(-2.6em)}100%{transform:translateY(-3.9em)}}
+@keyframes rot{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-1.45em)}66%,94%{transform:translateY(-2.9em)}100%{transform:translateY(-4.35em)}}
 .sbar{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;max-width:760px}
 .sbar select,.sbar input{background:#fff;color:#16211c;border:0;border-radius:10px;padding:11px 12px;min-width:0}
 .sbar input{flex:1 1 220px}
@@ -371,7 +371,7 @@ const grpName=(sid,key)=>{if(sid==='tn')return {psc:'TNPSC (குரூப் 1
 const S={jobs:[],nid:1,session:null,saved:new Set(),apps:[],logs:[],q:'',qt:'',
  f:{govtTab:'qual',stQual:'',stGrp:'',stBy:'qual',qLvl:'',dLvl:'',pCat:'',pLetter:'',pQual:'',pQ:'',pCity:'',iCountry:'',iCat:'',iLetter:'',iQ:''},
  adminTab:'dash',saTab:'ov',postType:'govt',empTab:'dash',seekTab:'dash',seekMode:'login',empMode:'login',empReg:'in',postsType:'',postsStatus:'',
- settings:{hero:{rot:true,timer:true,mq:true},ads:false,adsOn:{head:false,article:false,side:false,foot:false},adsense:'',ga:'',gsc:'',
+ settings:{hero:{rot:true,timer:true,mq:true,words:['அரசு வேலை','தனியார் வேலை','வெளிநாட்டு வேலை']},ads:false,adsOn:{head:false,article:false,side:false,foot:false},adsense:'',ga:'',gsc:'',
   notice:'',site:'TAMILAN CAREERS – அரசு வேலைவாய்ப்பு',schema:true,sitemap:true,
   kw:{govt:['அரசு வேலை 2026','latest government jobs Tamil','வேலைவாய்ப்பு அறிவிப்பு','sarkari naukri tamil','கடைசி தேதி அறிவிப்பு','அரசு வேலை விண்ணப்பம்'],pvt:['தனியார் வேலை வாய்ப்பு','private jobs Tamil','fresher jobs 2026','வேலை வாய்ப்பு இன்று','walk in interview'],intl:['வெளிநாட்டு வேலை வாய்ப்பு','gulf jobs Tamil','overseas jobs 2026','வளைகுடா வேலை','visa sponsorship jobs']},
   notif:{wa:true,tg:true,mail:true,push:false,wal:'https://whatsapp.com/channel/…',tgl:'https://t.me/…'},
@@ -590,8 +590,7 @@ function hero(){
   S.near=near;
   const mq=p.slice(0,14).map(j=>`<a href="#job-${j.id}">${esc(j.title)}</a>`).join('');
   return `<section class="hero"><div class="w">
-  <h1>${H.rot?`உங்கள் அடுத்த <span class="rotbox"><div><b>மத்திய அரசு வேலை</b><b>மாநில அரசு வேலை</b><b>தமிழ்நாடு அரசு வேலை</b><b>மத்திய அரசு வேலை</b></div></span><br>`:'உங்கள் அடுத்த '}வேலை இங்கே தொடங்கும்</h1>
-  <p class="sub">மத்திய மற்றும் மாநில அரசு வேலைவாய்ப்பு அறிவிப்புகள் — அதிகாரப்பூர்வ மூலங்களுடன்.</p>
+  <h1>${H.rot?`உங்கள் அடுத்த <span class="rotbox"><div>${(Array.isArray(H.words)&&H.words.length?H.words:['அரசு வேலை','தனியார் வேலை','வெளிநாட்டு வேலை']).map(w=>`<b>${esc(w)}</b>`).join('')}<b>${esc((Array.isArray(H.words)&&H.words.length?H.words:['அரசு வேலை','தனியார் வேலை','வெளிநாட்டு வேலை'])[0])}</b></div></span>`:'உங்கள் அடுத்த அரசு வேலை'} இங்கே தொடங்கும்</h1>
   <form class="sbar" data-f="search"><input type="hidden" name="t" value="all"><input name="q" placeholder="பதவி, நிறுவனம், நாடு, நகரம் தேடுக…" aria-label="தேடல்"><button class="btn ac">தேடு</button></form>
   <div class="hrow">${H.timer&&near.length?`<div class="tmcard"><div class="timer"><svg viewBox="0 0 44 44"><circle class="tr-bg" cx="22" cy="22" r="19"/><circle class="tr" cx="22" cy="22" r="19"/></svg></div><div id="tmTxt"></div></div>`:'<div></div>'}
   <div class="mini"><a href="#govt">அரசு வேலை<small>${byType('govt').length} அறிவிப்பு</small></a><a href="#private">தனியார் வேலை<small>${byType('pvt').length} அறிவிப்பு</small></a><a href="#intl">வெளிநாட்டு வேலை<small>${byType('intl').length} அறிவிப்பு</small></a></div></div>
@@ -883,7 +882,7 @@ function pSuper(){
   if(t==='pst')b=jobTable(S.jobs.slice().reverse().slice(0,40),true,true,true)+'<p class="hint">சமீபத்திய 40 போஸ்ட்கள் காட்டப்படுகின்றன.</p>';
   if(t==='mst')b=`<p class="hint" style="margin:0 0 12px">இங்கே சேர்ப்பது / நீக்குவது உடனே படிவங்களிலும் வடிகட்டிகளிலும் தெரியும்.</p>${chipEditor('QUALS','கல்வித் தகுதிகள்',QUALS)}${chipEditor('DEPTS','அரசு துறைகள்',DEPTS)}${chipEditor('PCATS','தனியார் வேலை வகைகள் (A–Z)',PCATS)}${chipEditor('ICATS','வெளிநாட்டு வேலை வகைகள்',ICATS)}${chipEditor('COUNTRIES','நாடுகள்',COUNTRIES)}<div class="panel"><h3>மாநிலங்கள் & யூனியன் பிரதேசங்கள் (${ST.length})</h3><p class="hint" style="margin:0">${ST.map(x=>esc(x.ta)).join(' · ')}</p></div>`;
   if(t==='soc')b=socTab();if(t==='dat')b=datTab();
-  if(t==='hdr')b=`<div class="panel"><h3>முகப்புப் பக்க Header அனிமேஷன்கள்</h3>${sw('hero.rot','1. சுழலும் தலைப்பு (அரசு → தனியார் → வெளிநாடு), இரண்டு வரிகளில் முடியும்',st.hero.rot)}${sw('hero.timer','2. டைமர் வளையத்துடன் மறைந்து தோன்றும் "கடைசி தேதி" அறிவிப்பு',st.hero.timer)}${sw('hero.mq','3. நகரும் சமீபத்திய வேலை அறிவிப்புப் பட்டை',st.hero.mq)}<div style="margin-top:12px">${inp('notice','மேல் அறிவிப்புப் பட்டை உரை',st.notice)}</div><p class="hint">மாற்றங்கள் உடனே முகப்புப் பக்கத்தில் தெரியும். <a href="#home" style="text-decoration:underline">முகப்பைப் பார்க்க</a></p></div>`;
+  if(t==='hdr')b=`<div class="panel"><h3>முகப்புப் பக்க Header அனிமேஷன்கள்</h3>${sw('hero.rot','1. சுழலும் வேலை வகை தலைப்பு',st.hero.rot)}<div class="fld" style="margin:10px 0"><label>சுழலும் வேலை வகைகள் (ஒவ்வொன்றையும் கமாவால் பிரிக்கவும்)</label><textarea rows="3" data-s="hero.words" data-list="1">${esc((Array.isArray(st.hero.words)&&st.hero.words.length?st.hero.words:['அரசு வேலை','தனியார் வேலை','வெளிநாட்டு வேலை']).join(', '))}</textarea></div>${sw('hero.timer','2. டைமர் வளையத்துடன் மறைந்து தோன்றும் "கடைசி தேதி" அறிவிப்பு',st.hero.timer)}${sw('hero.mq','3. நகரும் சமீபத்திய வேலை அறிவிப்புப் பட்டை',st.hero.mq)}<div style="margin-top:12px">${inp('notice','மேல் அறிவிப்புப் பட்டை உரை',st.notice)}</div><p class="hint">சுழலும் வேலை வகைகளை இங்கே மாற்றலாம். மாற்றங்கள் சேமிக்கப்பட்டதும் முகப்புப் பக்கத்தில் தெரியும். <a href="#home" style="text-decoration:underline">முகப்பைப் பார்க்க</a></p></div>`;
   if(t==='ads')b=`<div class="two"><div class="panel"><h3>Google AdSense</h3>${sw('ads','விளம்பர இடங்களைக் காட்டு',st.ads)}${inp('adsense','Publisher ID',st.adsense)}<h4 style="margin:10px 0 4px">விளம்பர இடங்கள்</h4>${sw('adsOn.head','முகப்பு – மேல்',st.adsOn.head)}${sw('adsOn.article','உள்ளடக்கத்திற்கு நடுவே',st.adsOn.article)}${sw('adsOn.side','பக்கவாட்டு',st.adsOn.side)}${sw('adsOn.foot','கீழே',st.adsOn.foot)}<p class="hint">ads.txt: <code>google.com, ${esc(st.adsense.replace('ca-',''))}, DIRECT, f08c47fec0942fa0</code></p></div>
   <div class="panel"><h3>AdSense அனுமதிக்குத் தயார்நிலை</h3><ul class="road" style="display:block"><li style="list-style:none"></li></ul><div class="road" style="display:block"><ul>${['எங்களைப் பற்றி, தொடர்பு, தனியுரிமை, விதிமுறை, மறுப்புரை பக்கங்கள்|1','மொபைல் & டெஸ்க்டாப் வடிவமைப்பு|1','ஒவ்வொரு போஸ்டிலும் தனித்துவமான தமிழ் விளக்கம்|1','அதிகாரப்பூர்வ அறிவிப்பு இணைப்பு|1','சொந்த டொமைன் (.in / .com) இணைத்தல்|0','குறைந்தது 25–30 தரமான போஸ்ட்கள் (நகல் இல்லாமல்)|0','உண்மையான Publisher ID இணைத்தல்|0','Google Search Console சரிபார்ப்பு|0'].map(x=>{const [a,d]=x.split('|');return `<li class="${d==='1'?'d':''}">${a}</li>`}).join('')}</ul></div><p class="hint">இந்த டெமோ AdSense அனுமதி பெற்றது அல்ல. உண்மையான டொமைனில் வெளியிட்டு, Google-இல் விண்ணப்பித்து, அனுமதி கிடைத்த பின்னரே விளம்பரம் காட்டும். அனுமதி Google-ஆல் தீர்மானிக்கப்படுகிறது.</p></div></div>`;
   if(t==='seo')b=`<div class="two"><div class="panel"><h3>தளம் முழுவதும் SEO</h3>${inp('site','தளத் தலைப்பு',st.site)}${inp('ga','Google Analytics ID',st.ga)}${inp('gsc','Search Console சரிபார்ப்புக் குறியீடு',st.gsc)}${sw('schema','ஒவ்வொரு போஸ்டிலும் JobPosting schema சேர்',st.schema)}${sw('sitemap','sitemap.xml தானாக உருவாக்கு',st.sitemap)}<p class="hint">Sitemap URL எண்ணிக்கை: <b>${S.jobs.filter(j=>j.status==='published').length+20}</b> · robots.txt: <code>Allow: /</code> · <code>Disallow: /admin</code></p></div>
