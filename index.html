@@ -400,6 +400,13 @@ async function tcAuthProfile(user){
   ]);
   if(jobRowsQ.error)throw jobRowsQ.error;if(verifyQ.error)throw verifyQ.error;
   const jobRows=jobRowsQ.data||[];
+  let employerApplications=[];
+  if(jobRows.length){
+   const {data:applicationRows,error:applicationError}=await tcAuthClient.from('job_applications').select('id,job_id,status,created_at').in('job_id',jobRows.map(row=>row.id)).order('created_at',{ascending:false});
+   if(applicationError)console.warn('Employer application summary load failed',applicationError);
+   else employerApplications=(applicationRows||[]).map(row=>({id:String(row.id),job:String(row.job_id),status:row.status||'applied',date:row.created_at}));
+  }
+  S.employerApplications=employerApplications;
   S.employers=[{id:user.id,dbId:company.id,name:company.company_name,type:company.company_type==='intl'?'intl':'in',status:company.verification_status,email:company.email||user.email,person:company.contact_person||'',reg:company.registration_number||'',city:company.city||'',state:company.state||'',industry:company.industry||'',site:company.website||'',address:company.address||'',country:company.country||'',verificationRequest:verifyQ.data?.[0]||null}];
   const employerJobRows=jobRows.map(row=>({id:String(row.id),employer_id:row.employer_id,by:'emp'+user.id,type:row.category==='international'?'intl':'pvt',status:row.status,title:row.title,org:row.organization||company.company_name,post:row.title,vac:row.vacancies==null?'':String(row.vacancies),salary:row.salary_text||'',qual:[],qualificationText:row.qualification||'',city:row.location||'',lastDate:row.application_end||'',desc:row.description||'',views:0}));
   S.employerJobs=employerJobRows;
@@ -732,9 +739,10 @@ function pEmployer(){
   const e=S.employers.find(x=>x.id===s.id);if(!e)return crumb([['முகப்பு','home'],['நிறுவனங்கள்']])+sectionHead('நிறுவன விவரங்கள் ஏற்றப்படவில்லை','மீண்டும் உள்நுழைந்து முயற்சிக்கவும்');const t=S.empTab;const mine=(S.employerJobs||[]).filter(j=>j.employer_id===e.dbId);
   const tabs=[['dash','டாஷ்போர்டு'],['post','புதிய வேலை பதிவு'],['mine','என் வேலைகள்'],['cands','வேலை தேடுபவர் தேடல்'],['prof','நிறுவன சுயவிவரம்'],...EMP_TABS_ADD];
   let b='';
-  if(t==='dash')b=`${e.status==='verified'?'<div class="okbox">உங்கள் நிறுவனம் சரிபார்க்கப்பட்டது.</div>':'<div class="warnbox">உங்கள் ஆவணங்கள் சரிபார்ப்பில் உள்ளன. அதுவரை பதிவிடும் வேலைகள் அனுமதிக்குப் பின்னரே வெளியாகும்.</div>'}<div class="stats" style="margin-top:14px"><div class="stat"><b>${mine.length}</b><span>மொத்த வேலைகள்</span></div><div class="stat"><b>${mine.filter(j=>j.status==='published').length}</b><span>வெளியானவை</span></div><div class="stat"><b>${mine.filter(j=>j.status==='pending').length}</b><span>அனுமதிக்காக</span></div><div class="stat"><b>${S.apps.filter(a=>mine.some(j=>j.id===a.job)).length}</b><span>விண்ணப்பங்கள்</span></div></div>`;
+  if(t==='dash')b=`${e.status==='verified'?'<div class="okbox">உங்கள் நிறுவனம் சரிபார்க்கப்பட்டது.</div>':'<div class="warnbox">உங்கள் ஆவணங்கள் சரிபார்ப்பில் உள்ளன. அதுவரை பதிவிடும் வேலைகள் அனுமதிக்குப் பின்னரே வெளியாகும்.</div>'}<div class="stats" style="margin-top:14px"><div class="stat"><b>${mine.length}</b><span>மொத்த வேலைகள்</span></div><div class="stat"><b>${mine.filter(j=>j.status==='published').length}</b><span>வெளியானவை</span></div><div class="stat"><b>${mine.filter(j=>j.status==='pending').length}</b><span>அனுமதிக்காக</span></div><div class="stat"><b>${(S.employerApplications||[]).length}</b><span>விண்ணப்பங்கள்</span></div></div>`;
   if(t==='post')b=`<h2 style="margin-bottom:12px;font-size:20px">${e.type==='intl'?'வெளிநாட்டு வேலை பதிவு':'தனியார் வேலை பதிவு'}</h2>${postForm(e.type==='intl'?'intl':'pvt','employer')}`;
   if(t==='mine')b=mine.length?list(mine):'<div class="empty">இன்னும் வேலை பதிவிடவில்லை.</div>';
+  if(t==='apps'){const applications=S.employerApplications||[];b=applications.length?`<div class="panel"><h3>பெறப்பட்ட விண்ணப்பங்கள்</h3><p class="hint">விண்ணப்பதாரரின் தனிப்பட்ட விவரங்கள் பாதுகாப்பாக மறைக்கப்பட்டுள்ளன. பாதுகாப்பான விவரப் பார்வை வசதி அடுத்த கட்டத்தில் இணைக்கப்படும்.</p><div class="tbl"><table><tr><th>விண்ணப்ப எண்</th><th>வேலை</th><th>பெறப்பட்ட நாள்</th><th>நிலை</th></tr>${applications.map(a=>{const j=mine.find(x=>x.id===a.job);return `<tr><td>${esc(a.id.slice(0,8).toUpperCase())}</td><td>${esc(j?.post||'வேலை பதிவு')}</td><td>${esc(a.date?new Date(a.date).toLocaleDateString('ta-IN'):'—')}</td><td>${esc(a.status)}</td></tr>`}).join('')}</table></div></div>`:'<div class="empty">இதுவரை விண்ணப்பங்கள் வரவில்லை.</div>'}
   if(t==='cands')b=`<div class="tbl"><table><tr><th>பெயர்</th><th>தகுதி</th><th>அனுபவம்</th><th>ஊர்</th><th>திறன்</th><th></th></tr>${S.cands.filter(c=>e.type==='intl'?c[5]==='intl':c[5]==='pvt').map(c=>`<tr><td>${esc(c[0])}</td><td>${esc(QN[c[1]])}</td><td>${esc(c[2])}</td><td>${esc(c[3])}</td><td>${esc(c[4])}</td><td><button class="btn sm" data-a="reqContact">தொடர்பு கோரு</button></td></tr>`).join('')}</table></div><p class="hint">தொடர்பு எண் மறைக்கப்பட்டுள்ளது; வேலை தேடுபவர் ஒப்புதல் அளித்த பின் மட்டுமே காட்டப்படும்.</p>`;
   if(EX.empTabs[t])b=EX.empTabs[t](e);
   if(t==='prof'){
