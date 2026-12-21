@@ -86,7 +86,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mq a{margin-right:34px;font-size:14px}
 .mq a::before{content:"▸ ";color:var(--accent)}
 @keyframes mq{to{transform:translateX(-100%)}}
-.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
 .mini a{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px;text-align:center;font-weight:600;font-size:14px}
 .mini a small{display:block;font-weight:400;opacity:.8;font-size:12px}
 @media(prefers-reduced-motion:reduce){.rotbox div,.tr,.mq div{animation:none}}
@@ -547,9 +547,10 @@ function startTimer(){
   timers.push(setInterval(()=>{el.classList.add('out');setTimeout(()=>{i++;show();el.classList.remove('out')},320)},4000));
 }
 function pHome(){
-  const g=byType('govt');
+  const g=byType('govt'),central=g.filter(j=>j.level==='central'),states=g.filter(j=>j.level==='state');
   const jobsBlock=g.length?`<section class="w sec"><div class="sh"><h2>அரசு வேலைவாய்ப்பு அறிவிப்புகள்</h2><a href="#govt">அனைத்தையும் பார்க்க →</a></div>${list(g.slice(0,6))}</section>`:`<section class="w sec"><div class="empty">தற்போது சரிபார்க்கப்பட்ட புதிய அரசு வேலை அறிவிப்புகள் இல்லை. அதிகாரப்பூர்வ அறிவிப்பு கிடைத்ததும் இங்கே வெளியிடப்படும்.</div></section>`;
-  return `${hero()}${jobsBlock}
+  const jobCategories=`<section class="w sec"><div class="sh"><h2>அரசு வேலைகள் — பிரிவுகள்</h2><a href="#govt">அனைத்து அரசு வேலைகள் →</a></div><div class="three home-cats"><button class="secard govt" type="button" data-a="setTab" data-k="f.govtTab" data-v="central" style="text-align:left;color:inherit;cursor:pointer"><div class="n">${central.length}</div><h3>மத்திய அரசு வேலைகள்</h3><p>இந்தியா முழுவதும் உள்ள மத்திய அரசு வேலை அறிவிப்புகள்.</p><span class="btn sm" style="margin-top:12px">அறிவிப்புகளைப் பார்க்க →</span></button><button class="secard govt" type="button" data-a="setTab" data-k="f.govtTab" data-v="state" style="text-align:left;color:inherit;cursor:pointer"><div class="n">${states.length}</div><h3>அனைத்து மாநில அரசு வேலைகள்</h3><p>தமிழ்நாடு உட்பட அனைத்து மாநில அரசு வேலை அறிவிப்புகளும்.</p><span class="btn sm" style="margin-top:12px">மாநிலங்களைப் பார்க்க →</span></button><a class="secard" href="#learn"><h3>தேர்வுத் தயாரிப்பு & கற்றல்</h3><p>அரசுத் தேர்வுகளுக்கான இலவச வழிகாட்டிகள் மற்றும் பயிற்சி வளங்கள்.</p><span class="btn alt sm" style="margin-top:12px">கற்றல் மையம் →</span></a></div></section>`;
+  return `${hero()}${jobsBlock}${jobCategories}
   <section class="w sec"><div class="two"><div class="panel"><h3>வயது தகுதி கணிப்பான்</h3><form data-f="age" class="frm">${F('பிறந்த தேதி','dob',{t:'date',req:1})}${F('கணக்கிட வேண்டிய தேதி','asof',{t:'date',req:1,val:addDays(60)})}<div class="fld full"><button class="btn">வயதைக் கணக்கிடு</button></div></form><div id="ageOut" class="hint"></div></div>
   <div class="panel"><h3>வேலை அறிவிப்பு எச்சரிக்கை</h3><p style="color:var(--muted);font-size:14px">புதிய அரசு வேலை அறிவிப்புகள் பற்றிய தகவல்களைப் பெற பதிவு செய்யலாம்.</p><p style="margin-top:12px"><a class="btn" href="#seeker">இலவசமாகப் பதிவு செய்க</a></p></div></div></section>`;
 }
