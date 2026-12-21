@@ -12,7 +12,7 @@
 <form id="loginForm"><p><label>மின்னஞ்சல்<input name="email" type="email" required autocomplete="username"></label></p><p><label>கடவுச்சொல்<input name="password" type="password" required autocomplete="current-password"></label></p><button>பாதுகாப்பாக உள்நுழையவும்</button></form><p id="loginError" class="error" aria-live="polite"></p>
 </section>
 <section id="dashboard" class="hidden">
-<div class="card top"><div><h1>பெறப்பட்ட புகார்கள் & தொடர்புச் செய்திகள்</h1><p class="muted">ஆதாரங்கள் தனிப்பட்ட Storage-ல் பாதுகாக்கப்படுகின்றன. பதிலளிக்கும்போது பயனருக்கு மின்னஞ்சல் அனுப்பப்படும்.</p></div><button id="refresh" class="secondary">மீண்டும் ஏற்று</button></div>
+<div class="card top"><div><h1>பெறப்பட்ட புகார்கள் & தொடர்புச் செய்திகள்</h1><p class="muted">ஆதாரங்கள் தனிப்பட்ட Storage-ல் பாதுகாக்கப்படுகின்றன. பதில் இணையதளத்தில் சேமிக்கப்படும். மின்னஞ்சல் வசதி அமைக்கப்பட்டிருந்தால் மட்டும் பயனருக்கு மின்னஞ்சலும் அனுப்பப்படும்.</p></div><button id="refresh" class="secondary">மீண்டும் ஏற்று</button></div>
 <div id="stats" class="card"></div><div id="messages" class="list" aria-live="polite"></div>
 </section>
 </main>
@@ -52,7 +52,7 @@ async function loadMessages(){
    links='<div class="files">'+signed.join(' · ')+'</div>';
   }
   const date=new Date(row.created_at).toLocaleString('ta-IN');
-  return '<article class="item"><h3>'+esc(categories[row.category]||row.category)+' · '+esc(row.ref_id)+'</h3><div class="meta"><span>'+esc(date)+'</span><span>நிலை: '+esc(row.status)+'</span><span>தானியங்கி மின்னஞ்சல்: '+esc(row.auto_reply_status)+'</span></div><p><b>பெயர்:</b> '+esc(row.name)+'　<b>மின்னஞ்சல்:</b> '+esc(row.email)+(row.phone?'　<b>தொலைபேசி:</b> '+esc(row.phone):'')+'</p>'+(row.subject?'<p><b>தலைப்பு:</b> '+esc(row.subject)+'</p>':'')+'<div class="body">'+esc(row.message)+'</div>'+(row.related_url?'<p><a target="_blank" rel="noopener" href="'+esc(row.related_url)+'">தொடர்புடைய இணைப்பு</a></p>':'')+links+(row.admin_reply?'<div class="body"><b>ஏற்கெனவே அனுப்பிய பதில்:</b><br>'+esc(row.admin_reply)+'</div>':'')+'<form class="reply" data-id="'+esc(row.id)+'"><label>பதில் / விளக்கம்<textarea name="reply_text" required minlength="2" maxlength="5000" placeholder="பயனருக்கு அனுப்ப வேண்டிய பதிலை எழுதுங்கள்"></textarea></label><div class="row"><label>புகார் நிலை<select name="status"><option value="in_progress" '+(row.status==='in_progress'?'selected':'')+'>செயல்பாட்டில்</option><option value="resolved" '+(row.status==='resolved'?'selected':'')+'>தீர்வு வழங்கப்பட்டது</option><option value="closed" '+(row.status==='closed'?'selected':'')+'>மூடப்பட்டது</option></select></label><button type="submit">பதிலை மின்னஞ்சலில் அனுப்பு</button></div><small class="reply-status" aria-live="polite"></small></form></article>';
+  return '<article class="item"><h3>'+esc(categories[row.category]||row.category)+' · '+esc(row.ref_id)+'</h3><div class="meta"><span>'+esc(date)+'</span><span>நிலை: '+esc(row.status)+'</span><span>தானியங்கி மின்னஞ்சல்: '+esc(row.auto_reply_status)+'</span></div><p><b>பெயர்:</b> '+esc(row.name)+'　<b>மின்னஞ்சல்:</b> '+esc(row.email)+(row.phone?'　<b>தொலைபேசி:</b> '+esc(row.phone):'')+'</p>'+(row.subject?'<p><b>தலைப்பு:</b> '+esc(row.subject)+'</p>':'')+'<div class="body">'+esc(row.message)+'</div>'+(row.related_url?'<p><a target="_blank" rel="noopener" href="'+esc(row.related_url)+'">தொடர்புடைய இணைப்பு</a></p>':'')+links+(row.admin_reply?'<div class="body"><b>ஏற்கெனவே அனுப்பிய பதில்:</b><br>'+esc(row.admin_reply)+'</div>':'')+'<form class="reply" data-id="'+esc(row.id)+'"><label>பதில் / விளக்கம்<textarea name="reply_text" required minlength="2" maxlength="5000" placeholder="பயனருக்கு அனுப்ப வேண்டிய பதிலை எழுதுங்கள்"></textarea></label><div class="row"><label>புகார் நிலை<select name="status"><option value="in_progress" '+(row.status==='in_progress'?'selected':'')+'>செயல்பாட்டில்</option><option value="resolved" '+(row.status==='resolved'?'selected':'')+'>தீர்வு வழங்கப்பட்டது</option><option value="closed" '+(row.status==='closed'?'selected':'')+'>மூடப்பட்டது</option></select></label><button type="submit">பதிலைச் சேமிக்கவும்</button></div><small class="reply-status" aria-live="polite"></small></form></article>';
  }));
  $('messages').innerHTML=cards.join('');
 }
@@ -72,7 +72,7 @@ $('messages').addEventListener('submit',async e=>{
   const response=await fetch(SB_URL+'/functions/v1/reply-contact',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+session.access_token},body:JSON.stringify({id:form.dataset.id,reply_text:fd.get('reply_text'),status:fd.get('status')})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok||!data.ok)throw new Error(data.error||'மின்னஞ்சல் அனுப்ப முடியவில்லை');
-  status.textContent='பதில் அனுப்பப்பட்டது ✓';await loadMessages();
+  status.textContent=data.email_sent?'பதில் சேமிக்கப்பட்டு மின்னஞ்சலும் அனுப்பப்பட்டது ✓':'பதில் இணையதளத்தில் சேமிக்கப்பட்டது. மின்னஞ்சல் அமைப்பு இல்லாததால் மின்னஞ்சல் அனுப்பப்படவில்லை.';
  }catch(err){status.textContent=err.message;status.className='reply-status error'}
  finally{btn.disabled=false}
 });
