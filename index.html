@@ -550,13 +550,13 @@ function makeKW(j){
 const makeSlug=j=>(slugify(j.slugText)||('job-'+S.nid))+'-2026';
 function jsonld(j){
   const posted=String(j.posted||j.created_at||'').slice(0,10);
-  const validThrough=/^\\d{4}-\\d{2}-\\d{2}$/.test(String(j.lastDate||''))?j.lastDate:undefined;
+  const validThrough=/^\d{4}-\d{2}-\d{2}$/.test(String(j.lastDate||''))?j.lastDate:undefined;
   const schema={
     '@context':'https://schema.org',
     '@type':'JobPosting',
     title:j.post||j.title,
     description:j.desc||makeDesc(j),
-    datePosted:/^\\d{4}-\\d{2}-\\d{2}$/.test(posted)?posted:undefined,
+    datePosted:/^\d{4}-\d{2}-\d{2}$/.test(posted)?posted:undefined,
     validThrough,
     employmentType:j.jtype||undefined,
     hiringOrganization:{'@type':'Organization',name:j.org||'அரசுத் துறை'},
