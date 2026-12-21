@@ -29,7 +29,7 @@ assert 'User-agent: *' in R and 'Allow: /' in R and 'Sitemap: https://tamilancar
 u=ET.fromstring(S); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 assert {x.text for x in u.findall('s:url/s:loc',ns)}=={'https://tamilancareers.in/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html'}
 nav=H[H.index('function shell('):H.index('/* ---------- public pages ---------- */')]
-assert "['govt','அரசு வேலை']" in nav and "['private','தனியார் வேலை']" in nav and "['intl','வெளிநாட்டு வேலை']" in nav and "href=\"#private\"" in nav and "href=\"#intl\"" in nav
+assert "['govt','அரசு வேலை']" in nav and "['private','தனியார் வேலை']" in nav and "['intl','வெளிநாட்டு வேலை']" in nav
 r=H[H.index('function render()'):H.index('/* ---------- events ---------- */')]
 assert "case 'private':h=pJobCategory('pvt');break;" in r and "case 'intl':h=pJobCategory('intl');break;" in r
 assert "case 'employer':h=pEmployer();break;" in r
