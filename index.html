@@ -727,7 +727,7 @@ const COMMON_Q=QUALS;
 function postForm(type,who){
   const hdr=(t)=>`<div class="fh">${t}</div>`;
   let x=hdr('அடிப்படை விவரங்கள்')+F('நிறுவனம் / துறை பெயர்','org',{req:1,ph:'எ.கா. தமிழ்நாடு அரசுப் பணியாளர் தேர்வாணையம்'})+F('பதவியின் பெயர்','post',{req:1})+F('காலியிடங்கள்','vac',{t:'number',min:1})+F('சம்பளம்','salary',{ph:'₹19,500 – 62,000'})+`<div class="fld full"><label>கல்வித் தகுதி (பல தேர்வு)</label><div class="ckrow">${CK('q',QUALS.map(q=>[q[0],q[1]]))}</div></div>`;
-  if(type==='govt')x+=hdr('அரசு வேலை விவரங்கள்')+F('அரசு நிலை','level',{t:'select',opts:[['central','மத்திய அரசு'],['state','மாநில அரசு']]})+F('மாநிலம் (மாநில அரசு எனில்)','state',{t:'select',opts:stOpts})+F('துறை','dept',{t:'select',opts:OPT(DEPTS)})+F('அறிவிப்பு எண்','notif')+F('வயது வரம்பு','age')+F('விண்ணப்பக் கட்டணம்','fee')+F('தேர்வு முறை','sel',{w:'full'});
+  if(type==='govt')x+=hdr('அரசு வேலை விவரங்கள்')+F('அரசு நிலை','level',{t:'select',opts:[['central','மத்திய அரசு'],['state','மாநில அரசு']]})+F('மாநிலம் (மாநில அரசு எனில்)','state',{t:'select',opts:stOpts})+F('துறை','dept',{t:'select',opts:OPT(DEPTS)})+F('அறிவிப்பு எண்','notif')+F('வயது வரம்பு','age')+F('விண்ணப்பக் கட்டணம்','fee')+F('தேர்வு முறை','sel',{w:'full'})+`<div class="fld full"><label class="ck"><input type="checkbox" name="sourceReviewed" required> அதிகாரப்பூர்வ அரசு அறிவிப்பு மற்றும் இணையதளத்தை நேரடியாகச் சரிபார்த்துள்ளேன்</label><small>இந்த உறுதிப்படுத்தல் இல்லாமல் அரசு வேலை வெளியிட முடியாது.</small></div>`;
   if(type==='pvt')x+=hdr('தனியார் வேலை விவரங்கள்')+F('துறை (A–Z)','cat',{t:'select',opts:OPT([...PCATS].sort((a,b)=>a[2].localeCompare(b[2])))})+F('வேலை வகை','jtype',{t:'select',opts:[['FULL_TIME','முழு நேரம்'],['PART_TIME','பகுதி நேரம்'],['CONTRACTOR','ஒப்பந்தம்'],['INTERN','பயிற்சி']]})+F('அனுபவம்','exp',{ph:'0 – 2 ஆண்டு'})+F('நகரம்','city')+F('பணி முறை','mode',{t:'select',opts:[['அலுவலகம்','அலுவலகம்'],['Work from Home','Work from Home'],['Hybrid','Hybrid']]})+F('திறன்கள்','skills');
   if(type==='intl')x+=hdr('வெளிநாட்டு வேலை விவரங்கள்')+F('நாடு','country',{t:'select',opts:OPT(COUNTRIES),req:1})+F('வேலை வகை (A–Z)','cat',{t:'select',opts:OPT([...ICATS].sort((a,b)=>a[2].localeCompare(b[2])))})+F('ஒப்பந்த காலம்','contract',{ph:'2 ஆண்டு'})+F('விசா வகை','visa')+F('நேர்காணல் முறை','interview',{ph:'நேரடி / ஆன்லைன்'})+F('பாலினம் / வயது','gender',{ph:'ஆண், 21 – 40'})+F('ஏஜென்சி உரிமம் / பதிவு எண்','lic',{req:1,hint:'சரிபார்ப்புக்கு அவசியம்'})+`<div class="fld full"><label>வசதிகள்</label><div class="ckrow"><label class="ck"><input type="checkbox" name="acc"> தங்குமிடம்</label><label class="ck"><input type="checkbox" name="food"> உணவு</label><label class="ck"><input type="checkbox" name="ticket"> விமானச் சீட்டு</label></div></div><div class="fld full"><label class="ck"><input type="checkbox" name="nofee" required> வேலை தேடுபவரிடம் எந்தக் கட்டணமும் வசூலிக்க மாட்டோம் என உறுதியளிக்கிறேன்</label></div>`;
   x+=hdr('முக்கிய தேதி & விளக்கம்')+F('அறிவிப்பு தேதி','noticeDate',{t:'date'})+F('விண்ணப்ப தொடக்க தேதி','startDate',{t:'date'})+F('தேர்வு தேதி','examDate',{t:'date'})+F('அதிகாரப்பூர்வ அறிவிப்பு PDF இணைப்பு','pdfUrl',{t:'url',ph:'https://'})+F('அதிகாரப்பூர்வ இணையதளம்','site',{t:'url',ph:'https://'})+F('இட ஒதுக்கீடு வாரியாக காலியிடம்','resv',{ph:'GEN 40, OBC 30, SC 18, ST 2'})+F('தொடர்பு (HR / அலுவலகம்)','contact')+F('விண்ணப்ப இறுதி தேதி','last',{t:'date',req:1,val:addDays(30)})+F('விண்ணப்ப இணைப்பு (URL)','applyUrl',{t:'url',ph:'https://'})+F('தமிழில் தெளிவான விளக்கம்','desc',{t:'textarea',w:'full',rows:6,ph:'பணி பற்றிய விளக்கம், பொறுப்புகள், தேர்வு செய்யும் முறை…',hint:'ஒவ்வொரு பத்தியும் புதிய வரியில் எழுதுங்கள்'})+F('வெளிநாட்டு பெயர் (URL-க்காக, ஆங்கிலத்தில்)','slugText',{ph:'tnpsc group 4 vao',hint:'இதிலிருந்து URL தானாக உருவாகும்'})+F('நிலை','status',{t:'select',opts:who==='employer'?[['pending','அனுமதிக்கு அனுப்பு']]:[['published','உடனே வெளியிடு'],['draft','வரைவாக சேமி']]});
@@ -1459,7 +1459,55 @@ FORMS.empReg=async f=>{
 };
 const _fp=FORMS.post;
 FORMS.post=async f=>{
- if(f.dataset.who!=='employer'){_fp(f);return}
+ if(f.dataset.who!=='employer'){
+  if(!tcAuthClient||S.session?.role!=='super'){toast('Super Admin அனுமதி தேவை');return}
+  const j=readPost(f),d=new FormData(f);
+  if(!j.org||!j.post){toast('நிறுவனம் / துறை மற்றும் பதவி அவசியம்');return}
+  if(j.type==='govt'&&(!j.dept||(j.level==='state'&&!j.state))){toast('அரசுத் துறை மற்றும் மாநில விவரங்களை நிரப்புங்கள்');return}
+  if(j.type!=='govt'&&!j.cat){toast('வேலை வகையைத் தேர்வு செய்யுங்கள்');return}
+  if(j.type==='intl'&&!j.country){toast('நாட்டைத் தேர்வு செய்யுங்கள்');return}
+  if(!j.desc||j.desc.trim().length<40){toast('வேலை விளக்கத்தை குறைந்தது 40 எழுத்துகளில் எழுதுங்கள்');return}
+  if(!j.lastDate){toast('விண்ணப்பக் கடைசி தேதியைத் தேர்வு செய்யுங்கள்');return}
+  const {data:userData,error:userError}=await tcAuthClient.auth.getUser();
+  if(userError||!userData?.user){toast('Super Admin உள்நுழைவு காலாவதியானது');return}
+  const safeHttps=value=>{try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:''}catch{return ''}};
+  const officialNotice=safeHttps(j.pdfUrl),officialSite=safeHttps(j.site),applyUrl=safeHttps(j.applyUrl);
+  if(j.type==='govt'&&(!d.get('sourceReviewed')||!officialNotice||!officialSite)){toast('அரசு அறிவிப்பு PDF, அதிகாரப்பூர்வ இணையதளம் மற்றும் மூலச் சரிபார்ப்பு உறுதி அவசியம்');return}
+  if(j.type==='govt'&&!/\\.pdf(?:$|[?#])/i.test(officialNotice)){toast('அதிகாரப்பூர்வ அறிவிப்பு இணைப்பு PDF ஆக இருக்க வேண்டும்');return}
+  const category=j.type==='govt'?'government':j.type==='intl'?'international':'private';
+  const slug=(slugify(j.slugText||j.post)||'job')+'-'+Date.now().toString(36);
+  const payload={
+   created_by:userData.user.id,title:j.post.trim(),slug,category,
+   government_level:j.type==='govt'?(j.level||'central'):null,
+   department:j.type==='govt'?j.dept:null,organization:j.org.trim(),description:j.desc.trim(),
+   vacancies:j.vac>0?j.vac:null,salary_text:j.salary||null,
+   qualification:(j.qual||[]).map(q=>QN[q]||q).join(', ')||null,
+   age_limit:j.age||null,location:j.city||null,state:j.type==='govt'?j.state||null:null,
+   country:j.type==='intl'?j.country:'India',employment_type:j.jtype||null,
+   application_start:j.startDate||null,application_end:j.lastDate||null,
+   notice_date:j.noticeDate||null,exam_date:j.examDate||null,
+   selection_process:j.sel||null,application_method:'Online',
+   application_fee_text:j.fee||null,official_notification_url:officialNotice||null,
+   official_apply_url:applyUrl||null,source_url:officialSite||null,
+   source_type:j.type==='govt'?'official_government_notice':'admin_entered',
+   source_verified_at:j.type==='govt'?new Date().toISOString():null,
+   status:j.status==='published'?'published':'draft',
+   published_at:j.status==='published'?new Date().toISOString():null,
+   meta_title:String(d.get('seoTitle')||makeTitle(j)).trim(),
+   meta_description:String(d.get('metaDesc')||makeDesc(j)).trim(),
+   keywords:String(d.get('keywords')||'').split(',').map(x=>x.trim()).filter(Boolean),
+   job_subcategory:j.cat||null,experience_required:j.exp||null,work_mode:j.mode||null,
+   visa_details:j.visa||null,accommodation_provided:!!j.acc,food_provided:!!j.food,
+   ticket_provided:!!j.ticket,agency_license_number:j.lic||null,
+   metadata:{created_from:'super_admin_job_form',source_review_confirmed:j.type==='govt'&&!!d.get('sourceReviewed')}
+  };
+  const {data,error}=await tcAuthClient.from('jobs').insert(payload).select('id').single();
+  if(error){console.error('Super Admin job insert failed',error);toast('வேலைப் பதிவு சேமிக்க முடியவில்லை: '+error.message);return}
+  await tcLoadSuperAdmin(userData.user);
+  S.saTab=S.saTab||'ov';render();
+  toast(j.status==='published'?'அதிகாரப்பூர்வ மூல உறுதிப்படுத்தலுடன் வேலை வெளியிடப்பட்டது ✓':'வேலை வரைவு பாதுகாப்பாகச் சேமிக்கப்பட்டது ✓');
+  return
+ }
  if(!tcAuthClient||!S.session||S.session.role!=='employer'){toast('நிறுவனக் கணக்கில் உள்நுழைந்து மீண்டும் முயற்சிக்கவும்');return}
  const e=S.employers.find(x=>x.id===S.session.id);
  if(!e?.dbId){toast('நிறுவன விவரங்கள் கிடைக்கவில்லை. வெளியேறி மீண்டும் உள்நுழையுங்கள்.');return}
