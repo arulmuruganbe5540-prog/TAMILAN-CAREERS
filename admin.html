@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3d33"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'"><title>புகார் நிர்வாகம் | TAMILAN CAREERS</title>
+<style>
+:root{color-scheme:light;--bg:#f5f7f3;--surface:#fff;--fg:#16211c;--muted:#56645c;--line:#dde4da;--brand:#0e5a4a;--head:#0b3d33}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.65 'Noto Sans Tamil',system-ui,sans-serif}header{background:var(--head);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}header a{color:#fff;text-decoration:none;font-weight:800}main{max-width:1150px;margin:22px auto;padding:0 14px}.card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:14px}h1,h2,h3,p{margin-top:0}h1{font-size:22px}input,textarea,select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}textarea{min-height:100px}button,.btn{border:0;border-radius:8px;background:var(--brand);color:white;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.55}.secondary{background:#edf2ef;color:#20352b}.danger{background:#a42b24}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 180px}.muted,small{color:var(--muted)}.list{display:grid;gap:12px}.item{border:1px solid var(--line);border-radius:11px;padding:14px;background:#fff}.item h3{margin:0 0 4px;font-size:16px}.meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}.body{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9f7;padding:11px;border-radius:8px;margin:10px 0}.files{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.files a{color:#0e5a4a}.hidden{display:none!important}.error{color:#a42b24}.status{font-weight:700}.reply{display:grid;gap:8px;margin-top:12px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}@media(max-width:600px){.card{padding:13px}.item{padding:11px}}
+</style></head><body>
+<header><a href="/">TAMILAN CAREERS · SUPER ADMIN</a><button id="logout" class="secondary hidden">வெளியேறு</button></header>
+<main>
+<section id="login" class="card" style="max-width:460px;margin:35px auto">
+<h1>புகார் / தொடர்புச் செய்தி நிர்வாகம்</h1><p class="muted">Super Admin அல்லது அனுமதி பெற்ற Admin கணக்கில் உள்நுழையவும்.</p>
+<form id="loginForm"><p><label>மின்னஞ்சல்<input name="email" type="email" required autocomplete="username"></label></p><p><label>கடவுச்சொல்<input name="password" type="password" required autocomplete="current-password"></label></p><button>பாதுகாப்பாக உள்நுழையவும்</button></form><p id="loginError" class="error" aria-live="polite"></p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="card top"><div><h1>பெறப்பட்ட புகார்கள் & தொடர்புச் செய்திகள்</h1><p class="muted">ஆதாரங்கள் தனிப்பட்ட Storage-ல் பாதுகாக்கப்படுகின்றன. பதிலளிக்கும்போது பயனருக்கு மின்னஞ்சல் அனுப்பப்படும்.</p></div><button id="refresh" class="secondary">மீண்டும் ஏற்று</button></div>
+<div id="stats" class="card"></div><div id="messages" class="list" aria-live="polite"></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL="https://qkmljuuusfjowexvybvy.supabase.co",SB_KEY="sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2",$=id=>document.getElementById(id);
+const client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let categories={};
+async function start(){
+ const {data:{session}}=await client.auth.getSession();
+ if(!session){showLogin();return}
+ const {data:isAdmin,error}=await client.rpc('tc_is_admin');
+ if(error||isAdmin!==true){await client.auth.signOut();showLogin('இந்தக் கணக்கிற்கு Admin அனுமதி இல்லை.');return}
+ $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');
+ await loadMessages();
+}
+function showLogin(msg=''){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');$('logout').classList.add('hidden');$('loginError').textContent=msg}
+async function loadMessages(){
+ $('messages').innerHTML='<div class="card">தரவுகள் ஏற்றப்படுகின்றன…</div>';
+ const [cq,sq]=await Promise.all([
+  client.from('tc_contact_categories').select('key,label_ta,kind'),
+  client.from('tc_contact_submissions').select('id,ref_id,kind,category,name,email,phone,subject,message,related_url,evidence_paths,status,auto_reply_status,owner_notify_status,admin_reply,replied_at,created_at').order('created_at',{ascending:false}).limit(100)
+ ]);
+ if(cq.error||sq.error){$('messages').innerHTML='<div class="card error">புகார் பட்டியலை ஏற்ற முடியவில்லை: '+esc((sq.error||cq.error).message)+'</div>';return}
+ categories=Object.fromEntries((cq.data||[]).map(x=>[x.key,x.label_ta]));
+ const rows=sq.data||[],open=rows.filter(x=>x.status==='new'||x.status==='in_progress').length;
+ $('stats').innerHTML='<b>மொத்தம்: '+rows.length+'</b>　·　<b>நிலுவையில்: '+open+'</b>';
+ if(!rows.length){$('messages').innerHTML='<div class="card muted">இதுவரை புகார்கள் அல்லது தொடர்புச் செய்திகள் வரவில்லை.</div>';return}
+ const cards=await Promise.all(rows.map(async row=>{
+  let links='';
+  if(row.evidence_paths?.length){
+   const signed=await Promise.all(row.evidence_paths.map(async path=>{
+    const {data,error}=await client.storage.from('complaint-evidence').createSignedUrl(path,600);
+    return !error&&data?.signedUrl?'<a target="_blank" rel="noopener" href="'+esc(data.signedUrl)+'">ஆதாரத்தைத் திறக்கவும்</a>':'<span class="muted">ஆதார இணைப்பு கிடைக்கவில்லை</span>';
+   }));
+   links='<div class="files">'+signed.join(' · ')+'</div>';
+  }
+  const date=new Date(row.created_at).toLocaleString('ta-IN');
+  return '<article class="item"><h3>'+esc(categories[row.category]||row.category)+' · '+esc(row.ref_id)+'</h3><div class="meta"><span>'+esc(date)+'</span><span>நிலை: '+esc(row.status)+'</span><span>தானியங்கி மின்னஞ்சல்: '+esc(row.auto_reply_status)+'</span></div><p><b>பெயர்:</b> '+esc(row.name)+'　<b>மின்னஞ்சல்:</b> '+esc(row.email)+(row.phone?'　<b>தொலைபேசி:</b> '+esc(row.phone):'')+'</p>'+(row.subject?'<p><b>தலைப்பு:</b> '+esc(row.subject)+'</p>':'')+'<div class="body">'+esc(row.message)+'</div>'+(row.related_url?'<p><a target="_blank" rel="noopener" href="'+esc(row.related_url)+'">தொடர்புடைய இணைப்பு</a></p>':'')+links+(row.admin_reply?'<div class="body"><b>ஏற்கெனவே அனுப்பிய பதில்:</b><br>'+esc(row.admin_reply)+'</div>':'')+'<form class="reply" data-id="'+esc(row.id)+'"><label>பதில் / விளக்கம்<textarea name="reply_text" required minlength="2" maxlength="5000" placeholder="பயனருக்கு அனுப்ப வேண்டிய பதிலை எழுதுங்கள்"></textarea></label><div class="row"><label>புகார் நிலை<select name="status"><option value="in_progress" '+(row.status==='in_progress'?'selected':'')+'>செயல்பாட்டில்</option><option value="resolved" '+(row.status==='resolved'?'selected':'')+'>தீர்வு வழங்கப்பட்டது</option><option value="closed" '+(row.status==='closed'?'selected':'')+'>மூடப்பட்டது</option></select></label><button type="submit">பதிலை மின்னஞ்சலில் அனுப்பு</button></div><small class="reply-status" aria-live="polite"></small></form></article>';
+ }));
+ $('messages').innerHTML=cards.join('');
+}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('loginError').textContent='';const fd=new FormData(e.currentTarget);
+ const {error}=await client.auth.signInWithPassword({email:String(fd.get('email')).trim(),password:String(fd.get('password'))});
+ if(error){$('loginError').textContent='உள்நுழைவு தோல்வி: '+error.message;return}await start();
+});
+$('logout').addEventListener('click',async()=>{await client.auth.signOut();showLogin()});
+$('refresh').addEventListener('click',loadMessages);
+$('messages').addEventListener('submit',async e=>{
+ const form=e.target.closest('form.reply');if(!form)return;e.preventDefault();
+ const btn=form.querySelector('button'),status=form.querySelector('.reply-status');btn.disabled=true;status.textContent='அனுப்பப்படுகிறது…';
+ try{
+  const {data:{session}}=await client.auth.getSession();if(!session)throw new Error('மீண்டும் உள்நுழையவும்');
+  const fd=new FormData(form);
+  const response=await fetch(SB_URL+'/functions/v1/reply-contact',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+session.access_token},body:JSON.stringify({id:form.dataset.id,reply_text:fd.get('reply_text'),status:fd.get('status')})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok)throw new Error(data.error||'மின்னஞ்சல் அனுப்ப முடியவில்லை');
+  status.textContent='பதில் அனுப்பப்பட்டது ✓';await loadMessages();
+ }catch(err){status.textContent=err.message;status.className='reply-status error'}
+ finally{btn.disabled=false}
+});
+start();
+</script></body></html>

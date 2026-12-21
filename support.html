@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3d33"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'"><title>புகார் / தொடர்பு | TAMILAN CAREERS</title>
+<style>
+:root{color-scheme:light;--bg:#f5f7f3;--surface:#fff;--fg:#16211c;--muted:#56645c;--line:#dde4da;--brand:#0e5a4a;--head:#0b3d33;--accent:#e08a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 'Noto Sans Tamil',system-ui,sans-serif}
+header{background:var(--head);color:#fff;padding:15px 18px;font-weight:800;font-size:20px}header a{color:#fff;text-decoration:none}
+main{max-width:850px;margin:24px auto;padding:0 15px}.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 5px 20px #19395b0a}
+h1{font-size:25px;margin:0 0 5px}p{margin:4px 0 15px;color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.full{grid-column:1/-1}label{font-size:13px;font-weight:700}input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font:inherit;color:var(--fg)}textarea{min-height:145px;resize:vertical}small{font-size:12px;color:var(--muted)}button{border:0;border-radius:9px;background:var(--brand);color:white;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.note{margin-top:12px;padding:12px;border-radius:10px;background:#eef5f0;color:#234b35}.success{border:1px solid #8fc49b;background:#effaf1;padding:16px;border-radius:12px;margin-top:16px}.ref{font-size:21px;font-weight:800;letter-spacing:.04em;color:#0e5a4a;overflow-wrap:anywhere}.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:17px}h1{font-size:22px}}
+</style></head><body>
+<header><a href="/">TAMILAN CAREERS</a></header>
+<main><section class="card">
+<h1>புகார் / தொடர்புச் செய்தி</h1>
+<p>உங்கள் புகார் அல்லது செய்தியை இங்கே சமர்ப்பிக்கலாம். Gmail அல்லது வேறு மின்னஞ்சல் செயலியைத் திறக்க வேண்டியதில்லை. ஆதாரப் படங்கள் அல்லது PDF கோப்புகளையும் இணைக்கலாம்.</p>
+<form id="supportForm">
+<div class="grid">
+<div class="field full"><label for="category">புகார் / செய்தி வகை *</label><select id="category" name="category" required><option value="">வகையைத் தேர்ந்தெடுக்கவும்</option></select></div>
+<div class="field"><label for="name">பெயர் *</label><input id="name" name="name" maxlength="120" required autocomplete="name"></div>
+<div class="field"><label for="email">மின்னஞ்சல் *</label><input id="email" name="email" type="email" maxlength="254" required autocomplete="email"></div>
+<div class="field"><label for="phone">தொலைபேசி (விருப்பம்)</label><input id="phone" name="phone" maxlength="20" autocomplete="tel"></div>
+<div class="field"><label for="subject">தலைப்பு (விருப்பம்)</label><input id="subject" name="subject" maxlength="200"></div>
+<div class="field full"><label for="related_url">தொடர்புடைய இணையதள இணைப்பு (விருப்பம்)</label><input id="related_url" name="related_url" type="url" placeholder="https://tamilancareers.in/..."></div>
+<div class="field full"><label for="message">விவரம் *</label><textarea id="message" name="message" minlength="10" maxlength="5000" required placeholder="உங்கள் புகார் அல்லது செய்தியைத் தெளிவாக எழுதுங்கள்"></textarea></div>
+<div class="field full"><label for="files">ஆதாரங்கள் (விருப்பம்)</label><input id="files" name="files" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" multiple><small>JPG, PNG, WEBP அல்லது PDF · அதிகபட்சம் 3 கோப்புகள் · ஒவ்வொன்றும் 5 MB வரை.</small></div>
+<div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<div class="field full"><button id="sendBtn" type="submit">புகாரை / செய்தியைச் சமர்ப்பிக்கவும்</button></div>
+</div></form>
+<div id="result" aria-live="polite"></div>
+<div class="note">உங்கள் தொடர்பு விவரங்கள் பொதுவாகக் காட்டப்படாது. புகார் தொடர்பான தகவல்களை அங்கீகரிக்கப்பட்ட நிர்வாகிகள் மட்டுமே அணுக முடியும்.</div>
+</section></main>
+<script>
+const SB_URL="https://qkmljuuusfjowexvybvy.supabase.co",SB_KEY="sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2";
+const $=id=>document.getElementById(id),form=$('supportForm'),select=$('category'),button=$('sendBtn'),result=$('result');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function loadCategories(){
+ try{
+  const u=SB_URL+'/rest/v1/tc_contact_categories?select=key,kind,label_ta,sort_order&active=eq.true&order=sort_order.asc';
+  const r=await fetch(u,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
+  if(!r.ok)throw new Error('வகைகளை ஏற்ற முடியவில்லை');
+  const rows=await r.json();
+  for(const kind of ['complaint','contact']){
+   const group=document.createElement('optgroup');group.label=kind==='complaint'?'புகார்கள்':'தொடர்புச் செய்திகள்';
+   rows.filter(x=>x.kind===kind).forEach(x=>{const o=document.createElement('option');o.value=x.key;o.textContent=x.label_ta;group.appendChild(o)});
+   if(group.children.length)select.appendChild(group);
+  }
+ }catch(e){result.textContent=e.message+'; பக்கத்தை மீண்டும் ஏற்றவும்.'}
+}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();result.textContent='';
+ if(!form.reportValidity())return;
+ const files=$('files').files;
+ if(files.length>3){result.textContent='அதிகபட்சம் 3 கோப்புகள் மட்டுமே இணைக்கலாம்.';return}
+ for(const f of files){if(f.size>5*1024*1024){result.textContent='ஒவ்வொரு கோப்பும் 5 MB-க்கு மிகாமல் இருக்க வேண்டும்.';return}}
+ button.disabled=true;button.textContent='சமர்ப்பிக்கப்படுகிறது…';
+ try{
+  const fd=new FormData(form);
+  const response=await fetch(SB_URL+'/functions/v1/submit-contact',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:fd});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok)throw new Error(data.error||'சமர்ப்பிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');
+  form.reset();
+  result.innerHTML='<div class="success"><strong>உங்கள் புகார் / செய்தி வெற்றிகரமாகப் பதிவு செய்யப்பட்டது.</strong><p>உங்கள் Reference ID:</p><div class="ref">'+esc(data.ref_id||'')+'</div><p>இந்த எண்ணைச் சேமித்து வைத்துக்கொள்ளுங்கள். இதன் மூலம் உங்கள் கோரிக்கையை அடையாளம் காண முடியும்.</p></div>';
+  result.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }catch(err){result.textContent=err.message||'பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.'}
+ finally{button.disabled=false;button.textContent='புகாரை / செய்தியைச் சமர்ப்பிக்கவும்'}
+});
+loadCategories();
+</script></body></html>
