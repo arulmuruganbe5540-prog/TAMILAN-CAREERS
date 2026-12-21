@@ -929,9 +929,26 @@ const A={
     if(!tcAuthClient||S.session?.role!=='super'){toast('Super Admin அனுமதி தேவை');return}
     const e=S.employers.find(x=>String(x.id)===String(t.dataset.id));if(!e){toast('நிறுவனப் பதிவு கிடைக்கவில்லை');return}
     const status=t.dataset.v;if(!['verified','rejected'].includes(status)){toast('தவறான சரிபார்ப்பு நிலை');return}
-    const {data,error}=await tcAuthClient.from('employers').update({verification_status:status}).eq('owner_id',e.id).select('id,verification_status').single();
-    if(error){console.error(error);toast('நிறுவன நிலை மாற்ற முடியவில்லை: '+error.message);return}
-    e.status=data.verification_status;log('நிறுவனம் '+e.name+' → '+e.status);render();toast(status==='verified'?'நிறுவனம் சரிபார்க்கப்பட்டது ✓':'நிறுவனப் பதிவு நிராகரிக்கப்பட்டது');
+    const vr=e.verificationRequest;
+    let previousRequest=null;
+    if(vr?.id){
+      const {data:authData,error:authError}=await tcAuthClient.auth.getUser();
+      if(authError||!authData?.user){toast('நிர்வாக உள்நுழைவு காலாவதியானது');return}
+      previousRequest={status:vr.status||'pending',reviewer_id:vr.reviewer_id||null,reviewer_notes:vr.reviewer_notes||null};
+      const {data:reviewData,error:reviewError}=await tcAuthClient.from('employer_verification_requests').update({status,reviewer_id:authData.user.id,updated_at:new Date().toISOString()}).eq('id',vr.id).select('id,status,reviewer_id,reviewer_notes').single();
+      if(reviewError){console.error(reviewError);toast('சரிபார்ப்பு கோரிக்கை நிலையை மாற்ற முடியவில்லை: '+reviewError.message);return}
+      Object.assign(vr,reviewData);
+    }
+    const {data,error}=await tcAuthClient.from('employers').update({verification_status:status,updated_at:new Date().toISOString()}).eq('owner_id',e.id).select('id,verification_status').single();
+    if(error){
+      console.error(error);
+      if(vr?.id&&previousRequest){
+        const {error:rollbackError}=await tcAuthClient.from('employer_verification_requests').update({...previousRequest,updated_at:new Date().toISOString()}).eq('id',vr.id);
+        if(rollbackError)console.error('Verification request rollback failed',rollbackError);
+      }
+      toast('நிறுவன நிலை மாற்ற முடியவில்லை: '+error.message);return
+    }
+    e.status=data.verification_status;log('நிறுவனம் '+e.name+' → '+e.status);render();toast(status==='verified'?'நிறுவனமும் ஆவணக் கோரிக்கையும் சரிபார்க்கப்பட்டன ✓':'நிறுவனமும் ஆவணக் கோரிக்கையும் நிராகரிக்கப்பட்டன');
   },
   usrBlock:t=>{const u=S.seekers.find(x=>x.id===+t.dataset.id);u.blocked=!u.blocked;render()},
   mDel:(t,e)=>{e.preventDefault();const arr=LISTS[t.dataset.k];const i=arr.findIndex(x=>x[0]===t.dataset.id);if(i>-1)arr.splice(i,1);render()},
