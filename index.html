@@ -956,7 +956,7 @@ function pStatic(k){
     ]}
   };
   const page=pages[k];if(!page)return pNF();
-  const blocks=page.sections.map(([h,t])=>`<section class="panel" style="margin-top:12px"><h3 style="margin:0 0 7px;color:var(--brand)">${esc(h)}</h3><p style="line-height:1.85;overflow-wrap:anywhere">${esc(t)}</p></section>`).join('');
+  const blocks=page.sections.map(([h,t])=>`<section class="panel" style="margin-top:12px"><h3 style="margin:0 0 7px;color:var(--brand)">${esc(h)}</h3>${k==='contact'&&h==='தொடர்பு நபர்'?`<p style="line-height:1.85;overflow-wrap:anywhere"><a href="mailto:arulmuruganbe5540@gmail.com" aria-label="மங்கையர்கரசிக்கு மின்னஞ்சல் அனுப்ப" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.12)">${esc(t)}</a></p>`:`<p style="line-height:1.85;overflow-wrap:anywhere">${esc(t)}</p>`}</section>`).join('');
   return crumb([['முகப்பு','home'],[page.title]])+sectionHead(page.title,'TAMILAN CAREERS — தெளிவான தகவல், பொறுப்பான பயன்பாடு')+`<main class="w sec" style="padding-top:8px;max-width:900px"><div class="panel" style="background:color-mix(in srgb,var(--brand) 6%,var(--surface));border-color:color-mix(in srgb,var(--brand) 22%,var(--line))"><p style="font-size:16px;font-weight:600;line-height:1.85">${esc(page.intro)}</p></div>${blocks}<p class="hint" style="margin-top:16px">கடைசியாகப் புதுப்பிக்கப்பட்டது: 21 டிசம்பர் 2026</p></main>`;
 }
 const pNF=()=>crumb([['முகப்பு','home'],['பக்கம் இல்லை']])+`<section class="w sec"><div class="empty">இந்தப் பக்கம் கிடைக்கவில்லை. <a href="#home" style="color:var(--brand);font-weight:600">முகப்புக்குச் செல்க</a></div></section>`;
