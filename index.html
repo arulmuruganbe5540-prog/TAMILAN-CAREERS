@@ -948,7 +948,7 @@ const A={
   },
   feat:()=>toast('சிறப்பு அறிவிப்பு அமைப்பு இன்னும் இணைக்கப்படவில்லை.'),
   del:()=>toast('பாதுகாப்பான நீக்கல் வசதி அடுத்த கட்டத்தில் இணைக்கப்படும்.'),
-  admToggle:t=>{const a=S.admins.find(x=>x.id===+t.dataset.id);a.active=!a.active;log('Admin நிலை மாற்றம்: '+a.user);render()},
+  admToggle:t=>{const a=S.admins.find(x=>String(x.id)===String(t.dataset.id));if(!a){toast('Admin பதிவு கிடைக்கவில்லை');return}a.active=!a.active;log('Admin நிலை மாற்றம்: '+a.user);render()},
   empDoc:async t=>{
    if(!tcAuthClient||S.session?.role!=='super'){toast('Super Admin அனுமதி தேவை');return}
    const e=S.employers.find(x=>String(x.id)===String(t.dataset.id)),vr=e?.verificationRequest,doc=Array.isArray(vr?.documents)?vr.documents.find(x=>x.path):null;
@@ -983,7 +983,7 @@ const A={
     }
     e.status=data.verification_status;log('நிறுவனம் '+e.name+' → '+e.status);render();toast(status==='verified'?'நிறுவனமும் ஆவணக் கோரிக்கையும் சரிபார்க்கப்பட்டன ✓':'நிறுவனமும் ஆவணக் கோரிக்கையும் நிராகரிக்கப்பட்டன');
   },
-  usrBlock:t=>{const u=S.seekers.find(x=>x.id===+t.dataset.id);u.blocked=!u.blocked;render()},
+  usrBlock:t=>{const u=S.seekers.find(x=>String(x.id)===String(t.dataset.id));if(!u){toast('பயனர் பதிவு கிடைக்கவில்லை');return}u.blocked=!u.blocked;render()},
   mDel:(t,e)=>{e.preventDefault();const arr=LISTS[t.dataset.k];const i=arr.findIndex(x=>x[0]===t.dataset.id);if(i>-1)arr.splice(i,1);render()},
   testNotify:()=>toast('சோதனை அறிவிப்பு அனுப்பப்பட்டது (டெமோ)'),
   backup:()=>{log('Backup எடுக்கப்பட்டது');toast('Backup தயார் (டெமோ)')}
