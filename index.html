@@ -509,13 +509,13 @@ function mapPublicJob(row){
  const apply=row.official_apply_url||'';
  const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch{return ''}};
  const type=row.category==='government'?'govt':row.category==='international'?'intl':'pvt';
- return {id:String(row.id),type,status:'published',imageUrl:safeUrl(row.image_url||''),title:String(row.title||'வேலைவாய்ப்பு அறிவிப்பு'),org:String(row.organization||row.department||'அரசுத் துறை'),post:String(row.title||'அரசுப் பணி'),vac:row.vacancies==null?'':String(row.vacancies),qual:[],qualificationText:String(row.qualification||''),salary:String(row.salary_text||''),lastDate:row.application_end||'',posted:row.published_at||row.created_at||'',published_at:row.published_at||row.created_at||'',created_at:row.created_at||'',level:row.government_level||'central',state:stateCode(row.state),dept:'',departmentName:String(row.department||''),age:String(row.age_limit||''),fee:String(row.application_fee_text||''),sel:String(row.selection_process||''),notif:'',noticeDate:row.notice_date||'',startDate:row.application_start||'',examDate:row.exam_date||'',site:safeUrl(notice),pdfUrl:/\.pdf(?:$|[?#])/i.test(notice)?safeUrl(notice):'',applyUrl:safeUrl(apply),sourceUrl:safeUrl(row.source_url),auto:false,desc:String(row.description||''),keywords:Array.isArray(row.keywords)?row.keywords:[],slugText:String(row.slug||''),officialApplyUrl:safeUrl(apply),officialNoticeUrl:safeUrl(notice),sourceVerifiedAt:row.source_verified_at||'',city:String(row.location||''),country:String(row.country||''),cat:String(row.job_subcategory||''),exp:String(row.experience_required||''),mode:String(row.work_mode||''),visa:String(row.visa_details||''),acc:!!row.accommodation_provided,food:!!row.food_provided,ticket:!!row.ticket_provided,lic:String(row.agency_license_number||''),verified:!!row.source_verified_at};
+ return {id:String(row.id),type,status:'published',imageUrl:safeUrl(row.image_url||''),jtype:String(row.employment_type||''),title:String(row.title||'வேலைவாய்ப்பு அறிவிப்பு'),org:String(row.organization||row.department||'அரசுத் துறை'),post:String(row.title||'அரசுப் பணி'),vac:row.vacancies==null?'':String(row.vacancies),qual:[],qualificationText:String(row.qualification||''),salary:String(row.salary_text||''),lastDate:row.application_end||'',posted:row.published_at||row.created_at||'',published_at:row.published_at||row.created_at||'',created_at:row.created_at||'',level:row.government_level||'central',state:stateCode(row.state),dept:'',departmentName:String(row.department||''),age:String(row.age_limit||''),fee:String(row.application_fee_text||''),sel:String(row.selection_process||''),notif:'',noticeDate:row.notice_date||'',startDate:row.application_start||'',examDate:row.exam_date||'',site:safeUrl(notice),pdfUrl:/\.pdf(?:$|[?#])/i.test(notice)?safeUrl(notice):'',applyUrl:safeUrl(apply),sourceUrl:safeUrl(row.source_url),auto:false,desc:String(row.description||''),keywords:Array.isArray(row.keywords)?row.keywords:[],slugText:String(row.slug||''),officialApplyUrl:safeUrl(apply),officialNoticeUrl:safeUrl(notice),sourceVerifiedAt:row.source_verified_at||'',city:String(row.location||''),country:String(row.country||''),cat:String(row.job_subcategory||''),exp:String(row.experience_required||''),mode:String(row.work_mode||''),visa:String(row.visa_details||''),acc:!!row.accommodation_provided,food:!!row.food_provided,ticket:!!row.ticket_provided,lic:String(row.agency_license_number||''),verified:!!row.source_verified_at};
 }
 async function loadPublicGovtJobs(){
  S.publicFeed={status:'loading',error:''};
  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
  try{
-  const fields='id,title,organization,department,vacancies,qualification,salary_text,application_end,published_at,created_at,category,government_level,state,age_limit,application_fee_text,selection_process,notice_date,application_start,exam_date,official_notification_url,official_apply_url,source_url,description,keywords,slug,source_verified_at,image_url,location,country,job_subcategory,experience_required,work_mode,visa_details,accommodation_provided,food_provided,ticket_provided,agency_license_number,metadata';
+  const fields='id,title,organization,department,vacancies,qualification,salary_text,application_end,published_at,created_at,category,government_level,state,age_limit,application_fee_text,selection_process,notice_date,application_start,exam_date,official_notification_url,official_apply_url,source_url,description,keywords,slug,source_verified_at,image_url,employment_type,location,country,job_subcategory,experience_required,work_mode,visa_details,accommodation_provided,food_provided,ticket_provided,agency_license_number,metadata';
   const endpoint=TC_SUPABASE_URL+'/rest/v1/jobs?select='+fields+'&status=eq.published&category=in.(government,private,international)&order=published_at.desc&limit=1000';
   const response=await fetch(endpoint,{method:'GET',headers:{apikey:TC_SUPABASE_PUBLISHABLE_KEY,Accept:'application/json'},cache:'no-store',signal:controller.signal});
   if(!response.ok)throw new Error('Jobs API returned '+response.status);
@@ -549,7 +549,21 @@ function makeKW(j){
 }
 const makeSlug=j=>(slugify(j.slugText)||('job-'+S.nid))+'-2026';
 function jsonld(j){
-  return JSON.stringify({'@context':'https://schema.org','@type':'JobPosting',title:j.post,description:j.desc||makeDesc(j),datePosted:j.posted,validThrough:j.lastDate,employmentType:j.jtype||'FULL_TIME',hiringOrganization:{'@type':'Organization',name:j.org},jobLocation:{'@type':'Place',address:{'@type':'PostalAddress',addressCountry:j.type==='intl'?cn(j.country):'IN',addressRegion:j.type==='govt'?sn(j.state):(j.city||'')}},baseSalary:j.salary||undefined},null,2);
+  const posted=String(j.posted||j.created_at||'').slice(0,10);
+  const validThrough=/^\d{4}-\d{2}-\d{2}$/.test(String(j.lastDate||''))?j.lastDate:undefined;
+  const schema={
+    '@context':'https://schema.org',
+    '@type':'JobPosting',
+    title:j.post||j.title,
+    description:j.desc||makeDesc(j),
+    datePosted:/^\d{4}-\d{2}-\d{2}$/.test(posted)?posted:undefined,
+    validThrough,
+    employmentType:j.jtype||undefined,
+    hiringOrganization:{'@type':'Organization',name:j.org||'அரசுத் துறை'},
+    jobLocation:{'@type':'Place',address:{'@type':'PostalAddress',addressCountry:j.type==='intl'?cn(j.country):'IN',addressRegion:j.type==='govt'?(sn(j.state)||undefined):(j.city||undefined),addressLocality:j.city||undefined}},
+    image:j.imageUrl||undefined
+  };
+  return JSON.stringify(schema,null,2);
 }
 
 /* ---------- production data boundary ---------- */
@@ -1477,7 +1491,7 @@ function seoHead(p,id){
   else if(p==='exam'&&EXAMS[id]){t=EXAMS[id].n+' தயாரிப்பு வழிகாட்டி | tamilancareers.in';d=EXAMS[id].intro.slice(0,150)}
   if(p==='home'){ld.push({'@context':'https://schema.org','@type':'WebSite',name:'tamilancareers.in',url:base+'/',inLanguage:'ta',potentialAction:{'@type':'SearchAction',target:base+'/search?q={q}','query-input':'required name=q'}},{'@context':'https://schema.org','@type':'Organization',name:'tamilancareers.in',url:base+'/'})}
   document.title=t;setM('description',d);setM('robots',priv?'noindex,nofollow':'index,follow,max-snippet:-1,max-image-preview:large');
-  setM('og:title',t,1);setM('og:description',d,1);setM('og:type',j?'article':'website',1);setM('og:locale','ta_IN',1);setM('og:url',base+path,1);setM('twitter:card','summary_large_image');
+  setM('og:title',t,1);setM('og:description',d,1);setM('og:type',j?'article':'website',1);setM('og:locale','ta_IN',1);setM('og:url',base+path,1);setM('twitter:card','summary_large_image');if(j?.imageUrl){setM('og:image',j.imageUrl,1);setM('og:image:alt',j.title,1);setM('twitter:image',j.imageUrl)}
   let c=document.head.querySelector('link[rel=canonical]');if(!c){c=document.createElement('link');c.rel='canonical';document.head.appendChild(c)}c.href=base+path;
   let s=document.getElementById('ldx');if(!s){s=document.createElement('script');s.type='application/ld+json';s.id='ldx';document.head.appendChild(s)}s.textContent=JSON.stringify(ld.length?ld:[]);
   document.documentElement.lang=LANG==='hi'?'hi':LANG==='en'?'en':'ta'}
