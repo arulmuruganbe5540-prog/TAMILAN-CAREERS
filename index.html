@@ -361,7 +361,8 @@ const TC_SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
 const TC_SUPABASE_PUBLISHABLE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const tcAuthClient=window.supabase?.createClient?window.supabase.createClient(TC_SUPABASE_URL,TC_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 async function tcLoadSuperAdmin(user){
- const [jobsQ,employersQ,profilesQ,appsQ,rolesQ,verifyQ]=await Promise.all([
+ const labels=['வேலைப் பதிவுகள்','நிறுவனங்கள்','வேலை தேடுபவர் சுயவிவரங்கள்','விண்ணப்பங்கள்','Admin அனுமதிகள்','நிறுவன ஆவணச் சரிபார்ப்பு'];
+ const results=await Promise.all([
   tcAuthClient.from('jobs').select('*').order('created_at',{ascending:false}),
   tcAuthClient.from('employers').select('*').order('created_at',{ascending:false}),
   tcAuthClient.from('profiles').select('*').order('created_at',{ascending:false}),
@@ -369,7 +370,8 @@ async function tcLoadSuperAdmin(user){
   tcAuthClient.from('admin_roles').select('user_id,role'),
   tcAuthClient.from('employer_verification_requests').select('*').order('created_at',{ascending:false})
  ]);
- for(const q of [jobsQ,employersQ,profilesQ,appsQ,rolesQ,verifyQ])if(q.error)throw q.error;
+ S.saLoadErrors=results.map((q,i)=>q.error?labels[i]+': '+(q.error.message||'தரவுகளைப் பெற முடியவில்லை'):null).filter(Boolean);
+ const [jobsQ,employersQ,profilesQ,appsQ,rolesQ,verifyQ]=results;
  S.jobs=(jobsQ.data||[]).map(r=>({id:String(r.id),dbId:r.id,type:r.category==='government'?'govt':r.category==='international'?'intl':'pvt',title:r.title,post:r.title,org:r.organization||r.department||'',vac:r.vacancies==null?'':String(r.vacancies),salary:r.salary_text||'',qual:r.qualification?[r.qualification]:[],qualificationText:r.qualification||'',city:r.location||'',state:r.state||'',country:r.country||'',lastDate:r.application_end||'',desc:r.description||'',status:r.status||'draft',slug:r.slug||'',metaDesc:r.meta_description||'',posted:r.published_at||r.created_at,created_at:r.created_at,published_at:r.published_at,views:0,employer_id:r.employer_id,by:r.created_by||'admin'}));
  S.employers=(employersQ.data||[]).map(r=>({id:r.owner_id,dbId:r.id,name:r.company_name,type:r.company_type==='intl'?'intl':'in',status:r.verification_status,email:r.email||'',person:r.contact_person||'',reg:r.registration_number||'',city:r.city||'',state:r.state||'',industry:r.industry||'',site:r.website||'',address:r.address||'',country:r.country||'',license_document_path:r.license_document_path||'',verificationRequest:(verifyQ.data||[]).find(v=>v.employer_id===r.id)||null}));
  S.seekers=(profilesQ.data||[]).map(r=>({id:r.id,name:r.full_name||'',mobile:r.phone||'',qual:r.qualification||'',state:stateCode(r.state)||'',city:r.city||'',exp:Number(r.experience_years||0),skills:Array.isArray(r.skills)?r.skills.join(', '):'',blocked:false}));
@@ -822,7 +824,7 @@ function pSuper(){
   if(t==='adv')b=roadmapBody(true);
   if(AT.includes(t))b=autoTab(t);
   if(EX.saTabs[t])b=EX.saTabs[t]();
-  return crumb([['முகப்பு','home'],['Super Admin']])+`<div class="w"><div class="shell">${sideNav('Super Admin',nav,'saTab',t)}<div>${b}</div></div></div>`;
+  const loadWarning=S.saLoadErrors?.length?`<div class="panel" role="status" style="margin:0 0 14px;border:1px solid var(--warn);color:var(--text)"><b>சில நிர்வாகத் தரவுகளை ஏற்ற முடியவில்லை</b><p class="hint">கீழே உள்ள பகுதிகள் கிடைக்கும் தரவுடன் தொடர்ந்து செயல்படும். தோல்வியடைந்த தரவு இணைப்புகள்: ${S.saLoadErrors.map(esc).join(' · ')}</p><button class="btn alt sm" data-a="saReload">மீண்டும் ஏற்று</button></div>`:'';\n  return crumb([['முகப்பு','home'],['Super Admin']])+`<div class="w"><div class="shell">${sideNav('Super Admin',nav,'saTab',t)}<div>${loadWarning}${b}</div></div></div>`;
 }
 function roadmapBody(admin){
   const G=[
