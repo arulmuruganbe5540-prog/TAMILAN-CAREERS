@@ -54,8 +54,9 @@ assert 'sessionStorage.setItem(RK,JSON.stringify({h:location.hash,y:window.scrol
 assert 'சமூகப் பிரிவு' not in H and 'ads:false' in H and "adsense:''" in H
 for x in ['signInWithPassword','auth.signUp','signInWithOtp','verifyOtp','signInWithOAuth','tcRestoreAuth','tcAuthProfile']:
  assert x in H
-for x in ['Supabase Admin அனுமதி தேவை.','வேலை அறிவிப்பு சேமிப்பு மற்றும் அதிகாரப்பூர்வ மூலச் சரிபார்ப்பு சேவை இணைக்கப்படும் வரை வெளியிட முடியாது.']:
+for x in ["tcAuthClient.from('jobs').update","tcAuthClient.from('employers').update","verification_status:status","tcAuthProfile(data.user)"]:
  assert x in H
+assert "வேலை அறிவிப்பு சேமிப்பு மற்றும் அதிகாரப்பூர்வ மூலச் சரிபார்ப்பு சேவை இணைக்கப்படும் வரை வெளியிட முடியாது." in H
 assert 'Supabase Auth' in P and 'date of birth' in P.lower()
 assert 'saved jobs' in P.lower() and 'job applications' in P.lower()
 assert 'local storage' in P.lower() and 'session' in P.lower()
