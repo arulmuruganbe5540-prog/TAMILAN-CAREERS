@@ -401,7 +401,9 @@ async function tcAuthProfile(user){
   if(jobRowsQ.error)throw jobRowsQ.error;if(verifyQ.error)throw verifyQ.error;
   const jobRows=jobRowsQ.data||[];
   S.employers=[{id:user.id,dbId:company.id,name:company.company_name,type:company.company_type==='intl'?'intl':'in',status:company.verification_status,email:company.email||user.email,person:company.contact_person||'',reg:company.registration_number||'',city:company.city||'',state:company.state||'',industry:company.industry||'',site:company.website||'',address:company.address||'',country:company.country||'',verificationRequest:verifyQ.data?.[0]||null}];
-  S.employerJobs=(jobRows||[]).map(row=>({id:String(row.id),employer_id:row.employer_id,by:'emp'+user.id,type:row.category==='international'?'intl':'pvt',status:row.status,title:row.title,org:row.organization||company.company_name,post:row.title,vac:row.vacancies==null?'':String(row.vacancies),salary:row.salary_text||'',qual:[],qualificationText:row.qualification||'',city:row.location||'',lastDate:row.application_end||'',desc:row.description||'',views:0}));
+  const employerJobRows=jobRows.map(row=>({id:String(row.id),employer_id:row.employer_id,by:'emp'+user.id,type:row.category==='international'?'intl':'pvt',status:row.status,title:row.title,org:row.organization||company.company_name,post:row.title,vac:row.vacancies==null?'':String(row.vacancies),salary:row.salary_text||'',qual:[],qualificationText:row.qualification||'',city:row.location||'',lastDate:row.application_end||'',desc:row.description||'',views:0}));
+  S.employerJobs=employerJobRows;
+  S.jobs=employerJobRows.map(row=>({...row,posted:row.created_at||null}));
   S.session={id:user.id,role:'employer'};
   S.authReady=true;render();return;
  }
@@ -1163,7 +1165,7 @@ S.x={lt:'map',test:null,results:[],qb:[],msgs:[],ivs:[],calls:[],ver:{},hrs:[],n
 const nx=k=>S.x.nid[k]++;
 const STG=[['applied','சமர்ப்பிக்கப்பட்டது'],['short','Shortlist'],['iv','நேர்காணல்'],['offer','Offer'],['hired','தேர்வு செய்யப்பட்டார்'],['rej','நிராகரிப்பு']];
 const stl=k=>(STG.find(x=>x[0]===k)||[0,k])[1];
-const jobOf=id=>S.jobs.find(j=>j.id===+id),seekOf=id=>S.seekers.find(s=>s.id===+id),appOf=id=>S.apps.find(a=>a.id===+id);
+const jobOf=id=>S.jobs.find(j=>String(j.id)===String(id)),seekOf=id=>S.seekers.find(s=>String(s.id)===String(id)),appOf=id=>S.apps.find(a=>String(a.id)===String(id));
 const nowStr=()=>new Date().toLocaleString('ta-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const fv=(l,n,v,t,h,w)=>`<div class="fld ${w||''}"><label for="f-${n}">${l}</label><input name="${n}" id="f-${n}" type="${t||'text'}" value="${esc(v==null?'':v)}">${h?`<small>${h}</small>`:''}</div>`;
 const fs=(l,n,o,v,w)=>`<div class="fld ${w||''}"><label for="f-${n}">${l}</label><select name="${n}" id="f-${n}">${o.map(x=>`<option value="${esc(x[0])}" ${String(x[0])===String(v)?'selected':''}>${esc(x[1])}</option>`).join('')}</select></div>`;
@@ -1461,6 +1463,7 @@ FORMS.post=async f=>{
  const row=data;
  const saved={id:String(row.id),employer_id:row.employer_id,by:'emp'+userData.user.id,type:row.category==='international'?'intl':'pvt',status:row.status,title:row.title,org:row.organization||e.name,post:row.title,vac:row.vacancies==null?'':String(row.vacancies),salary:row.salary_text||'',qual:[],qualificationText:row.qualification||'',city:row.location||'',lastDate:row.application_end||'',desc:row.description||'',views:0};
  S.employerJobs=[...(S.employerJobs||[]).filter(x=>x.id!==saved.id),saved];
+ S.jobs=[...(S.jobs||[]).filter(x=>String(x.id)!==saved.id),saved];
  S.empTab='mine';log('நிறுவன வேலை அனுமதிக்காகச் சமர்ப்பிக்கப்பட்டது: '+saved.title);render();
  toast('வேலைப் பதிவு சேமிக்கப்பட்டது. நிர்வாக அனுமதிக்காக அனுப்பப்பட்டது ✓');
 };
