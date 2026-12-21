@@ -3,7 +3,7 @@
 .hero h1{letter-spacing:0;line-height:1.45;overflow-wrap:normal}
 .hero .rotbox{height:1.45em;vertical-align:middle}
 .hero .rotbox b{height:1.45em;line-height:1.45em;white-space:nowrap;letter-spacing:0}
-@keyframes rot{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-1.45em)}66%,94%{transform:translateY(-2.9em)}100%{transform:translateY(-4.35em)}}
+@keyframes rot{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-1.45em)}66%,100%{transform:translateY(-2.9em)}}
 @media(max-width:560px){
   .hero{padding-block:24px 22px}
   .hero h1{font-size:clamp(23px,6.5vw,34px);line-height:1.5;letter-spacing:0}
@@ -87,7 +87,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .rotbox{display:inline-block;height:1.3em;overflow:hidden;vertical-align:bottom;color:var(--accent)}
 .rotbox div{animation:rot 9s cubic-bezier(.6,0,.2,1) infinite}
 .rotbox b{display:block;height:1.3em}
-@keyframes rot{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-1.45em)}66%,94%{transform:translateY(-2.9em)}100%{transform:translateY(-4.35em)}}
+@keyframes rot{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-1.45em)}66%,100%{transform:translateY(-2.9em)}}
 .sbar{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;max-width:760px}
 .sbar select,.sbar input{background:#fff;color:#16211c;border:0;border-radius:10px;padding:11px 12px;min-width:0}
 .sbar input{flex:1 1 220px}
@@ -587,13 +587,13 @@ function shell(inner,route){
 function hero(){
   const H=S.settings.hero,p=pub();
   const defaults=['அரசு வேலை','தனியார் வேலை','வெளிநாட்டு வேலை'];
-  const words=(Array.isArray(H.words)?H.words:[]).map(w=>String(w||'').trim()).filter(Boolean).slice(0,3);
-  while(words.length<3)words.push(defaults[words.length]);
+  const words=[...new Set((Array.isArray(H.words)?H.words:[]).map(w=>String(w||'').trim()).filter(Boolean))].slice(0,3);
+  for(const fallback of defaults){if(words.length>=3)break;if(!words.includes(fallback))words.push(fallback);}
   const near=p.filter(j=>left(j.lastDate)>=0).sort((a,b)=>left(a.lastDate)-left(b.lastDate)).slice(0,8);
   S.near=near;
   const mq=p.slice(0,14).map(j=>`<a href="#job-${j.id}">${esc(j.title)}</a>`).join('');
   return `<section class="hero"><div class="w">
-  <h1>${H.rot?`உங்கள் எதிர்காலத்திற்கான <span class="rotbox"><div>${words.map(w=>`<b>${esc(w)}</b>`).join('')}<b>${esc(words[0])}</b></div></span> சரியான வாய்ப்பு!`:'உங்கள் எதிர்காலத்திற்கான அரசு வேலை சரியான வாய்ப்பு!'}</h1>
+  <h1>${H.rot?`உங்கள் எதிர்காலத்திற்கான <span class="rotbox"><div>${words.map(w=>`<b>${esc(w)}</b>`).join('')}</div></span> சரியான வாய்ப்பு!`:'உங்கள் எதிர்காலத்திற்கான அரசு வேலை சரியான வாய்ப்பு!'}</h1>
   <form class="sbar" data-f="search"><input type="hidden" name="t" value="all"><input name="q" placeholder="பதவி, நிறுவனம், நாடு, நகரம் தேடுக…" aria-label="தேடல்"><button class="btn ac">தேடு</button></form>
   <div class="hrow">${H.timer&&near.length?`<div class="tmcard"><div class="timer"><svg viewBox="0 0 44 44"><circle class="tr-bg" cx="22" cy="22" r="19"/><circle class="tr" cx="22" cy="22" r="19"/></svg></div><div id="tmTxt"></div></div>`:'<div></div>'}
   <div class="mini"><a href="#govt">அரசு வேலை<small>${byType('govt').length} அறிவிப்பு</small></a><a href="#private">தனியார் வேலை<small>${byType('pvt').length} அறிவிப்பு</small></a><a href="#intl">வெளிநாட்டு வேலை<small>${byType('intl').length} அறிவிப்பு</small></a></div></div>
