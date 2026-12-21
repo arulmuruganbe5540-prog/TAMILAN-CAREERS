@@ -209,11 +209,12 @@ td.k{width:34%;font-weight:600;background:color-mix(in srgb,var(--brand) 5%,var(
 pre{background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:9px;overflow:auto;font-size:12px;max-width:100%}
 .warnbox{border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface));border-radius:12px;padding:12px 14px;font-size:14px}
 .okbox{border:1px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--surface));border-radius:12px;padding:12px 14px;font-size:14px}
-.ft{background:var(--head);color:#cfe0d8;margin-top:36px;padding-block:28px 22px;font-size:14px}
-.ft .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:20px}
-@media(max-width:760px){.ft .cols{grid-template-columns:1fr 1fr}}
-.ft h4{color:#fff;margin-bottom:8px;font-size:15px}.ft a{display:block;padding:2px 0;opacity:.9}.ft a:hover{text-decoration:underline}
-.ft small{display:block;margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15);opacity:.8}
+.ft{background:var(--head);color:#cfe0d8;margin-top:36px;padding:22px 0 18px;font-size:14px}
+.ft-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 22px;text-align:center}
+.ft a{display:inline-block;padding:3px 0;color:inherit;opacity:.92;text-decoration:none}
+.ft a:hover{text-decoration:underline}
+.ft small{display:block;margin-top:14px;padding-top:0;border-top:0;text-align:center;opacity:.85}
+.ft-admin{text-align:center;margin-top:8px;font-size:12px;opacity:.8}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:90;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .rel{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rel span{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 10px}
 .road{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
@@ -568,11 +569,17 @@ function shell(inner,route){
   <div class="tick" aria-hidden="true"><div class="trk">${TK}</div></div>
   
   <main>${inner}</main>
-  <footer class="ft"><div class="w"><div class="cols"><div><h4>வேலை வாசல்</h4><p>மத்திய மற்றும் மாநில அரசு வேலைவாய்ப்பு அறிவிப்புகள் — அதிகாரப்பூர்வ மூலங்களுடன்.</p></div>
-  <div><h4>வேலைகள்</h4><a href="#govt">அரசு வேலை</a><a href="#learn">கற்றல் மையம்</a><a href="#sitemap">தள வரைபடம்</a></div>
-  <div><h4>பயனர்கள்</h4><a href="#seeker">வேலை தேடுபவர்</a><a href="#roadmap">வசதிகள்</a></div>
-  <div><h4>தகவல்</h4><a href="#about">எங்களைப் பற்றி</a><a href="#contact">தொடர்புக்கு</a><a href="#privacy">தனியுரிமைக் கொள்கை</a><a href="#terms">விதிமுறைகள்</a><a href="#disclaimer">மறுப்புரை</a><a href="#cookie">குக்கீ கொள்கை</a><a href="#grievance">புகார்</a><a href="#editorial">உள்ளடக்கக் கொள்கை</a><a href="#faq">FAQ</a><a href="#advertise">விளம்பரம்</a><a href="#copyright">பதிப்புரிமை</a></div></div>
-  <small>© 2026 www.tamilancareers.in · <a href="#superadmin" aria-label="Super Admin உள்நுழைவு">Super Admin Login</a></small></div></footer>`;
+  <footer class="ft"><div class="w">
+  <nav class="ft-links" aria-label="Footer links">
+    <a href="#privacy">Privacy Policy</a>
+    <a href="#disclaimer">Disclaimer</a>
+    <a href="#terms">Terms and Conditions</a>
+    <a href="#contact">Contact Us</a>
+    <a href="#about">About Us</a>
+  </nav>
+  <small>Copyright © 2026 Tamil Nadu Job News. All Rights Reserved.</small>
+  <div class="ft-admin"><a href="#superadmin" aria-label="Super Admin உள்நுழைவு">Super Admin Login</a></div>
+</div></footer>`;
 }
 
 /* ---------- public pages ---------- */
