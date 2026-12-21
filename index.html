@@ -390,7 +390,7 @@ async function tcLoadSuperAdmin(user){
  S.session={id:user.id,role:'super'};
  S.saTab=S.saTab||'ov';SAV=true;S.authReady=true;render();
 }
-async function tcAuthProfile(user){
+async function tcAuthProfileLoad(user){
  if(!user||!tcAuthClient)return;
  const {data:adminRole,error:adminRoleError}=await tcAuthClient.from('admin_roles').select('role').eq('user_id',user.id).maybeSingle();
  if(adminRoleError)throw adminRoleError;
@@ -441,6 +441,16 @@ async function tcAuthProfile(user){
  S.apps=(apps.data||[]).map(x=>({id:x.id,seeker:user.id,job:String(x.job_id),status:x.status,date:x.created_at}));
  S.authReady=true;render();
 }
+let tcAuthProfilePromise=null,tcAuthProfileUserId=null;
+function tcAuthProfile(user){
+ if(!user||!tcAuthClient)return Promise.resolve();
+ if(tcAuthProfilePromise&&tcAuthProfileUserId===user.id)return tcAuthProfilePromise;
+ tcAuthProfileUserId=user.id;
+ const wrapped=tcAuthProfileLoad(user).finally(()=>{if(tcAuthProfilePromise===wrapped){tcAuthProfilePromise=null;tcAuthProfileUserId=null}});
+ tcAuthProfilePromise=wrapped;
+ return wrapped;
+}
+
 async function tcRestoreAuth(){
  if(!tcAuthClient){console.error('Supabase Auth client unavailable');return}
  try{const {data,error}=await tcAuthClient.auth.getSession();if(error)throw error;if(data.session?.user)await tcAuthProfile(data.session.user);else S.authReady=true}
@@ -682,7 +692,7 @@ function pJob(id){
 /* seeker */
 function loginUI(role){
   const m={seeker:['seekLogin','மின்னஞ்சல்'],employer:['empLogin','மின்னஞ்சல்'],admin:['admLogin','மின்னஞ்சல்'],super:['saLogin','மின்னஞ்சல்']}[role];
-  return `<form data-f="${m[0]}" class="frm">${F(m[1],'id',{req:1})}${F('கடவுச்சொல்','pw',{t:'password',req:1})}<div class="fld full"><button class="btn">உள்நுழை</button></div></form>`+(role==='seeker'?'<div class="acts" style="margin-top:10px"><button type="button" class="btn alt" data-a="sendOtp">மின்னஞ்சல் OTP அனுப்பு</button></div>':'')+(role==='seeker'&&S.authOtpEmail?'<form data-f="seekOtp" class="frm" style="margin-top:12px"><div class="fld"><label>மின்னஞ்சலுக்கு வந்த 6 இலக்க OTP</label><input name="token" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><input type="hidden" name="email" value="'+esc(S.authOtpEmail)+'"><div class="fld full"><button class="btn">OTP சரிபார்த்து உள்நுழை</button></div></form>':'');
+  return `<form data-f="${m[0]}" class="frm">${F(m[1],'id',{req:1})}${F('கடவுச்சொல்','pw',{t:'password',req:1})}<div class="fld full"><button class="btn" type="submit">உள்நுழை</button></div></form>`+(role==='seeker'?'<div class="acts" style="margin-top:10px"><button type="button" class="btn alt" data-a="sendOtp">மின்னஞ்சல் OTP அனுப்பு</button></div>':'')+(role==='seeker'&&S.authOtpEmail?'<form data-f="seekOtp" class="frm" style="margin-top:12px"><div class="fld"><label>மின்னஞ்சலுக்கு வந்த 6 இலக்க OTP</label><input name="token" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><input type="hidden" name="email" value="'+esc(S.authOtpEmail)+'"><div class="fld full"><button class="btn">OTP சரிபார்த்து உள்நுழை</button></div></form>':'');
 }
 function pSeeker(){
   const s=S.session;
@@ -1173,6 +1183,8 @@ async function saLoginH(f){
  try{
   await tcAuthProfile(data.user);
   if(S.session?.role!=='super'){await tcAuthClient.auth.signOut();S.session=null;toast('இந்தக் கணக்கிற்கு Super Admin அனுமதி இல்லை');return}
+  if(location.hash!=='#superadmin')location.hash='#superadmin';
+  render();
   toast('Super Admin பாதுகாப்பான உள்நுழைவு வெற்றி ✓');
  }catch(e){console.error('Super Admin bootstrap failed',e);await tcAuthClient.auth.signOut();S.session=null;toast('Super Admin தகவல்களை ஏற்ற முடியவில்லை: '+e.message)}
 }
