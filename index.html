@@ -1473,7 +1473,7 @@ FORMS.post=async f=>{
   const safeHttps=value=>{try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:''}catch{return ''}};
   const officialNotice=safeHttps(j.pdfUrl),officialSite=safeHttps(j.site),applyUrl=safeHttps(j.applyUrl);
   if(j.type==='govt'&&(!d.get('sourceReviewed')||!officialNotice||!officialSite)){toast('அரசு அறிவிப்பு PDF, அதிகாரப்பூர்வ இணையதளம் மற்றும் மூலச் சரிபார்ப்பு உறுதி அவசியம்');return}
-  if(j.type==='govt'&&!/\\.pdf(?:$|[?#])/i.test(officialNotice)){toast('அதிகாரப்பூர்வ அறிவிப்பு இணைப்பு PDF ஆக இருக்க வேண்டும்');return}
+  if(j.type==='govt'&&!/\.pdf(?:$|[?#])/i.test(officialNotice)){toast('அதிகாரப்பூர்வ அறிவிப்பு இணைப்பு PDF ஆக இருக்க வேண்டும்');return}
   const category=j.type==='govt'?'government':j.type==='intl'?'international':'private';
   const slug=(slugify(j.slugText||j.post)||'job')+'-'+Date.now().toString(36);
   const payload={
