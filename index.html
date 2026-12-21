@@ -374,17 +374,17 @@ const S={jobs:[],nid:1,session:null,saved:new Set(),apps:[],logs:[],q:'',qt:'',
   kw:{govt:['அரசு வேலை 2026','latest government jobs Tamil','வேலைவாய்ப்பு அறிவிப்பு','sarkari naukri tamil','கடைசி தேதி அறிவிப்பு','அரசு வேலை விண்ணப்பம்'],pvt:['தனியார் வேலை வாய்ப்பு','private jobs Tamil','fresher jobs 2026','வேலை வாய்ப்பு இன்று','walk in interview'],intl:['வெளிநாட்டு வேலை வாய்ப்பு','gulf jobs Tamil','overseas jobs 2026','வளைகுடா வேலை','visa sponsorship jobs']},
   notif:{wa:true,tg:true,mail:true,push:false,wal:'https://whatsapp.com/channel/…',tgl:'https://t.me/…'},
   sec:{twofa:true,captcha:true,rate:true,ipb:false},plan:{feat:499,basic:0,pro:2999,db:4999}},
- admins:[], employers:[], seekers:[], cands:[]};
+ admins:[], employers:[], seekers:[], cands:[], publicFeed:{status:'loading',error:''}};
 const log=m=>S.logs.unshift({t:new Date().toLocaleTimeString('ta-IN'),m});
 function currentGovtJob(j,now=Date.now()){
  const raw=j.published_at||j.publishedAt||j.posted||j.created_at||j.createdAt;
  const published=raw?new Date(raw).getTime():NaN;
- if(!Number.isFinite(published)||published>now||published<now-10*864e5)return false;
+ if(!Number.isFinite(published)||published>now)return false;
  const closing=j.application_end||j.lastDate;
  if(closing){const end=new Date(String(closing).slice(0,10)+'T23:59:59+05:30').getTime();if(Number.isFinite(end)&&end<now)return false}
  return true;
 }
-const pub=()=>S.jobs.filter(j=>j.type==='govt'&&j.status==='published'&&currentGovtJob(j)).sort((a,b)=>new Date(b.published_at||b.publishedAt||b.posted||b.created_at||b.createdAt)-new Date(a.published_at||a.publishedAt||a.posted||a.created_at||a.createdAt));
+const pub=()=>S.jobs.filter(j=>['govt','pvt','intl'].includes(j.type)&&j.status==='published'&&currentGovtJob(j)).sort((a,b)=>new Date(b.published_at||b.publishedAt||b.posted||b.created_at||b.createdAt)-new Date(a.published_at||a.publishedAt||a.posted||a.created_at||a.createdAt));
 const byType=t=>pub().filter(j=>j.type===t);
 /* ---------- public Supabase jobs feed (read-only; RLS enforced) ---------- */
 const TC_SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
@@ -487,18 +487,21 @@ function mapPublicJob(row){
  const notice=row.official_notification_url||row.source_url||'';
  const apply=row.official_apply_url||'';
  const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch{return ''}};
- return {id:String(row.id),type:'govt',status:'published',title:String(row.title||'அரசு வேலை அறிவிப்பு'),org:String(row.organization||row.department||'அரசுத் துறை'),post:String(row.title||'அரசுப் பணி'),vac:row.vacancies==null?'':String(row.vacancies),qual:[],qualificationText:String(row.qualification||''),salary:String(row.salary_text||''),lastDate:row.application_end||'',posted:row.published_at||row.created_at||'',published_at:row.published_at||row.created_at||'',created_at:row.created_at||'',level:row.government_level||'central',state:stateCode(row.state),dept:'',departmentName:String(row.department||''),age:String(row.age_limit||''),fee:String(row.application_fee_text||''),sel:String(row.selection_process||''),notif:'',noticeDate:row.notice_date||'',startDate:row.application_start||'',examDate:row.exam_date||'',site:safeUrl(notice),pdfUrl:/\.pdf(?:$|[?#])/i.test(notice)?safeUrl(notice):'',applyUrl:safeUrl(apply),sourceUrl:safeUrl(row.source_url),auto:false,desc:String(row.description||''),keywords:Array.isArray(row.keywords)?row.keywords:[],slugText:String(row.slug||''),officialApplyUrl:safeUrl(apply),officialNoticeUrl:safeUrl(notice),sourceVerifiedAt:row.source_verified_at||''};
+ const type=row.category==='government'?'govt':row.category==='international'?'intl':'pvt';
+ return {id:String(row.id),type,status:'published',title:String(row.title||'வேலைவாய்ப்பு அறிவிப்பு'),org:String(row.organization||row.department||'அரசுத் துறை'),post:String(row.title||'அரசுப் பணி'),vac:row.vacancies==null?'':String(row.vacancies),qual:[],qualificationText:String(row.qualification||''),salary:String(row.salary_text||''),lastDate:row.application_end||'',posted:row.published_at||row.created_at||'',published_at:row.published_at||row.created_at||'',created_at:row.created_at||'',level:row.government_level||'central',state:stateCode(row.state),dept:'',departmentName:String(row.department||''),age:String(row.age_limit||''),fee:String(row.application_fee_text||''),sel:String(row.selection_process||''),notif:'',noticeDate:row.notice_date||'',startDate:row.application_start||'',examDate:row.exam_date||'',site:safeUrl(notice),pdfUrl:/\.pdf(?:$|[?#])/i.test(notice)?safeUrl(notice):'',applyUrl:safeUrl(apply),sourceUrl:safeUrl(row.source_url),auto:false,desc:String(row.description||''),keywords:Array.isArray(row.keywords)?row.keywords:[],slugText:String(row.slug||''),officialApplyUrl:safeUrl(apply),officialNoticeUrl:safeUrl(notice),sourceVerifiedAt:row.source_verified_at||'',city:String(row.location||''),country:String(row.country||''),cat:String(row.job_subcategory||''),exp:String(row.experience_required||''),mode:String(row.work_mode||''),visa:String(row.visa_details||''),acc:!!row.accommodation_provided,food:!!row.food_provided,ticket:!!row.ticket_provided,lic:String(row.agency_license_number||''),verified:!!row.source_verified_at};
 }
 async function loadPublicGovtJobs(){
+ S.publicFeed={status:'loading',error:''};
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
  try{
-  const endpoint=TC_SUPABASE_URL+'/rest/v1/jobs?select=id,title,organization,department,vacancies,qualification,salary_text,application_end,published_at,created_at,government_level,state,age_limit,application_fee_text,selection_process,notice_date,application_start,exam_date,official_notification_url,official_apply_url,source_url,description,keywords,slug,source_verified_at&status=eq.published&category=eq.government&order=published_at.desc&limit=100';
-  const response=await fetch(endpoint,{method:'GET',headers:{apikey:TC_SUPABASE_PUBLISHABLE_KEY,Accept:'application/json'},cache:'no-store'});
+  const fields='id,title,organization,department,vacancies,qualification,salary_text,application_end,published_at,created_at,category,government_level,state,age_limit,application_fee_text,selection_process,notice_date,application_start,exam_date,official_notification_url,official_apply_url,source_url,description,keywords,slug,source_verified_at,location,country,job_subcategory,experience_required,work_mode,visa_details,accommodation_provided,food_provided,ticket_provided,agency_license_number,metadata';
+  const endpoint=TC_SUPABASE_URL+'/rest/v1/jobs?select='+fields+'&status=eq.published&category=in.(government,private,international)&order=published_at.desc&limit=1000';
+  const response=await fetch(endpoint,{method:'GET',headers:{apikey:TC_SUPABASE_PUBLISHABLE_KEY,Accept:'application/json'},cache:'no-store',signal:controller.signal});
   if(!response.ok)throw new Error('Jobs API returned '+response.status);
-  const rows=await response.json();
-  const now=Date.now();
-  S.jobs=Array.isArray(rows)?rows.map(mapPublicJob).filter(j=>currentGovtJob(j,now)):[];
-  render();
- }catch(error){console.warn('Public government jobs feed unavailable; safe empty state retained.',error)}
+  const rows=await response.json();S.jobs=Array.isArray(rows)?rows.map(mapPublicJob).filter(j=>currentGovtJob(j)):[];
+  S.publicFeed={status:'success',error:''};render();
+ }catch(error){console.warn('Public jobs feed unavailable.',error);S.publicFeed={status:'error',error:error&&error.name==='AbortError'?'இணைய இணைப்பு தாமதமாகிறது. மீண்டும் முயற்சிக்கவும்.':'வேலைவாய்ப்பு விவரங்களைப் பெற முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'};render();
+ }finally{clearTimeout(timeout)}
 }
 
 
@@ -558,7 +561,7 @@ const sectionHead=(t,sub,cls)=>`<div class="w"><div class="ptitle"><h1 class="${
 
 /* ---------- shell ---------- */
 function shell(inner,route){
-  const nav=[['home','முகப்பு'],['govt','அரசு வேலை'],['seeker','வேலை தேடுபவர்'],['learn','கற்றல் மையம்'],['roadmap','வசதிகள்']];
+  const nav=[['home','முகப்பு'],['govt','அரசு வேலை'],['private','தனியார் வேலை'],['intl','வெளிநாட்டு வேலை'],['seeker','வேலை தேடுபவர்'],['learn','கற்றல் மையம்'],['roadmap','வசதிகள்']];
   const base=route.split('-')[0];
   const on=k=>(k===base||(k==='govt'&&['state','qual','dept'].includes(base)))?'on':'';
   return `<header class="hd"><div class="w"><a class="logo" href="#home"><i class="orb">T</i><span class="bx" aria-label="tamilancareers.in"><span class="brand" style="--s:0s">${BR}</span><span class="v2" style="--s:6s">www.tamilancareers.in</span><span class="v3" style="--s:12s"><b>TAMILAN</b><i>CAREERS</i><s>.IN</s></span></span></a><button class="burger" data-a="burger" aria-label="மெனு">☰ மெனு</button><nav class="nav" id="nav">${nav.map(n=>`<a class="${on(n[0])}" href="#${n[0]}">${n[1]}</a>`).join('')}<button class="lang" data-a="lang" type="button">${LANG==='ta'?'English':'தமிழ்'}</button></nav></div></header>
@@ -581,9 +584,9 @@ function hero(){
   return `<section class="hero"><div class="w">
   <h1>${H.rot?`உங்கள் அடுத்த <span class="rotbox"><div><b>மத்திய அரசு வேலை</b><b>மாநில அரசு வேலை</b><b>தமிழ்நாடு அரசு வேலை</b><b>மத்திய அரசு வேலை</b></div></span><br>`:'உங்கள் அடுத்த '}வேலை இங்கே தொடங்கும்</h1>
   <p class="sub">மத்திய மற்றும் மாநில அரசு வேலைவாய்ப்பு அறிவிப்புகள் — அதிகாரப்பூர்வ மூலங்களுடன்.</p>
-  <form class="sbar" data-f="search"><input type="hidden" name="t" value="govt"><input name="q" placeholder="பதவி, துறை, மாநிலம், நகரம் தேடுக…" aria-label="தேடல்"><button class="btn ac">தேடு</button></form>
+  <form class="sbar" data-f="search"><input type="hidden" name="t" value="all"><input name="q" placeholder="பதவி, நிறுவனம், நாடு, நகரம் தேடுக…" aria-label="தேடல்"><button class="btn ac">தேடு</button></form>
   <div class="hrow">${H.timer&&near.length?`<div class="tmcard"><div class="timer"><svg viewBox="0 0 44 44"><circle class="tr-bg" cx="22" cy="22" r="19"/><circle class="tr" cx="22" cy="22" r="19"/></svg></div><div id="tmTxt"></div></div>`:'<div></div>'}
-  <div class="mini"><a href="#govt">அரசு வேலை<small>${byType('govt').length} அறிவிப்பு</small></a></div></div>
+  <div class="mini"><a href="#govt">அரசு வேலை<small>${byType('govt').length} அறிவிப்பு</small></a><a href="#private">தனியார் வேலை<small>${byType('pvt').length} அறிவிப்பு</small></a><a href="#intl">வெளிநாட்டு வேலை<small>${byType('intl').length} அறிவிப்பு</small></a></div></div>
   ${H.mq?`<div class="mq" aria-label="சமீபத்திய அறிவிப்புகள்"><div>${mq}</div></div>`:''}
   </div></section>`;
 }
@@ -595,20 +598,32 @@ function startTimer(){
 }
 function pHome(){
   const g=byType('govt'),central=g.filter(j=>j.level==='central'),states=g.filter(j=>j.level==='state');
-  const jobsBlock=g.length?`<section class="w sec"><div class="sh"><h2>அரசு வேலைவாய்ப்பு அறிவிப்புகள்</h2><a href="#govt">அனைத்தையும் பார்க்க →</a></div>${list(g.slice(0,6))}</section>`:`<section class="w sec"><div class="empty">தற்போது சரிபார்க்கப்பட்ட புதிய அரசு வேலை அறிவிப்புகள் இல்லை. அதிகாரப்பூர்வ அறிவிப்பு கிடைத்ததும் இங்கே வெளியிடப்படும்.</div></section>`;
+  const allJobCategories='<section class="w sec"><div class="sh"><h2>அனைத்து வேலைவாய்ப்பு பிரிவுகள்</h2></div><div class="three home-cats"><a class="secard govt" href="#govt"><div class="n">'+byType('govt').length+'</div><h3>அரசு வேலைகள்</h3><p>மத்திய மற்றும் மாநில அரசு வேலைவாய்ப்புகள்.</p><span class="btn sm" style="margin-top:12px">அனைத்தையும் பார்க்க →</span></a><a class="secard pvt" href="#private"><div class="n">'+byType('pvt').length+'</div><h3>தனியார் வேலைகள்</h3><p>இந்தியா முழுவதும் தனியார் நிறுவன வேலைகள்.</p><span class="btn sm" style="margin-top:12px">அனைத்தையும் பார்க்க →</span></a><a class="secard intl" href="#intl"><div class="n">'+byType('intl').length+'</div><h3>வெளிநாட்டு வேலைகள்</h3><p>சர்வதேச வேலைவாய்ப்பு அறிவிப்புகள்.</p><span class="btn sm" style="margin-top:12px">அனைத்தையும் பார்க்க →</span></a></div></section>';
+
+  const jobsBlock=S.publicFeed.status==='loading'?'<section class="w sec"><div class="empty">வேலைவாய்ப்பு விவரங்கள் சரிபார்க்கப்படுகின்றன…</div></section>':S.publicFeed.status==='error'?'<section class="w sec"><div class="empty">'+esc(S.publicFeed.error)+'<p style="margin-top:12px"><button class="btn" data-a="retryJobs" type="button">மீண்டும் முயற்சி செய்க</button></p></div></section>':`<section class="w sec"><div class="sh"><h2>அரசு வேலைவாய்ப்பு அறிவிப்புகள் (${g.length})</h2><a href="#govt">அனைத்தையும் பார்க்க →</a></div>${list(g)}</section><section class="w sec"><div class="sh"><h2>தனியார் வேலைவாய்ப்பு அறிவிப்புகள் (${byType('pvt').length})</h2><a href="#private">அனைத்தையும் பார்க்க →</a></div>${list(byType('pvt'),'தற்போது தனியார் வேலைவாய்ப்புகள் இல்லை.')}</section><section class="w sec"><div class="sh"><h2>வெளிநாட்டு வேலைவாய்ப்பு அறிவிப்புகள் (${byType('intl').length})</h2><a href="#intl">அனைத்தையும் பார்க்க →</a></div>${list(byType('intl'),'தற்போது வெளிநாட்டு வேலைவாய்ப்புகள் இல்லை.')}</section>`;
   const jobCategories=`<section class="w sec"><div class="sh"><h2>அரசு வேலைகள் — பிரிவுகள்</h2><a href="#govt">அனைத்து அரசு வேலைகள் →</a></div><div class="three home-cats"><button class="secard govt" type="button" data-a="setTab" data-k="f.govtTab" data-v="central" style="text-align:left;color:inherit;cursor:pointer"><div class="n">${central.length}</div><h3>மத்திய அரசு வேலைகள்</h3><p>இந்தியா முழுவதும் உள்ள மத்திய அரசு வேலை அறிவிப்புகள்.</p><span class="btn sm" style="margin-top:12px">அறிவிப்புகளைப் பார்க்க →</span></button><button class="secard govt" type="button" data-a="setTab" data-k="f.govtTab" data-v="state" style="text-align:left;color:inherit;cursor:pointer"><div class="n">${states.length}</div><h3>அனைத்து மாநில அரசு வேலைகள்</h3><p>தமிழ்நாடு உட்பட அனைத்து மாநில அரசு வேலை அறிவிப்புகளும்.</p><span class="btn sm" style="margin-top:12px">மாநிலங்களைப் பார்க்க →</span></button><a class="secard" href="#learn"><h3>தேர்வுத் தயாரிப்பு & கற்றல்</h3><p>அரசுத் தேர்வுகளுக்கான இலவச வழிகாட்டிகள் மற்றும் பயிற்சி வளங்கள்.</p><span class="btn alt sm" style="margin-top:12px">கற்றல் மையம் →</span></a></div></section>`;
-  return `${hero()}${jobsBlock}${jobCategories}
+  return `${hero()}${allJobCategories}${jobsBlock}${jobCategories}
   <section class="w sec"><div class="two"><div class="panel"><h3>வயது தகுதி கணிப்பான்</h3><form data-f="age" class="frm">${F('பிறந்த தேதி','dob',{t:'date',req:1})}${F('கணக்கிட வேண்டிய தேதி','asof',{t:'date',req:1,val:addDays(60)})}<div class="fld full"><button class="btn">வயதைக் கணக்கிடு</button></div></form><div id="ageOut" class="hint"></div></div>
   <div class="panel"><h3>வேலை அறிவிப்பு எச்சரிக்கை</h3><p style="color:var(--muted);font-size:14px">புதிய அரசு வேலை அறிவிப்புகள் பற்றிய தகவல்களைப் பெற பதிவு செய்யலாம்.</p><p style="margin-top:12px"><a class="btn" href="#seeker">இலவசமாகப் பதிவு செய்க</a></p></div></div></section>`;
 }
 function pSearch(){
   const q=S.q.toLowerCase();
-  const r=pub().filter(j=>j.type==='govt'&&(!S.qt||j.type===S.qt)&&(!q||[j.title,j.org,j.post,loc(j),j.city,j.keywords.join(' ')].join(' ').toLowerCase().includes(q)));
+  const r=pub().filter(j=>(!S.qt||S.qt==='all'||j.type===S.qt)&&(!q||[j.title,j.org,j.post,loc(j),j.city,j.keywords.join(' ')].join(' ').toLowerCase().includes(q)));
   return crumb([['முகப்பு','home'],['தேடல்']])+sectionHead('தேடல் முடிவுகள்',`"${esc(S.q)}" — ${r.length} முடிவுகள்`)+`<section class="w sec">${list(r,'பொருந்தும் வேலை கிடைக்கவில்லை. வேறு சொல்லில் தேடிப் பாருங்கள்.')}</section>`;
 }
 /* government */
+function pJobCategory(type){
+ const title=type==='pvt'?'தனியார் வேலைவாய்ப்புகள்':'வெளிநாட்டு வேலைவாய்ப்புகள்',arr=byType(type);
+ let body='';
+ if(S.publicFeed.status==='loading')body='<div class="empty">வேலைவாய்ப்பு விவரங்கள் சரிபார்க்கப்படுகின்றன…</div>';
+ else if(S.publicFeed.status==='error')body='<div class="empty">'+esc(S.publicFeed.error)+'<p style="margin-top:12px"><button class="btn" data-a="retryJobs" type="button">மீண்டும் முயற்சி செய்க</button></p></div>';
+ else body=list(arr,type==='pvt'?'தற்போது தனியார் வேலைவாய்ப்புகள் இல்லை.':'தற்போது வெளிநாட்டு வேலைவாய்ப்புகள் இல்லை.');
+ return crumb([['முகப்பு','home'],[title]])+sectionHead(title,'மொத்தம் '+arr.length+' வேலைவாய்ப்புகள்')+'<section class="w sec" style="padding-top:12px">'+body+'</section>';
+}
 function pGovt(){
   const t=S.f.govtTab,g=byType('govt');
+  if(S.publicFeed.status==='loading')return crumb([['முகப்பு','home'],['அரசு வேலை']])+sectionHead('அரசு வேலை வாய்ப்புகள்','')+'<section class="w sec"><div class="empty">அரசு வேலைவாய்ப்பு விவரங்கள் சரிபார்க்கப்படுகின்றன…</div></section>';
+  if(S.publicFeed.status==='error')return crumb([['முகப்பு','home'],['அரசு வேலை']])+sectionHead('அரசு வேலை வாய்ப்புகள்','')+'<section class="w sec"><div class="empty">'+esc(S.publicFeed.error)+'<p style="margin-top:12px"><button class="btn" data-a="retryJobs" type="button">மீண்டும் முயற்சி செய்க</button></p></div></section>';
   const tabs=[['qual','தகுதி வாரியாக'],['dept','துறை வாரியாக'],['state','மாநில வாரியாக'],['central','மத்திய அரசு']];
   let body='';
   if(t==='qual')body=g.length?`<div class="grid">${QUALS.filter(q=>g.some(j=>j.qual.includes(q[0]))).map(q=>`<a class="tile" href="#qual-${q[0]}"><span>${q[1]}</span><b>${g.filter(j=>j.qual.includes(q[0])).length}</b></a>`).join('')}</div>`:`<div class="empty">தற்போது அரசு வேலை அறிவிப்புகள் இல்லை.</div>`;
@@ -687,7 +702,7 @@ function socTab(){const n=S.settings.notif||{};return `<div class="panel"><h3>�
 function datTab(){const ex=S.jobs.filter(j=>j.lastDate&&left(j.lastDate)<0).length,soon=pub().filter(j=>left(j.lastDate)>=0&&left(j.lastDate)<=7);return `<div class="stats"><div class="stat"><b>${ex}</b><span>காலாவதி போஸ்ட்</span></div><div class="stat"><b>${soon.length}</b><span>7 நாளில் முடிவு</span></div></div><div class="panel"><h3>தானியங்கி நீக்கம் & காப்புப் பிரதி</h3><label class="ck"><input type="checkbox" data-sh="hx" ${S.settings.hideExpired?'checked':''}> காலாவதியான போஸ்ட்களை தளத்தில் தானாக மறை</label><p style="margin-top:12px"><button class="btn sm" data-sh="csv">CSV பதிவிறக்கம்</button> <button class="btn alt sm" data-sh="bak">JSON காப்பு நகல்</button></p></div><div class="panel" style="margin-top:14px"><h3>விரைவில் முடிவடைபவை — நினைவூட்டல் பகிர்வு</h3>${soon.map(j=>`<div class="sp"><span>${esc(j.title)} · ${dleft(j.lastDate)}</span><button class="btn sm" data-sh="cp" data-id="${j.id}">உரை நகல்</button></div>`).join('')||'<span class="hint">இல்லை</span>'}</div>`}
 /* job detail */
 function pJob(id){
-  const j=S.jobs.find(x=>String(x.id)===String(id));if(!j||j.type!=='govt')return pNF();
+  const j=S.jobs.find(x=>String(x.id)===String(id));if(!j||!['govt','pvt','intl'].includes(j.type))return pNF();
   document.title=j.title;
   const rows=[['நிறுவனம் / துறை',j.org],['பதவி',j.post],['காலியிடங்கள்',j.vac],['கல்வித் தகுதி',j.qualificationText||j.qual.map(q=>QN[q]).filter(Boolean).join(', ')],['சம்பளம்',j.salary],['கடைசி தேதி',j.lastDate?fmt(j.lastDate)+' ('+(left(j.lastDate)<0?'முடிந்தது':left(j.lastDate)+' நாள் மீதம்')+')':'அறிவிப்பில் குறிப்பிடப்படவில்லை'],['வெளியிட்ட தேதி',fmt(j.posted)]];
   if(j.type==='govt')rows.push(['இடம்',loc(j)],['துறை',j.departmentName||dn(j.dept)],['தேர்வு / குரூப்',j.grp||grpName(j.state||'',j.dept)],['வயது வரம்பு',j.age],['விண்ணப்பக் கட்டணம்',j.fee],['தேர்வு முறை',j.sel],['அறிவிப்பு எண்',j.notif]);
@@ -923,8 +938,8 @@ function render(){
   document.title='tamilancareers.in';
   let h;
   switch(p){
-    case 'home':h=pHome();break;case 'search':h=pSearch();break;case 'govt':h=pGovt();break;case 'qual':h=pQual(id);break;case 'dept':h=pDept(id);break;case 'state':h=pState(id);break;
-    case 'private':case 'intl':h=pNF();break;case 'job':h=pJob(id);break;case 'seeker':h=pSeeker();break;case 'employer':h=pEmployer();break;
+    case 'home':h=pHome();break;case 'search':h=pSearch();break;case 'govt':h=pGovt();break;case 'private':h=pJobCategory('pvt');break;case 'intl':h=pJobCategory('intl');break;case 'qual':h=pQual(id);break;case 'dept':h=pDept(id);break;case 'state':h=pState(id);break;
+    case 'job':h=pJob(id);break;case 'seeker':h=pSeeker();break;case 'employer':h=pEmployer();break;
     case 'admin':h=pAdmin();break;case 'superadmin':h=pSuper();break;case 'roadmap':h=pRoad();break;
     case 'about':case 'contact':case 'privacy':case 'terms':case 'disclaimer':h=pStatic(p);break;
     default:h=EXT[p]?EXT[p](id):pNF();
@@ -944,6 +959,7 @@ const A={
   sendOtp:async()=>{const email=$('form[data-f="seekLogin"] input[name="id"]')?.value?.trim();if(!email){toast('முதலில் மின்னஞ்சல் முகவரியை உள்ளிடுங்கள்');return}if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const {error}=await tcAuthClient.auth.signInWithOtp({email,options:{shouldCreateUser:false}});if(error){toast('OTP அனுப்ப முடியவில்லை: '+error.message);return}S.authOtpEmail=email;render();toast('மின்னஞ்சல் அனுப்பப்பட்டது. Inbox / Spam பார்க்கவும்.')},
   gOpen:async()=>{if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const {error}=await tcAuthClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast('Google Login அமைப்பு செயல்படவில்லை: '+error.message)},
   setTab:t=>{setPath(S,t.dataset.k,t.dataset.v);if(t.dataset.k==='f.govtTab'&&location.hash!=='#govt'){location.hash='#govt';return}render()},
+  retryJobs:()=>loadPublicGovtJobs(),
   setF:t=>{const k=t.dataset.k,v=t.dataset.v;S.f[k]=(S.f[k]===v&&!t.dataset.force)?'':v;if(k==='pLetter')S.f.pCat='';if(k==='iLetter')S.f.iCat='';render()},
   save:async(t)=>{
     const jobId=String(t.dataset.id||'');

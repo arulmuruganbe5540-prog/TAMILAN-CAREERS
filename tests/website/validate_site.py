@@ -29,15 +29,15 @@ assert 'User-agent: *' in R and 'Allow: /' in R and 'Sitemap: https://tamilancar
 u=ET.fromstring(S); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 assert {x.text for x in u.findall('s:url/s:loc',ns)}=={'https://tamilancareers.in/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html'}
 nav=H[H.index('function shell('):H.index('/* ---------- public pages ---------- */')]
-assert "['govt','அரசு வேலை']" in nav and all(x not in nav for x in ["['private'","['intl'","['employer'",'href="#private"','href="#intl"','href="#employer"'])
+assert "['govt','அரசு வேலை']" in nav and "['private','தனியார் வேலை']" in nav and "['intl','வெளிநாட்டு வேலை']" in nav
 r=H[H.index('function render()'):H.index('/* ---------- events ---------- */')]
-assert "case 'private':case 'intl':h=pNF();break;" in r
+assert "case 'private':h=pJobCategory('pvt');break;" in r and "case 'intl':h=pJobCategory('intl');break;" in r
 assert "case 'employer':h=pEmployer();break;" in r
 home=H[H.index('function pHome()'):H.index('function pSearch()')]
-assert "byType('govt')" in home and "byType('pvt')" not in home and "byType('intl')" not in home
-assert 'தற்போது சரிபார்க்கப்பட்ட புதிய அரசு வேலை அறிவிப்புகள் இல்லை' in home and 'புதிய அரசு அறிவிப்புகள்' not in home
+assert all(x in home for x in ["byType('govt')","byType('pvt')","byType('intl')"])
+assert "S.publicFeed.status==='loading'" in home and "S.publicFeed.status==='error'" in home
 job=H[H.index('function pJob('):H.index('function loginUI(')]
-assert "j.type!=='govt'" in job and '<table' not in job.lower() and 'detail-list' in job
+assert "!['govt','pvt','intl'].includes(j.type)" in job and '<table' not in job.lower() and 'detail-list' in job
 assert '<table' not in H[H.index('function jobCard('):H.index('const list=')].lower()
 for x in ['admin123','govt123','job123','seeker123','emp123','tc_sa','karthik@example.com','sangeetha@example.com','irfan@example.com','divya@example.com','ca-pub-0000000000000000','G-XXXXXXXXXX']:
  assert x not in H, f'demo data/placeholder remains: {x}'
@@ -48,8 +48,9 @@ assert 'PBKDF2' not in H and 'FORMS.gSign' not in H and 'function runAuto(){toas
 assert 'S.settings.auto={on:false' in H and "localStorage.setItem('tc_theme'" in H and "localStorage.getItem('tc_theme'" in H
 assert "localStorage.setItem('tc_state_v1'" not in H and "localStorage.setItem('tc_draft_v1'" not in H
 assert 'function currentGovtJob(j,now=Date.now())' in H
-assert 'published<now-10*864e5' in H and 'published>now' in H
-assert "j.application_end||j.lastDate" in H and "j.type==='govt'&&j.status==='published'&&currentGovtJob(j)" in H
+assert 'published<now-10*864e5' not in H and 'published>now' in H
+assert "j.application_end||j.lastDate" in H and "['govt','pvt','intl'].includes(j.type)&&j.status==='published'&&currentGovtJob(j)" in H
+assert 'category=in.(government,private,international)' in H and 'AbortController' in H and 'retryJobs' in H
 assert 'sessionStorage.setItem(RK,JSON.stringify({h:location.hash,y:window.scrollY,l:LANG,t:Date.now()}))' in H
 assert 'சமூகப் பிரிவு' not in H and 'ads:false' in H and "adsense:''" in H
 for x in ['signInWithPassword','auth.signUp','signInWithOtp','verifyOtp','signInWithOAuth','tcRestoreAuth','tcAuthProfile']:
