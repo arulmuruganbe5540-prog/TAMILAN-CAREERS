@@ -779,7 +779,7 @@ function pSuper(){
   }
   if(t==='adm')b=`<div class="tbl"><table><tr><th>பெயர்</th><th>பயனர்</th><th>அணுகல்</th><th>உரிமைகள்</th><th>நிலை</th><th></th></tr>${S.admins.map(a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.user)}</td><td>${a.scope.map(x=>TYPE[x][0]).join(', ')}</td><td>${a.perm.del?'நீக்கல் ':''}${a.perm.appr?'அனுமதி':''}</td><td>${a.active?'<span class="ok">செயல்பாட்டில்</span>':'<span class="bad">முடக்கம்</span>'}</td><td><button class="btn alt sm" data-a="admToggle" data-id="${a.id}">${a.active?'முடக்கு':'செயல்படுத்து'}</button></td></tr>`).join('')}</table></div>
   <div class="panel" style="margin-top:14px"><h3>புதிய Admin சேர்க்க</h3><form data-f="newAdmin" class="frm">${F('பெயர்','name',{req:1})}${F('பயனர் பெயர்','user',{req:1})}${F('கடவுச்சொல்','pw',{t:'password',req:1})}<div class="fld"><label>பதிவிடும் வகைகள்</label><div class="ckrow">${CK('scope',[['govt','அரசு'],['pvt','தனியார்'],['intl','வெளிநாடு']])}</div></div><div class="fld full"><label>உரிமைகள்</label><div class="ckrow">${CK('perm',[['del','போஸ்ட் நீக்கல்'],['appr','நிறுவன வேலை அனுமதி']])}</div></div><div class="fld full"><button class="btn">Admin உருவாக்கு</button></div></form></div>`;
-  if(t==='emp')b=`<div class="tbl"><table><tr><th>நிறுவனம்</th><th>வகை</th><th>பதிவு எண்</th><th>ஊர்</th><th>நிலை</th><th>செயல்</th></tr>${S.employers.map(e=>`<tr><td>${esc(e.name)}<br><small>${esc(e.email)}</small></td><td>${e.type==='intl'?'வெளிநாடு':'இந்தியா'}</td><td>${esc(e.reg)}</td><td>${esc(e.city)}</td><td>${e.status==='verified'?'<span class="ok">சரிபார்க்கப்பட்டது</span>':e.status==='blocked'?'<span class="bad">தடை</span>':'<span class="warn">காத்திருப்பு</span>'}</td><td><div class="acts"><button class="btn sm" data-a="empSet" data-id="${e.id}" data-v="verified">சரிபார்</button><button class="btn bad sm" data-a="empSet" data-id="${e.id}" data-v="blocked">தடை</button></div></td></tr>`).join('')}</table></div><p class="hint">வெளிநாட்டு ஏஜென்சிகளுக்கு உரிமம் / பதிவு எண்ணை அரசு பதிவேட்டில் சரிபார்த்த பின்னரே "சரிபார்" அழுத்தவும்.</p>`;
+  if(t==='emp')b=`<div class="tbl"><table><tr><th>நிறுவனம்</th><th>வகை</th><th>பதிவு எண்</th><th>ஊர்</th><th>நிலை</th><th>செயல்</th></tr>${S.employers.map(e=>`<tr><td>${esc(e.name)}<br><small>${esc(e.email)}</small></td><td>${e.type==='intl'?'வெளிநாடு':'இந்தியா'}</td><td>${esc(e.reg)}</td><td>${esc(e.city)}</td><td>${e.status==='verified'?'<span class="ok">சரிபார்க்கப்பட்டது</span>':e.status==='rejected'?'<span class="bad">நிராகரிக்கப்பட்டது</span>':'<span class="warn">காத்திருப்பு</span>'}</td><td><div class="acts"><button class="btn sm" data-a="empSet" data-id="${e.id}" data-v="verified" ${e.status==='verified'?'disabled':''}>சரிபார்</button><button class="btn bad sm" data-a="empSet" data-id="${e.id}" data-v="rejected" ${e.status==='rejected'?'disabled':''}>நிராகரி</button></div></td></tr>`).join('')}</table></div><p class="hint">வெளிநாட்டு ஏஜென்சிகளுக்கு உரிமம் / பதிவு எண்ணை அரசு பதிவேட்டில் சரிபார்த்த பின்னரே "சரிபார்" அழுத்தவும்.</p>`;
   if(t==='usr')b=`<div class="tbl"><table><tr><th>பெயர்</th><th>மொபைல்</th><th>தகுதி</th><th>மாநிலம்</th><th>நிலை</th><th></th></tr>${S.seekers.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.mobile)}</td><td>${esc(QN[u.qual])}</td><td>${esc(sn(u.state))}</td><td>${u.blocked?'<span class="bad">தடை</span>':'செயல்பாட்டில்'}</td><td><button class="btn alt sm" data-a="usrBlock" data-id="${u.id}">${u.blocked?'தடை நீக்கு':'தடை'}</button></td></tr>`).join('')}</table></div>`;
   if(t==='pst')b=jobTable(S.jobs.slice().reverse().slice(0,40),true,true,true)+'<p class="hint">சமீபத்திய 40 போஸ்ட்கள் காட்டப்படுகின்றன.</p>';
   if(t==='mst')b=`<p class="hint" style="margin:0 0 12px">இங்கே சேர்ப்பது / நீக்குவது உடனே படிவங்களிலும் வடிகட்டிகளிலும் தெரியும்.</p>${chipEditor('QUALS','கல்வித் தகுதிகள்',QUALS)}${chipEditor('DEPTS','அரசு துறைகள்',DEPTS)}${chipEditor('PCATS','தனியார் வேலை வகைகள் (A–Z)',PCATS)}${chipEditor('ICATS','வெளிநாட்டு வேலை வகைகள்',ICATS)}${chipEditor('COUNTRIES','நாடுகள்',COUNTRIES)}<div class="panel"><h3>மாநிலங்கள் & யூனியன் பிரதேசங்கள் (${ST.length})</h3><p class="hint" style="margin:0">${ST.map(x=>esc(x.ta)).join(' · ')}</p></div>`;
@@ -886,12 +886,33 @@ const A={
   apply:()=>toast('விண்ணப்ப இணைப்புகள் அதிகாரப்பூர்வ அறிவிப்பில் மட்டுமே வழங்கப்படும்.'),
   reqContact:()=>toast('தொடர்பு கோரிக்கை அனுப்பப்பட்டது (டெமோ)'),
   reseo:()=>{const f=$('form[data-f="post"]');['seoTitle','metaDesc','slug','keywords'].forEach(n=>delete f.elements[n].dataset.m);updateSEO(f)},
-  toggleStatus:()=>toast('வேலை நிலை மாற்ற Supabase Admin அனுமதி தேவை.'),
-  approve:()=>toast('அறிவிப்பு வெளியீடு சரிபார்க்கப்பட்ட Admin அனுமதியுடன் மட்டுமே செய்யப்படும்.'),
-  feat:()=>toast('சிறப்பு அறிவிப்பு அமைப்பு Admin சேவையுடன் இணைக்கப்படவில்லை.'),
-  del:()=>toast('தரவு நீக்கம் பாதுகாப்பான Admin அனுமதியுடன் மட்டுமே செய்யப்படும்.'),
+  toggleStatus:async t=>{
+    if(!tcAuthClient||S.session?.role!=='super'){toast('Super Admin அனுமதி தேவை');return}
+    const j=S.jobs.find(x=>String(x.id)===String(t.dataset.id));if(!j){toast('வேலை பதிவு கிடைக்கவில்லை');return}
+    const next=j.status==='published'?'draft':'published',published_at=next==='published'?new Date().toISOString():null;
+    const {data,error}=await tcAuthClient.from('jobs').update({status:next,published_at}).eq('id',j.id).select('id,status,published_at').single();
+    if(error){console.error(error);toast('வேலை நிலை மாற்ற முடியவில்லை: '+error.message);return}
+    j.status=data.status;j.published_at=data.published_at;log('வேலை நிலை மாற்றப்பட்டது: '+j.title+' → '+next);render();toast(next==='published'?'வேலை வெளியிடப்பட்டது ✓':'வேலை வரைவாக மாற்றப்பட்டது');
+  },
+  approve:async t=>{
+    if(!tcAuthClient||S.session?.role!=='super'){toast('Super Admin அனுமதி தேவை');return}
+    const j=S.jobs.find(x=>String(x.id)===String(t.dataset.id));if(!j){toast('வேலை பதிவு கிடைக்கவில்லை');return}
+    const {data,error}=await tcAuthClient.from('jobs').update({status:'published',published_at:new Date().toISOString()}).eq('id',j.id).eq('status','pending').select('id,status,published_at').maybeSingle();
+    if(error){console.error(error);toast('வேலை அனுமதி தோல்வி: '+error.message);return}
+    if(!data){toast('இந்த வேலை ஏற்கனவே மாற்றப்பட்டுள்ளது; புதுப்பித்து மீண்டும் பார்க்கவும்');return}
+    j.status=data.status;j.published_at=data.published_at;log('வேலை அனுமதிக்கப்பட்டது: '+j.title);render();toast('வேலை அனுமதிக்கப்பட்டு வெளியிடப்பட்டது ✓');
+  },
+  feat:()=>toast('சிறப்பு அறிவிப்பு அமைப்பு இன்னும் இணைக்கப்படவில்லை.'),
+  del:()=>toast('பாதுகாப்பான நீக்கல் வசதி அடுத்த கட்டத்தில் இணைக்கப்படும்.'),
   admToggle:t=>{const a=S.admins.find(x=>x.id===+t.dataset.id);a.active=!a.active;log('Admin நிலை மாற்றம்: '+a.user);render()},
-  empSet:t=>{const e=S.employers.find(x=>x.id===+t.dataset.id);e.status=t.dataset.v;log('நிறுவனம் '+e.name+' → '+e.status);render()},
+  empSet:async t=>{
+    if(!tcAuthClient||S.session?.role!=='super'){toast('Super Admin அனுமதி தேவை');return}
+    const e=S.employers.find(x=>String(x.id)===String(t.dataset.id));if(!e){toast('நிறுவனப் பதிவு கிடைக்கவில்லை');return}
+    const status=t.dataset.v;if(!['verified','rejected'].includes(status)){toast('தவறான சரிபார்ப்பு நிலை');return}
+    const {data,error}=await tcAuthClient.from('employers').update({verification_status:status}).eq('owner_id',e.id).select('id,verification_status').single();
+    if(error){console.error(error);toast('நிறுவன நிலை மாற்ற முடியவில்லை: '+error.message);return}
+    e.status=data.verification_status;log('நிறுவனம் '+e.name+' → '+e.status);render();toast(status==='verified'?'நிறுவனம் சரிபார்க்கப்பட்டது ✓':'நிறுவனப் பதிவு நிராகரிக்கப்பட்டது');
+  },
   usrBlock:t=>{const u=S.seekers.find(x=>x.id===+t.dataset.id);u.blocked=!u.blocked;render()},
   mDel:(t,e)=>{e.preventDefault();const arr=LISTS[t.dataset.k];const i=arr.findIndex(x=>x[0]===t.dataset.id);if(i>-1)arr.splice(i,1);render()},
   testNotify:()=>toast('சோதனை அறிவிப்பு அனுப்பப்பட்டது (டெமோ)'),
