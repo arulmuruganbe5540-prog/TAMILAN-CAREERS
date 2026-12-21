@@ -360,8 +360,28 @@ const byType=t=>pub().filter(j=>j.type===t);
 const TC_SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
 const TC_SUPABASE_PUBLISHABLE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
 const tcAuthClient=window.supabase?.createClient?window.supabase.createClient(TC_SUPABASE_URL,TC_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+async function tcLoadSuperAdmin(user){
+ const [jobsQ,employersQ,profilesQ,appsQ,rolesQ]=await Promise.all([
+  tcAuthClient.from('jobs').select('*').order('created_at',{ascending:false}),
+  tcAuthClient.from('employers').select('*').order('created_at',{ascending:false}),
+  tcAuthClient.from('profiles').select('*').order('created_at',{ascending:false}),
+  tcAuthClient.from('job_applications').select('*').order('created_at',{ascending:false}),
+  tcAuthClient.from('admin_roles').select('user_id,role')
+ ]);
+ for(const q of [jobsQ,employersQ,profilesQ,appsQ,rolesQ])if(q.error)throw q.error;
+ S.jobs=(jobsQ.data||[]).map(r=>({id:String(r.id),dbId:r.id,type:r.category==='government'?'govt':r.category==='international'?'intl':'pvt',title:r.title,post:r.title,org:r.organization||r.department||'',vac:r.vacancies==null?'':String(r.vacancies),salary:r.salary_text||'',qual:r.qualification?[r.qualification]:[],qualificationText:r.qualification||'',city:r.location||'',state:r.state||'',country:r.country||'',lastDate:r.application_end||'',desc:r.description||'',status:r.status||'draft',slug:r.slug||'',metaDesc:r.meta_description||'',posted:r.published_at||r.created_at,created_at:r.created_at,published_at:r.published_at,views:0,employer_id:r.employer_id,by:r.created_by||'admin'}));
+ S.employers=(employersQ.data||[]).map(r=>({id:r.owner_id,dbId:r.id,name:r.company_name,type:r.company_type==='intl'?'intl':'in',status:r.verification_status,email:r.email||'',person:r.contact_person||'',reg:r.registration_number||'',city:r.city||'',state:r.state||'',industry:r.industry||'',site:r.website||'',address:r.address||'',country:r.country||'',license_document_path:r.license_document_path||''}));
+ S.seekers=(profilesQ.data||[]).map(r=>({id:r.id,name:r.full_name||'',mobile:r.phone||'',qual:r.qualification||'',state:stateCode(r.state)||'',city:r.city||'',exp:Number(r.experience_years||0),skills:Array.isArray(r.skills)?r.skills.join(', '):'',blocked:false}));
+ S.apps=(appsQ.data||[]).map(r=>({id:r.id,seeker:r.applicant_id,job:String(r.job_id),status:r.status,date:r.created_at}));
+ S.admins=(rolesQ.data||[]).map(r=>({id:r.user_id,name:r.user_id===user.id?(user.user_metadata?.full_name||user.email||'Super Admin'):'Admin',user:r.user_id===user.id?(user.email||''):'',scope:['govt','pvt','intl'],perm:{del:r.role==='super_admin',appr:r.role==='super_admin'},active:true,role:r.role}));
+ S.session={id:user.id,role:'super'};
+ S.saTab=S.saTab||'ov';SAV=true;S.authReady=true;render();
+}
 async function tcAuthProfile(user){
  if(!user||!tcAuthClient)return;
+ const {data:adminRole,error:adminRoleError}=await tcAuthClient.from('admin_roles').select('role').eq('user_id',user.id).maybeSingle();
+ if(adminRoleError)throw adminRoleError;
+ if(adminRole?.role==='super_admin'){await tcLoadSuperAdmin(user);return}
  const {data:employer,error:employerError}=await tcAuthClient.from('employers').select('*').eq('owner_id',user.id).maybeSingle();
  if(employerError)throw employerError;
  if(employer||user.user_metadata?.tc_account_type==='employer'){
@@ -1032,7 +1052,18 @@ function GH(){
     return `<div class="sl ${s[0]}" style="--s:${n*8}s"><div class="tx"><small>www.tamilancareers.in</small><h2>${s[1]}</h2><p>${s[2]}</p><a class="btn" href="${s[4]}">வேலைகளைப் பார்</a></div><svg viewBox="0 0 360 215" role="img" aria-label="friends chatting">${g}</svg></div>`}).join('')+'</section>';
 }
 let SAV=false;
-async function saLoginH(){toast('Super Admin உள்நுழைவு Supabase role சரிபார்ப்புடன் மட்டுமே செயல்படும்.')}
+async function saLoginH(f){
+ if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}
+ const d=new FormData(f),email=String(d.get('id')||'').trim().toLowerCase(),password=String(d.get('pw')||'');
+ if(!email||!password){toast('மின்னஞ்சல் மற்றும் கடவுச்சொல் அவசியம்');return}
+ const {data,error}=await tcAuthClient.auth.signInWithPassword({email,password});
+ if(error){toast('Super Admin உள்நுழைவு தோல்வி: '+error.message);return}
+ try{
+  await tcAuthProfile(data.user);
+  if(S.session?.role!=='super'){await tcAuthClient.auth.signOut();S.session=null;toast('இந்தக் கணக்கிற்கு Super Admin அனுமதி இல்லை');return}
+  toast('Super Admin பாதுகாப்பான உள்நுழைவு வெற்றி ✓');
+ }catch(e){console.error('Super Admin bootstrap failed',e);await tcAuthClient.auth.signOut();S.session=null;toast('Super Admin தகவல்களை ஏற்ற முடியவில்லை: '+e.message)}
+}
 Object.assign(A,{saOpen:()=>toast('Super Admin நுழைவு பாதுகாப்பான role சரிபார்ப்புடன் இணைக்கப்படும்.'),mdlX:()=>mdl(''),gOpen:async()=>{if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const {error}=await tcAuthClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast('Google Login அமைப்பு செயல்படவில்லை: '+error.message)}});
 let LANG='ta';
 const D={'முகப்பு':'Home','அரசு வேலை வாய்ப்புகள்':'Government Job Openings','அரசு வேலைகள்':'Government Jobs','அரசு வேலை':'Government Jobs','தனியார் வேலை':'Private Jobs','வெளிநாட்டு வேலை':'Overseas Jobs','வேலை தேடுபவர்':'Job Seekers','நிறுவனம் / ஏஜென்சி':'Company / Agency','நிறுவனங்கள்':'Employers','வசதிகள்':'Features','வேலைகள்':'Jobs','பயனர்கள்':'Users','தகவல்':'Info','எங்களைப் பற்றி':'About Us','தொடர்புக்கு':'Contact','தனியுரிமைக் கொள்கை':'Privacy Policy','விதிமுறைகள்':'Terms','மறுப்புரை':'Disclaimer','☰ மெனு':'☰ Menu','புதிய அரசு அறிவிப்புகள்':'Latest Government Notifications','மத்திய அரசு வேலைகள்':'Central Government Jobs','மத்திய அரசு':'Central Govt','மாநில அரசு':'State Govt','அனைத்தையும் பார்க்க →':'View all →','மாநிலப் பக்கம் →':'State page →','மாநில வாரியாக':'By State','தகுதி வாரியாக':'By Qualification','துறை வாரியாக':'By Department','நாடு வாரியாக, சரிபார்க்கப்பட்ட நிறுவனங்கள் மட்டும்':'Country-wise, verified agencies only','தகுதி, துறை அல்லது மாநிலம் — உங்களுக்கு ஏற்றதைத் தேர்வு செய்க':'Qualification, department or state — choose what suits you','இந்தியா முழுவதும் A முதல் Z வரை எல்லாத் துறைகளும்':'All departments across India, A to Z','மத்திய & மாநில அரசு — தகுதி, துறை, மாநில வாரியாக':'Central & State Govt — by qualification, department, state','28 மாநிலங்கள் + 8 யூனியன் பிரதேசங்கள் — ஒவ்வொன்றிலும் அந்த மாநில வேலைகள் மட்டுமே காட்டப்படும்.':'28 states + 8 union territories — each shows only that state\'s jobs.','இந்தத் தகுதிக்கு மாநில வேலைகள் இல்லை.':'No state jobs for this qualification.','வயது தகுதி கணிப்பான்':'Age Eligibility Calculator','வயதைக் கணக்கிடு':'Calculate Age','பிறந்த தேதி':'Date of birth','கணக்கிட வேண்டிய தேதி':'Calculate as on','வேலை அறிவிப்பு எச்சரிக்கை':'Job Alert','இலவசமாகப் பதிவு செய்க':'Register for free','உங்கள் தகுதி, மாநிலம் தேர்வு செய்தால் புதிய அறிவிப்பு வந்ததும் WhatsApp / மின்னஞ்சலில் தெரிவிக்கப்படும்.':'Choose your qualification and state, and we will notify you on WhatsApp / email when a new notification arrives.','தேடல் முடிவுகள்':'Search results','தேடல்':'Search','அனைத்தும்':'All','பொருந்தும் வேலை கிடைக்கவில்லை. வேறு சொல்லில் தேடிப் பாருங்கள்.':'No matching jobs. Try a different word.','மத்திய மற்றும் மாநில அரசு வேலைவாய்ப்பு அறிவிப்புகள் — அதிகாரப்பூர்வ மூலங்களுடன்.':'Central and State Government recruitment information with official sources.','இந்த இணையதளம் எந்த அரசு நிறுவனத்தின் அதிகாரப்பூர்வ தளம் அல்ல. விண்ணப்பிக்கும் முன் அதிகாரப்பூர்வ அறிவிப்பை சரிபார்க்கவும்.':'This website is not an official site of any government body. Verify the official notification before applying.','டெமோ பதிப்பு.':'Live website.','வேலை வாசல்':'Velai Vaasal'};
