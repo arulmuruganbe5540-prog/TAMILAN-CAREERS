@@ -824,7 +824,8 @@ function pSuper(){
   if(t==='adv')b=roadmapBody(true);
   if(AT.includes(t))b=autoTab(t);
   if(EX.saTabs[t])b=EX.saTabs[t]();
-  const loadWarning=S.saLoadErrors?.length?`<div class="panel" role="status" style="margin:0 0 14px;border:1px solid var(--warn);color:var(--text)"><b>சில நிர்வாகத் தரவுகளை ஏற்ற முடியவில்லை</b><p class="hint">கீழே உள்ள பகுதிகள் கிடைக்கும் தரவுடன் தொடர்ந்து செயல்படும். தோல்வியடைந்த தரவு இணைப்புகள்: ${S.saLoadErrors.map(esc).join(' · ')}</p><button class="btn alt sm" data-a="saReload">மீண்டும் ஏற்று</button></div>`:'';\n  return crumb([['முகப்பு','home'],['Super Admin']])+`<div class="w"><div class="shell">${sideNav('Super Admin',nav,'saTab',t)}<div>${loadWarning}${b}</div></div></div>`;
+  const loadWarning=S.saLoadErrors?.length?`<div class="panel" role="status" style="margin:0 0 14px;border:1px solid var(--warn);color:var(--text)"><b>சில நிர்வாகத் தரவுகளை ஏற்ற முடியவில்லை</b><p class="hint">கீழே உள்ள பகுதிகள் கிடைக்கும் தரவுடன் தொடர்ந்து செயல்படும். தோல்வியடைந்த தரவு இணைப்புகள்: ${S.saLoadErrors.map(esc).join(' · ')}</p><button class="btn alt sm" data-a="saReload">மீண்டும் ஏற்று</button></div>`:'';
+  return crumb([['முகப்பு','home'],['Super Admin']])+`<div class="w"><div class="shell">${sideNav('Super Admin',nav,'saTab',t)}<div>${loadWarning}${b}</div></div></div>`;
 }
 function roadmapBody(admin){
   const G=[
