@@ -1,4 +1,26 @@
-<!doctype html><html lang="ta"><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="theme-color" content="#0b3d33">
+<!doctype html><html lang="ta"><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* Hero title: prevent Tamil rotating labels from clipping or pushing the search field out of alignment. */
+.hero h1{letter-spacing:0;line-height:1.45;overflow-wrap:normal}
+.hero .rotbox{height:1.45em;vertical-align:middle}
+.hero .rotbox b{height:1.45em;line-height:1.45em;white-space:nowrap;letter-spacing:0}
+@keyframes rot{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-1.45em)}66%,94%{transform:translateY(-2.9em)}100%{transform:translateY(-4.35em)}}
+@media(max-width:560px){
+  .hero{padding-block:24px 22px}
+  .hero h1{font-size:clamp(23px,6.5vw,34px);line-height:1.5;letter-spacing:0}
+  .hero .rotbox{display:block;width:max-content;max-width:100%;height:1.5em;margin:.08em 0;vertical-align:baseline}
+  .hero .rotbox b{height:1.5em;line-height:1.5em;font-size:.8em;white-space:nowrap;letter-spacing:0}
+  .hero .sub{margin-top:9px;line-height:1.65}
+  .hero .sbar{margin-top:15px}
+}
+@media(max-width:360px){
+  .hero h1{font-size:23px}
+  .hero .rotbox b{font-size:.76em}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero .rotbox div{animation:none}
+}
+
+</style><meta name="theme-color" content="#0b3d33">
 <meta name="description" content="மத்திய மற்றும் மாநில அரசு வேலைவாய்ப்பு அறிவிப்புகள், தகுதி விவரங்கள், முக்கிய தேதிகள் மற்றும் அதிகாரப்பூர்வ விண்ணப்ப இணைப்புகள்.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://tamilancareers.in/">
