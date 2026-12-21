@@ -785,7 +785,7 @@ function pEmployer(){
 /* admin */
 function jobTable(arr,adm,canDel,canAppr){
   if(!arr.length)return '<div class="empty">போஸ்ட்கள் இல்லை.</div>';
-  return `<div class="tbl"><table><tr><th>தலைப்பு</th><th>வகை</th><th>நிலை</th><th>பார்வை</th><th>செயல்</th></tr>${arr.map(j=>`<tr><td style="min-width:240px"><a href="#job-${j.id}">${esc(j.title)}</a></td><td><span class="tag t-${j.type}">${TYPE[j.type][0]}</span></td><td>${j.status==='published'?'<span class="ok">வெளியானது</span>':j.status==='draft'?'வரைவு':'<span class="warn">அனுமதி காத்திருப்பு</span>'}</td><td>${j.views}</td><td><div class="acts">${j.status==='pending'?(canAppr?`<button class="btn sm" data-a="approve" data-id="${j.id}">அனுமதி</button>`:''):`<button class="btn alt sm" data-a="toggleStatus" data-id="${j.id}">${j.status==='published'?'வரைவாக்கு':'வெளியிடு'}</button>`}${adm?`<button class="btn alt sm" data-a="feat" data-id="${j.id}">${j.featured?'சிறப்பு நீக்கு':'சிறப்பு'}</button>`:''}${canDel?`<button class="btn bad sm" data-a="del" data-id="${j.id}">நீக்கு</button>`:''}</div></td></tr>`).join('')}</table></div>`;
+  return `<div class="tbl"><table><tr><th>தலைப்பு</th><th>வகை</th><th>நிலை</th><th>பார்வை</th><th>செயல்</th></tr>${arr.map(j=>`<tr><td style="min-width:240px"><a href="#job-${j.id}">${esc(j.title)}</a></td><td><span class="tag t-${j.type}">${TYPE[j.type][0]}</span></td><td>${j.status==='published'?'<span class="ok">வெளியானது</span>':j.status==='closed'?'<span class="warn">மூடப்பட்டது</span>':j.status==='draft'?'வரைவு':'<span class="warn">அனுமதி காத்திருப்பு</span>'}</td><td>${j.views}</td><td><div class="acts">${j.status==='pending'?(canAppr?`<button class="btn sm" data-a="approve" data-id="${j.id}">அனுமதி</button>`:''):`<button class="btn alt sm" data-a="toggleStatus" data-id="${j.id}">${j.status==='closed'?'மீண்டும் திற':j.status==='published'?'வரைவாக்கு':'வெளியிடு'}</button>`}${adm?`<button class="btn alt sm" data-a="feat" data-id="${j.id}">${j.featured?'சிறப்பு நீக்கு':'சிறப்பு'}</button>`:''}${canDel&&j.status!=='closed'?`<button class="btn bad sm" data-a="del" data-id="${j.id}">மூடு</button>`:''}</div></td></tr>`).join('')}</table></div>`;
 }
 function sideNav(title,groups,key,cur){
   return `<div class="side"><h4>${title}</h4>${groups.map(g=>g[0]==='-'?`<h4>${g[1]}</h4>`:`<button class="${cur===g[0]?'on':''}" data-a="setTab" data-k="${key}" data-v="${g[0]}">${g[1]}</button>`).join('')}<button data-a="logout">வெளியேறு</button></div>`;
@@ -945,7 +945,7 @@ const A={
   toggleStatus:async t=>{
     if(!tcAuthClient||S.session?.role!=='super'){toast('Super Admin அனுமதி தேவை');return}
     const j=S.jobs.find(x=>String(x.id)===String(t.dataset.id));if(!j){toast('வேலை பதிவு கிடைக்கவில்லை');return}
-    const next=j.status==='published'?'draft':'published',published_at=next==='published'?new Date().toISOString():null;
+    const next=j.status==='published'?'draft':j.status==='closed'?'draft':'published',published_at=next==='published'?new Date().toISOString():null;
     const {data,error}=await tcAuthClient.from('jobs').update({status:next,published_at}).eq('id',j.id).select('id,status,published_at').single();
     if(error){console.error(error);toast('வேலை நிலை மாற்ற முடியவில்லை: '+error.message);return}
     j.status=data.status;j.published_at=data.published_at;log('வேலை நிலை மாற்றப்பட்டது: '+j.title+' → '+next);render();toast(next==='published'?'வேலை வெளியிடப்பட்டது ✓':'வேலை வரைவாக மாற்றப்பட்டது');
@@ -959,7 +959,15 @@ const A={
     j.status=data.status;j.published_at=data.published_at;log('வேலை அனுமதிக்கப்பட்டது: '+j.title);render();toast('வேலை அனுமதிக்கப்பட்டு வெளியிடப்பட்டது ✓');
   },
   feat:()=>toast('சிறப்பு அறிவிப்பு அமைப்பு இன்னும் இணைக்கப்படவில்லை.'),
-  del:()=>toast('பாதுகாப்பான நீக்கல் வசதி அடுத்த கட்டத்தில் இணைக்கப்படும்.'),
+  del:async t=>{
+    if(!tcAuthClient||S.session?.role!=='super'){toast('Super Admin அனுமதி தேவை');return}
+    const j=S.jobs.find(x=>String(x.id)===String(t.dataset.id));if(!j){toast('வேலை பதிவு கிடைக்கவில்லை');return}
+    if(j.status==='closed'){toast('இந்த வேலை ஏற்கனவே மூடப்பட்டுள்ளது');return}
+    const {data,error}=await tcAuthClient.from('jobs').update({status:'closed',published_at:null}).eq('id',j.id).neq('status','closed').select('id,status,published_at').maybeSingle();
+    if(error){console.error(error);toast('வேலையை மூட முடியவில்லை: '+error.message);return}
+    if(!data){toast('வேலை நிலை ஏற்கனவே மாறியுள்ளது; புதுப்பித்து மீண்டும் பார்க்கவும்');return}
+    j.status=data.status;j.published_at=data.published_at;log('வேலை மூடப்பட்டது: '+j.title);render();toast('வேலை மூடப்பட்டது. பதிவு நீக்கப்படவில்லை ✓');
+  },
   admToggle:t=>{const a=S.admins.find(x=>String(x.id)===String(t.dataset.id));if(!a){toast('Admin பதிவு கிடைக்கவில்லை');return}a.active=!a.active;log('Admin நிலை மாற்றம்: '+a.user);render()},
   empDoc:async t=>{
    if(!tcAuthClient||S.session?.role!=='super'){toast('Super Admin அனுமதி தேவை');return}
