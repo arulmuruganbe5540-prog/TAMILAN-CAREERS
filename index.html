@@ -376,10 +376,12 @@ async function tcLoadSuperAdmin(user){
   tcAuthClient.from('profiles').select('*').order('created_at',{ascending:false}),
   tcAuthClient.from('job_applications').select('*').order('created_at',{ascending:false}),
   tcAuthClient.from('admin_roles').select('user_id,role'),
-  tcAuthClient.from('employer_verification_requests').select('*').order('created_at',{ascending:false})
+  tcAuthClient.from('employer_verification_requests').select('*').order('created_at',{ascending:false}),
+  tcAuthClient.from('site_settings').select('value').eq('key','site').maybeSingle()
  ]);
- S.saLoadErrors=results.map((q,i)=>q.error?labels[i]+': '+(q.error.message||'தரவுகளைப் பெற முடியவில்லை'):null).filter(Boolean);
- const [jobsQ,employersQ,profilesQ,appsQ,rolesQ,verifyQ]=results;
+ S.saLoadErrors=results.map((q,i)=>q.error?([...labels,'இணையதள அமைப்புகள்'][i]+': '+(q.error.message||'தரவுகளைப் பெற முடியவில்லை')):null).filter(Boolean);
+ const [jobsQ,employersQ,profilesQ,appsQ,rolesQ,verifyQ,settingsQ]=results;
+ if(!settingsQ.error&&settingsQ.data?.value&&typeof settingsQ.data.value==='object')S.settings={...S.settings,...settingsQ.data.value};
  S.jobs=(jobsQ.data||[]).map(r=>({id:String(r.id),dbId:r.id,type:r.category==='government'?'govt':r.category==='international'?'intl':'pvt',title:r.title,post:r.title,org:r.organization||r.department||'',vac:r.vacancies==null?'':String(r.vacancies),salary:r.salary_text||'',qual:r.qualification?[r.qualification]:[],qualificationText:r.qualification||'',city:r.location||'',state:r.state||'',country:r.country||'',lastDate:r.application_end||'',desc:r.description||'',status:r.status||'draft',slug:r.slug||'',metaDesc:r.meta_description||'',posted:r.published_at||r.created_at,created_at:r.created_at,published_at:r.published_at,views:0,employer_id:r.employer_id,by:r.created_by||'admin'}));
  S.employers=(employersQ.data||[]).map(r=>({id:r.owner_id,dbId:r.id,name:r.company_name,type:r.company_type==='intl'?'intl':'in',status:r.verification_status,email:r.email||'',person:r.contact_person||'',reg:r.registration_number||'',city:r.city||'',state:r.state||'',industry:r.industry||'',site:r.website||'',address:r.address||'',country:r.country||'',license_document_path:r.license_document_path||'',verificationRequest:(verifyQ.data||[]).find(v=>v.employer_id===r.id)||null}));
  S.seekers=(profilesQ.data||[]).map(r=>({id:r.id,name:r.full_name||'',mobile:r.phone||'',qual:r.qualification||'',state:stateCode(r.state)||'',city:r.city||'',exp:Number(r.experience_years||0),skills:Array.isArray(r.skills)?r.skills.join(', '):'',blocked:false}));
@@ -991,7 +993,7 @@ const A={
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;if(A[a]){if(t.tagName==='A'&&a!=='mDel')e.preventDefault();A[a](t,e)}});
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.dataset.s){const v=t.type==='checkbox'?t.checked:t.dataset.list?t.value.split(',').map(x=>x.trim()).filter(Boolean):t.type==='number'?+t.value:t.value;setPath(S.settings,t.dataset.s,v);toast('சேமிக்கப்பட்டது');return}
+  if(t.dataset.s){const v=t.type==='checkbox'?t.checked:t.dataset.list?t.value.split(',').map(x=>x.trim()).filter(Boolean):t.type==='number'?+t.value:t.value;setPath(S.settings,t.dataset.s,v);if(!tcAuthClient||S.session?.role!=='super'){toast('Super Admin அனுமதி தேவை');return}tcAuthClient.from('site_settings').upsert({key:'site',value:S.settings,updated_by:S.session.id,updated_at:new Date().toISOString()},{onConflict:'key'}).then(({error})=>{if(error){console.error('Site settings save failed',error);toast('அமைப்புகளைச் சேமிக்க முடியவில்லை: '+error.message)}else toast('அமைப்புகள் பாதுகாப்பாகச் சேமிக்கப்பட்டன ✓')});return}
   if(t.dataset.a==='selF'){S.f[t.dataset.k]=t.value;render()}
 });
 let inTimer;
