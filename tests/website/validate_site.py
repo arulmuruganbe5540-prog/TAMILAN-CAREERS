@@ -43,7 +43,7 @@ for url in urls:
   assert '<meta name="robots" content="index,follow,max-image-preview:large">' in content
   assert f'<link rel="canonical" href="{url}">' in content
   assert '<table' not in content.lower()
-  schema=re.search(r'<script type="application/ld\\+json" id="jobposting-schema">(.*?)</script>',content,re.S)
+  schema=re.search(r'<script type="application/ld\+json" id="jobposting-schema">(.*?)</script>',content,re.S)
   assert schema and json.loads(schema.group(1))['@type']=='JobPosting'
 assert (ROOT/'scripts/seo/generate_job_pages.py').is_file()
 assert '<link rel="canonical" href="https://tamilancareers.in/privacy.html">' in P
