@@ -300,6 +300,7 @@ def main() -> None:
         (BASE + "/", TODAY.isoformat(), "1.0"),
         (BASE + "/privacy.html", TODAY.isoformat(), "0.3"),
         (BASE + "/disclaimer.html", TODAY.isoformat(), "0.3"),
+        (BASE + "/support.html", TODAY.isoformat(), "0.3"),
     ]
     job_urls = [
         (BASE + "/job/" + urllib.parse.quote(slug, safe="-") + "/",
