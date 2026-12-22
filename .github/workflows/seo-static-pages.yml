@@ -10,6 +10,8 @@ on:
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: write
@@ -26,7 +28,6 @@ jobs:
       - name: Check out the live branch
         uses: actions/checkout@v4
         with:
-          ref: main
           fetch-depth: 1
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -37,6 +38,7 @@ jobs:
       - name: Validate generated SEO pages
         run: python3 tests/website/validate_site.py
       - name: Commit generated pages when changed
+        if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
