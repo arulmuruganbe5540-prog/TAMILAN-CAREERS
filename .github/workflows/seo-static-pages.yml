@@ -57,10 +57,3 @@ jobs:
             .seo-generated-job-pages.json
             job/
 
-      - name: Enable auto-merge after required checks
-        if: steps.seo_pr.outputs.pull-request-number != ''
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ steps.seo_pr.outputs.pull-request-number }}
-        run: gh pr merge "$PR_NUMBER" --auto --squash
