@@ -1,4 +1,5 @@
 from pathlib import Path
+from urllib.parse import urlparse
 from html.parser import HTMLParser
 import json, re, subprocess, tempfile
 import xml.etree.ElementTree as ET
@@ -26,8 +27,26 @@ assert '<link rel="canonical" href="https://tamilancareers.in/">' in H
 j=re.search(r'<script type="application/ld\+json">(.*?)</script>',H,re.S); assert j
 j=json.loads(j.group(1)); assert j['@type']=='WebSite' and j['name']=='Tamilan Careers' and j['url']=='https://tamilancareers.in/'
 assert 'User-agent: *' in R and 'Allow: /' in R and 'Sitemap: https://tamilancareers.in/sitemap.xml' in R
+assert "slug:String(row.slug||'')" in H and "const jobHref=j=>j.type==='govt'?" in H
 u=ET.fromstring(S); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
-assert {x.text for x in u.findall('s:url/s:loc',ns)}=={'https://tamilancareers.in/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html'}
+urls={x.text for x in u.findall('s:url/s:loc',ns)}
+required={'https://tamilancareers.in/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html'}
+assert required.issubset(urls)
+assert len(urls)==len(u.findall('s:url/s:loc',ns))
+for url in urls:
+ assert url.startswith('https://tamilancareers.in/')
+ path=urlparse(url).path
+ if path.startswith('/job/'):
+  page=ROOT/path.lstrip('/')/'index.html'
+  assert page.is_file(), f'sitemap job page missing: {url}'
+  content=page.read_text(encoding='utf-8')
+  assert '<meta name="robots" content="index,follow,max-image-preview:large">' in content
+  assert f'<link rel="canonical" href="{url}">' in content
+  assert '<table' not in content.lower()
+  schema=re.search(r'<script type="application/ld\\+json" id="jobposting-schema">(.*?)</script>',content,re.S)
+  assert schema and json.loads(schema.group(1))['@type']=='JobPosting'
+assert (ROOT/'scripts/seo/generate_job_pages.py').is_file()
+subprocess.run(['python3','-m','py_compile',str(ROOT/'scripts/seo/generate_job_pages.py')],check=True)
 nav=H[H.index('function shell('):H.index('/* ---------- public pages ---------- */')]
 assert "['govt','அரசு வேலை']" in nav and "['private','தனியார் வேலை']" in nav and "['intl','வெளிநாட்டு வேலை']" in nav
 r=H[H.index('function render()'):H.index('/* ---------- events ---------- */')]
