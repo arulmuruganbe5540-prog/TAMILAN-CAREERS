@@ -386,7 +386,7 @@ const S={jobs:[],nid:1,session:null,saved:new Set(),apps:[],logs:[],q:'',qt:'',
  admins:[], employers:[], seekers:[], cands:[], publicFeed:{status:'loading',error:''}};
 S.govReview={status:'idle',error:'',rows:[],sources:[],history:[],published:0,selected:null};
 S.allReview={status:'idle',error:'',rows:[],selected:null};
-const log=m=>S.logs.unshift({t:new Date().toLocaleTimeString('ta-IN'),m});
+const log=m=>{S.logs.unshift({t:new Date().toLocaleTimeString('ta-IN'),m});if(tcAuthClient&&S.session?.role==='super'){tcAuthClient.rpc('tc_admin_write_audit_log',{p_action:String(m||'').slice(0,160),p_entity_type:'admin_action',p_entity_id:null,p_details:{source:'super_admin_ui'}}).then(({error})=>{if(error)console.warn('Audit log write failed:',error.message)}).catch(error=>console.warn('Audit log write failed:',error?.message||error))}};
 function currentGovtJob(j,now=Date.now()){
  const raw=j.published_at||j.publishedAt||j.posted||j.created_at||j.createdAt;
  const published=raw?new Date(raw).getTime():NaN;
