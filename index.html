@@ -1314,7 +1314,7 @@ function autoTab(t){
 }
 Object.assign(A,{
   allReviewRefresh:()=>tcLoadAllJobReviewQueue(),
-  allReviewSelect:t=>{S.allReview.selected=t.dataset.type+':'+t.dataset.id;render()},
+  allReviewSelect:t=>{const key=t.dataset.type+':'+t.dataset.id;S.allReview.selected=S.allReview.selected===key?null:key;render()},
   allReviewDelete:async t=>{
     const type=t.dataset.type,id=t.dataset.id;
     if(!['government','private','international'].includes(type)||!id)return;
