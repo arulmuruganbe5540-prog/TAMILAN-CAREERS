@@ -384,6 +384,7 @@ const S={jobs:[],nid:1,session:null,saved:new Set(),apps:[],logs:[],q:'',qt:'',
   sec:{twofa:true,captcha:true,rate:true,ipb:false},plan:{feat:499,basic:0,pro:2999,db:4999}},
  admins:[], employers:[], seekers:[], cands:[], publicFeed:{status:'loading',error:''}};
 S.govReview={status:'idle',error:'',rows:[],sources:[],history:[],published:0,selected:null};
+S.allReview={status:'idle',error:'',rows:[],selected:null};
 const log=m=>S.logs.unshift({t:new Date().toLocaleTimeString('ta-IN'),m});
 function currentGovtJob(j,now=Date.now()){
  const raw=j.published_at||j.publishedAt||j.posted||j.created_at||j.createdAt;
@@ -411,6 +412,21 @@ async function tcLoadGovernmentReviewQueue(){
  if(reviews.error||sources.error||history.error||published.error){S.govReview={...S.govReview,status:'error',error:[reviews.error?.message,sources.error?.message,history.error?.message,published.error?.message].filter(Boolean).join(' · ')||'தரவைப் பெற முடியவில்லை.'};render();return}
  const queueRows=(reviews.data||[]).sort((a,b)=>(a.status==='needs_edit'?0:1)-(b.status==='needs_edit'?0:1)||new Date(b.created_at)-new Date(a.created_at));
  S.govReview={...S.govReview,status:'success',error:'',rows:queueRows,sources:sources.data||[],history:history.data||[],published:published.count||0,selected:S.govReview.selected};
+ render();
+}
+async function tcLoadAllJobReviewQueue(){
+ if(!tcAuthClient||S.session?.role!=='super'){S.allReview={...S.allReview,status:'error',error:'Super Admin உள்நுழைவு தேவை.'};render();return}
+ S.allReview={...S.allReview,status:'loading',error:''};render();
+ const [gov,external]=await Promise.all([
+  tcAuthClient.from('government_notice_reviews').select('id,title,official_url,category,details,verification,status,ai_extraction_status,ai_extraction_error,generated_title,generated_description,vacancies,salary_text,qualification,age_limit,location,application_start,application_end,selection_process,official_apply_url,admin_notes,created_at').in('status',['pending','needs_edit']).is('published_job_id',null).order('created_at',{ascending:false}).limit(200),
+  tcAuthClient.from('external_job_candidates').select('id,title,official_url,country,region,source_type,source_id,discovery_context,verification,status,discovered_at,updated_at').eq('status','pending').is('published_job_id',null).order('discovered_at',{ascending:false}).limit(300)
+ ]);
+ if(gov.error||external.error){S.allReview={...S.allReview,status:'error',error:[gov.error?.message,external.error?.message].filter(Boolean).join(' · ')||'சரிபார்ப்பு பதிவுகளைப் பெற முடியவில்லை.'};render();return}
+ const rows=[
+  ...(gov.data||[]).map(x=>({id:x.id,type:'government',title:x.generated_title||x.title,url:x.official_url,category:'அரசு வேலை',source:x.details?.authority||'அரசு அதிகாரப்பூர்வ மூலம்',status:x.status,created_at:x.created_at,record:x})),
+  ...(external.data||[]).map(x=>({id:x.id,type:x.source_type==='international_company'?'international':'private',title:x.title,url:x.official_url,category:x.source_type==='international_company'?'சர்வதேச வேலை':'தனியார் வேலை',source:x.country||x.region||'நிறுவன மூலம்',status:x.status,created_at:x.discovered_at,record:x}))
+ ].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ S.allReview={status:'success',error:'',rows,selected:S.allReview.selected};
  render();
 }
 async function tcLoadSuperAdmin(user){
@@ -902,7 +918,7 @@ function pSuper(){
   const s=S.session;
   if(!s||s.role!=='super')return crumb([['முகப்பு','home'],['Super Admin']])+sectionHead('Super Admin உள்நுழைவு','முழு இணையதளக் கட்டுப்பாடு')+`<section class="w sec narrow"><div class="panel">${loginUI('super')}<p class="hint">Super Admin அணுகல் திட்ட உரிமையாளர் வழங்கிய பாதுகாப்பான அனுமதியுடன் மட்டுமே செயல்படும்.</p></div></section>`;
   const t=S.saTab,st=S.settings;
-  const nav=[['-','கண்ணோட்டம்'],['ov','டாஷ்போர்டு'],['-','குழு & பயனர்கள்'],['adm','Admin நிர்வாகம்'],['emp','நிறுவன சரிபார்ப்பு'],['usr','வேலை தேடுபவர்கள்'],['-','உள்ளடக்கம்'],['pst','எல்லா போஸ்ட்கள்'],['mst','வகைகள் & பட்டியல்'],['hdr','முகப்பு & Header'],['-','ஆட்டோ போஸ்ட்'],['aov','கட்டுப்பாட்டு மையம்'],['agv','அரசு வேலை – ஆட்டோ'],['apv','தனியார் – ஆட்டோ'],['aiv','வெளிநாடு – ஆட்டோ'],['aqu','திருத்த வேண்டிய வேலைகள்'],['-','வருமானம் & SEO'],['ads','AdSense & விளம்பரம்'],['seo','SEO & Sitemap'],['pln','கட்டணத் திட்டங்கள்'],['-','அமைப்பு'],['ntf','அறிவிப்புகள்'],['cmp','வேலை மோசடி புகார்கள்'],['ctc','புகார்கள் & தொடர்புச் செய்திகள்'],['log','பாதுகாப்பு & பதிவுகள்'],['adv','மேலும் வசதிகள்'],['-','பகிர்வு & தரவு'],['soc','Social Kit & Poster'],['dat','காலாவதி & CSV'],...SA_NAV_ADD];
+  const nav=[['-','கண்ணோட்டம்'],['ov','டாஷ்போர்டு'],['-','குழு & பயனர்கள்'],['adm','Admin நிர்வாகம்'],['emp','நிறுவன சரிபார்ப்பு'],['usr','வேலை தேடுபவர்கள்'],['-','உள்ளடக்கம்'],['pst','எல்லா போஸ்ட்கள்'],['mst','வகைகள் & பட்டியல்'],['hdr','முகப்பு & Header'],['-','ஆட்டோ போஸ்ட்'],['aov','கட்டுப்பாட்டு மையம்'],['agv','அரசு வேலை – ஆட்டோ'],['apv','தனியார் – ஆட்டோ'],['aiv','வெளிநாடு – ஆட்டோ'],['aqu','அரசு வேலை – திருத்தம்'],['allrev','மூன்று வகை வேலை சரிபார்ப்பு / நீக்கம்'],['-','வருமானம் & SEO'],['ads','AdSense & விளம்பரம்'],['seo','SEO & Sitemap'],['pln','கட்டணத் திட்டங்கள்'],['-','அமைப்பு'],['ntf','அறிவிப்புகள்'],['cmp','வேலை மோசடி புகார்கள்'],['ctc','புகார்கள் & தொடர்புச் செய்திகள்'],['log','பாதுகாப்பு & பதிவுகள்'],['adv','மேலும் வசதிகள்'],['-','பகிர்வு & தரவு'],['soc','Social Kit & Poster'],['dat','காலாவதி & CSV'],...SA_NAV_ADD];
   let b='';
   if(t==='ov'){
     const pendingJobs=S.jobs.filter(j=>j.status==='pending').length;
@@ -1039,7 +1055,7 @@ const A={
   logout:async()=>{if(tcAuthClient){const {error}=await tcAuthClient.auth.signOut();if(error){toast('வெளியேற முடியவில்லை: '+error.message);return}}S.session=null;S.seekers=[];S.saved=new Set();S.apps=[];toast('வெளியேறினீர்கள்');render()},
   sendOtp:async()=>{const email=$('form[data-f="seekLogin"] input[name="id"]')?.value?.trim();if(!email){toast('முதலில் மின்னஞ்சல் முகவரியை உள்ளிடுங்கள்');return}if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const {error}=await tcAuthClient.auth.signInWithOtp({email,options:{shouldCreateUser:false}});if(error){toast('OTP அனுப்ப முடியவில்லை: '+error.message);return}S.authOtpEmail=email;render();toast('மின்னஞ்சல் அனுப்பப்பட்டது. Inbox / Spam பார்க்கவும்.')},
   gOpen:async()=>{if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const {error}=await tcAuthClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast('Google Login அமைப்பு செயல்படவில்லை: '+error.message)},
-  setTab:t=>{setPath(S,t.dataset.k,t.dataset.v);if(t.dataset.k==='saTab'&&['aov','agv','aqu'].includes(t.dataset.v)){tcLoadGovernmentReviewQueue();return}if(t.dataset.k==='f.govtTab'&&location.hash!=='#govt'){location.hash='#govt';return}render()},
+  setTab:t=>{setPath(S,t.dataset.k,t.dataset.v);if(t.dataset.k==='saTab'&&['aov','agv','aqu'].includes(t.dataset.v)){tcLoadGovernmentReviewQueue();return}if(t.dataset.k==='saTab'&&t.dataset.v==='allrev'){tcLoadAllJobReviewQueue();return}if(t.dataset.k==='f.govtTab'&&location.hash!=='#govt'){location.hash='#govt';return}render()},
   retryJobs:()=>loadPublicGovtJobs(),
   setF:t=>{const k=t.dataset.k,v=t.dataset.v;S.f[k]=(S.f[k]===v&&!t.dataset.force)?'':v;if(k==='pLetter')S.f.pCat='';if(k==='iLetter')S.f.iCat='';render()},
   save:async(t)=>{
@@ -1261,6 +1277,21 @@ function srcBlock(t){
   return `<div class="panel" style="margin-top:14px"><h3>மூலங்கள் <small style="color:var(--muted);font-weight:400">(${arr.filter(s=>s.on).length} இயக்கத்தில் / ${arr.length})</small></h3><div class="tbl" style="max-height:380px;overflow:auto"><table><tr><th>மூலம்</th><th>இணைப்பு (URL)</th><th>இயக்கு</th><th></th></tr>${arr.map(s=>`<tr><td>${esc(s.name)}</td><td><input class="sin" data-su="${t}|${s.id}|url" value="${esc(s.url)}" placeholder="அதிகாரப்பூர்வ URL சேர்க்கவும்"></td><td><input type="checkbox" data-su="${t}|${s.id}|on" ${s.on?'checked':''}></td><td><a href="#superadmin" data-a="autoSrcDel" data-t="${t}" data-id="${s.id}" style="color:var(--bad)" aria-label="நீக்கு">×</a></td></tr>`).join('')}</table></div>
   <form data-f="autoSrcAdd" data-t="${t}" class="frm" style="margin-top:12px">${t==='govt'?F('மாநிலம் (மத்திய அரசு எனில் காலி)','state',{t:'select',opts:stOpts}):''}${F('மூலத்தின் பெயர்','name',{req:1})}${F('அதிகாரப்பூர்வ URL','url',{t:'url',req:1,ph:'https://'})}<div class="fld full"><button class="btn sm">மூலம் சேர்</button></div></form></div>`;
 }
+function tcAllReviewPanel(){
+ if(S.allReview.status==='idle')return '<div class="panel"><p>மூன்று வகை வேலைவாய்ப்பு சரிபார்ப்பு பதிவுகளைப் பார்க்க கீழே புதுப்பிக்கவும்.</p><button class="btn" data-a="allReviewRefresh">பட்டியலை ஏற்று</button></div>';
+ if(S.allReview.status==='loading')return '<div class="panel"><p>மூன்று வகை வேலைவாய்ப்புகளும் ஏற்றப்படுகின்றன…</p></div>';
+ if(S.allReview.status==='error')return '<div class="panel"><p class="warn">'+esc(S.allReview.error)+'</p><button class="btn" data-a="allReviewRefresh">மீண்டும் முயற்சி செய்</button></div>';
+ const rows=S.allReview.rows||[],counts={government:rows.filter(x=>x.type==='government').length,private:rows.filter(x=>x.type==='private').length,international:rows.filter(x=>x.type==='international').length};
+ const selected=rows.find(x=>x.type+':'+x.id===S.allReview.selected);
+ const list=rows.length?rows.map(x=>'<div class="panel" style="margin:10px 0"><div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0;flex:1"><b>'+esc(x.title)+'</b><p class="hint" style="margin:4px 0">'+esc(x.category)+' · '+esc(x.source)+' · '+(x.status==='needs_edit'?'தகவல் குறைவு / திருத்தம் தேவை':'சரிபார்ப்பு நிலுவை')+'</p><a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">அதிகாரப்பூர்வ வேலை அறிவிப்பைப் பார்க்க</a></div><div class="acts"><button class="btn alt sm" data-a="allReviewSelect" data-type="'+x.type+'" data-id="'+x.id+'">முழு விவரம் திற</button><button class="btn bad sm" data-a="allReviewDelete" data-type="'+x.type+'" data-id="'+x.id+'">நீக்கு</button></div></div></div>').join(''):'<div class="empty">தற்போது சரிபார்ப்புக்காகக் காத்திருக்கும் புதிய வேலைவாய்ப்புகள் இல்லை.</div>';
+ let detail='';
+ if(selected){
+  const r=selected.record;
+  const payload=selected.type==='government'?{title:r.title,generated_title:r.generated_title,official_url:r.official_url,category:r.category,status:r.status,notice_details:r.details,verification:r.verification,ai_extraction_status:r.ai_extraction_status,ai_extraction_error:r.ai_extraction_error,vacancies:r.vacancies,salary_text:r.salary_text,qualification:r.qualification,age_limit:r.age_limit,location:r.location,application_start:r.application_start,application_end:r.application_end,selection_process:r.selection_process,official_apply_url:r.official_apply_url,admin_notes:r.admin_notes}:{title:r.title,official_url:r.official_url,country:r.country,region:r.region,source_type:r.source_type,discovery_context:r.discovery_context,verification:r.verification};
+  detail='<div class="panel"><div class="sh"><h3>தேர்ந்தெடுத்த வேலைவாய்ப்பு – முழு விவரம்</h3><button class="btn alt sm" data-a="allReviewSelect" data-type="'+selected.type+'" data-id="'+selected.id+'">மூடு</button></div><p><b>'+esc(selected.title)+'</b></p><a href="'+esc(selected.url)+'" target="_blank" rel="noopener noreferrer">அதிகாரப்பூர்வ மூலத்தைத் திற</a><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:var(--bg);padding:12px;border-radius:9px;font:12px/1.6 ui-monospace,monospace">'+esc(JSON.stringify(payload,null,2))+'</pre><button class="btn bad" data-a="allReviewDelete" data-type="'+selected.type+'" data-id="'+selected.id+'">இந்தச் சரிபார்ப்பு பதிவை நீக்கு</button></div>';
+ }
+ return '<div class="panel"><div class="sh"><h3>மூன்று வகை வேலைவாய்ப்பு சரிபார்ப்பு ('+rows.length+')</h3><button class="btn alt sm" data-a="allReviewRefresh">புதுப்பி</button></div><div class="stats"><div class="stat"><b>'+counts.government+'</b><span>அரசு வேலை</span></div><div class="stat"><b>'+counts.private+'</b><span>தனியார் வேலை</span></div><div class="stat"><b>'+counts.international+'</b><span>சர்வதேச வேலை</span></div></div><p class="hint">முக்கிய தகவல் விடுபட்டிருந்தாலும், அதிகாரப்பூர்வ இணைப்பு அல்லது காலக்கெடு உறுதியாக இல்லாவிட்டாலும் வெளியிடப்படாது. முழு விவரத்தைத் திறந்து நீங்களே பார்க்கலாம். நீக்கு என்பது வெளியிடப்படாத சரிபார்ப்பு பதிவை மட்டுமே நீக்கும்; ஏற்கெனவே வெளியான Job Posts பாதிக்கப்படாது.</p>'+list+'</div>'+detail;
+}
 function autoTab(t){
   const C=S.settings.auto,st=AU.stats;
   const stats=`<div class="stats"><div class="stat"><b>${st.fetched}</b><span>எடுக்கப்பட்டவை</span></div><div class="stat"><b>${st.pub}</b><span>தானாக வெளியானவை</span></div><div class="stat"><b>${AU.queue.length}</b><span>சரிபார்ப்பில்</span></div><div class="stat"><b>${st.dup}</b><span>நகல் தவிர்ப்பு</span></div></div>`;
@@ -1278,9 +1309,21 @@ function autoTab(t){
     return '<div class="panel"><div class="sh"><h3>திருத்த வேண்டிய அரசு வேலைவாய்ப்புகள் ('+rows.length+')</h3><button class="btn alt sm" data-a="autoReviewRefresh">புதுப்பி</button></div><p class="hint">ஒவ்வொரு அறிவிப்பையும் திறந்து அதிகாரப்பூர்வ அறிவிப்புடன் ஒப்பிட்டு விவரங்களை நிரப்புங்கள். சந்தேகம் உள்ளவை வெளியிடப்படாது.</p>'+list+'</div>'+(selected?govReviewEditor(selected):'');
   }
 
+  if(t==='allrev')b=tcAllReviewPanel();
   if(t==='cmp')return `<div class="panel"><h3>உண்மையான வேலை மோசடி புகார்கள்</h3><p class="hint">மாதிரி / கற்பனைப் புகார் பதிவுகள் இங்கே காட்டப்படாது. இணையதளத்தில் பயனர்கள் சமர்ப்பித்த உண்மையான புகார்கள், அவர்களின் விவரங்கள், ஆதாரக் கோப்புகள் மற்றும் நிர்வாகப் பதில்களைப் பாதுகாப்பாகப் பார்க்க கீழே உள்ள புகார் நிர்வாகத்தைத் திறக்கவும்.</p><p style="margin-top:14px"><a class="btn" href="admin.html">உண்மையான புகார்களைப் பார்க்கவும்</a></p></div>`;
 }
 Object.assign(A,{
+  allReviewRefresh:()=>tcLoadAllJobReviewQueue(),
+  allReviewSelect:t=>{S.allReview.selected=t.dataset.type+':'+t.dataset.id;render()},
+  allReviewDelete:async t=>{
+    const type=t.dataset.type,id=t.dataset.id;
+    if(!['government','private','international'].includes(type)||!id)return;
+    if(!confirm('இந்தச் சரிபார்ப்பு பதிவை மட்டும் நிரந்தரமாக நீக்கவா? வெளியிடப்பட்ட வேலைப் பதிவுகள் பாதிக்கப்படாது.'))return;
+    t.disabled=true;
+    const {data,error}=await tcAuthClient.rpc('tc_admin_delete_unpublished_job_review',{p_review_type:type,p_review_id:id});
+    if(error||!data?.ok){toast('நீக்க முடியவில்லை: '+(error?.message||'இந்தப் பதிவு நீக்க அனுமதிக்கப்படவில்லை.'));t.disabled=false;return}
+    S.allReview.selected=null;toast('சரிபார்ப்பு பதிவு நீக்கப்பட்டது.');await tcLoadAllJobReviewQueue();
+  },
   autoRun:t=>runAuto(t.dataset.t),
   autoSrcDel:(t,e)=>{e.preventDefault();const a=S.settings.auto.src[t.dataset.t],i=a.findIndex(x=>x.id===t.dataset.id);if(i>-1)a.splice(i,1);render()},
   autoOk:t=>{const i=AU.queue.findIndex(x=>x.qid===+t.dataset.id);if(i<0)return;const x=AU.queue.splice(i,1)[0],a=addJob(x.job);x.rec.s='pub';x.rec.jid=a.id;x.rec.why='கைமுறை அனுமதி';AU.stats.pub++;log('ஆட்டோ வரிசையிலிருந்து வெளியீடு: '+a.post);render()},
