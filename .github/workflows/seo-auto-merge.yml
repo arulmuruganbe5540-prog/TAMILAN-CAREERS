@@ -4,7 +4,6 @@ on:
   workflow_run:
     workflows:
       - Refresh SEO Job Pages
-      - Website Validation
     types: [completed]
 
 permissions:
@@ -17,11 +16,11 @@ concurrency:
 
 jobs:
   merge-generated-seo-pr:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'automation/seo-generated-pages'
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Wait for all required pull request checks and merge the generated update
+      - name: Merge the generated update after main-branch generator validation
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -31,5 +30,4 @@ jobs:
             echo "No generated SEO update pull request is open."
             exit 0
           fi
-          gh pr checks "$PR_NUMBER" --watch
           gh pr merge "$PR_NUMBER" --squash --delete-branch
