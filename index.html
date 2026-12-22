@@ -1498,7 +1498,7 @@ Object.assign(A,{lang:()=>{LANG=LANG==='ta'?'en':'ta';render()}});
 const EX={empTabs:{},seekTabs:{},saTabs:{}},EXT={},X={};
 S.x={lt:'map',test:null,results:[],qb:[],msgs:[],ivs:[],calls:[],ver:{},hrs:[],notes:{},nid:{iv:1,msg:1,call:1,hr:1,qb:1},guide:{},ready:{},sel:0,aflt:'',cmap:'c12',
  scam:['registration fee','processing fee','security deposit','advance payment','முன்பணம்','முன்கட்டணம்','பதிவுக் கட்டணம்','guaranteed job','100% job','whatsapp only','visa fee'],
- domain:'https://www.tamilancareers.in',mock:{sub:'all',n:10},ivf:{}};
+ domain:'https://tamilancareers.in',mock:{sub:'all',n:10},ivf:{}};
 const nx=k=>S.x.nid[k]++;
 const STG=[['applied','சமர்ப்பிக்கப்பட்டது'],['short','Shortlist'],['iv','நேர்காணல்'],['offer','Offer'],['hired','தேர்வு செய்யப்பட்டார்'],['rej','நிராகரிப்பு']];
 const stl=k=>(STG.find(x=>x[0]===k)||[0,k])[1];
@@ -1526,7 +1526,7 @@ const normApps=()=>S.apps.forEach((a,i)=>{if(!a.id)a.id=i+1;if(!a.stage)a.stage=
 function setM(n,v,prop){let m=document.head.querySelector(prop?`meta[property="${n}"]`:`meta[name="${n}"]`);if(!m){m=document.createElement('meta');m.setAttribute(prop?'property':'name',n);document.head.appendChild(m)}m.setAttribute('content',v)}
 const TT={home:['tamilancareers.in – அரசு, தனியார், வெளிநாட்டு வேலை வாய்ப்புகள்','தமிழில் அரசு வேலை, தனியார் வேலை, வெளிநாட்டு வேலை அறிவிப்புகள் — தகுதி, சம்பளம், கடைசி தேதி, விண்ணப்பிக்கும் முறை, தேர்வுப் பயிற்சியுடன்.'],govt:['அரசு வேலை 2026 – மத்திய & மாநில அறிவிப்புகள்','தகுதி, துறை, மாநிலம் வாரியாக அரசு வேலை அறிவிப்புகள். விண்ணப்பிக்கும் முறை, பாடத்திட்டம், மாதிரித் தேர்வுடன்.'],private:['தனியார் வேலை வாய்ப்புகள் – A முதல் Z','இந்தியா முழுவதும் தனியார் நிறுவன வேலைகள், தேவையான திறன்கள், நேர்காணல் குறிப்புகளுடன்.'],intl:['வெளிநாட்டு வேலை வாய்ப்புகள் – சரிபார்க்கப்பட்ட ஏஜென்சிகள்','நாடு வாரியாக வெளிநாட்டு வேலைகள்; ஆவணங்கள், ஒப்பந்தம், மோசடி எச்சரிக்கையுடன்.'],learn:['கற்றல் மையம் – தேர்வு வழிகாட்டி & மாதிரித் தேர்வு','TNPSC, SSC, ரயில்வே, வங்கி தேர்வு வழிகாட்டிகள், இலவச மாதிரித் தேர்வு, திறன் பாதைகள்.'],about:['எங்களைப் பற்றி | tamilancareers.in','தளத்தின் நோக்கம், உள்ளடக்கம் எழுதும் முறை.'],contact:['தொடர்புக்கு | tamilancareers.in','புகார், கருத்து, வேலை அறிவிப்பு அனுப்ப.'],privacy:['தனியுரிமைக் கொள்கை | tamilancareers.in','உங்கள் தகவல் எவ்வாறு பயன்படுத்தப்படுகிறது.'],terms:['விதிமுறைகள் | tamilancareers.in','தளத்தைப் பயன்படுத்தும் விதிமுறைகள்.'],disclaimer:['மறுப்புரை | tamilancareers.in','தகவல் தொகுப்பு பற்றிய மறுப்புரை.']};
 function seoHead(p,id){
-  const base=S.x.domain.replace(/\/$/,''),priv=['seeker','employer','admin','superadmin','iv','guide'].includes(p);
+  const base='https://tamilancareers.in',priv=['seeker','employer','admin','superadmin','iv','guide'].includes(p);
   let t=(TT[p]||TT.home)[0],d=(TT[p]||TT.home)[1],path='/'+(p==='home'?'':p+(id?'/'+id:'')),ld=[];
   const j=p==='job'?jobOf(id):null;
   if(j){t=j.title+' | tamilancareers.in';d=j.metaDesc||makeDesc(j);path='/job/'+(j.slug||j.id);
@@ -1927,22 +1927,22 @@ Object.assign(X,{
  pubOn:t=>{const j=jobOf(t.dataset.id);j.pubOn=t.value;toast('திட்டமிடப்பட்டது')},
  runSched:()=>{let n=0;S.jobs.forEach(j=>{if(j.status==='draft'&&j.pubOn&&j.pubOn<=addDays(0)){j.status='published';j.posted=addDays(0);n++}});log('Scheduler: '+n+' வெளியீடு');toast(n+' போஸ்ட் வெளியிடப்பட்டன');render()},
  qdel:t=>{const i=S.x.qb.findIndex(q=>q.id===+t.dataset.id);if(i>-1)S.x.qb.splice(i,1);render()},
- domain:t=>{S.x.domain=t.value.trim().replace(/\/$/,'')||'https://www.tamilancareers.in';toast('சேமிக்கப்பட்டது');render()},
+ domain:t=>{S.x.domain=t.value.trim().replace(/\/$/,'')||'https://tamilancareers.in';toast('சேமிக்கப்பட்டது');render()},
  dlSm:()=>dlf('sitemap.xml',sitemapXml(),'application/xml'),
- dlRb:()=>dlf('robots.txt',`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /superadmin\nDisallow: /seeker\nDisallow: /employer\nSitemap: ${S.x.domain}/sitemap.xml\n`,'text/plain'),
+ dlRb:()=>dlf('robots.txt',`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /superadmin\nDisallow: /seeker\nDisallow: /employer\nSitemap: https://tamilancareers.in/sitemap.xml\n`,'text/plain'),
  dlAds:()=>dlf('ads.txt',`google.com, ${(S.settings.adsense||'').replace('ca-','')}, DIRECT, f08c47fec0942fa0\n`,'text/plain'),
  dlPage:()=>{const j=jobOf($('#xpj').value);if(j)dlf((j.slug||'job-'+j.id)+'.html',staticHtml(j),'text/html')},
  dlBak:()=>dlf('tamilancareers-backup-'+addDays(0)+'.json',JSON.stringify(S,(k,v)=>v instanceof Set?{__set:[...v]}:v),'application/json'),
  dlLog:()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';dlf('audit-log.csv','\ufefftime,event\n'+S.logs.map(l=>q(l.t)+','+q(l.m)).join('\n'),'text/csv')},
  restore:t=>{const f=t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);for(const k in o){const v=o[k];if(v&&v.__set)S[k]=new Set(v.__set);else if(isO(v)&&isO(S[k]))Object.assign(S[k],v);else S[k]=v}S.session={role:'super'};toast('மீட்டமைக்கப்பட்டது ✓');render()}catch(e){toast('கோப்பு தவறானது')}};r.readAsText(f)},
  afil:t=>{S.x.audq=t.value;render()}});
-function sitemapXml(){const b=S.x.domain.replace(/\/$/,''),u=[],add=(p,pr,fr,d)=>u.push([b+p,pr,fr,d||addDays(0)]);
+function sitemapXml(){const b='https://tamilancareers.in',u=[],add=(p,pr,fr,d)=>u.push([b+p,pr,fr,d||addDays(0)]);
   ['','govt','private','intl','learn','faq','about','contact','privacy','terms','disclaimer','cookie','grievance','editorial','advertise','copyright','sitemap'].forEach(p=>add('/'+p,p?'0.7':'1.0','daily'));
   ST.forEach(s=>add('/state/'+s.id,'0.6','daily'));QUALS.forEach(q=>add('/qual/'+q[0],'0.6','daily'));DEPTS.forEach(d=>add('/dept/'+d[0],'0.6','daily'));Object.keys(EXAMS).forEach(k=>add('/exam/'+k,'0.7','weekly'));
   pub().forEach(j=>add('/job/'+(j.slug||j.id),'0.8','daily',j.posted));
   const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(a=>`<url><loc>${x(a[0])}</loc><lastmod>${a[3]}</lastmod><changefreq>${a[2]}</changefreq><priority>${a[1]}</priority></url>`).join('\n')}\n</urlset>\n`}
-function staticHtml(j){const b=S.x.domain,t=j.title,d=j.metaDesc||makeDesc(j),rows=[['நிறுவனம்',j.org],['பதவி',j.post],['காலியிடம்',j.vac],['தகுதி',(j.qual||[]).map(q=>QN[q]).join(', ')],['சம்பளம்',j.salary],['கடைசி தேதி',fmt(j.lastDate)],['இடம்',loc(j)]].filter(r=>r[1]);
+function staticHtml(j){const b='https://tamilancareers.in',t=j.title,d=j.metaDesc||makeDesc(j),rows=[['நிறுவனம்',j.org],['பதவி',j.post],['காலியிடம்',j.vac],['தகுதி',(j.qual||[]).map(q=>QN[q]).join(', ')],['சம்பளம்',j.salary],['கடைசி தேதி',fmt(j.lastDate)],['இடம்',loc(j)]].filter(r=>r[1]);
   return `<!doctype html><html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t)} | tamilancareers.in</title><meta name="description" content="${esc(d)}"><link rel="canonical" href="${esc(b)}/job/${esc(j.slug||j.id)}"><meta property="og:title" content="${esc(t)}"><meta property="og:description" content="${esc(d)}"><script type="application/ld+json">${jsonld(j).replace(/</g,'\\u003c')}<\/script><style>body{font-family:'Noto Sans Tamil',Arial,sans-serif;max-width:760px;margin:20px auto;padding:0 16px;line-height:1.8}table{border-collapse:collapse;width:100%}td{border:1px solid #ddd;padding:8px}td:first-child{background:#f5f3ff;font-weight:700;width:35%}</style></head><body><nav><a href="${esc(b)}/">tamilancareers.in</a></nav><h1>${esc(t)}</h1><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>${uniqueBody(j).map(p=>`<p>${esc(p)}</p>`).join('')}${j.applyUrl&&j.applyUrl!=='#'?`<p><a href="${esc(j.applyUrl)}" rel="noopener nofollow">அதிகாரப்பூர்வ இணைப்பு</a></p>`:''}<p><small>விண்ணப்பிக்கும் முன் அதிகாரப்பூர்வ அறிவிப்பைச் சரிபார்க்கவும்.</small></p></body></html>`}
 FORMS.bulk=f=>{const lines=new FormData(f).get('csv').toString().split('\n').map(x=>x.trim()).filter(Boolean);let n=0,bad=0;
   lines.forEach(l=>{const c=l.split('|').map(x=>x.trim());if(c.length<4||!['govt','pvt','intl'].includes(c[0])){bad++;return}const j={type:c[0],org:c[1],post:c[2],vac:+c[3]||0,qual:(c[4]||'').split(',').map(x=>x.trim()).filter(x=>QUALS.some(q=>q[0]===x)),salary:c[5]||'',lastDate:c[6]||addDays(30),status:'draft',slugText:c[1]+' '+c[2],applyUrl:c[8]||'#'};
