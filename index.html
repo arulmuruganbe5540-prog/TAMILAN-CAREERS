@@ -949,6 +949,7 @@ function pSuper(){
   if(t==='ctc')b='<div class="panel"><h3>புகார்கள் & தொடர்புச் செய்திகள்</h3><p class="hint">இணையதளத்தில் பெறப்படும் புகார்கள், தொடர்புச் செய்திகள், ஆதாரக் கோப்புகள் மற்றும் நிர்வாகப் பதில்களைப் பாதுகாப்பாக நிர்வகிக்கவும்.</p><p style="margin-top:14px"><a class="btn" href="admin.html">புகார் நிர்வாகத்தைத் திறக்கவும்</a></p></div>';
   if(t==='adv')b=roadmapBody(true);
   if(AT.includes(t))b=autoTab(t);
+  if(t==='allrev')b=tcAllReviewPanel();
   if(EX.saTabs[t])b=EX.saTabs[t]();
   const loadWarning=S.saLoadErrors?.length?`<div class="panel" role="status" style="margin:0 0 14px;border:1px solid var(--warn);color:var(--text)"><b>சில நிர்வாகத் தரவுகளை ஏற்ற முடியவில்லை</b><p class="hint">கீழே உள்ள பகுதிகள் கிடைக்கும் தரவுடன் தொடர்ந்து செயல்படும். தோல்வியடைந்த தரவு இணைப்புகள்: ${S.saLoadErrors.map(esc).join(' · ')}</p><button class="btn alt sm" data-a="saReload">மீண்டும் ஏற்று</button></div>`:'';
   const saMenu=nav.map(g=>g[0]==='-'?'<h4>'+g[1]+'</h4>':'<button class="'+(t===g[0]?'on':'')+'" data-a="setTab" data-k="saTab" data-v="'+g[0]+'">'+g[1]+'</button>').join('');
