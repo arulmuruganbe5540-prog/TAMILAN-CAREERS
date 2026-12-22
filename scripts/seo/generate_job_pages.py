@@ -142,6 +142,7 @@ def render_job(row: dict, slug: str) -> str:
         ("Application starts", date_only(row.get("application_start"))),
         ("Last date", closing),
         ("Selection process", plain(row.get("selection_process"))),
+        ("Application method", plain(row.get("application_method"))),
         ("Notification number", notification),
     ]
     detail_html = "\n".join(
