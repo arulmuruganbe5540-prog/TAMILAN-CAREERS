@@ -1,0 +1,35 @@
+name: Auto-merge validated SEO page updates
+
+on:
+  workflow_run:
+    workflows:
+      - Refresh SEO Job Pages
+      - Website Validation
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: tamilan-careers-seo-auto-merge
+  cancel-in-progress: false
+
+jobs:
+  merge-generated-seo-pr:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'automation/seo-generated-pages'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Wait for all required pull request checks and merge the generated update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          PR_NUMBER="$(gh pr list --state open --base main --head arulmuruganbe5540-prog:automation/seo-generated-pages --json number,title --jq '.[] | select(.title == "Refresh published government job SEO pages") | .number' | head -n 1)"
+          if [ -z "$PR_NUMBER" ]; then
+            echo "No generated SEO update pull request is open."
+            exit 0
+          fi
+          gh pr checks "$PR_NUMBER" --watch
+          gh pr merge "$PR_NUMBER" --squash --delete-branch
