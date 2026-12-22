@@ -30,7 +30,7 @@ assert 'User-agent: *' in R and 'Allow: /' in R and 'Sitemap: https://tamilancar
 assert "slug:String(row.slug||'')" in H and "const jobHref=j=>j.type==='govt'?" in H
 u=ET.fromstring(S); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 urls={x.text for x in u.findall('s:url/s:loc',ns)}
-required={'https://tamilancareers.in/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html'}
+required={'https://tamilancareers.in/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html','https://tamilancareers.in/support.html'}
 assert required.issubset(urls)
 assert len(urls)==len(u.findall('s:url/s:loc',ns))
 for url in urls:
@@ -46,6 +46,13 @@ for url in urls:
   schema=re.search(r'<script type="application/ld\\+json" id="jobposting-schema">(.*?)</script>',content,re.S)
   assert schema and json.loads(schema.group(1))['@type']=='JobPosting'
 assert (ROOT/'scripts/seo/generate_job_pages.py').is_file()
+assert '<link rel="canonical" href="https://tamilancareers.in/privacy.html">' in P
+D=(ROOT/'disclaimer.html').read_text(encoding='utf-8')
+C=(ROOT/'support.html').read_text(encoding='utf-8')
+A=(ROOT/'admin.html').read_text(encoding='utf-8')
+assert '<link rel="canonical" href="https://tamilancareers.in/disclaimer.html">' in D
+assert '<link rel="canonical" href="https://tamilancareers.in/support.html">' in C
+assert '<meta name="robots" content="noindex,nofollow">' in A
 subprocess.run(['python3','-m','py_compile',str(ROOT/'scripts/seo/generate_job_pages.py')],check=True)
 nav=H[H.index('function shell('):H.index('/* ---------- public pages ---------- */')]
 assert "['govt','அரசு வேலை']" in nav and "['private','தனியார் வேலை']" in nav and "['intl','வெளிநாட்டு வேலை']" in nav
