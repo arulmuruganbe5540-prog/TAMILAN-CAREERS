@@ -548,6 +548,12 @@ Deno.serve(async (req: Request) => {
       let aiReview: Record<string, unknown>;
       try {
         aiReview = await runGeminiReview(analysis.fields, candidate.title || "", source.source_name);
+        if (!analysis.fields.application_link_verified) {
+          aiReview.admin_recommendation = "NeedsMoreChecks";
+          aiReview.human_approval_required = true;
+          const missing = Array.isArray(aiReview.missing_or_unclear) ? aiReview.missing_or_unclear : [];
+          aiReview.missing_or_unclear = [...missing, "Official application link could not be independently reached."].slice(0, 8);
+        }
         if (analysis.locationConflict) {
           aiReview.admin_recommendation = "NeedsMoreChecks";
           aiReview.human_approval_required = true;
