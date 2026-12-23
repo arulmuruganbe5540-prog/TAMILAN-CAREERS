@@ -355,7 +355,7 @@ async function runGeminiReview(fields: Record<string, unknown>, candidateTitle: 
 
 
 function wordShingles(value: string, size = 7) {
-  const words = clean(value, 12000).toLowerCase().normalize("NFKC").match(/[\\p{L}\\p{N}]+/gu) || [];
+  const words = clean(value, 12000).toLowerCase().normalize("NFKC").match(/[\p{L}\p{N}]+/gu) || [];
   const set = new Set<string>();
   for (let i = 0; i + size <= words.length; i++) set.add(words.slice(i, i + size).join(" "));
   return set;
@@ -425,15 +425,15 @@ ${JSON.stringify(facts).slice(0, 11500)}`;
   const benefits = section(parsed.salary_and_benefits);
   const apply = clean(parsed.how_to_apply, 500);
   const description = [
-    overview ? "Role Overview\\n" + overview : "",
-    responsibilities.length ? "Key Responsibilities\\n" + responsibilities.map((x:string)=>"• "+x).join("\\n") : "",
-    eligibility.length ? "Eligibility\\n" + eligibility.map((x:string)=>"• "+x).join("\\n") : "",
-    skills.length ? "Relevant Skills\\n" + skills.map((x:string)=>"• "+x).join("\\n") : "",
-    conditions.length ? "Work Details\\n" + conditions.map((x:string)=>"• "+x).join("\\n") : "",
-    benefits.length ? "Salary and Benefits\\n" + benefits.map((x:string)=>"• "+x).join("\\n") : "",
-    apply ? "How to Apply\\n" + apply : ""
-  ].filter(Boolean).join("\\n\\n");
-  const sourceWords = sourceDescription.trim().split(/\\s+/).length;
+    overview ? "Role Overview\n" + overview : "",
+    responsibilities.length ? "Key Responsibilities\n" + responsibilities.map((x:string)=>"• "+x).join("\n") : "",
+    eligibility.length ? "Eligibility\n" + eligibility.map((x:string)=>"• "+x).join("\\n") : "",
+    skills.length ? "Relevant Skills\n" + skills.map((x:string)=>"• "+x).join("\\n") : "",
+    conditions.length ? "Work Details\n" + conditions.map((x:string)=>"• "+x).join("\\n") : "",
+    benefits.length ? "Salary and Benefits\n" + benefits.map((x:string)=>"• "+x).join("\\n") : "",
+    apply ? "How to Apply\n" + apply : ""
+  ].filter(Boolean).join("\n\n");
+  const sourceWords = sourceDescription.trim().split(/\s+/).length;
   const generatedWords = description.trim().split(/\\s+/).length;
   const overlap = phraseOverlapRatio(sourceDescription, description);
   if (!overview || generatedWords < 100 || sourceWords < 80 || overlap > 0.08) {
