@@ -1477,7 +1477,7 @@ Object.assign(A,{
   toast('வேலைவாய்ப்பு படம் பதிவேற்றப்பட்டது. திருத்தங்களைச் சேமிக்கவும்.');
  },
  autoReviewSelect:t=>{S.govReview.selected=t.dataset.id;render();window.scrollTo({top:0,behavior:'auto'})},
- autoReviewClose:()=>{S.govReview.selected=null;render()},
+ autoReviewClose:()=>{S.govReview.selected=null;if(S.saTab==='jobhub')S.allReview.selected=null;render()},
  autoReviewGenerate:()=>{
   const v=govReviewValues();if(!v)return;
   const row=S.govReview.rows.find(x=>x.id===v.id),org=row?.details?.authority||'அரசு அமைப்பு',post=v.generated_title||row?.title||'அரசுப் பணி';
@@ -1499,7 +1499,7 @@ Object.assign(A,{
   const payload={generated_title:v.generated_title,generated_description:v.generated_description,vacancies:v.vacancies,salary_text:v.salary_text||null,qualification:v.qualification||null,age_limit:v.age_limit||null,location:v.location||null,application_start:v.application_start,application_end:v.application_end,selection_process:v.selection_process||null,official_apply_url:v.official_apply_url||null,image_url:v.image_url||null,meta_title:v.meta_title||null,meta_description:v.meta_description||null,status:'needs_edit',updated_at:new Date().toISOString()};
   const {error}=await tcAuthClient.from('government_notice_reviews').update(payload).eq('id',v.id);
   if(error){toast('சேமிக்க முடியவில்லை: '+error.message);return}
-  toast('திருத்தங்கள் சேமிக்கப்பட்டன');await tcLoadGovernmentReviewQueue();
+  toast('திருத்தங்கள் சேமிக்கப்பட்டன');await tcLoadGovernmentReviewQueue();if(S.saTab==='jobhub')await tcLoadAllJobReviewQueue();
  },
  autoReviewPublish:async()=>{
   const v=govReviewValues();if(!v||!tcAuthClient)return;
@@ -1511,7 +1511,7 @@ Object.assign(A,{
    p_facts_verified:v.facts_verified,p_apply_link_verified:v.apply_link_verified
   });
   if(error){toast('வெளியிட முடியவில்லை: '+error.message);return}
-  S.govReview.selected=null;toast('சரிபார்க்கப்பட்ட வேலைவாய்ப்பு வெளியிடப்பட்டது');await tcLoadGovernmentReviewQueue();await loadPublicGovtJobs();
+  S.govReview.selected=null;toast('சரிபார்க்கப்பட்ட வேலைவாய்ப்பு வெளியிடப்பட்டது');await tcLoadGovernmentReviewQueue();if(S.saTab==='jobhub')await tcLoadAllJobReviewQueue();await loadPublicGovtJobs();
  },
  autoReviewReject:async()=>{
   const v=govReviewValues();if(!v||!tcAuthClient)return;
