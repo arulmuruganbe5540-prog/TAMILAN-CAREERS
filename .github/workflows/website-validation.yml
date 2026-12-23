@@ -19,3 +19,8 @@ jobs:
           node-version: 22
       - name: Validate public website and inline JavaScript
         run: python3 tests/website/validate_site.py
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check external job analyzer
+        run: deno check supabase/functions/analyze-external-job-candidates/index.ts
