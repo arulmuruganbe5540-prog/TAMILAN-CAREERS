@@ -1,0 +1,27 @@
+name: Edge Function Validation
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/**/*.ts"
+      - "supabase/migrations/**/*.sql"
+      - ".github/workflows/edge-function-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/**/*.ts"
+      - "supabase/migrations/**/*.sql"
+
+permissions:
+  contents: read
+
+jobs:
+  check-external-job-analyzer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check external job analyzer
+        run: deno check supabase/functions/analyze-external-job-candidates/index.ts
