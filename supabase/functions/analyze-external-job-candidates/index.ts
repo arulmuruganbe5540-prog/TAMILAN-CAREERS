@@ -216,8 +216,6 @@ function extractFields(html: string, url: string, candidateTitle = "", sourceNam
   const salary = posting?.baseSalary && typeof posting.baseSalary === "object" ? posting.baseSalary as Record<string, unknown> : {};
   const salaryValue = salary.value && typeof salary.value === "object" ? salary.value as Record<string, unknown> : {};
   const validThroughStructured = first(posting?.validThrough);
-  const expiry = validThroughStructured ? new Date(validThroughStructured) : null;
-  const expired = !!(expiry && !Number.isNaN(expiry.getTime()) && expiry.getTime() < Date.now());
   const pageText = clean(html
     .replace(/<(script|style|svg|noscript|nav|footer|header)\b[\s\S]*?<\/\1>/gi, " ")
     .replace(/<\/(p|div|section|article|li|h[1-6]|br|tr)>/gi, "\n")
@@ -257,6 +255,8 @@ function extractFields(html: string, url: string, candidateTitle = "", sourceNam
   const experienceMatch = description.match(/(?:minimum|at least|more than)?\s*\d{1,2}\+?\s*(?:years?|months?)\s+(?:of\s+)?(?:relevant\s+)?experience[^.;\n]{0,120}/i);
   const datePosted = first(posting?.datePosted, parseSourceDate(postedRange?.[1]), parseSourceDate(publishedMatch?.[1]));
   const validThrough = first(validThroughStructured, parseSourceDate(postedRange?.[2]));
+  const expiry = validThrough ? new Date(validThrough) : null;
+  const expired = !!(expiry && !Number.isNaN(expiry.getTime()) && expiry.getTime() < Date.now());
   const sourceCountry = clean(candidateCountry, 120);
   const countryConflict = !!(sourceCountry && !/^(global|worldwide|multiple)$/i.test(sourceCountry) && locationCountry &&
     normalizedCountry(sourceCountry) !== normalizedCountry(locationCountry));
