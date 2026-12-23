@@ -593,13 +593,14 @@ Deno.serve(async (req: Request) => {
           const nonBlocking = missingItems.filter((item: string) => optionalPatterns.some(pattern => pattern.test(item)));
           aiReview.non_blocking_missing = nonBlocking;
           aiReview.missing_or_unclear = missingItems.filter((item: string) => !optionalPatterns.some(pattern => pattern.test(item)));
+          const blockingMissing = Array.isArray(aiReview.missing_or_unclear) ? aiReview.missing_or_unclear : [];
           aiReview.human_approval_required = !(
             aiReview.admin_recommendation === "AutoPublishEligible" &&
             Number(aiReview.confidence) >= 95 &&
             aiReview.authenticity_risk === "Low" &&
             aiReview.expiry_risk === "Low" &&
             Array.isArray(aiReview.scam_signals) && aiReview.scam_signals.length === 0 &&
-            aiReview.missing_or_unclear.length === 0
+            blockingMissing.length === 0
           );
         }
         if (!analysis.fields.application_link_verified) {
