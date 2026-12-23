@@ -33,6 +33,18 @@ class NormalizePostgresUrlTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 normalize_database_url(value)
 
+    def test_rejects_invalid_port_and_fragment(self):
+        for value in (
+            "postgresql://postgres:password@db.example.com:70000/postgres",
+            "postgresql://postgres:password@db.example.com/postgres#unexpected",
+        ):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                normalize_database_url(value)
+
+    def test_rejects_missing_database_path(self):
+        with self.assertRaises(ValueError):
+            normalize_database_url("postgresql://postgres:password@db.example.com")
+
 
 if __name__ == "__main__":
     unittest.main()
