@@ -176,17 +176,20 @@ function trustedApplicationHost(host: string, sourceBase: string, sourceName: st
 async function verifyApplicationLink(value: unknown, sourceBase: string, sourceName: string) {
   if (!value) return false;
   let current: URL;
-  try { current = new URL(String(value)); } catch { return false; }
+  try { current = new URL(String(value).replace(/&amp;/gi, "&")); } catch { return false; }
   for (let hop = 0; hop <= 3; hop++) {
     if (current.protocol !== "https:" || !safeHost(current.hostname) ||
         !trustedApplicationHost(current.hostname, sourceBase, sourceName)) return false;
     let response: Response;
     try {
-      response = await fetch(current.toString(), { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(9000) });
-      if (response.status === 405 || response.status === 501) {
-        await response.body?.cancel().catch(() => {});
-        response = await fetch(current.toString(), { method: "GET", headers: { "Range": "bytes=0-0" }, redirect: "manual", signal: AbortSignal.timeout(9000) });
-      }
+      // Some official ATS platforms reject HEAD requests but serve the same public
+      // application route to a small ranged GET. Never follow redirects implicitly.
+      response = await fetch(current.toString(), {
+        method: "GET",
+        headers: { "Range": "bytes=0-0", "Accept": "text/html,application/xhtml+xml,*/*" },
+        redirect: "manual",
+        signal: AbortSignal.timeout(12000),
+      });
     } catch { return false; }
     if (response.status >= 200 && response.status < 300) {
       await response.body?.cancel().catch(() => {});
@@ -282,7 +285,7 @@ function extractFields(html: string, url: string, candidateTitle = "", sourceNam
     salary_currency: first(salary.currency, salaryValue.currency),
     salary_text: clean(first(posting?.baseSalary), 500),
     vacancies: first(posting?.totalJobOpenings, posting?.numberOfPositions),
-    application_url: first(posting?.applicationUrl, applyHref),
+    application_url: clean(first(posting?.applicationUrl, applyHref), 2000).replace(/&amp;/gi, "&"),
     application_link_verified: false,
     page_verified: true,
     official_url: url,
