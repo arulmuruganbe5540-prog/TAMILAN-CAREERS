@@ -436,7 +436,7 @@ async function tcLoadAllJobReviewQueue(){
  S.allReview={...S.allReview,status:'loading',error:''};render();
  const [gov,external]=await Promise.all([
   tcAuthClient.from('government_notice_reviews').select('id,title,official_url,category,details,verification,status,ai_extraction_status,ai_extraction_error,generated_title,generated_description,vacancies,salary_text,qualification,age_limit,location,application_start,application_end,selection_process,official_apply_url,admin_notes,created_at').in('status',['pending','needs_edit']).is('published_job_id',null).order('created_at',{ascending:false}).limit(200),
-  tcAuthClient.from('external_job_candidates').select('id,title,official_url,country,region,source_type,source_id,discovery_context,verification,status,discovered_at,updated_at').eq('status','pending').is('published_job_id',null).order('discovered_at',{ascending:false}).limit(300)
+  tcAuthClient.from('external_job_candidates').select('id,title,official_url,country,region,source_type,source_id,discovery_context,verification,status,discovered_at,updated_at').in('status',['pending','needs_review','ready']).is('published_job_id',null).order('discovered_at',{ascending:false}).limit(300)
  ]);
  if(gov.error||external.error){S.allReview={...S.allReview,status:'error',error:[gov.error?.message,external.error?.message].filter(Boolean).join(' · ')||'சரிபார்ப்பு பதிவுகளைப் பெற முடியவில்லை.'};render();return}
  const rows=[
@@ -1383,7 +1383,7 @@ Object.assign(A,{
     const id=root.dataset.id,title=get('title'),official_url=get('official_url');
     if(!title||!/^https:\/\//i.test(official_url)){toast('வேலைத் தலைப்பும் https:// அதிகாரப்பூர்வ இணைப்பும் அவசியம்');return}
     const payload={title,official_url,country:get('country')||null,region:get('region')||null,updated_at:new Date().toISOString()};
-    const {data,error}=await tcAuthClient.from('external_job_candidates').update(payload).eq('id',id).eq('status','pending').is('published_job_id',null).select('id').maybeSingle();
+    const {data,error}=await tcAuthClient.from('external_job_candidates').update(payload).eq('id',id).in('status',['pending','needs_review','ready']).is('published_job_id',null).select('id').maybeSingle();
     if(error||!data){toast('திருத்தங்களைச் சேமிக்க முடியவில்லை: '+(error?.message||'பதிவு மாற்றப்படவில்லை அல்லது அனுமதி இல்லை.'));return}
     toast('திருத்தங்கள் சேமிக்கப்பட்டன. பதிவு Pending நிலையிலேயே உள்ளது.');await tcLoadAllJobReviewQueue();
   },
