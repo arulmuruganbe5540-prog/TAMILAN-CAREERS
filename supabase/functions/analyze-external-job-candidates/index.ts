@@ -262,7 +262,7 @@ function extractFields(html: string, url: string, candidateTitle = "", sourceNam
     normalizedCountry(sourceCountry) !== normalizedCountry(locationCountry));
   const locationConflict = countryConflict || !!(structuredLocation && descriptionLocation &&
     normalizedPlace(structuredLocation.split(",")[0]) !== normalizedPlace(descriptionLocation.split(",")[0]));
-  const fields = {
+  const fields: Record<string, unknown> = {
     title: clean(first(posting?.title, meta(html, "og:title"), meta(html, "twitter:title"), candidateTitle), 180),
     company: clean(first(org.name, meta(html, "og:site_name"), /cognizant/i.test(sourceName) ? "Cognizant" : ""), 180),
     description,
