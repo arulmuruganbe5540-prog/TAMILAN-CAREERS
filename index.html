@@ -1349,7 +1349,8 @@ function autoTab(t){
     if(S.govReview.status==='idle')return '<div class="panel"><p>உண்மையான அரசு வேலைவாய்ப்பு சரிபார்ப்பு பட்டியலைப் பார்க்க புதுப்பிக்கவும்.</p><button class="btn" data-a="autoReviewRefresh">பட்டியலை ஏற்று</button></div>';
     if(S.govReview.status==='loading')return '<div class="panel"><p>அரசு அறிவிப்புகள் ஏற்றப்படுகின்றன…</p></div>';
     if(S.govReview.status==='error')return '<div class="panel"><p class="warn">'+esc(S.govReview.error)+'</p><button class="btn" data-a="autoReviewRefresh">மீண்டும் முயற்சி செய்</button></div>';
-    const rows=S.govReview.rows||[];const selected=rows.find(x=>x.id===S.govReview.selected);
+    const rows=S.govReview.rows||[];const selected=rows.find(x=>String(x.id)===String(S.govReview.selected));
+    if(selected)return govReviewEditor(selected);
     const list=rows.length?rows.map(x=>'<div class="panel" style="margin:10px 0"><div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0;flex:1"><b>'+esc(x.generated_title||x.title)+'</b><p class="hint" style="margin:4px 0">'+esc(x.details?.authority||'அரசு மூலம்')+' · '+esc(x.category)+' · '+(x.status==='needs_edit'?'திருத்தம் தேவை':'சரிபார்ப்பு நடைபெறுகிறது')+' · '+esc(x.ai_extraction_status||'pending')+'</p><a href="'+esc(x.official_url)+'" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">அதிகாரப்பூர்வ அறிவிப்பைப் பார்க்கவும்</a><p class="hint" style="margin:4px 0">கண்டறிந்த தேதி: '+new Date(x.created_at).toLocaleDateString('ta-IN')+'</p></div><button class="btn sm" data-a="autoReviewSelect" data-id="'+x.id+'">விவரங்களைத் திற / திருத்து</button></div></div>').join(''):'<div class="empty">தற்போது திருத்த வேண்டிய அரசு வேலைவாய்ப்புகள் இல்லை.</div>';
     return '<div class="panel"><div class="sh"><h3>திருத்த வேண்டிய அரசு வேலைவாய்ப்புகள் ('+rows.length+')</h3><button class="btn alt sm" data-a="autoReviewRefresh">புதுப்பி</button></div><p class="hint">ஒவ்வொரு அறிவிப்பையும் திறந்து அதிகாரப்பூர்வ அறிவிப்புடன் ஒப்பிட்டு விவரங்களை நிரப்புங்கள். சந்தேகம் உள்ளவை வெளியிடப்படாது.</p>'+list+'</div>'+(selected?govReviewEditor(selected):'');
   }
@@ -1458,7 +1459,7 @@ Object.assign(A,{
   const imageField=v.root.querySelector('[name="image_url"]');if(imageField)imageField.value=data.publicUrl;
   toast('வேலைவாய்ப்பு படம் பதிவேற்றப்பட்டது. திருத்தங்களைச் சேமிக்கவும்.');
  },
- autoReviewSelect:t=>{S.govReview.selected=t.dataset.id;render()},
+ autoReviewSelect:t=>{S.govReview.selected=t.dataset.id;render();window.scrollTo({top:0,behavior:'auto'})},
  autoReviewClose:()=>{S.govReview.selected=null;render()},
  autoReviewGenerate:()=>{
   const v=govReviewValues();if(!v)return;
