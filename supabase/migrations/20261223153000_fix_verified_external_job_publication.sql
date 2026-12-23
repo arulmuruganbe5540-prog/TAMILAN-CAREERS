@@ -87,10 +87,10 @@ BEGIN
   -- only when absent from the employer's own page; they are never guessed.
   IF nullif(btrim(p_fields->>'valid_through'),'') IS NOT NULL THEN
     BEGIN
-      IF (p_fields->>'valid_through')::timestamptz <= now() THEN
+      v_expiry := (p_fields->>'valid_through')::timestamptz::date;
+      IF v_expiry < current_date THEN
         RETURN jsonb_build_object('ok',false,'reason','expired_or_invalid_deadline');
       END IF;
-      v_expiry := (p_fields->>'valid_through')::timestamptz::date;
     EXCEPTION WHEN others THEN
       RETURN jsonb_build_object('ok',false,'reason','invalid_closing_date');
     END;
@@ -112,6 +112,9 @@ BEGIN
       RETURN jsonb_build_object('ok',false,'reason','invalid_vacancy_count');
     END IF;
     v_vacancies := (p_fields->>'vacancies')::integer;
+    IF v_vacancies < 1 THEN
+      RETURN jsonb_build_object('ok',false,'reason','zero_or_invalid_vacancy_count');
+    END IF;
   END IF;
 
   v_host := lower(substring(v_apply from '^https://([^/:?#]+)'));
@@ -164,12 +167,12 @@ BEGIN
       'source_name',s.source_name,
       'verified_fields',p_fields,
       'auto_published',true,
-      'optional_facts_not_disclosed',jsonb_build_array(
-        CASE WHEN v_vacancies IS NULL THEN 'vacancy_count' END,
-        CASE WHEN nullif(btrim(p_fields->>'salary_text'),'') IS NULL THEN 'salary' END,
-        CASE WHEN nullif(btrim(p_fields->>'education'),'') IS NULL THEN 'education' END,
-        CASE WHEN v_expiry IS NULL THEN 'closing_date' END
-      )
+      'optional_facts_not_disclosed',jsonb_strip_nulls(jsonb_build_object(
+        'vacancy_count', CASE WHEN v_vacancies IS NULL THEN true END,
+        'salary', CASE WHEN nullif(btrim(p_fields->>'salary_text'),'') IS NULL THEN true END,
+        'education', CASE WHEN nullif(btrim(p_fields->>'education'),'') IS NULL THEN true END,
+        'closing_date', CASE WHEN v_expiry IS NULL THEN true END
+      ))
     )
   ) RETURNING id INTO v_job_id;
 
