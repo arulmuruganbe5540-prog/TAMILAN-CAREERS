@@ -255,7 +255,8 @@ function extractFields(html: string, url: string, candidateTitle = "", sourceNam
   const employmentMatch = pageText.match(/(?:Job Type|Employment Type)\s*[:\-]?\s*(Full[ -]?time|Part[ -]?time|Contract|Temporary|Permanent|Internship|Fixed[ -]?term|Casual)/i)
     || pageText.match(/Work model\s+(Hybrid|Remote|On[ -]?site|Office|Full[ -]?time|Part[ -]?time)/i);
   const educationMatch = description.match(/(?:Bachelor(?:'s|’s)?|Master(?:'s|’s)?|B\.?Sc|M\.?Sc|Diploma|Higher Secondary|12th standard|10th standard|degree)[^.;\n]{0,220}/i);
-  const experienceMatch = description.match(/(?:minimum|at least|more than)?\s*\d{1,2}\+?\s*(?:years?|months?)\s+(?:of\s+)?(?:relevant\s+)?experience[^.;\n]{0,120}/i);
+  const experienceMatch = description.match(/(?:minimum|at least|more than)?\s*\d{1,2}\+?\s*(?:years?|months?)\s+(?:of\s+)?(?:relevant\s+)?experience[^.;\n]{0,120}/i)
+    || description.match(/\b(?:proven|demonstrated|prior|relevant)\s+experience\b[^.;\n]{0,180}/i);
   const datePosted = first(posting?.datePosted, parseSourceDate(postedRange?.[1]), parseSourceDate(publishedMatch?.[1]));
   const validThrough = first(validThroughStructured, parseSourceDate(postedRange?.[2]));
   const expiry = validThrough ? new Date(validThrough) : null;
@@ -515,6 +516,28 @@ Deno.serve(async (req: Request) => {
   const { data: candidates, error: candidateError } = await candidateQuery
     .order("discovered_at", { ascending: true }).limit(requestedLimit);
   if (candidateError) return reply({ error: "Could not load pending candidates", detail: candidateError.message }, 500);
+
+  // Retry transient provider failures after a cooldown, with a strict three-attempt cap.
+  // Normal analyzed candidates are not reprocessed, so the scheduled job remains bounded.
+  if (!forceAiReview && (candidates?.length || 0) < requestedLimit) {
+    const retryAfter = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+    const { data: failedCandidates, error: retryError } = await admin.from("external_job_candidates")
+      .select("id,source_id,title,official_url,country,region,source_type,verification")
+      .eq("status", "pending")
+      .eq("verification->analysis->ai_review->>status", "failed")
+      .lt("updated_at", retryAfter)
+      .order("updated_at", { ascending: true })
+      .limit(20);
+    if (retryError) return reply({ error: "Could not load retry candidates", detail: retryError.message }, 500);
+    const selectedIds = new Set((candidates || []).map((candidate: any) => candidate.id));
+    for (const candidate of failedCandidates || []) {
+      const attempts = Number(candidate.verification?.analysis?.ai_review_attempts || 0);
+      if (attempts < 3 && !selectedIds.has(candidate.id) && (candidates?.length || 0) < requestedLimit) {
+        (candidates || []).push(candidate);
+        selectedIds.add(candidate.id);
+      }
+    }
+  }
   if (!candidates?.length) {
     const { count } = await admin.from("external_job_candidates").select("id", { count: "exact", head: true })
       .eq("status", "pending").not("verification", "cs", '{"analysis":{}}');
@@ -551,6 +574,34 @@ Deno.serve(async (req: Request) => {
       let aiReview: Record<string, unknown>;
       try {
         aiReview = await runGeminiReview(analysis.fields, candidate.title || "", source.source_name);
+        // Employer pages often do not disclose salary, opening counts, a closing
+        // date, or numeric experience years. Those omissions are informational,
+        // not blockers, unless the source itself states a value that could not be
+        // extracted. Keep these visible in the audit trail but out of the hard gate.
+        if (aiReview.status === "completed" && Array.isArray(aiReview.missing_or_unclear)) {
+          const descriptionText = String(analysis.fields.description || "");
+          const hasEducationInSource = /\b(bachelor|master|degree|diploma|graduate|qualification|educational|12th|10th|B\.?Sc|M\.?Sc)\b/i.test(descriptionText);
+          const hasNumericExperienceInSource = /\b\d{1,2}\+?\s*(?:years?|months?)\b/i.test(descriptionText);
+          const optionalPatterns = [
+            /salary|compensation|pay range/i,
+            /vacanc|number of (?:positions|openings)|headcount/i,
+            /closing date|application deadline/i,
+          ];
+          if (!analysis.fields.education && !hasEducationInSource) optionalPatterns.push(/education|degree|qualification/i);
+          if (!analysis.fields.experience && !hasNumericExperienceInSource) optionalPatterns.push(/specific years? of experience|experience requirements? not (?:specified|stated)/i);
+          const missingItems = aiReview.missing_or_unclear.map((item: unknown) => clean(item,180));
+          const nonBlocking = missingItems.filter((item: string) => optionalPatterns.some(pattern => pattern.test(item)));
+          aiReview.non_blocking_missing = nonBlocking;
+          aiReview.missing_or_unclear = missingItems.filter((item: string) => !optionalPatterns.some(pattern => pattern.test(item)));
+          aiReview.human_approval_required = !(
+            aiReview.admin_recommendation === "AutoPublishEligible" &&
+            Number(aiReview.confidence) >= 95 &&
+            aiReview.authenticity_risk === "Low" &&
+            aiReview.expiry_risk === "Low" &&
+            Array.isArray(aiReview.scam_signals) && aiReview.scam_signals.length === 0 &&
+            aiReview.missing_or_unclear.length === 0
+          );
+        }
         if (!analysis.fields.application_link_verified) {
           aiReview.admin_recommendation = "NeedsMoreChecks";
           aiReview.human_approval_required = true;
@@ -590,6 +641,9 @@ Deno.serve(async (req: Request) => {
         analysis: {
           ...analysis,
           ai_review: aiReview,
+          ai_review_attempts: aiReview.status === "failed"
+            ? Number(candidate.verification?.analysis?.ai_review_attempts || 0) + 1
+            : Number(candidate.verification?.analysis?.ai_review_attempts || 0),
           editorial,
           source_name: source.source_name,
           source_type: source.source_type,
