@@ -427,10 +427,10 @@ ${JSON.stringify(facts).slice(0, 11500)}`;
   const description = [
     overview ? "Role Overview\n" + overview : "",
     responsibilities.length ? "Key Responsibilities\n" + responsibilities.map((x:string)=>"• "+x).join("\n") : "",
-    eligibility.length ? "Eligibility\n" + eligibility.map((x:string)=>"• "+x).join("\\n") : "",
-    skills.length ? "Relevant Skills\n" + skills.map((x:string)=>"• "+x).join("\\n") : "",
-    conditions.length ? "Work Details\n" + conditions.map((x:string)=>"• "+x).join("\\n") : "",
-    benefits.length ? "Salary and Benefits\n" + benefits.map((x:string)=>"• "+x).join("\\n") : "",
+    eligibility.length ? "Eligibility\n" + eligibility.map((x:string)=>"• "+x).join("\n") : "",
+    skills.length ? "Relevant Skills\n" + skills.map((x:string)=>"• "+x).join("\n") : "",
+    conditions.length ? "Work Details\n" + conditions.map((x:string)=>"• "+x).join("\n") : "",
+    benefits.length ? "Salary and Benefits\n" + benefits.map((x:string)=>"• "+x).join("\n") : "",
     apply ? "How to Apply\n" + apply : ""
   ].filter(Boolean).join("\n\n");
   const sourceWords = sourceDescription.trim().split(/\s+/).length;
