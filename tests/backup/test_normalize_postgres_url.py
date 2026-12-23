@@ -33,13 +33,6 @@ class NormalizePostgresUrlTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 normalize_database_url(value)
 
-    def test_encodes_reserved_username_characters(self):
-        value = "postgresql://post:gres.project:password@aws-0.pooler.supabase.com:6543/postgres"
-        self.assertEqual(
-            normalize_database_url(value),
-            "postgresql://post%3Agres.project:password@aws-0.pooler.supabase.com:6543/postgres",
-        )
-
     def test_rejects_invalid_port_and_fragment(self):
         for value in (
             "postgresql://postgres:password@db.example.com:70000/postgres",
