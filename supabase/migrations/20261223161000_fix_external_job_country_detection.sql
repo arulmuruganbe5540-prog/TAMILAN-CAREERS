@@ -72,7 +72,7 @@ BEGIN
   IF lower(coalesce(v_input_country,'')) IN ('usa','us') THEN v_input_country := 'United States'; END IF;
   IF lower(coalesce(v_input_country,'')) = 'uae' THEN v_input_country := 'United Arab Emirates'; END IF;
 
-  v_country_match := regexp_match(coalesce(p_fields->>'location',''), '(?i)(?:/|,)[[:space:]]*(India|United Kingdom|United States|USA|US|UK|Canada|Australia|Singapore|Japan|Germany|France|Netherlands|Mexico|Ireland|United Arab Emirates|UAE|Saudi Arabia|Malaysia|Philippines|New Zealand|South Africa|Brazil|Poland|Spain|Italy|Sweden|Switzerland|Hong Kong|China|Indonesia|Thailand|Vietnam|Pakistan)[[:space:]]*$')
+  v_country_match := regexp_match(coalesce(p_fields->>'location',''), '(?i)(?:/|,)[[:space:]]*(India|United Kingdom|United States|USA|US|UK|Canada|Australia|Singapore|Japan|Germany|France|Netherlands|Mexico|Ireland|United Arab Emirates|UAE|Saudi Arabia|Malaysia|Philippines|New Zealand|South Africa|Brazil|Poland|Spain|Italy|Sweden|Switzerland|Hong Kong|China|Indonesia|Thailand|Vietnam|Pakistan)[[:space:]]*$');
   v_location_country := CASE WHEN v_country_match IS NULL THEN NULL ELSE v_country_match[1] END;
   IF lower(coalesce(v_location_country,'')) = 'uk' THEN v_location_country := 'United Kingdom'; END IF;
   IF lower(coalesce(v_location_country,'')) IN ('usa','us') THEN v_location_country := 'United States'; END IF;
