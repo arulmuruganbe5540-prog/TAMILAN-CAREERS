@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#123f35">
+<title>கடை தினசரி விற்பனை பதிவு</title>
+<style>
+:root{font-family:system-ui,'Noto Sans Tamil',sans-serif;color:#17231e;background:#f3f6f2}*{box-sizing:border-box}body{margin:0}header{background:#123f35;color:white;padding:18px}main{max-width:560px;margin:28px auto;padding:0 14px}.card{background:white;border:1px solid #dce5dd;border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:0 8px 28px #153b2b0b}h1{font-size:22px;margin:0 0 8px}p{line-height:1.7}.muted{color:#627168;font-size:14px}label{display:block;font-weight:650;margin:14px 0 6px}input{width:100%;padding:13px;border:1px solid #ccd8ce;border-radius:10px;font:inherit;font-size:17px}button{border:0;border-radius:10px;background:#14634d;color:white;padding:13px 16px;font:inherit;font-weight:700;width:100%;margin-top:14px}button:disabled{opacity:.5}.hidden{display:none!important}.msg{padding:12px;border-radius:10px;background:#eef5ef;margin-top:12px;white-space:pre-wrap}.error{background:#fff0ed;color:#9d2c20}.shop{font-size:18px;font-weight:800;color:#14634d}.amount{font-size:28px;font-weight:800}.logout{background:#e9efeb;color:#234337}
+</style></head><body>
+<header><strong>தினசரி கடை விற்பனை பதிவு</strong></header><main>
+<section class="card" id="phoneBox"><h1>ஊழியர் உள்நுழைவு</h1><p class="muted">சூப்பர் அட்மின் அனுமதி அளித்த தொலைபேசி எண்ணை மட்டும் பயன்படுத்தவும். SMS OTP மூலம் சரிபார்க்கப்படும்.</p>
+<label>தொலைபேசி எண்</label><input id="phone" type="tel" inputmode="tel" placeholder="+91XXXXXXXXXX" autocomplete="tel">
+<button id="sendOtp">OTP அனுப்பு</button>
+<div id="otpBox" class="hidden"><label>SMS OTP</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="OTP எண்ணை உள்ளிடவும்"><button id="verifyOtp">உள்நுழையவும்</button></div><div id="loginMsg" class="msg hidden"></div></section>
+<section class="card hidden" id="entryBox"><div class="shop" id="shopName"></div><h1>இன்றைய விற்பனை</h1><p class="muted" id="today"></p>
+<label>இன்றைய மொத்த விற்பனைத் தொகை (₹)</label><input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="உதா: 12500">
+<button id="save">விற்பனையைப் பதிவு செய்க</button><div id="saveMsg" class="msg hidden"></div><button id="logout" class="logout">வெளியேறு</button></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const URL='https://qkmljuuusfjowexvybvy.supabase.co',KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
+const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const $=id=>document.getElementById(id);let staff=null;
+function message(id,t,bad=false){$(id).textContent=t;$(id).classList.remove('hidden');$(id).classList.toggle('error',bad)}
+function normPhone(v){let p=v.replace(/[\\s()-]/g,'');if(/^0[0-9]{10}$/.test(p))p='+91'+p.slice(1);else if(/^[6-9][0-9]{9}$/.test(p))p='+91'+p;return p}
+async function loadStaff(){
+ const {data:{session}}=await db.auth.getSession();if(!session)return;
+ const {data,error}=await db.from('wholesale_staff').select('phone,shop_id,display_name,is_active').eq('phone',session.user.phone).eq('is_active',true).maybeSingle();
+ if(error||!data){await db.auth.signOut();$('phoneBox').classList.remove('hidden');message('loginMsg','இந்த தொலைபேசி எண்ணுக்கு கடை பதிவு அனுமதி இல்லை. சூப்பர் அட்மினை தொடர்பு கொள்ளவும்.',true);return}
+ staff=data;$('phoneBox').classList.add('hidden');$('entryBox').classList.remove('hidden');
+ $('shopName').textContent='கடை '+data.shop_id+(data.display_name?' · '+data.display_name:'');
+ const d=new Date();$('today').textContent='தேதி: '+d.toLocaleDateString('ta-IN');
+}
+$('sendOtp').onclick=async()=>{const p=normPhone($('phone').value);if(!/^\\+[1-9][0-9]{7,14}$/.test(p)){message('loginMsg','சரியான தொலைபேசி எண்ணை உள்ளிடவும். உதா: +919876543210',true);return}
+ $('sendOtp').disabled=true;const {error}=await db.auth.signInWithOtp({phone:p});$('sendOtp').disabled=false;if(error){message('loginMsg','OTP அனுப்ப முடியவில்லை: '+error.message,true);return}$('otpBox').classList.remove('hidden');message('loginMsg','SMS OTP அனுப்பப்பட்டது.');};
+$('verifyOtp').onclick=async()=>{const p=normPhone($('phone').value),token=$('otp').value.trim();const {error}=await db.auth.verifyOtp({phone:p,token,type:'sms'});if(error){message('loginMsg','சரிபார்ப்பு தோல்வி: '+error.message,true);return}await loadStaff()};
+$('save').onclick=async()=>{const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<0){message('saveMsg','சரியான விற்பனைத் தொகையை உள்ளிடவும்.',true);return}
+ $('save').disabled=true;const {data:{session}}=await db.auth.getSession();const {error}=await db.from('wholesale_daily_sales').insert({sale_date:new Date().toISOString().slice(0,10),shop_id:staff.shop_id,amount,entered_by_phone:session.user.phone});
+ $('save').disabled=false;if(error){message('saveMsg',error.code==='23505'?'இன்றைய விற்பனை ஏற்கெனவே பதிவு செய்யப்பட்டுள்ளது. மாற்றம் தேவைப்பட்டால் சூப்பர் அட்மினை தொடர்பு கொள்ளவும்.':'பதிவு செய்ய முடியவில்லை: '+error.message,true);return}
+ $('amount').value='';message('saveMsg','இன்றைய விற்பனைத் தொகை பதிவு செய்யப்பட்டது. மாற்றம் செய்ய சூப்பர் அட்மினைத் தொடர்பு கொள்ளவும்.');};
+$('logout').onclick=async()=>{await db.auth.signOut();staff=null;$('entryBox').classList.add('hidden');$('phoneBox').classList.remove('hidden')};
+loadStaff();
+</script></body></html>
