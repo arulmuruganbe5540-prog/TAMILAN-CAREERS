@@ -22,7 +22,7 @@ const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRef
 const $=id=>document.getElementById(id);let staff=null;
 function localDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function message(id,t,bad=false){$(id).textContent=t;$(id).classList.remove('hidden');$(id).classList.toggle('error',bad)}
-function normPhone(v){let p=v.replace(/[\\s()-]/g,'');if(/^0[0-9]{10}$/.test(p))p='+91'+p.slice(1);else if(/^[6-9][0-9]{9}$/.test(p))p='+91'+p;return p}
+function normPhone(v){let p=v.replace(/[\s()-]/g,'');if(/^0[0-9]{10}$/.test(p))p='+91'+p.slice(1);else if(/^[6-9][0-9]{9}$/.test(p))p='+91'+p;return p}
 async function loadStaff(){
  const {data:{session}}=await db.auth.getSession();if(!session)return;
  const phone=session.user.phone;
@@ -35,7 +35,7 @@ async function loadStaff(){
  if(readError){message('saveMsg','இன்றைய பதிவை ஏற்ற முடியவில்லை: '+readError.message,true);return}
  $('income').value=entry?.income??0;$('expense').value=entry?.expense??0;
 }
-$('sendOtp').onclick=async()=>{const p=normPhone($('phone').value);if(!/^\\+[1-9][0-9]{7,14}$/.test(p)){message('loginMsg','சரியான தொலைபேசி எண்ணை உள்ளிடவும்.',true);return}
+$('sendOtp').onclick=async()=>{const p=normPhone($('phone').value);if(!/^\+[1-9][0-9]{7,14}$/.test(p)){message('loginMsg','சரியான தொலைபேசி எண்ணை உள்ளிடவும்.',true);return}
  $('sendOtp').disabled=true;const {error}=await db.auth.signInWithOtp({phone:p});$('sendOtp').disabled=false;if(error){message('loginMsg','OTP அனுப்ப முடியவில்லை: '+error.message,true);return}$('otpBox').classList.remove('hidden');message('loginMsg','SMS OTP அனுப்பப்பட்டது.');};
 $('verifyOtp').onclick=async()=>{const p=normPhone($('phone').value),token=$('otp').value.trim();const {error}=await db.auth.verifyOtp({phone:p,token,type:'sms'});if(error){message('loginMsg','சரிபார்ப்பு தோல்வி: '+error.message,true);return}await loadStaff()};
 $('save').onclick=async()=>{const income=Number($('income').value),expense=Number($('expense').value);if(!Number.isFinite(income)||income<0||!Number.isFinite(expense)||expense<0){message('saveMsg','வருமானம் மற்றும் செலவுக்கு சரியான தொகையை உள்ளிடவும்.',true);return}
