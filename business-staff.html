@@ -19,7 +19,7 @@ const URL='https://qkmljuuusfjowexvybvy.supabase.co',KEY='sb_publishable_Wi6gltM
 const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);let staff=null;
 function message(id,t,bad=false){$(id).textContent=t;$(id).classList.remove('hidden');$(id).classList.toggle('error',bad)}
-function normPhone(v){let p=v.replace(/[\\s()-]/g,'');if(/^0[0-9]{10}$/.test(p))p='+91'+p.slice(1);else if(/^[6-9][0-9]{9}$/.test(p))p='+91'+p;return p}
+function normPhone(v){let p=v.replace(/[\s()-]/g,'');if(/^0[0-9]{10}$/.test(p))p='+91'+p.slice(1);else if(/^[6-9][0-9]{9}$/.test(p))p='+91'+p;return p}
 async function loadStaff(){
  const {data:{session}}=await db.auth.getSession();if(!session)return;
  const {data,error}=await db.from('wholesale_staff').select('phone,shop_id,display_name,is_active').eq('phone',session.user.phone).eq('is_active',true).maybeSingle();
@@ -28,7 +28,7 @@ async function loadStaff(){
  $('shopName').textContent='கடை '+data.shop_id+(data.display_name?' · '+data.display_name:'');
  const d=new Date();$('today').textContent='தேதி: '+d.toLocaleDateString('ta-IN');
 }
-$('sendOtp').onclick=async()=>{const p=normPhone($('phone').value);if(!/^\\+[1-9][0-9]{7,14}$/.test(p)){message('loginMsg','சரியான தொலைபேசி எண்ணை உள்ளிடவும். உதா: +919876543210',true);return}
+$('sendOtp').onclick=async()=>{const p=normPhone($('phone').value);if(!/^\+[1-9][0-9]{7,14}$/.test(p)){message('loginMsg','சரியான தொலைபேசி எண்ணை உள்ளிடவும். உதா: +919876543210',true);return}
  $('sendOtp').disabled=true;const {error}=await db.auth.signInWithOtp({phone:p});$('sendOtp').disabled=false;if(error){message('loginMsg','OTP அனுப்ப முடியவில்லை: '+error.message,true);return}$('otpBox').classList.remove('hidden');message('loginMsg','SMS OTP அனுப்பப்பட்டது.');};
 $('verifyOtp').onclick=async()=>{const p=normPhone($('phone').value),token=$('otp').value.trim();const {error}=await db.auth.verifyOtp({phone:p,token,type:'sms'});if(error){message('loginMsg','சரிபார்ப்பு தோல்வி: '+error.message,true);return}await loadStaff()};
 $('save').onclick=async()=>{const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<0){message('saveMsg','சரியான விற்பனைத் தொகையை உள்ளிடவும்.',true);return}
