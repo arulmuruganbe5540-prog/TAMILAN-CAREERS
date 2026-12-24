@@ -1,6 +1,6 @@
 -- Private wholesale daily sales entry: staff can submit one daily total for their assigned shop only.
 create table if not exists public.wholesale_staff (
-  phone text primary key check (phone ~ '^\\+[1-9][0-9]{7,14}$'),
+  phone text primary key check (phone ~ '^\+[1-9][0-9]{7,14}$'),
   shop_id smallint not null check (shop_id in (1,2)),
   display_name text not null default '',
   is_active boolean not null default true,
