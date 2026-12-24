@@ -75,5 +75,38 @@ $('pnlRefresh').onclick=loadProfitLoss;
 $('saleItem').onchange=updateSalePreview;$('saleShop').onchange=updateSalePreview;$('saleKg').oninput=updateSalePreview;$('salePrice').oninput=updateSalePreview;$('saleDate').value=localDate();
 $('loadSaleForm').onsubmit=async e=>{e.preventDefault();const item=$('saleItem').value,shop=Number($('saleShop').value),kg=Number($('saleKg').value),price=Number($('salePrice').value),st=saleStock(item,shop);if(!item||!Number.isFinite(kg)||kg<=0||kg>st.remaining+0.0001||!Number.isFinite(price)||price<0){msg('saleMsg','தேர்வு, விற்ற கிலோ, விலை மற்றும் மீதமுள்ள இருப்பைச் சரிபார்க்கவும்.',true);return}const payload={load_item_id:item,shop_id:shop,sale_date:$('saleDate').value,quantity_kg:kg,sale_price_per_kg:price,notes:$('saleNotes').value.trim()};const {error}=await db.from('wholesale_load_sales').insert(payload);if(error){msg('saleMsg','விற்பனை சேமிக்கப்படவில்லை: '+error.message,true);return}msg('saleMsg','விற்பனை பதிவு செய்யப்பட்டது. மீதமுள்ள இருப்பு புதுப்பிக்கப்பட்டது.');$('saleKg').value='';$('saleNotes').value='';await loadSalesData()};
 
+
+async function loadRecurringExpense(){
+ const {data,error}=await db.from('wholesale_recurring_expense_rules').select('*').eq('rule_name','தினசரி பொதுவான வங்கி பிடித்தம்').maybeSingle();
+ if(error){msg('recurringStatus','அமைப்பை ஏற்ற முடியவில்லை: '+error.message,true);return}
+ if(!data){msg('recurringStatus','தானியங்கி செலவு விதி கிடைக்கவில்லை.',true);return}
+ window.__tcRecurringRule=data;
+ $('recurringAmount').value=Number(data.amount);
+ $('recurringToggle').textContent=data.is_active?'நிறுத்து':'மீண்டும் தொடங்கு';
+ $('recurringToggle').className=data.is_active?'danger':'';
+ msg('recurringStatus',data.is_active?'செயலில் — தினமும் '+money(data.amount)+' ஒருமுறை பொதுச் செலவாக சேரும்.':'நிறுத்தப்பட்டுள்ளது — '+(data.stop_reason||'காரணம் இல்லை'));
+}
+$('recurringSave').onclick=async()=>{
+ const rule=window.__tcRecurringRule,amount=Number($('recurringAmount').value);
+ if(!rule||!Number.isFinite(amount)||amount<=0){msg('recurringStatus','சரியான தொகையை உள்ளிடவும்.',true);return}
+ const {error}=await db.from('wholesale_recurring_expense_rules').update({amount,updated_at:new Date().toISOString()}).eq('id',rule.id);
+ if(error){msg('recurringStatus','சேமிக்க முடியவில்லை: '+error.message,true);return}
+ const {error:genError}=await db.rpc('wholesale_generate_daily_recurring_expenses');
+ if(genError){msg('recurringStatus','தொகை சேமிக்கப்பட்டது; தினசரி கணக்கு உருவாக்கத்தில் பிழை: '+genError.message,true);return}
+ await loadRecurringExpense();await loadProfitLoss();
+};
+$('recurringToggle').onclick=async()=>{
+ const rule=window.__tcRecurringRule;if(!rule)return;
+ const stopping=rule.is_active,reason=$('recurringStopReason').value.trim(),today=localDate();
+ if(stopping&&!reason){msg('recurringStatus','நிறுத்துவதற்கான காரணத்தை உள்ளிடவும்.',true);return}
+ const patch=stopping
+  ?{is_active:false,stop_date:today,stop_reason:reason,updated_at:new Date().toISOString()}
+  :{is_active:true,start_date:today,stop_date:null,stop_reason:'',updated_at:new Date().toISOString()};
+ const {error}=await db.from('wholesale_recurring_expense_rules').update(patch).eq('id',rule.id);
+ if(error){msg('recurringStatus','நிலையை மாற்ற முடியவில்லை: '+error.message,true);return}
+ if(!stopping){const {error:genError}=await db.rpc('wholesale_generate_daily_recurring_expenses');if(genError){msg('recurringStatus','மீண்டும் தொடங்கியது; பதிவு உருவாக்கத்தில் பிழை: '+genError.message,true);return}}
+ await loadRecurringExpense();await loadProfitLoss();
+};
+
 start();
 </script></body></html>
