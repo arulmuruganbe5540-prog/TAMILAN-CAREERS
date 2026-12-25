@@ -515,6 +515,8 @@ def main() -> None:
         (BASE + "/private-jobs/", TODAY.isoformat(), "0.8"),
         (BASE + "/international-jobs/", TODAY.isoformat(), "0.8"),
         (BASE + "/privacy.html", TODAY.isoformat(), "0.3"),
+        (BASE + "/about.html", TODAY.isoformat(), "0.4"),
+        (BASE + "/terms.html", TODAY.isoformat(), "0.3"),
         (BASE + "/disclaimer.html", TODAY.isoformat(), "0.3"),
         (BASE + "/support.html", TODAY.isoformat(), "0.3"),
     ]
