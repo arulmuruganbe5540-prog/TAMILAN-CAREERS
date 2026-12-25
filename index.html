@@ -592,9 +592,12 @@ function makeKW(j){
 }
 const makeSlug=j=>(slugify(j.slugText)||('job-'+S.nid))+'-2026';
 function jsonld(j){
-  // A grouped notice containing several distinct posts is not one JobPosting.
+  // Only mark up a single identifiable role, never a grouped multi-role vacancy notice.
   const breakdown=Array.isArray(j.metadata?.post_breakdown)?j.metadata.post_breakdown:[];
-  if(breakdown.length>1)return '';
+  const vacancyCount=Number(j.vac||0);
+  const titleTail=String(j.title||'').split(/\\s+[–—-]\\s+/).pop().trim();
+  const role=breakdown.length===1?String(breakdown[0].post||''):(vacancyCount===1&&!/^\\d+\\s*(இடம்|பணியிடம்|காலியிடம்)/.test(titleTail)&&!/(வேலைவாய்ப்பு|Recruitment)\\s*20\\d{2}$/i.test(titleTail)?titleTail:'');
+  if(breakdown.length>1||!role)return '';
   const posted=String(j.noticeDate||j.posted||j.published_at||j.created_at||'').slice(0,10);
   const closing=String(j.lastDate||'').slice(0,10);
   const validThrough=/^\d{4}-\d{2}-\d{2}$/.test(closing)?closing+'T23:59:59+05:30':undefined;
@@ -602,7 +605,6 @@ function jsonld(j){
   const employmentType=/full.?time|நிரந்தர/.test(rawType)?'FULL_TIME':/part.?time/.test(rawType)?'PART_TIME':/contract|temporary|தற்காலிக|ஒப்பந்த/.test(rawType)?'CONTRACTOR':/intern/.test(rawType)?'INTERN':undefined;
   const plain=String(j.desc||makeDesc(j)).split(/\n+/).map(x=>x.trim()).filter(Boolean);
   const description=plain.map(x=>'<p>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</p>').join('');
-  const role=breakdown.length===1?String(breakdown[0].post||''):String(j.post||'');
   const schema={
     '@context':'https://schema.org',
     '@type':'JobPosting',
