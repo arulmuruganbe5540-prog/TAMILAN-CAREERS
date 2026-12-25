@@ -17,6 +17,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Generate active job pages for all categories
         run: python3 scripts/seo/generate_job_pages.py
       - name: Validate public website and inline JavaScript
