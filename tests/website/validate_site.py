@@ -35,7 +35,7 @@ assert 'User-agent: *' in R and 'Allow: /' in R and 'Sitemap: https://tamilancar
 assert "slug:String(row.slug||'')" in H and "j.type==='govt'&&j.slug?'/job/'" in H
 u=ET.fromstring(S); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 urls={x.text for x in u.findall('s:url/s:loc',ns)}
-required={'https://tamilancareers.in/','https://tamilancareers.in/job/','https://tamilancareers.in/private-jobs/','https://tamilancareers.in/international-jobs/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html','https://tamilancareers.in/support.html'}
+required={'https://tamilancareers.in/','https://tamilancareers.in/job/','https://tamilancareers.in/private-jobs/','https://tamilancareers.in/international-jobs/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/about.html','https://tamilancareers.in/terms.html','https://tamilancareers.in/disclaimer.html','https://tamilancareers.in/support.html'}
 assert required.issubset(urls)
 assert len(urls)==len(u.findall('s:url/s:loc',ns))
 manifest=json.loads((ROOT/'.seo-generated-job-pages.json').read_text(encoding='utf-8'))
@@ -114,9 +114,9 @@ for x in ['signInWithPassword','auth.signUp','signInWithOtp','verifyOtp','signIn
 for x in ["tcAuthClient.from('jobs').update","tcAuthClient.from('employers').update","verification_status:status","tcAuthProfile(data.user)"]:
  assert x in H
 assert "வேலை அறிவிப்பு சேமிப்பு மற்றும் அதிகாரப்பூர்வ மூலச் சரிபார்ப்பு சேவை இணைக்கப்படும் வரை வெளியிட முடியாது." in H
-assert 'Supabase Auth' in P and 'date of birth' in P.lower()
-assert 'saved jobs' in P.lower() and 'job applications' in P.lower()
-assert 'local storage' in P.lower() and 'session' in P.lower()
+assert 'Supabase Auth' in P and 'பிறந்த தேதி' in P
+assert 'சேமித்த வேலைகள்' in P and 'விண்ணப்பப் பதிவுகள்' in P
+assert 'local/session storage' in P.lower() and 'session storage' in P.lower()
 f=re.search(r"const fmt=d=>d\?new Date\(d\)\.toLocaleDateString\(.*?\{(.*?)\}\):'—'",H); assert f and "timeZone:'Asia/Kolkata'" in f.group(1)
 scripts=re.findall(r'<script(?![^>]*application/ld\+json)[^>]*>(.*?)</script>',H,re.S); assert scripts
 with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as t:
@@ -140,4 +140,24 @@ assert 'text/plain,*/*;q=0.8' in SCANNER
 assert 'robotsAllows(robots,pageUrl.pathname)' in SCANNER
 assert 'key === "allow"' in SCANNER
 assert 'redirect:"manual"' in SCANNER
+for legacy,target in {
+ 'contact-us.html':'/support.html',
+ 'about-us.html':'/about.html',
+ 'terms-and-conditions.html':'/terms.html',
+ 'government-jobs.html':'/job/',
+ 'state-government-jobs.html':'/job/',
+ 'central-government-jobs.html':'/job/',
+ 'degree-government-jobs.html':'/job/',
+ 'international-jobs.html':'/international-jobs/',
+ 'private-jobs.html':'/private-jobs/',
+}.items():
+ page=(ROOT/legacy).read_text(encoding='utf-8')
+ assert 'noindex,follow' in page and f'url={target}' in page and f'href="{target}"' in page
+PRIVACY=(ROOT/'privacy.html').read_text(encoding='utf-8')
+assert 'ரெஸ்யூம்' in PRIVACY and 'Google Analytics 4' in PRIVACY and 'Google AdSense' in PRIVACY
+assert 'Resume file upload is not currently enabled' not in PRIVACY
+SUPPORT=(ROOT/'support.html').read_text(encoding='utf-8')
+assert '<title>Contact &amp; Complaint | TAMILAN CAREERS</title>' in SUPPORT
+assert 'Contact Person: Mangaiyarkarasi' in SUPPORT
+assert not re.search(r'[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}', SUPPORT, re.I)
 print('Tamilan Careers frontend validation passed.')
