@@ -537,6 +537,27 @@ Deno.serve(async (req: Request) => {
         selectedIds.add(candidate.id);
       }
     }
+
+    // Original-content generation can fail transiently even after the AI review
+    // succeeds (for example Gemini 503 or a network timeout). Retry those items
+    // after the same cooldown, independently from AI-review retry attempts.
+    if ((candidates?.length || 0) < requestedLimit) {
+      const { data: editorialFailures, error: editorialRetryError } = await admin.from("external_job_candidates")
+        .select("id,source_id,title,official_url,country,region,source_type,verification")
+        .eq("status", "pending")
+        .eq("verification->analysis->editorial->>status", "failed")
+        .lt("updated_at", retryAfter)
+        .order("updated_at", { ascending: true })
+        .limit(20);
+      if (editorialRetryError) return reply({ error: "Could not load editorial retry candidates", detail: editorialRetryError.message }, 500);
+      for (const candidate of editorialFailures || []) {
+        const attempts = Number(candidate.verification?.analysis?.editorial_attempts || 0);
+        if (attempts < 3 && !selectedIds.has(candidate.id) && (candidates?.length || 0) < requestedLimit) {
+          (candidates || []).push(candidate);
+          selectedIds.add(candidate.id);
+        }
+      }
+    }
   }
   if (!candidates?.length) {
     const { count } = await admin.from("external_job_candidates").select("id", { count: "exact", head: true })
@@ -645,6 +666,9 @@ Deno.serve(async (req: Request) => {
           ai_review_attempts: aiReview.status === "failed"
             ? Number(candidate.verification?.analysis?.ai_review_attempts || 0) + 1
             : Number(candidate.verification?.analysis?.ai_review_attempts || 0),
+          editorial_attempts: editorial.status === "failed"
+            ? Number(candidate.verification?.analysis?.editorial_attempts || 0) + 1
+            : Number(candidate.verification?.analysis?.editorial_attempts || 0),
           editorial,
           source_name: source.source_name,
           source_type: source.source_type,
