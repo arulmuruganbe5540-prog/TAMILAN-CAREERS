@@ -132,4 +132,8 @@ assert 'data-action="deleteGov"' in AI_ADMIN and 'published_job_id' in AI_ADMIN
 assert "['pending','needs_edit','approved','rejected','published']" not in AI_ADMIN
 assert "['pending','needs_review','ready','published','rejected','expired','duplicate','failed']" not in AI_ADMIN
 assert "prompt('தமிழ் தலைப்பு'" not in AI_ADMIN
+SCANNER=(ROOT/'supabase/functions/scan-government-notice-sources/index.ts').read_text(encoding='utf-8')
+assert 'robots.txt returned HTTP ' in SCANNER
+assert 'robots.txt disallows registered path:' in SCANNER
+assert 'redirect:"manual"' in SCANNER
 print('Tamilan Careers frontend validation passed.')
