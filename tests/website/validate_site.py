@@ -114,7 +114,7 @@ for x in ['signInWithPassword','auth.signUp','signInWithOtp','verifyOtp','signIn
 for x in ["tcAuthClient.from('jobs').update","tcAuthClient.from('employers').update","verification_status:status","tcAuthProfile(data.user)"]:
  assert x in H
 assert "வேலை அறிவிப்பு சேமிப்பு மற்றும் அதிகாரப்பூர்வ மூலச் சரிபார்ப்பு சேவை இணைக்கப்படும் வரை வெளியிட முடியாது." in H
-assert 'Supabase Auth' in P and 'date of birth' in P.lower()
+assert 'Supabase Auth' in P and 'பிறந்த தேதி' in P
 assert 'saved jobs' in P.lower() and 'job applications' in P.lower()
 assert 'local storage' in P.lower() and 'session' in P.lower()
 f=re.search(r"const fmt=d=>d\?new Date\(d\)\.toLocaleDateString\(.*?\{(.*?)\}\):'—'",H); assert f and "timeZone:'Asia/Kolkata'" in f.group(1)
