@@ -24,7 +24,8 @@ CATEGORY_META = {
 }
 COUNTRY_CODES = {
     "india": "IN", "united kingdom": "GB", "uk": "GB",
-    "united states": "US", "usa": "US", "us": "US",
+    "argentina": "AR", "belgium": "BE", "türkiye": "TR", "turkey": "TR",
+    "united states": "US", "united states of america": "US", "usa": "US", "us": "US",
     "canada": "CA", "australia": "AU", "singapore": "SG", "japan": "JP",
     "germany": "DE", "france": "FR", "netherlands": "NL", "mexico": "MX",
     "ireland": "IE", "united arab emirates": "AE", "uae": "AE",
@@ -354,7 +355,7 @@ li a{font-weight:700;color:#123b83;text-decoration:none}li p{margin:4px 0 0;colo
 </head>
 <body><header><a href="/">TAMILAN CAREERS</a></header>
 <main><p><a href="/">முகப்பு</a> / அரசு வேலைகள்</p>
-<h1>தற்போது விண்ணப்பிக்கக்கூடிய அரசு வேலைவாய்ப்புகள்</h1>
+<h1>தற்போது விண்ணப்பிக்கக்கூடிய அரசு வேலைவாய்ப்புகள்</h1>\n<p><a href="/">முகப்பு</a> · <a href="/private-jobs/">தனியார் வேலைகள்</a> · <a href="/international-jobs/">சர்வதேச வேலைகள்</a></p>
 <p>அதிகாரப்பூர்வ அறிவிப்புகள், கல்வித்தகுதி, சம்பளம், கடைசி தேதி மற்றும் விண்ணப்பிக்கும் முறையை ஒவ்வொரு வேலைப் பக்கத்திலும் பார்க்கலாம்.</p>
 <ul>""" + "".join(items) + """</ul>
 </main></body></html>
