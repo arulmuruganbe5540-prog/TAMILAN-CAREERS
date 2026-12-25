@@ -470,7 +470,7 @@ Deno.serve(async (req: Request) => {
     if (userError) authDiagnostics.auth_error = "user_validation_failed";
     if (!userError && userData.user) {
       authDiagnostics.user_valid = true;
-      const { data: roles, error: roleError } = await admin.from("user_roles").select("role")
+      const { data: roles, error: roleError } = await admin.from("admin_roles").select("role")
         .eq("user_id", userData.user.id).eq("role", "super_admin").limit(1);
       if (roleError) authDiagnostics.auth_error = "role_lookup_failed";
       if (!roleError && roles?.length) {
