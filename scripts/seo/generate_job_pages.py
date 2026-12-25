@@ -119,10 +119,16 @@ def fetch_jobs() -> list[dict]:
         api + "/rest/v1/jobs?" + query,
         headers={"apikey": key, "Authorization": "Bearer " + anon_jwt, "Accept": "application/json", "User-Agent": "TamilanCareers-SEO/1.0"},
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        if response.status != 200:
-            raise RuntimeError("Supabase jobs feed returned HTTP " + str(response.status))
-        rows = json.loads(response.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            if response.status != 200:
+                raise RuntimeError("Supabase jobs feed returned HTTP " + str(response.status))
+            rows = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")[:600]
+        raise RuntimeError(
+            "Supabase jobs feed returned HTTP " + str(error.code) + ": " + detail
+        ) from error
     if not isinstance(rows, list):
         raise RuntimeError("Supabase jobs feed did not return a list.")
 
