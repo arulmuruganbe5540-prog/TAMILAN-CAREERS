@@ -25,7 +25,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
-          PR_NUMBER="$(gh pr list --state open --base main --json number,title,headRefName --jq '.[] | select(.title == "Refresh published government job SEO pages" and .headRefName == "automation/seo-generated-pages") | .number' | head -n 1)"
+          PR_NUMBER="$(gh pr list --state open --base main --json number,title,headRefName --jq '.[] | select(.title == "Refresh published job SEO pages for all categories" and .headRefName == "automation/seo-generated-pages") | .number' | head -n 1)"
           if [ -z "$PR_NUMBER" ]; then
             echo "No generated SEO update pull request is open."
             exit 0

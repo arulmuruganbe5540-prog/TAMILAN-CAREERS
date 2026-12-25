@@ -45,16 +45,21 @@ jobs:
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          commit-message: "Refresh published government job SEO pages"
+          commit-message: "Refresh published job SEO pages for all categories"
           branch: automation/seo-generated-pages
           delete-branch: true
-          title: "Refresh published government job SEO pages"
+          title: "Refresh published job SEO pages for all categories"
           body: |
-            Automated refresh of static pages for currently published Government jobs.
-            Includes canonical metadata, JobPosting structured data and the XML sitemap.
+            Automated refresh of static job pages for Government, Private and International jobs.
+            Includes category landing pages, canonical metadata, JobPosting structured data and XML sitemaps.
             Please review the generated page and sitemap diff.
           add-paths: |
             sitemap.xml
             .seo-generated-job-pages.json
+            .seo-generated-private-job-pages.json
+            .seo-generated-international-job-pages.json
             job/
+            private-jobs/
+            international-jobs/
+            job-sitemap-1.xml
 

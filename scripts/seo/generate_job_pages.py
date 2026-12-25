@@ -17,6 +17,33 @@ INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
 MANIFEST = ROOT / ".seo-generated-job-pages.json"
 JOB_ROOT = ROOT / "job"
 TODAY = dt.datetime.now(ZoneInfo("Asia/Kolkata")).date()
+CATEGORY_META = {
+    "government": ("அரசு வேலைகள்", "Government Jobs", "/job/"),
+    "private": ("தனியார் வேலைகள்", "Private Jobs", "/private-jobs/"),
+    "international": ("சர்வதேச வேலைகள்", "International Jobs", "/international-jobs/"),
+}
+COUNTRY_CODES = {
+    "india": "IN", "united kingdom": "GB", "uk": "GB",
+    "argentina": "AR", "belgium": "BE", "türkiye": "TR", "turkey": "TR",
+    "united states": "US", "united states of america": "US", "usa": "US", "us": "US",
+    "canada": "CA", "australia": "AU", "singapore": "SG", "japan": "JP",
+    "germany": "DE", "france": "FR", "netherlands": "NL", "mexico": "MX",
+    "ireland": "IE", "united arab emirates": "AE", "uae": "AE",
+    "saudi arabia": "SA", "malaysia": "MY", "philippines": "PH",
+    "new zealand": "NZ", "south africa": "ZA", "brazil": "BR",
+    "poland": "PL", "spain": "ES", "italy": "IT", "sweden": "SE",
+    "switzerland": "CH", "hong kong": "HK", "china": "CN",
+    "indonesia": "ID", "thailand": "TH", "vietnam": "VN", "pakistan": "PK",
+}
+EMPLOYMENT_TYPES = {
+    "full-time": "FULL_TIME", "full time": "FULL_TIME",
+    "part-time": "PART_TIME", "part time": "PART_TIME",
+    "contract": "CONTRACTOR", "contractor": "CONTRACTOR",
+    "temporary": "TEMPORARY", "intern": "INTERN", "internship": "INTERN",
+    "volunteer": "VOLUNTEER", "per diem": "PER_DIEM", "other": "OTHER",
+}
+PRIVATE_MANIFEST = ROOT / ".seo-generated-private-job-pages.json"
+INTERNATIONAL_MANIFEST = ROOT / ".seo-generated-international-job-pages.json"
 
 
 def constant(name: str) -> str:
@@ -74,6 +101,7 @@ def fetch_jobs() -> list[dict]:
     fields = ",".join([
         "id", "title", "slug", "category", "government_level", "department",
         "organization", "description", "vacancies", "salary_text", "qualification",
+        "employment_type", "experience_required",
         "age_limit", "location", "state", "country", "application_start",
         "application_end", "selection_process", "application_method",
         "official_notification_url", "official_apply_url", "source_url", "status",
@@ -83,7 +111,6 @@ def fetch_jobs() -> list[dict]:
     query = urllib.parse.urlencode({
         "select": fields,
         "status": "eq.published",
-        "category": "eq.government",
         "order": "published_at.desc",
         "limit": "1000",
     })
@@ -101,8 +128,10 @@ def fetch_jobs() -> list[dict]:
     active = []
     now = dt.datetime.now(dt.timezone.utc)
     for row in rows:
-        if row.get("status") != "published" or row.get("category") != "government":
+        if row.get("status") != "published" or row.get("category") not in CATEGORY_META:
             continue
+        if row.get("category") in {"private", "international"} and not plain(row.get("country")):
+            raise RuntimeError("A published external job is missing its verified country; refusing to generate invalid JobPosting data.")
         published = row.get("published_at") or row.get("created_at")
         try:
             posted = dt.datetime.fromisoformat(str(published).replace("Z", "+00:00"))
@@ -120,45 +149,69 @@ def fetch_jobs() -> list[dict]:
 
 
 def render_job(row: dict, slug: str) -> str:
+    category = plain(row.get("category"))
+    if category not in CATEGORY_META:
+        raise RuntimeError("Unsupported public job category: " + category)
+    category_ta, category_en, category_path = CATEGORY_META[category]
     canonical = BASE + "/job/" + urllib.parse.quote(slug, safe="-") + "/"
-    title = shorten(row.get("meta_title") or (plain(row.get("title")) + " | TAMILAN CAREERS"), 60)
+    title = shorten(row.get("meta_title") or (plain(row.get("title")) + " | " + category_en + " | TAMILAN CAREERS"), 60)
     description = shorten(row.get("meta_description"), 160)
     body = plain(row.get("description"))
     if not description:
         description = shorten(
             plain(row.get("organization") or row.get("department")) + " – " +
             plain(row.get("title")) + ". " + plain(row.get("vacancies")) +
-            " vacancies. Check eligibility, dates and official notification.",
+            " vacancies. Check eligibility, dates and official application details.",
             160,
         )
     if not body:
         body = description
 
     metadata = row.get("metadata") if isinstance(row.get("metadata"), dict) else {}
+    verified = metadata.get("verified_fields") if isinstance(metadata.get("verified_fields"), dict) else {}
     notification = plain(metadata.get("notification_number"))
-    organization = plain(row.get("organization") or row.get("department") or "Government recruiting authority")
+    organization = plain(row.get("organization") or row.get("department") or "Recruiting organization")
     state = plain(row.get("state") or row.get("location"))
     country = plain(row.get("country")) or "India"
-    posted = date_only(row.get("published_at") or row.get("created_at"))
+    posted = date_only(row.get("notice_date") or row.get("published_at") or row.get("created_at"))
     closing = date_only(row.get("application_end"))
     notice_url = safe_url(row.get("official_notification_url") or row.get("source_url"))
     apply_url = safe_url(row.get("official_apply_url"))
     image_url = safe_url(row.get("image_url"))
+    employment = plain(row.get("employment_type"))
+    employment_code = EMPLOYMENT_TYPES.get(employment.lower())
+    experience = plain(row.get("experience_required") or verified.get("experience"))
+    skills = plain(verified.get("skills"))
 
-    details = [
-        ("Recruiting authority", organization),
-        ("Vacancies", plain(row.get("vacancies"))),
-        ("Qualification", plain(row.get("qualification"))),
-        ("Salary", plain(row.get("salary_text"))),
-        ("Age limit", plain(row.get("age_limit"))),
-        ("Location", state),
-        ("Application starts", date_only(row.get("application_start"))),
-        ("Last date", closing),
-        ("Selection process", plain(row.get("selection_process"))),
-        ("Application method", plain(row.get("application_method"))),
-        ("Last updated", date_only(row.get("updated_at"))),
-        ("Notification number", notification),
-    ]
+    if category == "government":
+        details = [
+            ("Recruiting authority", organization),
+            ("Vacancies", plain(row.get("vacancies"))),
+            ("Qualification", plain(row.get("qualification"))),
+            ("Salary", plain(row.get("salary_text"))),
+            ("Age limit", plain(row.get("age_limit"))),
+            ("Location", state),
+            ("Application starts", date_only(row.get("application_start"))),
+            ("Last date", closing),
+            ("Selection process", plain(row.get("selection_process"))),
+            ("Application method", plain(row.get("application_method"))),
+            ("Last updated", date_only(row.get("updated_at"))),
+            ("Notification number", notification),
+        ]
+    else:
+        details = [
+            ("Hiring company", organization),
+            ("Location", state),
+            ("Country", country),
+            ("Employment type", employment),
+            ("Experience", experience),
+            ("Qualification", plain(row.get("qualification"))),
+            ("Skills", skills),
+            ("Vacancies", plain(row.get("vacancies"))),
+            ("Salary", plain(row.get("salary_text"))),
+            ("Posted date", posted),
+            ("Last date", closing),
+        ]
     detail_html = "\n".join(
         "<div class=\"detail\"><dt>" + html.escape(label) + "</dt><dd>" +
         html.escape(value) + "</dd></div>"
@@ -167,11 +220,12 @@ def render_job(row: dict, slug: str) -> str:
     paragraphs = "\n".join("<p>" + html.escape(p) + "</p>" for p in re.split(r"\n\s*\n", body) if plain(p))
     links = []
     if notice_url:
-        links.append('<a class="link" href="' + html.escape(notice_url, quote=True) + '" rel="noopener">Official notification</a>')
+        links.append('<a class="link" href="' + html.escape(notice_url, quote=True) + '" rel="noopener">Official notification / source</a>')
     if apply_url:
         links.append('<a class="link primary" href="' + html.escape(apply_url, quote=True) + '" rel="noopener nofollow">Apply on official website</a>')
     link_html = '<div class="actions">' + " ".join(links) + "</div>" if links else ""
 
+    country_code = COUNTRY_CODES.get(country.lower(), country)
     schema = {
         "@context": "https://schema.org",
         "@type": "JobPosting",
@@ -179,12 +233,13 @@ def render_job(row: dict, slug: str) -> str:
         "description": body,
         "datePosted": posted or None,
         "validThrough": closing or None,
+        "employmentType": employment_code,
         "hiringOrganization": {"@type": "Organization", "name": organization},
         "jobLocation": {
             "@type": "Place",
             "address": {
                 "@type": "PostalAddress",
-                "addressCountry": "IN" if country.lower() == "india" else country,
+                "addressCountry": country_code,
                 **({"addressRegion": state} if state else {}),
             },
         },
@@ -205,7 +260,7 @@ def render_job(row: dict, slug: str) -> str:
         "@type": "BreadcrumbList",
         "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
-            {"@type": "ListItem", "position": 2, "name": "Government Jobs", "item": BASE + "/"},
+            {"@type": "ListItem", "position": 2, "name": category_en, "item": BASE + category_path},
             {"@type": "ListItem", "position": 3, "name": plain(row.get("title")), "item": canonical},
         ],
     }
@@ -214,6 +269,7 @@ def render_job(row: dict, slug: str) -> str:
         '<meta property="og:image" content="' + html.escape(image_url, quote=True) + '">'
         if image_url else ""
     )
+    details_heading = "Recruitment details" if category == "government" else "Job details"
     return """<!doctype html>
 <html lang="ta">
 <head>
@@ -251,14 +307,14 @@ footer{max-width:820px;margin:0 auto 30px;padding:0 18px;color:var(--muted);font
 </head>
 <body>
 <header><a href="/">TAMILAN CAREERS</a></header>
-<main><div class="crumb"><a href="/">முகப்பு</a> / <a href="/job/">அரசு வேலைகள்</a> / """ + html.escape(plain(row.get("title"))) + """</div>
+<main><div class="crumb"><a href="/">முகப்பு</a> / <a href=\"""" + html.escape(category_path, quote=True) + """\">""" + html.escape(category_ta) + """</a> / """ + html.escape(plain(row.get("title"))) + """</div>
 <article>
 <h1>""" + html.escape(plain(row.get("title"))) + """</h1>
 <p class="lead">""" + html.escape(organization) + """</p>
-<section aria-label="Recruitment details"><h2>Recruitment details</h2><dl class="details">""" + detail_html + """</dl></section>
-<section><h2>About this recruitment</h2>""" + paragraphs + """</section>
+<section aria-label="Job details"><h2>""" + html.escape(details_heading) + """</h2><dl class="details">""" + detail_html + """</dl></section>
+<section><h2>About this job</h2>""" + paragraphs + """</section>
 """ + link_html + """
-<p class="notice">Applicants must read the official notification and confirm eligibility, dates, fees and application instructions with the recruiting authority before applying.</p>
+<p class="notice">Applicants must read the official source and confirm eligibility, dates, fees and application instructions with the recruiting organization before applying.</p>
 </article></main>
 <footer>© 2026 TAMILAN CAREERS · Independent recruitment information service.</footer>
 </body></html>
@@ -299,11 +355,87 @@ li a{font-weight:700;color:#123b83;text-decoration:none}li p{margin:4px 0 0;colo
 </head>
 <body><header><a href="/">TAMILAN CAREERS</a></header>
 <main><p><a href="/">முகப்பு</a> / அரசு வேலைகள்</p>
-<h1>தற்போது விண்ணப்பிக்கக்கூடிய அரசு வேலைவாய்ப்புகள்</h1>
+<h1>தற்போது விண்ணப்பிக்கக்கூடிய அரசு வேலைவாய்ப்புகள்</h1>\n<p><a href="/">முகப்பு</a> · <a href="/private-jobs/">தனியார் வேலைகள்</a> · <a href="/international-jobs/">சர்வதேச வேலைகள்</a></p>
 <p>அதிகாரப்பூர்வ அறிவிப்புகள், கல்வித்தகுதி, சம்பளம், கடைசி தேதி மற்றும் விண்ணப்பிக்கும் முறையை ஒவ்வொரு வேலைப் பக்கத்திலும் பார்க்கலாம்.</p>
 <ul>""" + "".join(items) + """</ul>
 </main></body></html>
 """
+
+
+def render_category_index(rows: dict[str, dict], category: str) -> str:
+    category_ta, category_en, category_path = CATEGORY_META[category]
+    canonical = BASE + category_path
+    items = []
+    schema_items = []
+    for position, (slug, row) in enumerate(sorted(
+        rows.items(),
+        key=lambda item: date_only(item[1].get("application_end")) or "9999-12-31",
+    ), start=1):
+        title = plain(row.get("title")) or category_ta
+        organization = plain(row.get("organization") or row.get("department"))
+        location = plain(row.get("country") if category == "international" else row.get("location") or row.get("state"))
+        closing = date_only(row.get("application_end"))
+        meta = " · ".join(value for value in [
+            organization, location, ("கடைசி நாள் " + closing) if closing else ""
+        ] if value)
+        url = BASE + "/job/" + urllib.parse.quote(slug, safe="-") + "/"
+        items.append(
+            '<li><a href="/job/' + html.escape(urllib.parse.quote(slug, safe="-"), quote=True) +
+            '/">' + html.escape(title) + '</a><p>' + html.escape(meta) + '</p></li>'
+        )
+        schema_items.append({
+            "@type": "ListItem",
+            "position": position,
+            "name": title,
+            "url": url,
+        })
+    description = (
+        "தமிழ்நாடு மற்றும் இந்தியாவில் தற்போது விண்ணப்பிக்கக்கூடிய தனியார் வேலைவாய்ப்புகள், நிறுவன விவரங்கள் மற்றும் அதிகாரப்பூர்வ விண்ணப்ப இணைப்புகள்."
+        if category == "private" else
+        "உலகம் முழுவதும் தற்போது விண்ணப்பிக்கக்கூடிய சர்வதேச வேலைவாய்ப்புகள், நாடு, நிறுவனம் மற்றும் அதிகாரப்பூர்வ விண்ணப்ப இணைப்புகள்."
+    )
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": category_en,
+        "url": canonical,
+        "mainEntity": {"@type": "ItemList", "itemListElement": schema_items},
+    }
+    schema_text = json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c")
+    empty = '<p class="empty">தற்போது செயலில் உள்ள வேலைப்பதிவுகள் இல்லை. புதிய பதிவுகளுக்காக மீண்டும் பார்க்கவும்.</p>' if not items else ""
+    nav = '<nav><a href="/job/">அரசு வேலைகள்</a><a href="/private-jobs/">தனியார் வேலைகள்</a><a href="/international-jobs/">சர்வதேச வேலைகள்</a></nav>'
+    return """<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>""" + html.escape(category_ta + " | TAMILAN CAREERS") + """</title>
+<meta name="description" content=\"""" + html.escape(shorten(description, 160), quote=True) + """\">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href=\"""" + html.escape(canonical, quote=True) + """\">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TAMILAN CAREERS">
+<meta property="og:title" content=\"""" + html.escape(category_ta + " | TAMILAN CAREERS", quote=True) + """\">
+<meta property="og:description" content=\"""" + html.escape(shorten(description, 160), quote=True) + """\">
+<meta property="og:url" content=\"""" + html.escape(canonical, quote=True) + """\">
+<script type="application/ld+json">""" + schema_text + """</script>
+<style>
+body{margin:0;background:#f5f7fb;color:#17243a;font:16px/1.7 system-ui,-apple-system,"Noto Sans Tamil",sans-serif}
+header{background:#102e63;color:white;padding:16px 20px}header a{color:white;text-decoration:none;font-weight:800}
+nav{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}nav a{color:#dce8ff;font-size:14px}
+main{max-width:900px;margin:28px auto;padding:0 18px}h1{line-height:1.35}
+ul{list-style:none;padding:0}li{background:white;border:1px solid #dce4ee;border-radius:12px;padding:14px 18px;margin:12px 0}
+li a{font-weight:700;color:#123b83;text-decoration:none}li p{margin:4px 0 0;color:#526174;font-size:14px}.empty{background:white;border-radius:12px;padding:18px;color:#526174}
+</style>
+</head>
+<body><header><a href="/">TAMILAN CAREERS</a>""" + nav + """</header>
+<main><p><a href="/">முகப்பு</a> / """ + html.escape(category_ta) + """</p>
+<h1>தற்போது விண்ணப்பிக்கக்கூடிய """ + html.escape(category_ta) + """</h1>
+<p>ஒவ்வொரு வேலைப்பக்கத்திலும் வேலை விவரம், தகுதி, சம்பளம், கடைசி தேதி மற்றும் அதிகாரப்பூர்வ விண்ணப்ப இணைப்பைப் பார்க்கலாம்.</p>
+""" + empty + """<ul>""" + "".join(items) + """</ul>
+</main></body></html>
+"""
+
 
 
 def mark_stale(path: Path) -> None:
@@ -328,36 +460,60 @@ def mark_stale(path: Path) -> None:
     path.write_text(source, encoding="utf-8")
 
 
+def read_manifest(path: Path) -> list[str]:
+    if not path.exists():
+        return []
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, TypeError):
+        raise RuntimeError("SEO job page manifest is invalid: " + path.name)
+    if not isinstance(value, list):
+        raise RuntimeError("SEO job page manifest must be a list: " + path.name)
+    return [plain(item) for item in value if plain(item)]
+
+
 def main() -> None:
     rows = fetch_jobs()
-    current_slugs = {}
+    by_category: dict[str, dict[str, dict]] = {key: {} for key in CATEGORY_META}
+    all_current: dict[str, dict] = {}
     for row in rows:
+        category = plain(row.get("category"))
         slug = slug_for(row)
-        if slug in current_slugs:
+        if slug in all_current:
             raise RuntimeError("Duplicate public job slug: " + slug)
-        current_slugs[slug] = row
+        all_current[slug] = row
+        by_category[category][slug] = row
 
-    previous = []
-    if MANIFEST.exists():
-        try:
-            previous = json.loads(MANIFEST.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, TypeError):
-            raise RuntimeError("SEO job page manifest is invalid; refusing to overwrite it.")
+    previous = set(
+        read_manifest(MANIFEST) +
+        read_manifest(PRIVATE_MANIFEST) +
+        read_manifest(INTERNATIONAL_MANIFEST)
+    )
 
-    for slug, row in current_slugs.items():
+    for slug, row in all_current.items():
         target = JOB_ROOT / slug / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render_job(row, slug), encoding="utf-8")
 
-    for stale_slug in sorted(set(previous) - set(current_slugs)):
+    for stale_slug in sorted(previous - set(all_current)):
         mark_stale(JOB_ROOT / stale_slug / "index.html")
 
     JOB_ROOT.mkdir(parents=True, exist_ok=True)
-    (JOB_ROOT / "index.html").write_text(render_job_index(current_slugs), encoding="utf-8")
+    (JOB_ROOT / "index.html").write_text(render_job_index(by_category["government"]), encoding="utf-8")
+
+    private_root = ROOT / "private-jobs"
+    private_root.mkdir(parents=True, exist_ok=True)
+    (private_root / "index.html").write_text(render_category_index(by_category["private"], "private"), encoding="utf-8")
+
+    international_root = ROOT / "international-jobs"
+    international_root.mkdir(parents=True, exist_ok=True)
+    (international_root / "index.html").write_text(render_category_index(by_category["international"], "international"), encoding="utf-8")
 
     static_urls = [
         (BASE + "/", TODAY.isoformat(), "1.0"),
         (BASE + "/job/", TODAY.isoformat(), "0.8"),
+        (BASE + "/private-jobs/", TODAY.isoformat(), "0.8"),
+        (BASE + "/international-jobs/", TODAY.isoformat(), "0.8"),
         (BASE + "/privacy.html", TODAY.isoformat(), "0.3"),
         (BASE + "/disclaimer.html", TODAY.isoformat(), "0.3"),
         (BASE + "/support.html", TODAY.isoformat(), "0.3"),
@@ -366,7 +522,7 @@ def main() -> None:
         (BASE + "/job/" + urllib.parse.quote(slug, safe="-") + "/",
          date_only(row.get("updated_at") or row.get("published_at") or row.get("created_at")) or TODAY.isoformat(),
          "0.8")
-        for slug, row in sorted(current_slugs.items())
+        for slug, row in sorted(all_current.items())
     ]
     entries = static_urls + job_urls
     xml = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -390,8 +546,17 @@ def main() -> None:
     (ROOT / "job-sitemap-1.xml").write_text(
         "\n".join(legacy_job_xml) + "\n", encoding="utf-8"
     )
-    MANIFEST.write_text(json.dumps(sorted(set(previous) | set(current_slugs)), indent=2) + "\n", encoding="utf-8")
-    print("Generated", len(current_slugs), "active government job pages; sitemap contains", len(entries), "URLs.")
+
+    MANIFEST.write_text(json.dumps(sorted(by_category["government"]), indent=2) + "\n", encoding="utf-8")
+    PRIVATE_MANIFEST.write_text(json.dumps(sorted(by_category["private"]), indent=2) + "\n", encoding="utf-8")
+    INTERNATIONAL_MANIFEST.write_text(json.dumps(sorted(by_category["international"]), indent=2) + "\n", encoding="utf-8")
+    print(
+        "Generated",
+        len(by_category["government"]), "government,",
+        len(by_category["private"]), "private, and",
+        len(by_category["international"]), "international job pages; sitemap contains",
+        len(entries), "URLs."
+    )
 
 
 if __name__ == "__main__":
