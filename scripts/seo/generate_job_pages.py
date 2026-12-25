@@ -98,6 +98,7 @@ def slug_for(row: dict) -> str:
 def fetch_jobs() -> list[dict]:
     api = constant("TC_SUPABASE_URL").rstrip("/")
     key = constant("TC_SUPABASE_PUBLISHABLE_KEY")
+    anon_jwt = constant("TC_SUPABASE_LEGACY_ANON_KEY")
     fields = ",".join([
         "id", "title", "slug", "category", "government_level", "department",
         "organization", "description", "vacancies", "salary_text", "qualification",
@@ -116,7 +117,7 @@ def fetch_jobs() -> list[dict]:
     })
     request = urllib.request.Request(
         api + "/rest/v1/jobs?" + query,
-        headers={"apikey": key, "Accept": "application/json", "User-Agent": "TamilanCareers-SEO/1.0"},
+        headers={"apikey": key, "Authorization": "Bearer " + anon_jwt, "Accept": "application/json", "User-Agent": "TamilanCareers-SEO/1.0"},
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         if response.status != 200:
