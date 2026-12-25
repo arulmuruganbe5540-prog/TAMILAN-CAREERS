@@ -35,11 +35,14 @@ assert 'User-agent: *' in R and 'Allow: /' in R and 'Sitemap: https://tamilancar
 assert "slug:String(row.slug||'')" in H and "j.type==='govt'&&j.slug?'/job/'" in H
 u=ET.fromstring(S); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 urls={x.text for x in u.findall('s:url/s:loc',ns)}
-required={'https://tamilancareers.in/','https://tamilancareers.in/job/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html','https://tamilancareers.in/support.html'}
+required={'https://tamilancareers.in/','https://tamilancareers.in/job/','https://tamilancareers.in/private-jobs/','https://tamilancareers.in/international-jobs/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html','https://tamilancareers.in/support.html'}
 assert required.issubset(urls)
 assert len(urls)==len(u.findall('s:url/s:loc',ns))
 manifest=json.loads((ROOT/'.seo-generated-job-pages.json').read_text(encoding='utf-8'))
-expected_job_urls={f'https://tamilancareers.in/job/{slug}/' for slug in manifest}
+private_manifest=json.loads((ROOT/'.seo-generated-private-job-pages.json').read_text(encoding='utf-8'))
+international_manifest=json.loads((ROOT/'.seo-generated-international-job-pages.json').read_text(encoding='utf-8'))
+all_job_slugs=set(manifest)|set(private_manifest)|set(international_manifest)
+expected_job_urls={f'https://tamilancareers.in/job/{slug}/' for slug in all_job_slugs}
 legacy_root=ET.fromstring(LS)
 legacy_urls={x.text for x in legacy_root.findall('s:url/s:loc',ns)}
 assert legacy_urls==expected_job_urls, 'legacy job sitemap must contain only current canonical job pages'
@@ -51,10 +54,21 @@ job_index=ROOT/'job'/'index.html'
 assert job_index.is_file(), 'government jobs index page missing'
 job_index_content=job_index.read_text(encoding='utf-8')
 assert '<link rel="canonical" href="https://tamilancareers.in/job/">' in job_index_content
-assert all(f'href="/job/{slug}/"' in job_index_content for slug in manifest), 'jobs index must link every active job page'
+assert all(f'href="/job/{slug}/"' in job_index_content for slug in manifest), 'government jobs index must link every active government job page'
+private_index=ROOT/'private-jobs'/'index.html'
+international_index=ROOT/'international-jobs'/'index.html'
+assert private_index.is_file() and international_index.is_file(), 'private and international category pages missing'
+private_content=private_index.read_text(encoding='utf-8')
+international_content=international_index.read_text(encoding='utf-8')
+assert '<link rel="canonical" href="https://tamilancareers.in/private-jobs/">' in private_content
+assert '<link rel="canonical" href="https://tamilancareers.in/international-jobs/">' in international_content
+assert '"@type": "CollectionPage"' in private_content and '"@type": "ItemList"' in private_content
+assert '"@type": "CollectionPage"' in international_content and '"@type": "ItemList"' in international_content
+assert all(f'href="/job/{slug}/"' in private_content for slug in private_manifest)
+assert all(f'href="/job/{slug}/"' in international_content for slug in international_manifest)
 for url in urls:
  assert url.startswith('https://tamilancareers.in/')
-for slug in manifest:
+for slug in all_job_slugs:
  page=ROOT/'job'/slug/'index.html'
  assert page.is_file(), f'generated job page missing: {slug}'
  content=page.read_text(encoding='utf-8')
