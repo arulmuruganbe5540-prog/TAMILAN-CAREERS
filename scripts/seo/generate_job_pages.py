@@ -305,7 +305,7 @@ def main() -> None:
         (BASE + "/support.html", TODAY.isoformat(), "0.3"),
     ]
     job_urls = [
-        (BASE + "/job.html?" + urllib.parse.urlencode({"id": str(row.get("id") or "")}),
+        (BASE + "/job/" + urllib.parse.quote(slug, safe="-") + "/",
          date_only(row.get("updated_at") or row.get("published_at") or row.get("created_at")) or TODAY.isoformat(),
          "0.8")
         for slug, row in sorted(current_slugs.items())
