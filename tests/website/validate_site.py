@@ -38,6 +38,7 @@ expected_job_urls={f'https://tamilancareers.in/job/{slug}/' for slug in manifest
 actual_job_urls={url for url in urls if urlparse(url).path.startswith('/job/')}
 assert expected_job_urls.issubset(actual_job_urls), 'generated canonical job pages are missing from sitemap'
 assert not any(urlparse(url).path=='/job.html' for url in urls), 'non-canonical query job URLs must not be in sitemap'
+assert len(urls)==len(expected_job_urls)+len(required), 'sitemap contains missing or unexpected URLs'
 for url in urls:
  assert url.startswith('https://tamilancareers.in/')
 for slug in manifest:
