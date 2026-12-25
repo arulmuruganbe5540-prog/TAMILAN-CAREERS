@@ -52,3 +52,6 @@ test('employer registration preserves application metadata through email confirm
   assert.match(adapter,/emailRedirectTo: global\.location\.origin \+ '\/#employer'/);
   assert.match(adapter,/if \(!result\.data\.session\)/);
 });
+
+
+test('production-facing demo uses the apex canonical and does not expose demo-mode labels',()=>{assert.match(html,/<link rel="canonical" href="https:\/\/tamilancareers\.in\/">/);assert.match(html,/<meta property="og:url" content="https:\/\/tamilancareers\.in\/">/);assert.doesNotMatch(html,/https:\/\/www\.tamilancareers\.in\//);assert.doesNotMatch(html,/டெமோ பேனல்|டெமோ பதிப்பு/);});
