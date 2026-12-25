@@ -30,6 +30,16 @@ def plain(value) -> str:
     return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
+def shorten(value, limit: int) -> str:
+    text = plain(value)
+    if len(text) <= limit:
+        return text
+    clipped = text[:limit - 1]
+    if " " in clipped:
+        clipped = clipped.rsplit(" ", 1)[0]
+    return clipped.rstrip(" –—-,:;") + "…"
+
+
 def date_only(value) -> str:
     if not value:
         return ""
@@ -111,13 +121,16 @@ def fetch_jobs() -> list[dict]:
 
 def render_job(row: dict, slug: str) -> str:
     canonical = BASE + "/job/" + urllib.parse.quote(slug, safe="-") + "/"
-    title = plain(row.get("meta_title")) or (plain(row.get("title")) + " | TAMILAN CAREERS")
-    description = plain(row.get("meta_description"))
+    title = shorten(row.get("meta_title") or (plain(row.get("title")) + " | TAMILAN CAREERS"), 60)
+    description = shorten(row.get("meta_description"), 160)
     body = plain(row.get("description"))
     if not description:
-        description = (plain(row.get("organization") or row.get("department")) + " – " +
-                       plain(row.get("title")) + ". " +
-                       plain(row.get("vacancies")) + " vacancies. Check eligibility, dates and official notification.")
+        description = shorten(
+            plain(row.get("organization") or row.get("department")) + " – " +
+            plain(row.get("title")) + ". " + plain(row.get("vacancies")) +
+            " vacancies. Check eligibility, dates and official notification.",
+            160,
+        )
     if not body:
         body = description
 
@@ -202,7 +215,7 @@ def render_job(row: dict, slug: str) -> str:
         if image_url else ""
     )
     return """<!doctype html>
-<html lang="en">
+<html lang="ta">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -238,7 +251,7 @@ footer{max-width:820px;margin:0 auto 30px;padding:0 18px;color:var(--muted);font
 </head>
 <body>
 <header><a href="/">TAMILAN CAREERS</a></header>
-<main><div class="crumb"><a href="/">Home</a> / Government Jobs / """ + html.escape(plain(row.get("title"))) + """</div>
+<main><div class="crumb"><a href="/">முகப்பு</a> / <a href="/job/">அரசு வேலைகள்</a> / """ + html.escape(plain(row.get("title"))) + """</div>
 <article>
 <h1>""" + html.escape(plain(row.get("title"))) + """</h1>
 <p class="lead">""" + html.escape(organization) + """</p>
@@ -249,6 +262,47 @@ footer{max-width:820px;margin:0 auto 30px;padding:0 18px;color:var(--muted);font
 </article></main>
 <footer>© 2026 TAMILAN CAREERS · Independent recruitment information service.</footer>
 </body></html>
+"""
+
+
+def render_job_index(current_slugs: dict[str, dict]) -> str:
+    items = []
+    for slug, row in sorted(
+        current_slugs.items(),
+        key=lambda item: date_only(item[1].get("application_end")) or "9999-12-31",
+    ):
+        title = plain(row.get("title")) or "அரசு வேலைவாய்ப்பு"
+        organization = plain(row.get("organization") or row.get("department"))
+        closing = date_only(row.get("application_end"))
+        meta = " · ".join(value for value in [organization, ("கடைசி நாள் " + closing) if closing else ""] if value)
+        items.append(
+            '<li><a href="/job/' + html.escape(urllib.parse.quote(slug, safe="-"), quote=True) +
+            '/">' + html.escape(title) + '</a><p>' + html.escape(meta) + '</p></li>'
+        )
+    description = "தமிழ்நாடு மற்றும் இந்தியா முழுவதும் தற்போது விண்ணப்பிக்கக்கூடிய அரசு வேலை அறிவிப்புகள், தகுதி, கடைசி தேதி மற்றும் அதிகாரப்பூர்வ இணைப்புகள்."
+    return """<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>அரசு வேலைவாய்ப்புகள் | TAMILAN CAREERS</title>
+<meta name="description" content="""" + html.escape(shorten(description, 160), quote=True) + """">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="""" + BASE + """/job/">
+<style>
+body{margin:0;background:#f5f7fb;color:#17243a;font:16px/1.7 system-ui,-apple-system,"Noto Sans Tamil",sans-serif}
+header{background:#102e63;color:white;padding:16px 20px}header a{color:white;text-decoration:none;font-weight:800}
+main{max-width:900px;margin:28px auto;padding:0 18px}h1{line-height:1.35}
+ul{list-style:none;padding:0}li{background:white;border:1px solid #dce4ee;border-radius:12px;padding:14px 18px;margin:12px 0}
+li a{font-weight:700;color:#123b83;text-decoration:none}li p{margin:4px 0 0;color:#526174;font-size:14px}
+</style>
+</head>
+<body><header><a href="/">TAMILAN CAREERS</a></header>
+<main><p><a href="/">முகப்பு</a> / அரசு வேலைகள்</p>
+<h1>தற்போது விண்ணப்பிக்கக்கூடிய அரசு வேலைவாய்ப்புகள்</h1>
+<p>அதிகாரப்பூர்வ அறிவிப்புகள், கல்வித்தகுதி, சம்பளம், கடைசி தேதி மற்றும் விண்ணப்பிக்கும் முறையை ஒவ்வொரு வேலைப் பக்கத்திலும் பார்க்கலாம்.</p>
+<ul>""" + "".join(items) + """</ul>
+</main></body></html>
 """
 
 
@@ -298,8 +352,12 @@ def main() -> None:
     for stale_slug in sorted(set(previous) - set(current_slugs)):
         mark_stale(JOB_ROOT / stale_slug / "index.html")
 
+    JOB_ROOT.mkdir(parents=True, exist_ok=True)
+    (JOB_ROOT / "index.html").write_text(render_job_index(current_slugs), encoding="utf-8")
+
     static_urls = [
         (BASE + "/", TODAY.isoformat(), "1.0"),
+        (BASE + "/job/", TODAY.isoformat(), "0.8"),
         (BASE + "/privacy.html", TODAY.isoformat(), "0.3"),
         (BASE + "/disclaimer.html", TODAY.isoformat(), "0.3"),
         (BASE + "/support.html", TODAY.isoformat(), "0.3"),
