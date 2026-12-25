@@ -478,9 +478,12 @@ async function tcLoadSuperAdmin(user){
 }
 async function tcAuthProfileLoad(user){
  if(!user||!tcAuthClient)return;
- const {data:adminRole,error:adminRoleError}=await tcAuthClient.from('admin_roles').select('role').eq('user_id',user.id).maybeSingle();
- if(adminRoleError)throw adminRoleError;
- if(adminRole?.role==='super_admin'){await tcLoadSuperAdmin(user);return}
+ // Use the SECURITY DEFINER role-check RPC: admin_roles has RLS enabled and
+ // intentionally does not expose direct SELECT to authenticated browser clients.
+ // This is the same authoritative Super Admin check used by the AI panel.
+ const {data:isSuperAdmin,error:superAdminCheckError}=await tcAuthClient.rpc('tc_is_super_admin');
+ if(superAdminCheckError)throw superAdminCheckError;
+ if(isSuperAdmin===true){await tcLoadSuperAdmin(user);return}
  const {data:employer,error:employerError}=await tcAuthClient.from('employers').select('*').eq('owner_id',user.id).maybeSingle();
  if(employerError)throw employerError;
  if(employer||user.user_metadata?.tc_account_type==='employer'){
