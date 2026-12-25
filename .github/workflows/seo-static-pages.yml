@@ -6,6 +6,7 @@ on:
     paths:
       - "index.html"
       - "scripts/seo/**"
+      - "tests/website/validate_site.py"
       - ".github/workflows/seo-static-pages.yml"
   schedule:
     - cron: "17 * * * *"
