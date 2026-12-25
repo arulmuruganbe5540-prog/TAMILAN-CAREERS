@@ -157,6 +157,26 @@ function normalizedCountry(value: string) {
   };
   return aliases[country] || country;
 }
+
+function inferCountryFromLocationLabel(location: string) {
+  const parts = clean(location, 300).split(/\s*[,/|]\s*/).filter(Boolean);
+  if (parts.length < 2) return { country: "", region: "" };
+  const raw = parts[parts.length - 1].trim();
+  const aliases: Record<string, string> = {
+    "united states": "United States", "usa": "United States", "us": "United States",
+    "united states of america": "United States", "mexico": "Mexico",
+    "canada": "Canada", "united kingdom": "United Kingdom", "uk": "United Kingdom",
+    "great britain": "United Kingdom", "singapore": "Singapore",
+    "costa rica": "Costa Rica", "portugal": "Portugal", "india": "India",
+    "australia": "Australia", "germany": "Germany", "france": "France",
+    "ireland": "Ireland", "netherlands": "Netherlands", "spain": "Spain",
+    "poland": "Poland", "brazil": "Brazil", "philippines": "Philippines",
+    "malaysia": "Malaysia", "united arab emirates": "United Arab Emirates",
+    "uae": "United Arab Emirates", "japan": "Japan"
+  };
+  const country = aliases[normalizedCountry(raw)] || "";
+  return { country, region: country ? parts.slice(0, -1).join(", ").trim() : "" };
+}
 function parseSourceDate(value: unknown) {
   const raw = clean(value, 80);
   if (!raw) return "";
@@ -266,13 +286,15 @@ function extractFields(html: string, url: string, candidateTitle = "", sourceNam
     normalizedCountry(sourceCountry) !== normalizedCountry(locationCountry));
   const locationConflict = countryConflict || !!(structuredLocation && descriptionLocation &&
     normalizedPlace(structuredLocation.split(",")[0]) !== normalizedPlace(descriptionLocation.split(",")[0]));
+  const locationLabelCountry = inferCountryFromLocationLabel(structuredLocation);
   const fields: Record<string, unknown> = {
     title: clean(first(posting?.title, meta(html, "og:title"), meta(html, "twitter:title"), candidateTitle), 180),
     company: clean(first(org.name, meta(html, "og:site_name"), /cognizant/i.test(sourceName) ? "Cognizant" : ""), 180),
     description,
     location: structuredLocation,
-    country: locationCountry || sourceCountry,
-    region: locationRegion || clean(candidateRegion, 120),
+    country: locationLabelCountry.country || locationCountry || sourceCountry,
+    region: locationRegion || locationLabelCountry.region || clean(candidateRegion, 120),
+    country_from_location_label: locationLabelCountry.country,
     description_location: descriptionLocation,
     location_conflict: locationConflict,
     employment_type: clean(first(posting?.employmentType, employmentMatch?.[1]), 100),
@@ -682,8 +704,18 @@ Deno.serve(async (req: Request) => {
           publication_allowed: false,
         },
       };
+      const verifiedLabelCountry = String(analysis.fields.country_from_location_label || "");
+      const correctedType = verifiedLabelCountry
+        ? (normalizedCountry(verifiedLabelCountry) === "india" ? "india_company" : "international_company")
+        : candidate.source_type;
       const { error: updateError } = await admin.from("external_job_candidates")
-        .update({ verification, updated_at: new Date().toISOString() }).eq("id", candidate.id);
+        .update({
+          country: analysis.fields.country || candidate.country,
+          region: analysis.fields.region || candidate.region,
+          source_type: correctedType,
+          verification,
+          updated_at: new Date().toISOString()
+        }).eq("id", candidate.id);
       if (updateError) throw new Error("Could not save analysis: " + updateError.message);
       analyzed++;
       if (analysis.status === "ready_for_admin_review") ready++;
