@@ -115,8 +115,8 @@ for x in ["tcAuthClient.from('jobs').update","tcAuthClient.from('employers').upd
  assert x in H
 assert "வேலை அறிவிப்பு சேமிப்பு மற்றும் அதிகாரப்பூர்வ மூலச் சரிபார்ப்பு சேவை இணைக்கப்படும் வரை வெளியிட முடியாது." in H
 assert 'Supabase Auth' in P and 'பிறந்த தேதி' in P
-assert 'saved jobs' in P.lower() and 'job applications' in P.lower()
-assert 'local storage' in P.lower() and 'session' in P.lower()
+assert 'சேமித்த வேலைகள்' in P and 'விண்ணப்பப் பதிவுகள்' in P
+assert 'local/session storage' in P.lower() and 'session storage' in P.lower()
 f=re.search(r"const fmt=d=>d\?new Date\(d\)\.toLocaleDateString\(.*?\{(.*?)\}\):'—'",H); assert f and "timeZone:'Asia/Kolkata'" in f.group(1)
 scripts=re.findall(r'<script(?![^>]*application/ld\+json)[^>]*>(.*?)</script>',H,re.S); assert scripts
 with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as t:
