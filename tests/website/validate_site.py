@@ -156,5 +156,5 @@ for legacy,target in {
 SUPPORT=(ROOT/'support.html').read_text(encoding='utf-8')
 assert '<title>Contact &amp; Complaint | TAMILAN CAREERS</title>' in SUPPORT
 assert 'Contact Person: Mangaiyarkarasi' in SUPPORT
-assert not re.search(r'[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}', SUPPORT, re.I)
+assert not re.search(r'[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}', SUPPORT, re.I)
 print('Tamilan Careers frontend validation passed.')
