@@ -292,7 +292,7 @@ function extractFields(html: string, url: string, candidateTitle = "", sourceNam
     company: clean(first(org.name, meta(html, "og:site_name"), /cognizant/i.test(sourceName) ? "Cognizant" : ""), 180),
     description,
     location: structuredLocation,
-    country: locationCountry || locationLabelCountry.country || sourceCountry,
+    country: locationLabelCountry.country || locationCountry || sourceCountry,
     region: locationRegion || locationLabelCountry.region || clean(candidateRegion, 120),
     country_from_location_label: locationLabelCountry.country,
     description_location: descriptionLocation,
