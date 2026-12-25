@@ -135,5 +135,9 @@ assert "prompt('தமிழ் தலைப்பு'" not in AI_ADMIN
 SCANNER=(ROOT/'supabase/functions/scan-government-notice-sources/index.ts').read_text(encoding='utf-8')
 assert 'robots.txt returned HTTP ' in SCANNER
 assert 'robots.txt disallows registered path:' in SCANNER
+assert 'rr.status>=200 && rr.status<300' in SCANNER
+assert 'text/plain,*/*;q=0.8' in SCANNER
+assert 'robotsAllows(robots,pageUrl.pathname)' in SCANNER
+assert 'key === "allow"' in SCANNER
 assert 'redirect:"manual"' in SCANNER
 print('Tamilan Careers frontend validation passed.')

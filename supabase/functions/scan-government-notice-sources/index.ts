@@ -111,23 +111,49 @@ async function readLimitedText(response: Response, limit: number) {
   return output;
 }
 function robotsAllows(body: string, path: string) {
-  let active = false;
-  const disallows: string[] = [];
+  type Rule = { allow: boolean; path: string };
+  type Group = { agents: string[]; rules: Rule[] };
+  const groups: Group[] = [];
+  let current: Group | null = null;
   for (const raw of body.split(/\r?\n/)) {
     const line = raw.split("#")[0].trim();
     if (!line) continue;
-    const i = line.indexOf(":"); if (i < 0) continue;
-    const key = line.slice(0,i).trim().toLowerCase(), val = line.slice(i+1).trim();
-    if (key === "user-agent") { active = val === "*" || /tamilan-careers/i.test(val); continue; }
-    if (active && key === "disallow" && val) disallows.push(val);
+    const i = line.indexOf(":");
+    if (i < 0) continue;
+    const key = line.slice(0, i).trim().toLowerCase();
+    const value = line.slice(i + 1).trim();
+    if (key === "user-agent") {
+      if (!current || current.rules.length > 0) {
+        current = { agents: [], rules: [] };
+        groups.push(current);
+      }
+      current.agents.push(value.toLowerCase());
+      continue;
+    }
+    if (current && (key === "allow" || key === "disallow") && value) {
+      current.rules.push({ allow: key === "allow", path: value });
+    }
   }
-  return !disallows.some(rule => rule === "/" || path.startsWith(rule));
+
+  const exact = groups.filter(g => g.agents.some(a => a !== "*" && /tamilan-careers/i.test(a)));
+  const wildcard = groups.filter(g => g.agents.includes("*"));
+  const rules = (exact.length ? exact : wildcard).flatMap(g => g.rules);
+  const matches = (rule: string) => {
+    const endAnchored = rule.endsWith("$");
+    const source = rule.replace(/[$]$/, "").split("*").map(part => part.replace(/[.+?^$()|[\]\\]/g, "\\$&")).join(".*");
+    return new RegExp("^" + source + (endAnchored ? "$" : "")).test(path);
+  };
+  const matched = rules.filter(r => matches(r.path)).sort((a, b) => {
+    const specificity = (rule: Rule) => rule.path.replace(/[*$]/g, "").length;
+    return specificity(b) - specificity(a) || Number(b.allow) - Number(a.allow);
+  });
+  return matched.length ? matched[0].allow : true;
 }
-async function fetchPage(url: string, base: string) {
+async function fetchPage(url: string, base: string, accept = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8") {
   let current = url;
   for (let i=0;i<4;i++) {
     if (!safeUrl(current,base)) throw new Error("Redirected outside the registered official domain");
-    const r = await fetch(current,{redirect:"manual",headers:{"user-agent":"TAMILAN-CAREERS official notice monitor/1.0"},signal:AbortSignal.timeout(9000)});
+    const r = await fetch(current,{redirect:"manual",headers:{"user-agent":"TAMILAN-CAREERS official notice monitor/1.0","accept":accept},signal:AbortSignal.timeout(9000)});
     if ([301,302,303,307,308].includes(r.status)) {
       const loc=r.headers.get("location"); await r.body?.cancel().catch(()=>{});
       if (!loc) throw new Error("Redirect response did not include a URL");
@@ -186,15 +212,15 @@ Deno.serve(async (req) => {
         const robotsUrl=new URL("/robots.txt",s.base_url).toString();
         let robots="";
         try {
-          const rr=await fetchPage(robotsUrl,s.base_url);
-          if(rr.status===200) robots=await readLimitedText(rr,150000);
+          const rr=await fetchPage(robotsUrl,s.base_url,"text/plain,*/*;q=0.8");
+          if(rr.status>=200 && rr.status<300) robots=rr.status===204?"":await readLimitedText(rr,150000);
           else if(rr.status!==404 && rr.status!==410) throw new Error("robots.txt returned HTTP "+rr.status);
         } catch(e) {
           const reason=e instanceof Error?e.message:String(e);
           throw new Error("robots.txt verification failed: "+reason);
         }
         const pageUrl=new URL(s.base_url);
-        if(!robotsAllows(robots,pageUrl.pathname+pageUrl.search)) throw new Error("robots.txt disallows registered path: "+pageUrl.pathname);
+        if(!robotsAllows(robots,pageUrl.pathname)) throw new Error("robots.txt disallows registered path: "+pageUrl.pathname);
         const r=await fetchPage(s.base_url,s.base_url);
         if(!r.ok) throw new Error("HTTP "+r.status);
         const ct=(r.headers.get("content-type")||"").toLowerCase();
