@@ -125,4 +125,11 @@ ANALYZER=(ROOT/'supabase/functions/analyze-external-job-candidates/index.ts').re
 assert '.in("verification->analysis->editorial->>status", ["failed", "not_attempted"])' in ANALYZER
 assert 'aiReview.human_approval_required === false' not in ANALYZER
 assert 'Generate an original draft for every AI-eligible candidate' in ANALYZER
+AI_ADMIN=(ROOT/'ai-super-admin.html').read_text(encoding='utf-8')
+assert 'data-gov-editor' in AI_ADMIN and 'function openGovEditor' in AI_ADMIN
+assert 'government_notice_source_scan_history' in AI_ADMIN and 'function scanHistoryTable' in AI_ADMIN
+assert 'data-action="deleteGov"' in AI_ADMIN and 'published_job_id' in AI_ADMIN
+assert "['pending','needs_edit','approved','rejected','published']" not in AI_ADMIN
+assert "['pending','needs_review','ready','published','rejected','expired','duplicate','failed']" not in AI_ADMIN
+assert "prompt('தமிழ் தலைப்பு'" not in AI_ADMIN
 print('Tamilan Careers frontend validation passed.')
