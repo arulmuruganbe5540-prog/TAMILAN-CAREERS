@@ -5,6 +5,11 @@ import json, re, subprocess, tempfile
 import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[2]
 H=(ROOT/'index.html').read_text(encoding='utf-8'); P=(ROOT/'privacy.html').read_text(encoding='utf-8')
+legacy_detail=ROOT/'government-job-details.html'
+assert legacy_detail.is_file(), 'legacy government job URL fallback missing'
+legacy_html=legacy_detail.read_text(encoding='utf-8')
+assert 'name="robots" content="noindex,follow"' in legacy_html
+assert 'https://tamilancareers.in/job/' in legacy_html
 R=(ROOT/'robots.txt').read_text(encoding='utf-8'); S=(ROOT/'sitemap.xml').read_text(encoding='utf-8'); LS=(ROOT/'job-sitemap-1.xml').read_text(encoding='utf-8')
 class Doc(HTMLParser):
  def __init__(self): super().__init__(); self.ids=[]; self.lang=''; self.head=0; self.title=0; self.in_head=False; self.title_text=[]
