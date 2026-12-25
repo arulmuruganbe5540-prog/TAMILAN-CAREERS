@@ -166,6 +166,10 @@ assert 'Resume file upload is not currently enabled' not in PRIVACY
 assert 'href="/job/">அரசு வேலை' in H
 assert 'href="/private-jobs/">தனியார் வேலை' in H
 assert 'href="/international-jobs/">வெளிநாட்டு வேலை' in H
+assert 'data-f="saGate"' in H
+assert 'saGatePassed=false' in H
+assert "S.saGatePassed=true" in H
+
 SUPPORT=(ROOT/'support.html').read_text(encoding='utf-8')
 assert '<title>Contact &amp; Complaint | TAMILAN CAREERS</title>' in SUPPORT
 assert 'Contact Person: Mangaiyarkarasi' in SUPPORT

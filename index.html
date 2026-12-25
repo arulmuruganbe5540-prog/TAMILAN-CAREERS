@@ -381,7 +381,7 @@ const grpName=(sid,key)=>{if(sid==='tn')return {psc:'TNPSC (குரூப் 1
   const s=ST.find(x=>x.id===sid);return {psc:(s&&s.psc?s.psc:sn(sid)+' மாநில தேர்வாணையம்'),police:sn(sid)+' காவல் / சீருடைப் பணி',teach:sn(sid)+' ஆசிரியர் தேர்வு',health:sn(sid)+' சுகாதாரத் துறை',local:sn(sid)+' உள்ளாட்சி / கிராம நிர்வாகம்',eb:sn(sid)+' மின்வாரியம்'}[key]||dn(key)};
 
 /* ---------- app state ---------- */
-const S={jobs:[],nid:1,session:null,saved:new Set(),apps:[],logs:[],q:'',qt:'',
+const S={jobs:[],nid:1,session:null,saGatePassed:false,saved:new Set(),apps:[],logs:[],q:'',qt:'',
  f:{govtTab:'qual',stQual:'',stGrp:'',stBy:'qual',qLvl:'',dLvl:'',pCat:'',pLetter:'',pQual:'',pQ:'',pCity:'',iCountry:'',iCat:'',iLetter:'',iQ:''},
  adminTab:'dash',saTab:'ov',postType:'govt',empTab:'dash',seekTab:'dash',seekMode:'login',empMode:'login',empReg:'in',postsType:'',postsStatus:'',
  settings:{hero:{rot:true,timer:true,mq:true,words:['அரசு வேலை','தனியார் வேலை','வெளிநாட்டு வேலை']},ads:false,adsOn:{head:false,article:false,side:false,foot:false},adsense:'',ga:'',gsc:'',
@@ -547,7 +547,7 @@ async function tcRestoreAuth(){
 }
 if(tcAuthClient)tcAuthClient.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_IN'&&session?.user)setTimeout(()=>tcAuthProfile(session.user).catch(e=>{console.error(e);toast('சுயவிவரத்தை ஏற்ற முடியவில்லை')}),0);
- if(event==='SIGNED_OUT'){S.session=null;S.seekers=[];S.saved=new Set();S.apps=[];S.authReady=true;render()}
+ if(event==='SIGNED_OUT'){S.session=null;S.saGatePassed=false;S.seekers=[];S.saved=new Set();S.apps=[];S.authReady=true;render()}
 });
 const stateCode=value=>{const v=String(value||'').trim().toLowerCase();if(!v)return '';const direct=ST.find(x=>x.id===v||x.ta.toLowerCase()===v);if(direct)return direct.id;const aliases={'tamil nadu':'tn','tamilnadu':'tn','andhra pradesh':'ap','arunachal pradesh':'ar','uttar pradesh':'up','madhya pradesh':'mp','west bengal':'wb','telangana':'tg','odisha':'od','orissa':'od','kerala':'kl','karnataka':'ka','maharashtra':'mh','gujarat':'gj','rajasthan':'rj','punjab':'pb','haryana':'hr','bihar':'br','assam':'as','goa':'ga','delhi':'dl','jharkhand':'jh','chhattisgarh':'cg','uttarakhand':'uk','himachal pradesh':'hp','manipur':'mn','meghalaya':'ml','mizoram':'mz','nagaland':'nl','tripura':'tr','sikkim':'sk'};return aliases[v]||''};
 function mapPublicJob(row){
@@ -956,7 +956,7 @@ const sw=(path,label,on)=>`<label class="ck" style="padding:5px 0"><input type="
 const inp=(path,label,val,t)=>`<div class="fld" style="margin-bottom:10px"><label>${label}</label><input type="${t||'text'}" data-s="${path}" value="${esc(val)}"></div>`;
 function pSuper(){
   const s=S.session;
-  if(!s||s.role!=='super')return crumb([['முகப்பு','home'],['Super Admin']])+sectionHead('Super Admin உள்நுழைவு','முழு இணையதளக் கட்டுப்பாடு')+`<section class="w sec narrow"><div class="panel">${loginUI('super')}<p class="hint">Super Admin அணுகல் திட்ட உரிமையாளர் வழங்கிய பாதுகாப்பான அனுமதியுடன் மட்டுமே செயல்படும்.</p></div></section>`;
+  if(!s||s.role!=='super')return crumb([['முகப்பு','home'],['Super Admin']])+sectionHead('Super Admin பாதுகாப்பு சரிபார்ப்பு','முதற்கட்ட விவரங்களைச் சரிபார்த்த பிறகே மின்னஞ்சல் உள்நுழைவு திறக்கும்')+`<section class="w sec narrow"><div class="panel">${S.saGatePassed?loginUI('super'):`<form data-f="saGate" class="frm"><div class="fld full"><label>உங்கள் வயது என்ன?</label><input name="age" inputmode="numeric" autocomplete="off" required></div><div class="fld full"><label>உங்கள் ஊர் எது?</label><input name="town" autocomplete="off" required></div><div class="fld full"><label>உங்கள் பெயர் என்ன?</label><input name="person" autocomplete="off" required></div><div class="fld full"><button class="btn" type="submit">சரிபார்த்து தொடரவும்</button></div></form>`}<p class="hint">இந்தக் கேள்விகள் கூடுதல் நுழைவுத் தடையாக மட்டுமே உள்ளன. உண்மையான அணுகல் Supabase மின்னஞ்சல், கடவுச்சொல் மற்றும் Super Admin role மூலம் தொடர்ந்து சரிபார்க்கப்படும்.</p></div></section>`;
   const t=S.saTab,st=S.settings;
   const nav=[['-','கண்ணோட்டம்'],['ov','டாஷ்போர்டு'],['-','குழு & பயனர்கள்'],['adm','Admin நிர்வாகம்'],['emp','நிறுவன சரிபார்ப்பு'],['usr','வேலை தேடுபவர்கள்'],['-','உள்ளடக்கம்'],['pst','எல்லா போஸ்ட்கள்'],['mst','வகைகள் & பட்டியல்'],['hdr','முகப்பு & Header'],['-','ஆட்டோ போஸ்ட்'],['aov','கட்டுப்பாட்டு மையம்'],['agv','அரசு வேலை – ஆட்டோ'],['apv','தனியார் – ஆட்டோ'],['aiv','வெளிநாடு – ஆட்டோ'],['jobhub','வேலை வெளியீட்டு மையம்'],['-','வருமானம் & SEO'],['ads','AdSense & விளம்பரம்'],['seo','SEO & Sitemap'],['pln','கட்டணத் திட்டங்கள்'],['-','அமைப்பு'],['ntf','அறிவிப்புகள்'],['cmp','வேலை மோசடி புகார்கள்'],['ctc','புகார்கள் & தொடர்புச் செய்திகள்'],['log','பாதுகாப்பு & பதிவுகள்'],['adv','மேலும் வசதிகள்'],['-','பகிர்வு & தரவு'],['soc','Social Kit & Poster'],['dat','காலாவதி & CSV'],...SA_NAV_ADD];
   let b='';
@@ -1103,7 +1103,7 @@ async function tcPersistAdminLists(){
 }
 const A={
   burger:()=>$('#nav').classList.toggle('open'),
-  logout:async()=>{if(tcAuthClient){const {error}=await tcAuthClient.auth.signOut();if(error){toast('வெளியேற முடியவில்லை: '+error.message);return}}S.session=null;S.seekers=[];S.saved=new Set();S.apps=[];toast('வெளியேறினீர்கள்');render()},
+  logout:async()=>{if(tcAuthClient){const {error}=await tcAuthClient.auth.signOut();if(error){toast('வெளியேற முடியவில்லை: '+error.message);return}}S.session=null;S.saGatePassed=false;S.seekers=[];S.saved=new Set();S.apps=[];toast('வெளியேறினீர்கள்');render()},
   sendOtp:async()=>{const email=$('form[data-f="seekLogin"] input[name="id"]')?.value?.trim();if(!email){toast('முதலில் மின்னஞ்சல் முகவரியை உள்ளிடுங்கள்');return}if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const {error}=await tcAuthClient.auth.signInWithOtp({email,options:{shouldCreateUser:false}});if(error){toast('OTP அனுப்ப முடியவில்லை: '+error.message);return}S.authOtpEmail=email;render();toast('மின்னஞ்சல் அனுப்பப்பட்டது. Inbox / Spam பார்க்கவும்.')},
   gOpen:async()=>{if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const {error}=await tcAuthClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast('Google Login அமைப்பு செயல்படவில்லை: '+error.message)},
   setTab:t=>{setPath(S,t.dataset.k,t.dataset.v);if(t.dataset.k==='saTab')window.scrollTo({top:0,behavior:'auto'});if(t.dataset.k==='saTab'&&['aov','agv','aqu'].includes(t.dataset.v)){tcLoadGovernmentReviewQueue();return}if(t.dataset.k==='saTab'&&t.dataset.v==='jobhub'){Promise.all([tcLoadGovernmentReviewQueue(),tcLoadAllJobReviewQueue()]);return}if(t.dataset.k==='saTab'&&t.dataset.v==='allrev'){tcLoadAllJobReviewQueue();return}if(t.dataset.k==='saTab'&&t.dataset.v==='xau'){tcLoadAuditLog();return}if(t.dataset.k==='saTab'&&['apv','aiv'].includes(t.dataset.v)){tcLoadExternalJobSources();return}if(t.dataset.k==='f.govtTab'&&location.hash!=='#govt'){location.hash='#govt';return}render()},
@@ -1238,6 +1238,7 @@ const FORMS={
   empLogin:()=>toast('நிறுவன உள்நுழைவு சேவை இன்னும் இணைக்கப்படவில்லை.'),
   empReg:()=>toast('நிறுவனப் பதிவு சேவை இன்னும் இணைக்கப்படவில்லை. தகவல்கள் சேமிக்கப்படவில்லை.'),
   admLogin:()=>toast('Admin அனுமதி Supabase பாதுகாப்பு சரிபார்ப்புடன் இணைக்கப்படும் வரை உள்நுழைவு முடக்கப்பட்டுள்ளது.'),
+  saGate:f=>{const d=new FormData(f),age=String(d.get('age')||'').trim(),town=String(d.get('town')||'').trim().normalize('NFC').toLocaleLowerCase('ta'),person=String(d.get('person')||'').trim().normalize('NFC').toLocaleLowerCase('ta');const townOK=['ஓமலூர்','omalur'].includes(town),personOK=['அருள்','arul','arul murugan'].includes(person);if(age!=='36'||!townOK||!personOK){toast('விவரங்கள் சரியாக இல்லை. மீண்டும் சரிபார்க்கவும்.');return}S.saGatePassed=true;toast('முதற்கட்ட சரிபார்ப்பு வெற்றி. இப்போது மின்னஞ்சல் மற்றும் கடவுச்சொல் உள்ளிடுங்கள்.');render()},
   saLogin:f=>saLoginH(f),
   newAdmin:()=>toast('Admin கணக்குகளைச் சேர்க்க உரிமையாளர் அனுமதியுடன் பாதுகாப்பான server-side invitation தேவை. எந்தக் கணக்கும் உருவாக்கப்படவில்லை.'),
   mAdd:async f=>{const d=new FormData(f),k=f.dataset.k,arr=LISTS[k],l=String(d.get('label')||'').trim();if(!arr||!l)return;if(arr.some(x=>String(x[1]).toLowerCase()===l.toLowerCase())){toast('இந்தப் பெயர் ஏற்கனவே உள்ளது');return}if(!tcAuthClient||S.session?.role!=='super'){toast('Super Admin அனுமதி தேவை');return}const id='x'+Date.now().toString(36),item=k==='PCATS'||k==='ICATS'||k==='COUNTRIES'?[id,l,l]:[id,l];arr.push(item);try{await tcPersistAdminLists();log(k+' சேர்க்கப்பட்டது: '+l);render();toast('புதிய வகை நிரந்தரமாகச் சேமிக்கப்பட்டது ✓')}catch(error){arr.pop();console.error('Admin list add failed',error);render();toast('புதிய வகையைச் சேமிக்க முடியவில்லை: '+error.message)}},
