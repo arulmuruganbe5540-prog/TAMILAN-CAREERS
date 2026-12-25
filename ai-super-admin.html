@@ -74,7 +74,10 @@ $('logout').addEventListener('click',async()=>{await db.auth.signOut();showLogin
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
 $('panel').addEventListener('click',async e=>{const tabButton=e.target.closest('[data-tab]');if(tabButton){tab=tabButton.dataset.tab;render();return}const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id; b.disabled=true;
 try{
- if(a==='reload'){await loadAll();render()}\n if(a==='scanGov'){await invoke('scan-government-notice-sources')}\n  if(a==='scanExternal'){await invoke('scan-external-job-sources')}\n if(a==='analyze'){await invoke('analyze-external-job-candidates')}
+ if(a==='reload'){await loadAll();render()}
+ if(a==='scanGov'){await invoke('scan-government-notice-sources')}
+  if(a==='scanExternal'){await invoke('scan-external-job-sources')}
+ if(a==='analyze'){await invoke('analyze-external-job-candidates')}
  if(a==='toggleSource'){const table=b.dataset.kind==='gov'?'government_notice_sources':'external_job_sources';const {error}=await db.from(table).update({enabled:b.dataset.enabled==='true'}).eq('id',id);if(error)throw error;await loadAll();render()}
  if(a==='saveGov'){const status=document.querySelector('[data-review-status="'+id+'"]').value;const {error}=await db.from('government_notice_reviews').update({status}).eq('id',id);if(error)throw error;await loadAll();render()}
  if(a==='editGov'){const row=cache.gov.find(x=>x.id===id);const title=prompt('தமிழ் தலைப்பு',row.generated_title||row.title);if(title===null)return;const desc=prompt('வேலை விவரம்',row.generated_description||'');if(desc===null)return;const {error}=await db.from('government_notice_reviews').update({generated_title:title,generated_description:desc,status:'needs_edit'}).eq('id',id);if(error)throw error;await loadAll();render()}
