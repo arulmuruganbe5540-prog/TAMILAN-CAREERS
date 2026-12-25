@@ -185,9 +185,16 @@ Deno.serve(async (req) => {
       try {
         const robotsUrl=new URL("/robots.txt",s.base_url).toString();
         let robots="";
-        try { const rr=await fetchPage(robotsUrl,s.base_url); if(rr.status===200) robots=await readLimitedText(rr,150000); else if(rr.status!==404 && rr.status!==410) throw new Error("Unable to verify robots.txt permissions"); } catch(e) { throw new Error("robots.txt verification failed"); }
+        try {
+          const rr=await fetchPage(robotsUrl,s.base_url);
+          if(rr.status===200) robots=await readLimitedText(rr,150000);
+          else if(rr.status!==404 && rr.status!==410) throw new Error("robots.txt returned HTTP "+rr.status);
+        } catch(e) {
+          const reason=e instanceof Error?e.message:String(e);
+          throw new Error("robots.txt verification failed: "+reason);
+        }
         const pageUrl=new URL(s.base_url);
-        if(!robotsAllows(robots,pageUrl.pathname+pageUrl.search)) throw new Error("robots.txt disallows this page");
+        if(!robotsAllows(robots,pageUrl.pathname+pageUrl.search)) throw new Error("robots.txt disallows registered path: "+pageUrl.pathname);
         const r=await fetchPage(s.base_url,s.base_url);
         if(!r.ok) throw new Error("HTTP "+r.status);
         const ct=(r.headers.get("content-type")||"").toLowerCase();
