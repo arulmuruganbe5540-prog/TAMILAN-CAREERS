@@ -85,7 +85,7 @@ BEGIN
     RETURN pg_catalog.jsonb_build_object('ok', false, 'skipped', 'scheduler_hmac_missing');
   END IF;
 
-  v_timestamp := pg_catalog.floor(pg_catalog.extract(epoch FROM pg_catalog.clock_timestamp()))::bigint::text;
+  v_timestamp := pg_catalog.floor(extract(epoch FROM pg_catalog.clock_timestamp()))::bigint::text;
 
   SELECT net.http_post(
     url := 'https://qkmljuuusfjowexvybvy.supabase.co/functions/v1/research-pending-job-candidates',
