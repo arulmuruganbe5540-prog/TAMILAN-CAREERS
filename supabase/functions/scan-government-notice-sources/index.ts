@@ -140,7 +140,7 @@ function robotsAllows(body: string, path: string) {
   const rules = (exact.length ? exact : wildcard).flatMap(g => g.rules);
   const matches = (rule: string) => {
     const endAnchored = rule.endsWith("$");
-    const source = rule.replace(/[$]$/, "").split("*").map(part => part.replace(/[.*+?^$()|[\\]\\\\]/g, "\\const source = rule.replace(/[$]$/, "").replace(/[|\\{}()[\]^$+?.]/g, "\\$&").replace(/\*/g, ".*");")).join(".*");
+    const source = rule.replace(/[$]$/, "").split("*").map(part => part.replace(/[.+?^$()|[\]\\]/g, "\\$&")).join(".*");
     return new RegExp("^" + source + (endAnchored ? "$" : "")).test(path);
   };
   const matched = rules.filter(r => matches(r.path)).sort((a, b) => {
