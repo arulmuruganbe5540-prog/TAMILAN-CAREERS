@@ -107,4 +107,8 @@ f=re.search(r"const fmt=d=>d\?new Date\(d\)\.toLocaleDateString\(.*?\{(.*?)\}\):
 scripts=re.findall(r'<script(?![^>]*application/ld\+json)[^>]*>(.*?)</script>',H,re.S); assert scripts
 with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as t:
  t.write('\n'.join(scripts));t.flush();subprocess.run(['node','--check',t.name],check=True)
+ANALYZER=(ROOT/'supabase/functions/analyze-external-job-candidates/index.ts').read_text(encoding='utf-8')
+assert '.in("verification->analysis->editorial->>status", ["failed", "not_attempted"])' in ANALYZER
+assert 'aiReview.human_approval_required === false' not in ANALYZER
+assert 'Generate an original draft for every AI-eligible candidate' in ANALYZER
 print('Tamilan Careers frontend validation passed.')

@@ -545,7 +545,9 @@ Deno.serve(async (req: Request) => {
       const { data: editorialFailures, error: editorialRetryError } = await admin.from("external_job_candidates")
         .select("id,source_id,title,official_url,country,region,source_type,verification")
         .eq("status", "pending")
-        .eq("verification->analysis->editorial->>status", "failed")
+        .eq("verification->analysis->ai_review->>status", "completed")
+        .eq("verification->analysis->ai_review->>admin_recommendation", "AutoPublishEligible")
+        .in("verification->analysis->editorial->>status", ["failed", "not_attempted"])
         .lt("updated_at", retryAfter)
         .order("updated_at", { ascending: true })
         .limit(20);
@@ -640,8 +642,11 @@ Deno.serve(async (req: Request) => {
         aiReview = { enabled: true, status: "failed", error: String(error instanceof Error ? error.message : error).slice(0, 240), human_approval_required: true };
       }
       let editorial: Record<string, unknown> = { status: "not_attempted", overlap_ratio: 1 };
+      // Generate an original draft for every AI-eligible candidate, including those
+      // that still require a human decision. The separate publication gate continues
+      // to require human_approval_required=false, verified country, and verified links.
       if (aiReview.status === "completed" && aiReview.admin_recommendation === "AutoPublishEligible" &&
-          aiReview.human_approval_required === false && !analysis.expired && !analysis.locationConflict) {
+          !analysis.expired && !analysis.locationConflict) {
         try {
           const originalDescription = String(analysis.fields.description || "");
           const written = await writeOriginalJobDescription(analysis.fields, String(aiReview.category || "Private"));
