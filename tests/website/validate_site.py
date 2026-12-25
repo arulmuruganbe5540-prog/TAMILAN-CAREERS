@@ -27,7 +27,7 @@ assert '<link rel="canonical" href="https://tamilancareers.in/">' in H
 j=re.search(r'<script type="application/ld\+json">(.*?)</script>',H,re.S); assert j
 j=json.loads(j.group(1)); assert j['@type']=='WebSite' and j['name']=='Tamilan Careers' and j['url']=='https://tamilancareers.in/'
 assert 'User-agent: *' in R and 'Allow: /' in R and 'Sitemap: https://tamilancareers.in/sitemap.xml' in R
-assert "slug:String(row.slug||'')" in H and "const jobHref=j=>j.type==='govt'?" in H
+assert "slug:String(row.slug||'')" in H and "const jobHref=j=>'/job.html?id='+encodeURIComponent(j.id)" in H
 u=ET.fromstring(S); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 urls={x.text for x in u.findall('s:url/s:loc',ns)}
 required={'https://tamilancareers.in/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html','https://tamilancareers.in/support.html'}
@@ -35,16 +35,17 @@ assert required.issubset(urls)
 assert len(urls)==len(u.findall('s:url/s:loc',ns))
 for url in urls:
  assert url.startswith('https://tamilancareers.in/')
- path=urlparse(url).path
- if path.startswith('/job/'):
-  page=ROOT/path.lstrip('/')/'index.html'
-  assert page.is_file(), f'sitemap job page missing: {url}'
+ parsed=urlparse(url)
+ if parsed.path=='/job.html':
+  from urllib.parse import parse_qs
+  job_id=parse_qs(parsed.query).get('id',[''])[0]
+  assert re.fullmatch(r'[0-9a-fA-F-]{36}',job_id), f'invalid job detail id in sitemap: {url}'
+  page=ROOT/'job.html'
+  assert page.is_file(), 'query-based job detail page missing'
   content=page.read_text(encoding='utf-8')
-  assert '<meta name="robots" content="index,follow,max-image-preview:large">' in content
-  assert f'<link rel="canonical" href="{url}">' in content
-  assert '<table' not in content.lower()
-  schema=re.search(r'<script type="application/ld\+json" id="jobposting-schema">(.*?)</script>',content,re.S)
-  assert schema and json.loads(schema.group(1))['@type']=='JobPosting'
+  assert "new URLSearchParams(location.search).get('id')" in content
+  assert "path='/job.html?id='+encodeURIComponent(j.id)" in content
+  assert 'function jsonld(j)' in content and "'@type':'JobPosting'" in content
 assert (ROOT/'scripts/seo/generate_job_pages.py').is_file()
 assert '<link rel="canonical" href="https://tamilancareers.in/privacy.html">' in P
 D=(ROOT/'disclaimer.html').read_text(encoding='utf-8')

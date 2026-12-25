@@ -552,7 +552,7 @@ function mapPublicJob(row){
  const apply=row.official_apply_url||'';
  const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch{return ''}};
  const type=row.category==='government'?'govt':row.category==='international'?'intl':'pvt';
- return {id:String(row.id),slug:String(row.slug||''),type,status:'published',imageUrl:safeUrl(row.image_url||''),jtype:String(row.employment_type||''),title:String(row.title||'வேலைவாய்ப்பு அறிவிப்பு'),org:String(row.organization||row.department||'அரசுத் துறை'),post:String(row.title||'அரசுப் பணி'),vac:row.vacancies==null?'':String(row.vacancies),qual:[],qualificationText:String(row.qualification||''),salary:String(row.salary_text||''),lastDate:row.application_end||'',posted:row.published_at||row.created_at||'',published_at:row.published_at||row.created_at||'',created_at:row.created_at||'',level:row.government_level||'central',state:stateCode(row.state),dept:'',departmentName:String(row.department||''),age:String(row.age_limit||''),fee:String(row.application_fee_text||''),sel:String(row.selection_process||''),notif:'',noticeDate:row.notice_date||'',startDate:row.application_start||'',examDate:row.exam_date||'',site:safeUrl(notice),pdfUrl:/\.pdf(?:$|[?#])/i.test(notice)?safeUrl(notice):'',applyUrl:safeUrl(apply),sourceUrl:safeUrl(row.source_url),auto:false,desc:String(row.description||''),keywords:Array.isArray(row.keywords)?row.keywords:[],slugText:String(row.slug||''),officialApplyUrl:safeUrl(apply),officialNoticeUrl:safeUrl(notice),sourceVerifiedAt:row.source_verified_at||'',city:String(row.location||''),country:String(row.country||''),cat:String(row.job_subcategory||''),exp:String(row.experience_required||''),mode:String(row.work_mode||''),visa:String(row.visa_details||''),acc:!!row.accommodation_provided,food:!!row.food_provided,ticket:!!row.ticket_provided,lic:String(row.agency_license_number||''),verified:!!row.source_verified_at};
+ return {id:String(row.id),slug:String(row.slug||''),type,status:'published',metadata:row.metadata||{},imageUrl:safeUrl(row.image_url||''),jtype:String(row.employment_type||''),title:String(row.title||'வேலைவாய்ப்பு அறிவிப்பு'),org:String(row.organization||row.department||'அரசுத் துறை'),post:(Array.isArray(row.metadata?.post_breakdown)&&row.metadata.post_breakdown.length===1?String(row.metadata.post_breakdown[0].post||row.title):String(row.job_subcategory||row.title||'அரசுப் பணி')),vac:row.vacancies==null?'':String(row.vacancies),qual:[],qualificationText:String(row.qualification||''),salary:String(row.salary_text||''),lastDate:row.application_end||'',posted:row.published_at||row.created_at||'',published_at:row.published_at||row.created_at||'',created_at:row.created_at||'',level:row.government_level||'central',state:stateCode(row.state),dept:'',departmentName:String(row.department||''),age:String(row.age_limit||''),fee:String(row.application_fee_text||''),sel:String(row.selection_process||''),notif:'',noticeDate:row.notice_date||'',startDate:row.application_start||'',examDate:row.exam_date||'',site:safeUrl(notice),pdfUrl:/\.pdf(?:$|[?#])/i.test(notice)?safeUrl(notice):'',applyUrl:safeUrl(apply),sourceUrl:safeUrl(row.source_url),auto:false,desc:String(row.description||''),keywords:Array.isArray(row.keywords)?row.keywords:[],slugText:String(row.slug||''),officialApplyUrl:safeUrl(apply),officialNoticeUrl:safeUrl(notice),sourceVerifiedAt:row.source_verified_at||'',city:String(row.location||''),country:String(row.country||''),cat:String(row.job_subcategory||''),exp:String(row.experience_required||''),mode:String(row.work_mode||''),visa:String(row.visa_details||''),acc:!!row.accommodation_provided,food:!!row.food_provided,ticket:!!row.ticket_provided,lic:String(row.agency_license_number||''),verified:!!row.source_verified_at};
 }
 async function loadPublicGovtJobs(){
  S.publicFeed={status:'loading',error:''};
@@ -592,18 +592,30 @@ function makeKW(j){
 }
 const makeSlug=j=>(slugify(j.slugText)||('job-'+S.nid))+'-2026';
 function jsonld(j){
-  const posted=String(j.posted||j.created_at||'').slice(0,10);
-  const validThrough=/^\d{4}-\d{2}-\d{2}$/.test(String(j.lastDate||''))?j.lastDate:undefined;
+  // Only mark up a single identifiable role, never a grouped multi-role vacancy notice.
+  const breakdown=Array.isArray(j.metadata?.post_breakdown)?j.metadata.post_breakdown:[];
+  const vacancyCount=Number(j.vac||0);
+  const titleTail=String(j.title||'').split(/\\s+[–—-]\\s+/).pop().trim();
+  const role=breakdown.length===1?String(breakdown[0].post||''):(vacancyCount===1&&!/^\\d+\\s*(இடம்|பணியிடம்|காலியிடம்)/.test(titleTail)&&!/(வேலைவாய்ப்பு|Recruitment)\\s*20\\d{2}$/i.test(titleTail)?titleTail:'');
+  if(breakdown.length>1||!role)return '';
+  const posted=String(j.noticeDate||j.posted||j.published_at||j.created_at||'').slice(0,10);
+  const closing=String(j.lastDate||'').slice(0,10);
+  const validThrough=/^\d{4}-\d{2}-\d{2}$/.test(closing)?closing+'T23:59:59+05:30':undefined;
+  const rawType=String(j.jtype||'').toLowerCase();
+  const employmentType=/full.?time|நிரந்தர/.test(rawType)?'FULL_TIME':/part.?time/.test(rawType)?'PART_TIME':/contract|temporary|தற்காலிக|ஒப்பந்த/.test(rawType)?'CONTRACTOR':/intern/.test(rawType)?'INTERN':undefined;
+  const plain=String(j.desc||makeDesc(j)).split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  const description=plain.map(x=>'<p>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</p>').join('');
   const schema={
     '@context':'https://schema.org',
     '@type':'JobPosting',
-    title:j.post||j.title,
-    description:j.desc||makeDesc(j),
+    title:role||j.title,
+    description,
+    identifier:{'@type':'PropertyValue',name:j.org||'Hiring organization',value:String(j.id||j.slug||'')},
     datePosted:/^\d{4}-\d{2}-\d{2}$/.test(posted)?posted:undefined,
     validThrough,
-    employmentType:j.jtype||undefined,
+    employmentType,
     hiringOrganization:{'@type':'Organization',name:j.org||'அரசுத் துறை'},
-    jobLocation:{'@type':'Place',address:{'@type':'PostalAddress',addressCountry:j.type==='intl'?cn(j.country):'IN',addressRegion:j.type==='govt'?(sn(j.state)||undefined):(j.city||undefined),addressLocality:j.city||undefined}},
+    jobLocation:{'@type':'Place',address:{'@type':'PostalAddress',addressCountry:j.type==='intl'?cn(j.country):'IN',addressRegion:j.type==='govt'?(sn(j.state)||'Tamil Nadu'):(j.city||undefined),addressLocality:j.city||undefined}},
     image:j.imageUrl||undefined
   };
   return JSON.stringify(schema,null,2);
@@ -628,7 +640,7 @@ const stOpts=OPT(ST.map(s=>[s.id,s.ta]),'மாநிலம்');
 const chips=(key,items,all)=>`<div class="chips">${all?`<button class="chip ${!S.f[key]?'on':''}" data-a="setF" data-k="${key}" data-v="">${all}</button>`:''}${items.map(([v,l,c])=>`<button class="chip ${S.f[key]===v?'on':''}" data-a="setF" data-k="${key}" data-v="${esc(v)}">${esc(l)}${c!=null?` (${c})`:''}</button>`).join('')}</div>`;
 const loc=j=>j.type==='govt'?(j.level==='central'?'இந்தியா முழுவதும்':sn(j.state)):j.type==='pvt'?(j.city||'—'):cn(j.country);
 const dleft=d=>{if(!d)return '<span class="hint">கடைசி தேதி அறிவிக்கப்படவில்லை</span>';const n=left(d);if(!Number.isFinite(n))return '<span class="hint">தேதி சரிபார்க்கப்படவில்லை</span>';return n<0?'<span class="bad">முடிந்தது</span>':n===0?'<span class="bad">இன்றே கடைசி</span>':`<span class="${n<=7?'warn':'ok'}">${n} நாள் மீதம்</span>`};
-const jobHref=j=>j.type==='govt'?'/job/'+encodeURIComponent(j.slug||j.id)+'/':'#job-'+j.id;
+const jobHref=j=>'/job.html?id='+encodeURIComponent(j.id);
 function jobCard(j){
   return `<a class="jc" href="${jobHref(j)}"><div class="jc-top"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.featured?'<span class="tag feat">சிறப்பு</span>':''}${j.status!=='published'?`<span class="tag mute">${j.status==='draft'?'வரைவு':'அனுமதி காத்திருப்பு'}</span>`:''}</div>
   <h3>${esc(j.title)}</h3><p class="org">${esc(j.org)} · ${esc(j.post)}</p>
@@ -1059,7 +1071,7 @@ function updateSEO(f){
 /* ---------- render ---------- */
 function render(){
   timers.forEach(clearInterval);timers=[];
-  const r=(location.hash.slice(1)||'home');const [p,...rest]=r.split('-');const id=rest.join('-');
+  const queryJobId=new URLSearchParams(location.search).get('id');const r=queryJobId?'job-'+queryJobId:(location.hash.slice(1)||'home');const [p,...rest]=r.split('-');const id=rest.join('-');
   document.title='tamilancareers.in';
   let h;
   switch(p){
@@ -1600,7 +1612,7 @@ function seoHead(p,id){
   const base='https://tamilancareers.in',priv=['seeker','employer','admin','superadmin','iv','guide'].includes(p);
   let t=(TT[p]||TT.home)[0],d=(TT[p]||TT.home)[1],path='/'+(p==='home'?'':p+(id?'/'+id:'')),ld=[];
   const j=p==='job'?jobOf(id):null;
-  if(j){t=j.title+' | tamilancareers.in';d=j.metaDesc||makeDesc(j);path='/job/'+(j.slug||j.id);
+  if(j){t=j.title+' | tamilancareers.in';d=j.metaDesc||makeDesc(j);path='/job.html?id='+encodeURIComponent(j.id);
     try{ld.push(JSON.parse(jsonld(j)))}catch(e){}
     ld.push({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['முகப்பு','/'],[TYPE[j.type][0],'/'+(j.type==='pvt'?'private':j.type)],[j.post,path]].map((x,i)=>({'@type':'ListItem',position:i+1,name:x[0],item:base+x[1]}))})}
   else if(EXT[p]&&SPT[p]){t=SPT[p][0]+' | tamilancareers.in';d=SPT[p][2]||d}
