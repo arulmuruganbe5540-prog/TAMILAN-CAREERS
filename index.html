@@ -406,6 +406,7 @@ const byType=t=>pub().filter(j=>j.type===t);
 /* ---------- public Supabase jobs feed (read-only; RLS enforced) ---------- */
 const TC_SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
 const TC_SUPABASE_PUBLISHABLE_KEY='sb_publishable_Wi6gltM_xFm1m4Dlgq727Q_83Rn58y2';
+const TC_SUPABASE_LEGACY_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrbWxqdXV1c2Zqb3dleHZ5YnZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0OTY4MzAsImV4cCI6MjExMDA3MjgzMH0.Zpa0PjtdZAsVI9bjjYxMkLe43GS259DYsBfQl9X3SHQ';
 const tcAuthClient=window.supabase?.createClient?window.supabase.createClient(TC_SUPABASE_URL,TC_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 async function tcLoadGovernmentReviewQueue(){
  if(!tcAuthClient||S.session?.role!=='super'){S.govReview={...S.govReview,status:'error',error:'Super Admin உள்நுழைவு தேவை.'};render();return}
