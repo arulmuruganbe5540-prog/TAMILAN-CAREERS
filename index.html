@@ -831,7 +831,7 @@ function pJob(id){
 /* seeker */
 function loginUI(role){
   const m={seeker:['seekLogin','மின்னஞ்சல்'],employer:['empLogin','மின்னஞ்சல்'],admin:['admLogin','மின்னஞ்சல்'],super:['saLogin','மின்னஞ்சல்']}[role];
-  return `<form data-f="${m[0]}" class="frm">${F(m[1],'id',{req:1})}${F('கடவுச்சொல்','pw',{t:'password',req:1})}<div class="fld full"><button class="btn" type="submit">உள்நுழை</button></div></form>`+(role==='seeker'?'<div class="acts" style="margin-top:10px"><button type="button" class="btn alt" data-a="sendOtp">மின்னஞ்சல் OTP அனுப்பு</button></div>':'')+(role==='seeker'&&S.authOtpEmail?'<form data-f="seekOtp" class="frm" style="margin-top:12px"><div class="fld"><label>மின்னஞ்சலுக்கு வந்த 6 இலக்க OTP</label><input name="token" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><input type="hidden" name="email" value="'+esc(S.authOtpEmail)+'"><div class="fld full"><button class="btn">OTP சரிபார்த்து உள்நுழை</button></div></form>':'');
+  return `<form data-f="${m[0]}" class="frm">${F(m[1],'id',{req:1})}${F('கடவுச்சொல்','pw',{t:'password',req:1})}<div class="fld full"><button class="btn" type="submit">உள்நுழை</button></div></form>`+(role==='super'?'<p id="sa-login-status" class="hint" role="status" aria-live="polite" style="min-height:24px;margin-top:10px"></p>':'')+(role==='seeker'?'<div class="acts" style="margin-top:10px"><button type="button" class="btn alt" data-a="sendOtp">மின்னஞ்சல் OTP அனுப்பு</button></div>':'')+(role==='seeker'&&S.authOtpEmail?'<form data-f="seekOtp" class="frm" style="margin-top:12px"><div class="fld"><label>மின்னஞ்சலுக்கு வந்த 6 இலக்க OTP</label><input name="token" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><input type="hidden" name="email" value="'+esc(S.authOtpEmail)+'"><div class="fld full"><button class="btn">OTP சரிபார்த்து உள்நுழை</button></div></form>':'');
 }
 function pSeeker(){
   const s=S.session;
@@ -1553,18 +1553,33 @@ function GH(){
 }
 let SAV=false;
 async function saLoginH(f){
- if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}
+ const status=$('#sa-login-status');
+ const showStatus=(message,isError=false)=>{if(status){status.textContent=message;status.style.color=isError?'#b42318':'#1765b3'}};
+ if(!tcAuthClient){showStatus('உள்நுழைவு சேவை ஏற்றப்படவில்லை. பக்கத்தைப் புதுப்பித்து மீண்டும் முயற்சிக்கவும்.',true);toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}
  const d=new FormData(f),email=String(d.get('id')||'').trim().toLowerCase(),password=String(d.get('pw')||'');
- if(!email||!password){toast('மின்னஞ்சல் மற்றும் கடவுச்சொல் அவசியம்');return}
- const {data,error}=await tcAuthClient.auth.signInWithPassword({email,password});
- if(error){toast('Super Admin உள்நுழைவு தோல்வி: '+error.message);return}
+ if(!email||!password){showStatus('மின்னஞ்சல் மற்றும் கடவுச்சொல் இரண்டையும் நிரப்புங்கள்.',true);toast('மின்னஞ்சல் மற்றும் கடவுச்சொல் அவசியம்');return}
+ const submit=f.querySelector('button[type="submit"]');
+ if(submit){submit.disabled=true;submit.textContent='சரிபார்க்கிறது…'}
+ showStatus('உங்கள் உள்நுழைவு விவரங்கள் சரிபார்க்கப்படுகின்றன. சிறிது நேரம் காத்திருக்கவும்.');
  try{
+  const {data,error}=await tcAuthClient.auth.signInWithPassword({email,password});
+  if(error){showStatus('உள்நுழைவு தோல்வி: '+error.message,true);toast('Super Admin உள்நுழைவு தோல்வி: '+error.message);return}
+  if(!data?.user){showStatus('கணக்கு விவரங்கள் கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.',true);return}
   await tcAuthProfile(data.user);
-  if(S.session?.role!=='super'){await tcAuthClient.auth.signOut();S.session=null;toast('இந்தக் கணக்கிற்கு Super Admin அனுமதி இல்லை');return}
+  if(S.session?.role!=='super'){await tcAuthClient.auth.signOut();S.session=null;showStatus('இந்தக் கணக்கிற்கு Super Admin அனுமதி இல்லை.',true);toast('இந்தக் கணக்கிற்கு Super Admin அனுமதி இல்லை');return}
+  showStatus('உள்நுழைவு வெற்றி. நிர்வாகப் பக்கம் திறக்கப்படுகிறது.');
   if(location.hash!=='#superadmin')location.hash='#superadmin';
   render();
   toast('Super Admin பாதுகாப்பான உள்நுழைவு வெற்றி ✓');
- }catch(e){console.error('Super Admin bootstrap failed',e);await tcAuthClient.auth.signOut();S.session=null;toast('Super Admin தகவல்களை ஏற்ற முடியவில்லை: '+e.message)}
+ }catch(e){
+  console.error('Super Admin login/bootstrap failed',e);
+  try{await tcAuthClient.auth.signOut()}catch(signOutError){console.error('Sign out after failed login also failed',signOutError)}
+  S.session=null;
+  showStatus('உள்நுழைய முடியவில்லை: '+(e?.message||'தெரியாத பிழை')+' . இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',true);
+  toast('Super Admin உள்நுழைவு பிழை');
+ }finally{
+  if(submit){submit.disabled=false;submit.textContent='உள்நுழை'}
+ }
 }
 Object.assign(A,{saOpen:()=>toast('Super Admin நுழைவு பாதுகாப்பான role சரிபார்ப்புடன் இணைக்கப்படும்.'),saReload:()=>tcRestoreAuth(),mdlX:()=>mdl(''),gOpen:async()=>{if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const {error}=await tcAuthClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast('Google Login அமைப்பு செயல்படவில்லை: '+error.message)}});
 let LANG='ta';
