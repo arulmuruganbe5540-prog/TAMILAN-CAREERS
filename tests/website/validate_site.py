@@ -140,4 +140,21 @@ assert 'text/plain,*/*;q=0.8' in SCANNER
 assert 'robotsAllows(robots,pageUrl.pathname)' in SCANNER
 assert 'key === "allow"' in SCANNER
 assert 'redirect:"manual"' in SCANNER
+for legacy,target in {
+ 'contact-us.html':'/support.html',
+ 'about-us.html':'/about.html',
+ 'terms-and-conditions.html':'/terms.html',
+ 'government-jobs.html':'/job/',
+ 'state-government-jobs.html':'/job/',
+ 'central-government-jobs.html':'/job/',
+ 'degree-government-jobs.html':'/job/',
+ 'international-jobs.html':'/international-jobs/',
+ 'private-jobs.html':'/private-jobs/',
+}.items():
+ page=(ROOT/legacy).read_text(encoding='utf-8')
+ assert 'noindex,follow' in page and f'url={target}' in page and f'href="{target}"' in page
+SUPPORT=(ROOT/'support.html').read_text(encoding='utf-8')
+assert '<title>Contact &amp; Complaint | TAMILAN CAREERS</title>' in SUPPORT
+assert 'Contact Person: Mangaiyarkarasi' in SUPPORT
+assert not re.search(r'[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}', SUPPORT, re.I)
 print('Tamilan Careers frontend validation passed.')
