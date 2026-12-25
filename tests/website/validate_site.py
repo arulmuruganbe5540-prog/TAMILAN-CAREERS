@@ -33,19 +33,21 @@ urls={x.text for x in u.findall('s:url/s:loc',ns)}
 required={'https://tamilancareers.in/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html','https://tamilancareers.in/support.html'}
 assert required.issubset(urls)
 assert len(urls)==len(u.findall('s:url/s:loc',ns))
+manifest=json.loads((ROOT/'.seo-generated-job-pages.json').read_text(encoding='utf-8'))
+expected_job_urls={f'https://tamilancareers.in/job/{slug}/' for slug in manifest}
+actual_job_urls={url for url in urls if urlparse(url).path.startswith('/job/')}
+assert expected_job_urls.issubset(actual_job_urls), 'generated canonical job pages are missing from sitemap'
+assert not any(urlparse(url).path=='/job.html' for url in urls), 'non-canonical query job URLs must not be in sitemap'
+assert len(urls)==len(expected_job_urls)+len(required), 'sitemap contains missing or unexpected URLs'
 for url in urls:
  assert url.startswith('https://tamilancareers.in/')
- parsed=urlparse(url)
- if parsed.path=='/job.html':
-  from urllib.parse import parse_qs
-  job_id=parse_qs(parsed.query).get('id',[''])[0]
-  assert re.fullmatch(r'[0-9a-fA-F-]{36}',job_id), f'invalid job detail id in sitemap: {url}'
-  page=ROOT/'job.html'
-  assert page.is_file(), 'query-based job detail page missing'
-  content=page.read_text(encoding='utf-8')
-  assert "new URLSearchParams(location.search).get('id')" in content
-  assert "path='/job.html?id='+encodeURIComponent(j.id)" in content
-  assert 'function jsonld(j)' in content and "'@type':'JobPosting'" in content
+for slug in manifest:
+ page=ROOT/'job'/slug/'index.html'
+ assert page.is_file(), f'generated job page missing: {slug}'
+ content=page.read_text(encoding='utf-8')
+ canonical=f'<link rel="canonical" href="https://tamilancareers.in/job/{slug}/">'
+ assert canonical in content, f'canonical URL mismatch: {slug}'
+ assert '"@type": "JobPosting"' in content, f'JobPosting schema missing: {slug}'
 assert (ROOT/'scripts/seo/generate_job_pages.py').is_file()
 assert '<link rel="canonical" href="https://tamilancareers.in/privacy.html">' in P
 D=(ROOT/'disclaimer.html').read_text(encoding='utf-8')
