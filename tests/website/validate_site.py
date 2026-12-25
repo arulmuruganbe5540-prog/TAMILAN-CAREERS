@@ -35,7 +35,7 @@ assert 'User-agent: *' in R and 'Allow: /' in R and 'Sitemap: https://tamilancar
 assert "slug:String(row.slug||'')" in H and "j.type==='govt'&&j.slug?'/job/'" in H
 u=ET.fromstring(S); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 urls={x.text for x in u.findall('s:url/s:loc',ns)}
-required={'https://tamilancareers.in/','https://tamilancareers.in/job/','https://tamilancareers.in/private-jobs/','https://tamilancareers.in/international-jobs/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html','https://tamilancareers.in/support.html'}
+required={'https://tamilancareers.in/','https://tamilancareers.in/job/','https://tamilancareers.in/private-jobs/','https://tamilancareers.in/international-jobs/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/about.html','https://tamilancareers.in/terms.html','https://tamilancareers.in/disclaimer.html','https://tamilancareers.in/support.html'}
 assert required.issubset(urls)
 assert len(urls)==len(u.findall('s:url/s:loc',ns))
 manifest=json.loads((ROOT/'.seo-generated-job-pages.json').read_text(encoding='utf-8'))
