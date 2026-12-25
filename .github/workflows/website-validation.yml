@@ -29,3 +29,5 @@ jobs:
           deno-version: v2.x
       - name: Type-check external job analyzer
         run: deno check supabase/functions/analyze-external-job-candidates/index.ts
+      - name: Type-check government source scanner
+        run: deno check supabase/functions/scan-government-notice-sources/index.ts
