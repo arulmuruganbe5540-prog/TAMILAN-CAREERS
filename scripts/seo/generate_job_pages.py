@@ -376,6 +376,20 @@ def main() -> None:
                    "</lastmod><priority>" + priority + "</priority></url>")
     xml.append("</urlset>")
     (ROOT / "sitemap.xml").write_text("\n".join(xml) + "\n", encoding="utf-8")
+
+    legacy_job_xml = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for url, lastmod, priority in job_urls:
+        legacy_job_xml.append(
+            "  <url><loc>" + html.escape(url) + "</loc><lastmod>" + lastmod +
+            "</lastmod><priority>" + priority + "</priority></url>"
+        )
+    legacy_job_xml.append("</urlset>")
+    (ROOT / "job-sitemap-1.xml").write_text(
+        "\n".join(legacy_job_xml) + "\n", encoding="utf-8"
+    )
     MANIFEST.write_text(json.dumps(sorted(set(previous) | set(current_slugs)), indent=2) + "\n", encoding="utf-8")
     print("Generated", len(current_slugs), "active government job pages; sitemap contains", len(entries), "URLs.")
 
