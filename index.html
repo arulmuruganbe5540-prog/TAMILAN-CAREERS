@@ -546,7 +546,7 @@ async function tcRestoreAuth(){
  catch(e){console.error('Auth restore failed',e);toast('உள்நுழைவு நிலையைப் பெற முடியவில்லை')}
 }
 if(tcAuthClient)tcAuthClient.auth.onAuthStateChange((event,session)=>{
- if(event==='SIGNED_IN'&&session?.user)queueMicrotask(()=>tcAuthProfile(session.user).catch(e=>{console.error(e);toast('சுயவிவரத்தை ஏற்ற முடியவில்லை')}));
+ if(event==='SIGNED_IN'&&session?.user)setTimeout(()=>tcAuthProfile(session.user).catch(e=>{console.error(e);toast('சுயவிவரத்தை ஏற்ற முடியவில்லை')}),0);
  if(event==='SIGNED_OUT'){S.session=null;S.seekers=[];S.saved=new Set();S.apps=[];S.authReady=true;render()}
 });
 const stateCode=value=>{const v=String(value||'').trim().toLowerCase();if(!v)return '';const direct=ST.find(x=>x.id===v||x.ta.toLowerCase()===v);if(direct)return direct.id;const aliases={'tamil nadu':'tn','tamilnadu':'tn','andhra pradesh':'ap','arunachal pradesh':'ar','uttar pradesh':'up','madhya pradesh':'mp','west bengal':'wb','telangana':'tg','odisha':'od','orissa':'od','kerala':'kl','karnataka':'ka','maharashtra':'mh','gujarat':'gj','rajasthan':'rj','punjab':'pb','haryana':'hr','bihar':'br','assam':'as','goa':'ga','delhi':'dl','jharkhand':'jh','chhattisgarh':'cg','uttarakhand':'uk','himachal pradesh':'hp','manipur':'mn','meghalaya':'ml','mizoram':'mz','nagaland':'nl','tripura':'tr','sikkim':'sk'};return aliases[v]||''};
