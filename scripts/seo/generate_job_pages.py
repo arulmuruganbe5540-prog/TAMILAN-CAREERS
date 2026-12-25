@@ -286,9 +286,9 @@ def render_job_index(current_slugs: dict[str, dict]) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>அரசு வேலைவாய்ப்புகள் | TAMILAN CAREERS</title>
-<meta name="description" content="""" + html.escape(shorten(description, 160), quote=True) + """">
+<meta name="description" content=\"""" + html.escape(shorten(description, 160), quote=True) + """">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="""" + BASE + """/job/">
+<link rel="canonical" href=\"""" + BASE + """/job/">
 <style>
 body{margin:0;background:#f5f7fb;color:#17243a;font:16px/1.7 system-ui,-apple-system,"Noto Sans Tamil",sans-serif}
 header{background:#102e63;color:white;padding:16px 20px}header a{color:white;text-decoration:none;font-weight:800}
