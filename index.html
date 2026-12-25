@@ -1539,7 +1539,7 @@ Object.assign(A,{
 FORMS.autoSrcAdd=f=>{const d=new FormData(f),t=f.dataset.t,n='x'+Date.now();S.settings.auto.src[t].push({id:n,st:(d.get('state')||'').toString(),name:d.get('name').toString(),url:d.get('url').toString(),on:true,gov:false});toast('மூலம் சேர்க்கப்பட்டது');render()};
 document.addEventListener('change',e=>{const t=e.target,u=t.dataset.su;if(!u)return;const [ty,id,fd]=u.split('|'),s=S.settings.auto.src[ty].find(x=>x.id===id);if(!s)return;
   if(fd==='on'){if(t.checked&&!s.url){t.checked=false;toast('முதலில் URL சேர்க்கவும்');return}s.on=t.checked}else{s.url=t.value.trim();if(!s.url)s.on=false}toast('சேமிக்கப்பட்டது')});
-document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();if(f.dataset.busy==='1')return;const h=FORMS[f.dataset.f];if(!h)return;const submit=f.querySelector('button[type="submit"],button:not([type])');f.dataset.busy='1';if(submit){submit.disabled=true;submit.setAttribute('aria-busy','true')}try{await h(f)}catch(error){console.error('Form submission failed:',f.dataset.f,error);toast('செயல்பாட்டை முடிக்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.')}finally{delete f.dataset.busy;if(submit){submit.disabled=false;submit.removeAttribute('aria-busy')}}});
+document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();if(f.dataset.busy==='1')return;const h=FORMS[f.dataset.f];if(!h)return;const submit=f.querySelector('button[type="submit"],button:not([type])');f.dataset.busy='1';if(submit){submit.dataset.originalText=submit.textContent;submit.disabled=true;submit.setAttribute('aria-busy','true');submit.textContent=f.dataset.f==='post'?'சேமிக்கிறது…':'செயல்படுகிறது…'}try{await h(f)}catch(error){console.error('Form submission failed:',f.dataset.f,error);toast('செயல்பாட்டை முடிக்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.')}finally{delete f.dataset.busy;if(submit){submit.disabled=false;submit.removeAttribute('aria-busy');if(submit.dataset.originalText!==undefined){submit.textContent=submit.dataset.originalText;delete submit.dataset.originalText}}}});
 const BR='www.tamilancareers.in'.split('').map((c,i)=>`<b style="--i:${i}" ${c==='.'?'class="dot"':''}>${c}</b>`).join('');
 const TK=Array(12).fill('<span>★ www.tamilancareers.in</span><span>◆ Central & State Government Jobs</span>').join('');
 function GH(){
@@ -1906,11 +1906,13 @@ FORMS.post=async f=>{
    ticket_provided:!!j.ticket,agency_license_number:j.lic||null,
    metadata:{created_from:'super_admin_job_form',source_review_confirmed:j.type==='govt'&&!!d.get('sourceReviewed')}
   };
-  const {data,error}=await tcAuthClient.from('jobs').insert(payload).select('id').single();
+  const {data:row,error}=await tcAuthClient.from('jobs').insert(payload).select('*').single();
   if(error){console.error('Super Admin job insert failed',error);toast('வேலைப் பதிவு சேமிக்க முடியவில்லை: '+error.message);return}
-  await tcLoadSuperAdmin(userData.user);
-  S.saTab=S.saTab||'ov';render();
+  const saved={id:String(row.id),dbId:row.id,type:row.category==='government'?'govt':row.category==='international'?'intl':'pvt',title:row.title,post:row.title,org:row.organization||row.department||'',vac:row.vacancies==null?'':String(row.vacancies),salary:row.salary_text||'',qual:row.qualification?[row.qualification]:[],qualificationText:row.qualification||'',age:row.age_limit||'',city:row.location||'',state:row.state||'',country:row.country||'',lastDate:row.application_end||'',desc:row.description||'',status:row.status||'draft',slug:row.slug||'',metaDesc:row.meta_description||'',posted:row.published_at||row.created_at,created_at:row.created_at,published_at:row.published_at,views:0,employer_id:row.employer_id,by:row.created_by||'admin',level:row.government_level||'',dept:row.department||''};
+  S.jobs=[...(S.jobs||[]).filter(x=>String(x.id)!==saved.id),saved];
+  S.saTab='pst';render();
   toast(j.status==='published'?'அதிகாரப்பூர்வ மூல உறுதிப்படுத்தலுடன் வேலை வெளியிடப்பட்டது ✓':'வேலை வரைவு பாதுகாப்பாகச் சேமிக்கப்பட்டது ✓');
+  // The saved row is already authoritative; do not block the form on unrelated dashboard queries.
   return
  }
  if(!tcAuthClient||!S.session||S.session.role!=='employer'){toast('நிறுவனக் கணக்கில் உள்நுழைந்து மீண்டும் முயற்சிக்கவும்');return}
