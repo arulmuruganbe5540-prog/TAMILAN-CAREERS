@@ -132,6 +132,13 @@ assert 'data-action="deleteGov"' in AI_ADMIN and 'published_job_id' in AI_ADMIN
 assert "['pending','needs_edit','approved','rejected','published']" not in AI_ADMIN
 assert "['pending','needs_review','ready','published','rejected','expired','duplicate','failed']" not in AI_ADMIN
 assert "prompt('தமிழ் தலைப்பு'" not in AI_ADMIN
+AI_SCRIPTS=re.findall(r'<script(?![^>]*application/ld\\+json)[^>]*>(.*?)</script>',AI_ADMIN,re.S)
+assert AI_SCRIPTS, 'AI Super Admin inline script missing'
+with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as t:
+ t.write('\\n'.join(AI_SCRIPTS));t.flush();subprocess.run(['node','--check',t.name],check=True)
+SUPER=(ROOT/'super-admin.html').read_text(encoding='utf-8')
+assert 'href="/#superadmin"' in SUPER and 'href="/ai-super-admin.html"' in SUPER
+assert SUPER.index('பழைய Super Admin') < SUPER.index('AI Super Admin')
 SCANNER=(ROOT/'supabase/functions/scan-government-notice-sources/index.ts').read_text(encoding='utf-8')
 assert 'robots.txt returned HTTP ' in SCANNER
 assert 'robots.txt disallows registered path:' in SCANNER
