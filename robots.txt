@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://tamilancareers.in/sitemap.xml
+Sitemap: https://tamilancareers.in/job-sitemap-1.xml
