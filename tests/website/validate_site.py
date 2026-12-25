@@ -139,6 +139,9 @@ with tempfile.NamedTemporaryFile('w',suffix='.js',encoding='utf-8') as t:
 SUPER=(ROOT/'super-admin.html').read_text(encoding='utf-8')
 assert 'href="/#superadmin"' in SUPER and 'href="/ai-super-admin.html"' in SUPER
 assert SUPER.index('பழைய Super Admin') < SUPER.index('AI Super Admin')
+assert 'தனி Scheduler' in AI_ADMIN
+assert 'இணைக்கப்படும் வரை' not in AI_ADMIN
+
 SCANNER=(ROOT/'supabase/functions/scan-government-notice-sources/index.ts').read_text(encoding='utf-8')
 assert 'robots.txt returned HTTP ' in SCANNER
 assert 'robots.txt disallows registered path:' in SCANNER
