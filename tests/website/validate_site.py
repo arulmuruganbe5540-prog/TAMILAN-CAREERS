@@ -5,7 +5,7 @@ import json, re, subprocess, tempfile
 import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[2]
 H=(ROOT/'index.html').read_text(encoding='utf-8'); P=(ROOT/'privacy.html').read_text(encoding='utf-8')
-R=(ROOT/'robots.txt').read_text(encoding='utf-8'); S=(ROOT/'sitemap.xml').read_text(encoding='utf-8')
+R=(ROOT/'robots.txt').read_text(encoding='utf-8'); S=(ROOT/'sitemap.xml').read_text(encoding='utf-8'); LS=(ROOT/'job-sitemap-1.xml').read_text(encoding='utf-8')
 class Doc(HTMLParser):
  def __init__(self): super().__init__(); self.ids=[]; self.lang=''; self.head=0; self.title=0; self.in_head=False; self.title_text=[]
  def handle_starttag(self,t,a):
@@ -35,6 +35,9 @@ assert required.issubset(urls)
 assert len(urls)==len(u.findall('s:url/s:loc',ns))
 manifest=json.loads((ROOT/'.seo-generated-job-pages.json').read_text(encoding='utf-8'))
 expected_job_urls={f'https://tamilancareers.in/job/{slug}/' for slug in manifest}
+legacy_root=ET.fromstring(LS)
+legacy_urls={x.text for x in legacy_root.findall('s:url/s:loc',ns)}
+assert legacy_urls==expected_job_urls, 'legacy job sitemap must contain only current canonical job pages'
 actual_job_urls={url for url in urls if urlparse(url).path.startswith('/job/')}
 assert expected_job_urls.issubset(actual_job_urls), 'generated canonical job pages are missing from sitemap'
 assert not any(urlparse(url).path=='/job.html' for url in urls), 'non-canonical query job URLs must not be in sitemap'
