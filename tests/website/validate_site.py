@@ -153,6 +153,9 @@ for legacy,target in {
 }.items():
  page=(ROOT/legacy).read_text(encoding='utf-8')
  assert 'noindex,follow' in page and f'url={target}' in page and f'href="{target}"' in page
+PRIVACY=(ROOT/'privacy.html').read_text(encoding='utf-8')
+assert 'ரெஸ்யூம்' in PRIVACY and 'Google Analytics 4' in PRIVACY and 'Google AdSense' in PRIVACY
+assert 'Resume file upload is not currently enabled' not in PRIVACY
 SUPPORT=(ROOT/'support.html').read_text(encoding='utf-8')
 assert '<title>Contact &amp; Complaint | TAMILAN CAREERS</title>' in SUPPORT
 assert 'Contact Person: Mangaiyarkarasi' in SUPPORT
