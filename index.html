@@ -640,7 +640,7 @@ const stOpts=OPT(ST.map(s=>[s.id,s.ta]),'மாநிலம்');
 const chips=(key,items,all)=>`<div class="chips">${all?`<button class="chip ${!S.f[key]?'on':''}" data-a="setF" data-k="${key}" data-v="">${all}</button>`:''}${items.map(([v,l,c])=>`<button class="chip ${S.f[key]===v?'on':''}" data-a="setF" data-k="${key}" data-v="${esc(v)}">${esc(l)}${c!=null?` (${c})`:''}</button>`).join('')}</div>`;
 const loc=j=>j.type==='govt'?(j.level==='central'?'இந்தியா முழுவதும்':sn(j.state)):j.type==='pvt'?(j.city||'—'):cn(j.country);
 const dleft=d=>{if(!d)return '<span class="hint">கடைசி தேதி அறிவிக்கப்படவில்லை</span>';const n=left(d);if(!Number.isFinite(n))return '<span class="hint">தேதி சரிபார்க்கப்படவில்லை</span>';return n<0?'<span class="bad">முடிந்தது</span>':n===0?'<span class="bad">இன்றே கடைசி</span>':`<span class="${n<=7?'warn':'ok'}">${n} நாள் மீதம்</span>`};
-const jobHref=j=>'/job.html?id='+encodeURIComponent(j.id);
+const jobHref=j=>j.type==='govt'&&j.slug?'/job/'+String(j.slug).toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'')+'/':'/job.html?id='+encodeURIComponent(j.id);
 function jobCard(j){
   return `<a class="jc" href="${jobHref(j)}"><div class="jc-top"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.featured?'<span class="tag feat">சிறப்பு</span>':''}${j.status!=='published'?`<span class="tag mute">${j.status==='draft'?'வரைவு':'அனுமதி காத்திருப்பு'}</span>`:''}</div>
   <h3>${esc(j.title)}</h3><p class="org">${esc(j.org)} · ${esc(j.post)}</p>

@@ -27,10 +27,10 @@ assert '<link rel="canonical" href="https://tamilancareers.in/">' in H
 j=re.search(r'<script type="application/ld\+json">(.*?)</script>',H,re.S); assert j
 j=json.loads(j.group(1)); assert j['@type']=='WebSite' and j['name']=='Tamilan Careers' and j['url']=='https://tamilancareers.in/'
 assert 'User-agent: *' in R and 'Allow: /' in R and 'Sitemap: https://tamilancareers.in/sitemap.xml' in R
-assert "slug:String(row.slug||'')" in H and "const jobHref=j=>'/job.html?id='+encodeURIComponent(j.id)" in H
+assert "slug:String(row.slug||'')" in H and "j.type==='govt'&&j.slug?'/job/'" in H
 u=ET.fromstring(S); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 urls={x.text for x in u.findall('s:url/s:loc',ns)}
-required={'https://tamilancareers.in/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html','https://tamilancareers.in/support.html'}
+required={'https://tamilancareers.in/','https://tamilancareers.in/job/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/disclaimer.html','https://tamilancareers.in/support.html'}
 assert required.issubset(urls)
 assert len(urls)==len(u.findall('s:url/s:loc',ns))
 manifest=json.loads((ROOT/'.seo-generated-job-pages.json').read_text(encoding='utf-8'))
@@ -39,6 +39,11 @@ actual_job_urls={url for url in urls if urlparse(url).path.startswith('/job/')}
 assert expected_job_urls.issubset(actual_job_urls), 'generated canonical job pages are missing from sitemap'
 assert not any(urlparse(url).path=='/job.html' for url in urls), 'non-canonical query job URLs must not be in sitemap'
 assert len(urls)==len(expected_job_urls)+len(required), 'sitemap contains missing or unexpected URLs'
+job_index=ROOT/'job'/'index.html'
+assert job_index.is_file(), 'government jobs index page missing'
+job_index_content=job_index.read_text(encoding='utf-8')
+assert '<link rel="canonical" href="https://tamilancareers.in/job/">' in job_index_content
+assert all(f'href="/job/{slug}/"' in job_index_content for slug in manifest), 'jobs index must link every active job page'
 for url in urls:
  assert url.startswith('https://tamilancareers.in/')
 for slug in manifest:
