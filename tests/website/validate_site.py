@@ -58,6 +58,17 @@ assert all(f'href="/job/{slug}/"' in job_index_content for slug in manifest), 'g
 private_index=ROOT/'private-jobs'/'index.html'
 international_index=ROOT/'international-jobs'/'index.html'
 assert private_index.is_file() and international_index.is_file(), 'private and international category pages missing'
+assert 'job-pagination' in (ROOT/'job'/'index.html').read_text(encoding='utf-8')
+assert 'முந்தைய 10' in (ROOT/'job'/'index.html').read_text(encoding='utf-8')
+assert 'job-pagination' in (ROOT/'private-jobs'/'index.html').read_text(encoding='utf-8')
+assert 'job-pagination' in (ROOT/'international-jobs'/'index.html').read_text(encoding='utf-8')
+for folder, slug, target in [('state','tn','state-tn'),('qual','10','qual-10'),('dept','psc','dept-psc'),('exam','tnpsc','exam-tnpsc')]:
+ legacy=(ROOT/folder/slug/'index.html')
+ assert legacy.is_file(), f'legacy route redirect missing: {folder}/{slug}/'
+ legacy_html=legacy.read_text(encoding='utf-8')
+ assert 'noindex,follow' in legacy_html and f'url=/#'+target in legacy_html
+assert "['papers','முந்தைய வினாத்தாள்கள்']" in H and "['results','தேர்வு முடிவுகள்']" in H
+assert "official:'https://www.tnpsc.gov.in/'" in H and "official:'https://ssc.gov.in/'" in H
 private_content=private_index.read_text(encoding='utf-8')
 international_content=international_index.read_text(encoding='utf-8')
 assert '<link rel="canonical" href="https://tamilancareers.in/private-jobs/">' in private_content
