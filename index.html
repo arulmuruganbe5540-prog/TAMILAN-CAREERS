@@ -118,7 +118,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tabs button.on{color:var(--brand);border-color:var(--brand)}
 .jc{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
 .jc:hover{border-color:var(--brand)}
-.jc h3{font-size:16px;margin:6px 0 2px}
+.jc h3{font-size:17px;margin:9px 0 6px}
 .jc .org{font-size:13px;color:var(--muted)}
 .jc-top{display:flex;gap:6px;flex-wrap:wrap}
 .meta{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:13px;margin-top:9px;color:var(--muted)}
@@ -449,7 +449,7 @@ function pState(id){
   else if(F_.stBy==='qual')body=QUALS.map(q=>{const a=all.filter(j=>j.qual[0]===q[0]);return a.length?`<div class="grp"><h3>${q[1]} தகுதி <span>${a.length}</span></h3>${list(a)}</div>`:''}).join('');
   else body=grpKeys.map(k=>{const a=all.filter(j=>j.dept===k);return a.length?`<div class="grp"><h3>${esc(grpName(id,k))} <span>${a.length}</span></h3>${list(a)}</div>`:''}).join('');
   return crumb([['முகப்பு','home'],['அரசு வேலை','govt'],[s.ta]])+sectionHead(s.ta+' அரசு வேலைவாய்ப்பு',`${s.ta} மாநிலத்தின் ${total} காலியிடங்கள் — மத்திய அரசு வேலைகளுடன் கலக்காது`)+
-  `<section class="w sec" style="padding-top:8px"><div class="panel" style="margin-bottom:8px"><div class="lbl" style="margin-bottom:6px">தகுதி</div>${chips('stQual',qs.map(q=>[q[0],q[1]]),'அனைத்தும்')}<div class="lbl" style="margin:12px 0 6px">தேர்வு / துறை</div>${chips('stGrp',grpKeys.map(k=>[k,grpName(id,k)]),'அனைத்தும்')}<div class="lbl" style="margin:12px 0 6px">பிரித்துக் காட்டு</div>${chips('stBy',[['qual','தகுதி வாரியாக'],['grp','துறை வாரியாக']])}</div>${body}${adSlot('article')}</section>`;
+  `<section class="w sec" style="padding-top:8px"><div class="panel" style="margin-bottom:8px"><div class="lbl" style="margin-bottom:6px">தகுதி</div>${chips('stQual',qs.map(q=>[q[0],q[1]]),'அனைத்தும்')}<div class="lbl" style="margin:12px 0 6px">தேர்வு / துறை</div><div class="job-category-menu">${chips('stGrp',grpKeys.map(k=>[k,grpName(id,k)]),'அனைத்தும்')}</div><div class="lbl" style="margin:12px 0 6px">பிரித்துக் காட்டு</div>${chips('stBy',[['qual','தகுதி வாரியாக'],['grp','துறை வாரியாக']])}</div>${body}${adSlot('article')}</section>`;
 }
 /* private */
 function pPrivate(){
