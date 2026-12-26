@@ -103,7 +103,10 @@ nav=H[H.index('function shell('):H.index('/* ---------- public pages ---------- 
 assert "['govt','அரசு வேலை']" in nav and "['private','தனியார் வேலை']" in nav and "['intl','வெளிநாட்டு வேலை']" in nav
 r=H[H.index('function render()'):H.index('/* ---------- events ---------- */')]
 assert "case 'private':h=pPrivate();break;" in r and "case 'intl':h=pIntl();break;" in r
-assert "const pages=Math.ceil(arr.length/10)" in H and "அடுத்த 10" in H and "முந்தைய 10" in H
+assert "const pages=Math.ceil(arr.length/pageSize)" in H and "அடுத்த ${pageSize}" in H and "முந்தைய ${pageSize}" in H
+assert "list(g,'தற்போது அரசு வேலை அறிவிப்புகள் இல்லை.',4,true)" in H
+assert "function govtShortCard(j)" in H and "மேலும் விவரம் →" in H
+assert "border:3px solid #b88718" in H and "border:3px solid #2864a8" in H and "border:3px solid #21835f" in H
 assert "govtTab:'all'" in H and "['all','அனைத்து அரசு வேலைகள்']" in H
 assert "case 'employer':h=pEmployer();break;" in r
 home=H[H.index('function pHome()'):H.index('function pSearch()')]
