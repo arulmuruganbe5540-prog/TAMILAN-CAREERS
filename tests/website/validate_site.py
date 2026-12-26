@@ -87,7 +87,9 @@ subprocess.run(['python3','-m','py_compile',str(ROOT/'scripts/seo/generate_job_p
 nav=H[H.index('function shell('):H.index('/* ---------- public pages ---------- */')]
 assert "['govt','அரசு வேலை']" in nav and "['private','தனியார் வேலை']" in nav and "['intl','வெளிநாட்டு வேலை']" in nav
 r=H[H.index('function render()'):H.index('/* ---------- events ---------- */')]
-assert "case 'private':h=pJobCategory('pvt');break;" in r and "case 'intl':h=pJobCategory('intl');break;" in r
+assert "case 'private':h=pPrivate();break;" in r and "case 'intl':h=pIntl();break;" in r
+assert "const pages=Math.ceil(arr.length/10)" in H and "அடுத்த 10" in H and "முந்தைய 10" in H
+assert "govtTab:'all'" in H and "['all','அனைத்து அரசு வேலைகள்']" in H
 assert "case 'employer':h=pEmployer();break;" in r
 home=H[H.index('function pHome()'):H.index('function pSearch()')]
 assert all(x in home for x in ["byType('govt')","byType('pvt')","byType('intl')"])
