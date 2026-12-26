@@ -43,6 +43,49 @@ EMPLOYMENT_TYPES = {
     "volunteer": "VOLUNTEER", "per diem": "PER_DIEM", "other": "OTHER",
 }
 PRIVATE_MANIFEST = ROOT / ".seo-generated-private-job-pages.json"
+PAGINATION_SCRIPT = """<script>
+(function(){
+  const list=document.querySelector('main ul');
+  if(!list)return;
+  const items=Array.from(list.children),size=10;
+  const params=new URLSearchParams(location.search);
+  let page=Math.max(1,parseInt(params.get('page')||'1',10)||1);
+  const total=Math.max(1,Math.ceil(items.length/size));
+  const nav=document.createElement('nav');
+  nav.id='job-pagination';
+  nav.setAttribute('aria-label','Job listing pages');
+  nav.style.cssText='display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:18px 0';
+  list.after(nav);
+  function draw(){
+    page=Math.min(page,total);
+    items.forEach((item,index)=>{item.hidden=index<(page-1)*size||index>=page*size;});
+    nav.replaceChildren();
+    if(total<=1)return;
+    function addButton(label,next,disabled){
+      const button=document.createElement('button');
+      button.type='button';button.textContent=label;button.disabled=disabled;
+      button.style.cssText='border:1px solid #ccd6e2;border-radius:8px;padding:8px 13px;background:#fff;color:#123b83;font:inherit;cursor:pointer';
+      button.addEventListener('click',()=>{
+        page=next;params.set('page',String(page));
+        history.pushState({},'',location.pathname+'?'+params.toString());
+        draw();window.scrollTo({top:0,behavior:'smooth'});
+      });
+      nav.append(button);
+    }
+    addButton('← முந்தைய 10',page-1,page===1);
+    const label=document.createElement('span');
+    label.textContent='பக்கம் '+page+' / '+total+' · '+items.length+' வேலைகள்';
+    nav.append(label);
+    addButton('அடுத்த 10 →',page+1,page===total);
+  }
+  draw();
+  window.addEventListener('popstate',()=>{
+    page=Math.max(1,parseInt(new URLSearchParams(location.search).get('page')||'1',10)||1);draw();
+  });
+})();
+</script>"""
+
+
 INTERNATIONAL_MANIFEST = ROOT / ".seo-generated-international-job-pages.json"
 
 
@@ -396,7 +439,7 @@ li a{font-weight:700;color:#123b83;text-decoration:none}li p{margin:4px 0 0;colo
 <h1>தற்போது விண்ணப்பிக்கக்கூடிய அரசு வேலைவாய்ப்புகள்</h1>\n<p><a href="/">முகப்பு</a> · <a href="/private-jobs/">தனியார் வேலைகள்</a> · <a href="/international-jobs/">சர்வதேச வேலைகள்</a></p>
 <p>அதிகாரப்பூர்வ அறிவிப்புகள், கல்வித்தகுதி, சம்பளம், கடைசி தேதி மற்றும் விண்ணப்பிக்கும் முறையை ஒவ்வொரு வேலைப் பக்கத்திலும் பார்க்கலாம்.</p>
 <ul>""" + "".join(items) + """</ul>
-</main></body></html>
+</main>""" + PAGINATION_SCRIPT + """</body></html>
 """
 
 
@@ -471,7 +514,7 @@ li a{font-weight:700;color:#123b83;text-decoration:none}li p{margin:4px 0 0;colo
 <h1>தற்போது விண்ணப்பிக்கக்கூடிய """ + html.escape(category_ta) + """</h1>
 <p>ஒவ்வொரு வேலைப்பக்கத்திலும் வேலை விவரம், தகுதி, சம்பளம், கடைசி தேதி மற்றும் அதிகாரப்பூர்வ விண்ணப்ப இணைப்பைப் பார்க்கலாம்.</p>
 """ + empty + """<ul>""" + "".join(items) + """</ul>
-</main></body></html>
+</main>""" + PAGINATION_SCRIPT + """</body></html>
 """
 
 
