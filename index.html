@@ -648,7 +648,13 @@ function jobCard(j){
   return `<a class="jc" href="${jobHref(j)}"><div class="jc-top"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.featured?'<span class="tag feat">சிறப்பு</span>':''}${j.status!=='published'?`<span class="tag mute">${j.status==='draft'?'வரைவு':'அனுமதி காத்திருப்பு'}</span>`:''}</div>
   <h3>${esc(j.title)}</h3><p class="org">${esc(j.org)} · ${esc(j.post)}</p>
   <div class="meta">${j.vac?`<span>காலியிடம்: <b>${j.vac}</b></span>`:''}<span>${esc(loc(j))}</span>${j.qual.length?`<span>${j.qual.slice(0,2).map(q=>esc(QN[q])).join(', ')}</span>`:''}<span>${dleft(j.lastDate)}</span></div></a>`}
-const list=(arr,empty)=>arr.length?`<div class="grid g2">${arr.map(jobCard).join('')}</div>`:`<div class="empty">${empty||'இந்தப் பிரிவில் தற்போது காலியிடங்கள் இல்லை. புதிய அறிவிப்புகள் வந்ததும் இங்கே காட்டப்படும்.'}</div>`;
+const list=(arr,empty)=>{
+ if(!arr.length)return `<div class="empty">${empty||'இந்தப் பிரிவில் தற்போது காலியிடங்கள் இல்லை. புதிய அறிவிப்புகள் வந்ததும் இங்கே காட்டப்படும்.'}</div>`;
+ const key=`${arr.length}-${String(arr[0]?.id||'first')}-${String(arr[arr.length-1]?.id||'last')}`;
+ S.listPages=S.listPages||{};
+ const pages=Math.ceil(arr.length/10),page=Math.min(Math.max(0,Number(S.listPages[key]||0)),pages-1),items=arr.slice(page*10,page*10+10);
+ return `<div class="grid g2">${items.map(jobCard).join('')}</div>${pages>1?`<div class="acts" style="justify-content:center;align-items:center;margin-top:16px"><button class="btn alt sm" data-a="listPage" data-k="${esc(key)}" data-v="${page-1}" ${page===0?'disabled':''}>← முந்தைய 10</button><span class="hint" style="margin:0;padding:0 8px">பக்கம் ${page+1} / ${pages} · ${arr.length} வேலைகள்</span><button class="btn sm" data-a="listPage" data-k="${esc(key)}" data-v="${page+1}" ${page>=pages-1?'disabled':''}>அடுத்த 10 →</button></div>`:''}`;
+};
 const adSlot=k=>S.settings.ads&&S.settings.adsOn[k]&&!/^ca-pub-0+$/.test(S.settings.adsense||'')?`<div class="ad">விளம்பர இடம் (Google AdSense – ${k}) · மாதிரி</div>`:'';
 const crumb=a=>`<div class="w crumb">${a.map(([l,h])=>h?`<a href="#${h}">${esc(l)}</a>`:esc(l)).join(' › ')}</div>`;
 const sectionHead=(t,sub,cls)=>`<div class="w"><div class="ptitle"><h1 class="${cls||''}">${t}</h1><p style="color:var(--muted);margin-top:4px">${sub||''}</p></div></div>`;
@@ -1078,7 +1084,7 @@ function render(){
   document.title='tamilancareers.in';
   let h;
   switch(p){
-    case 'home':h=pHome();break;case 'search':h=pSearch();break;case 'govt':h=pGovt();break;case 'private':h=pJobCategory('pvt');break;case 'intl':h=pJobCategory('intl');break;case 'qual':h=pQual(id);break;case 'dept':h=pDept(id);break;case 'state':h=pState(id);break;
+    case 'home':h=pHome();break;case 'search':h=pSearch();break;case 'govt':h=pGovt();break;case 'private':h=pPrivate();break;case 'intl':h=pIntl();break;case 'qual':h=pQual(id);break;case 'dept':h=pDept(id);break;case 'state':h=pState(id);break;
     case 'job':h=pJob(id);break;case 'seeker':h=pSeeker();break;case 'employer':h=pEmployer();break;
     case 'admin':h=pAdmin();break;case 'superadmin':h=pSuper();break;case 'roadmap':h=pRoad();break;
     case 'about':case 'contact':case 'privacy':case 'terms':case 'disclaimer':h=pStatic(p);break;
@@ -1108,6 +1114,7 @@ const A={
   gOpen:async()=>{if(!tcAuthClient){toast('உள்நுழைவு சேவை ஏற்றப்படவில்லை');return}const {error}=await tcAuthClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast('Google Login அமைப்பு செயல்படவில்லை: '+error.message)},
   setTab:t=>{setPath(S,t.dataset.k,t.dataset.v);if(t.dataset.k==='saTab')window.scrollTo({top:0,behavior:'auto'});if(t.dataset.k==='saTab'&&['aov','agv','aqu'].includes(t.dataset.v)){tcLoadGovernmentReviewQueue();return}if(t.dataset.k==='saTab'&&t.dataset.v==='jobhub'){Promise.all([tcLoadGovernmentReviewQueue(),tcLoadAllJobReviewQueue()]);return}if(t.dataset.k==='saTab'&&t.dataset.v==='allrev'){tcLoadAllJobReviewQueue();return}if(t.dataset.k==='saTab'&&t.dataset.v==='xau'){tcLoadAuditLog();return}if(t.dataset.k==='saTab'&&['apv','aiv'].includes(t.dataset.v)){tcLoadExternalJobSources();return}if(t.dataset.k==='f.govtTab'&&location.hash!=='#govt'){location.hash='#govt';return}render()},
   retryJobs:()=>loadPublicGovtJobs(),
+  listPage:t=>{S.listPages=S.listPages||{};S.listPages[t.dataset.k]=Math.max(0,Number(t.dataset.v)||0);render()},
   setF:t=>{const k=t.dataset.k,v=t.dataset.v;S.f[k]=(S.f[k]===v&&!t.dataset.force)?'':v;if(k==='pLetter')S.f.pCat='';if(k==='iLetter')S.f.iCat='';render()},
   save:async(t)=>{
     const jobId=String(t.dataset.id||'');
