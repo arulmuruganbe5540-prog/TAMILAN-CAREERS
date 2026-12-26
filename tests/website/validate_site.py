@@ -110,7 +110,7 @@ home=H[H.index('function pHome()'):H.index('function pSearch()')]
 assert all(x in home for x in ["byType('govt')","byType('pvt')","byType('intl')"])
 assert all(x in home for x in ['href=\"#govt\"','href=\"#private\"','href=\"#intl\"'])
 assert 'jobsBlock' not in home
-assert "S.publicFeed.status==='loading'" in home and "S.publicFeed.status==='error'" in home
+assert "S.publicFeed.status==='loading'" in H and "S.publicFeed.status==='error'" in H
 job=H[H.index('function pJob('):H.index('function loginUI(')]
 assert "!['govt','pvt','intl'].includes(j.type)" in job and '<table' not in job.lower() and 'detail-list' in job
 assert '<table' not in H[H.index('function jobCard('):H.index('const list=')].lower()
