@@ -71,6 +71,7 @@ assert "['papers','முந்தைய வினாத்தாள்கள்
 assert "official:'https://www.tnpsc.gov.in/'" in H and "official:'https://ssc.gov.in/'" in H
 assert "req:type==='govt'" in H and "!officialSite&&!applyUrl" in H
 assert "!j.lic||!d.get('nofee')" in H
+assert "['newjob','புதிய வேலைப் பதிவு']" in H and "postForm(S.postType||'govt','super')" in H
 private_content=private_index.read_text(encoding='utf-8')
 international_content=international_index.read_text(encoding='utf-8')
 assert '<link rel="canonical" href="https://tamilancareers.in/private-jobs/">' in private_content
