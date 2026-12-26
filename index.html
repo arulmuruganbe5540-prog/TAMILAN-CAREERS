@@ -150,7 +150,24 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tabs button.on{color:var(--brand);border-color:var(--brand)}
 .jc{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
 .jc:hover{border-color:var(--brand)}
-.jc h3{font-size:16px;margin:6px 0 2px}
+.jc h3{font-size:17px;margin:9px 0 6px;padding:8px 11px;border-radius:9px;background:linear-gradient(110deg,#8f1024,#c51d3a);color:#ffe5a3;font-weight:800;line-height:1.5}
+.job-detail-title{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:10px;background:linear-gradient(110deg,#8f1024,#c51d3a);color:#ffe5a3;font-weight:800}
+.job-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.job-pair-box{min-width:0;background:var(--surface);border:1px solid var(--line);border-top:3px solid #9b1730;border-radius:11px;padding:12px;text-align:center}
+.job-pair-box small{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:4px}
+.job-pair-box strong{display:block;font-size:15px;line-height:1.55;overflow-wrap:anywhere;color:var(--fg)}
+.expiry-line{margin-top:10px;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--line) 55%,var(--surface));font-weight:700;font-size:13px}
+.expiry-line .bad{color:#c1122f}.expiry-line .warn{color:#a35b00}.expiry-line .ok{color:#147a42}
+.job-category-menu .chip{background:#8f1024;color:#fff;border-color:#6f0b1b}
+.job-category-menu .chip.on{background:#fff;color:#8f1024;border-color:#8f1024}
+.job-category-menu .chip:hover{background:#b51c36;color:#fff}
+.job-category-menu .tile{background:#8f1024;color:#fff;border-color:#6f0b1b}
+.job-category-menu .tile b{background:rgba(255,255,255,.18);color:#fff}
+.job-category-menu .tile:hover{background:#b51c36;border-color:#6f0b1b}
+.govt-tabs{background:#8f1024;border:1px solid #6f0b1b;border-radius:12px;padding:5px;gap:6px;overflow-x:auto}
+.govt-tabs button{color:#fff;border:0;border-radius:8px;margin-bottom:0}
+.govt-tabs button.on{background:#fff;color:#8f1024;border-color:#fff}
+@media(max-width:520px){.job-pair{gap:8px}.job-pair-box{padding:9px 7px}.job-pair-box strong{font-size:13px}}
 .jc .org{font-size:13px;color:var(--muted)}
 .jc-top{display:flex;gap:6px;flex-wrap:wrap}
 .meta{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:13px;margin-top:9px;color:var(--muted)}
@@ -647,7 +664,7 @@ const dleft=d=>{if(!d)return '<span class="hint">கடைசி தேதி �
 const jobHref=j=>j.type==='govt'&&j.slug?'/job/'+String(j.slug).toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'')+'/':'/job.html?id='+encodeURIComponent(j.id);
 function jobCard(j){
   return `<a class="jc" href="${jobHref(j)}"><div class="jc-top"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.featured?'<span class="tag feat">சிறப்பு</span>':''}${j.status!=='published'?`<span class="tag mute">${j.status==='draft'?'வரைவு':'அனுமதி காத்திருப்பு'}</span>`:''}</div>
-  <h3>${esc(j.title)}</h3><p class="org">${esc(j.org)} · ${esc(j.post)}</p>
+  <h3>${esc(j.title)}</h3><div class="job-pair"><div class="job-pair-box"><small>வேலை / பதவி</small><strong>${esc(j.post||j.title)}</strong></div><div class="job-pair-box"><small>நிறுவனம் / துறை</small><strong>${esc(j.org||dn(j.dept)||TYPE[j.type][0])}</strong></div></div>
   <div class="meta">${j.vac?`<span>காலியிடம்: <b>${j.vac}</b></span>`:''}<span>${esc(loc(j))}</span>${j.qual.length?`<span>${j.qual.slice(0,2).map(q=>esc(QN[q])).join(', ')}</span>`:''}<span>${dleft(j.lastDate)}</span></div></a>`}
 const list=(arr,empty,pageSize=10,compact=false)=>{
  if(!arr.length)return `<div class="empty">${empty||'இந்தப் பிரிவில் தற்போது காலியிடங்கள் இல்லை. புதிய அறிவிப்புகள் வந்ததும் இங்கே காட்டப்படும்.'}</div>`;
@@ -730,12 +747,16 @@ function pSearch(){
 }
 /* government */
 function pJobCategory(type){
- const title=type==='pvt'?'தனியார் வேலைவாய்ப்புகள்':'வெளிநாட்டு வேலைவாய்ப்புகள்',arr=byType(type);
+ const title=type==='pvt'?'தனியார் வேலைவாய்ப்புகள்':'வெளிநாட்டு வேலைவாய்ப்புகள்',all=byType(type),key=type==='pvt'?'pCat':'iCat',categories=type==='pvt'?PCATS:ICATS;
+ const availableCategories=categories.filter(c=>all.some(j=>j.cat===c[0]));
+ const selectedCategory=availableCategories.some(c=>c[0]===S.f[key])?S.f[key]:'';
+ const arr=selectedCategory?all.filter(j=>j.cat===selectedCategory):all;
+ const categoryMenu=availableCategories.length?`<div class="panel" style="margin-bottom:14px"><div class="lbl" style="margin-bottom:8px">வேலை வகை</div><div class="job-category-menu">${chips(key,availableCategories.map(c=>[c[0],c[1],all.filter(j=>j.cat===c[0]).length]),'அனைத்து வேலை வகைகளும்')}</div></div>`:'';
  let body='';
  if(S.publicFeed.status==='loading')body='<div class="empty">வேலைவாய்ப்பு விவரங்கள் சரிபார்க்கப்படுகின்றன…</div>';
  else if(S.publicFeed.status==='error')body='<div class="empty">'+esc(S.publicFeed.error)+'<p style="margin-top:12px"><button class="btn" data-a="retryJobs" type="button">மீண்டும் முயற்சி செய்க</button></p></div>';
  else body=list(arr,type==='pvt'?'தற்போது தனியார் வேலைவாய்ப்புகள் இல்லை.':'தற்போது வெளிநாட்டு வேலைவாய்ப்புகள் இல்லை.');
- return crumb([['முகப்பு','home'],[title]])+sectionHead(title,'மொத்தம் '+arr.length+' வேலைவாய்ப்புகள்')+'<section class="w sec" style="padding-top:12px">'+body+'</section>';
+ return crumb([['முகப்பு','home'],[title]])+sectionHead(title,'மொத்தம் '+arr.length+' வேலைவாய்ப்புகள்')+'<section class="w sec" style="padding-top:12px">'+categoryMenu+body+'</section>';
 }
 function pGovt(){
   const t=S.f.govtTab,g=byType('govt');
@@ -749,7 +770,7 @@ function pGovt(){
   if(t==='state')body=g.some(j=>j.level==='state')?`<p class="hint" style="margin:0 0 10px">அறிவிப்பு உள்ள மாநிலங்கள் மட்டும் காட்டப்படும்.</p><div class="grid">${ST.filter(s=>g.some(j=>j.state===s.id)).map(s=>`<a class="tile" href="#state-${s.id}"><span>${s.ta}</span><b>${g.filter(j=>j.state===s.id).length}</b></a>`).join('')}</div>`:`<div class="empty">தற்போது மாநில அரசு வேலை அறிவிப்புகள் இல்லை.</div>`;
   if(t==='central')body=list(g.filter(j=>j.level==='central'));
   return crumb([['முகப்பு','home'],['அரசு வேலை']])+sectionHead('அரசு வேலை வாய்ப்புகள்','தகுதி, துறை அல்லது மாநிலம் — உங்களுக்கு ஏற்றதைத் தேர்வு செய்க','')+
-  `<section class="w sec" style="padding-top:12px"><div class="tabs">${tabs.map(x=>`<button class="${t===x[0]?'on':''}" data-a="setTab" data-k="f.govtTab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${body}${adSlot('article')}
+  `<section class="w sec" style="padding-top:12px"><div class="tabs govt-tabs">${tabs.map(x=>`<button class="${t===x[0]?'on':''}" data-a="setTab" data-k="f.govtTab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${t==='dept'?'<div class="job-category-menu">'+body+'</div>':body}${adSlot('article')}
   </section>`;
 }
 function pQual(id){
@@ -833,7 +854,7 @@ function pJob(id){
   const officialLinks=[j.officialNoticeUrl?`<a class="btn alt" href="${esc(j.officialNoticeUrl)}" target="_blank" rel="noopener noreferrer">அதிகாரப்பூர்வ அறிவிப்பு</a>`:'',j.officialApplyUrl?`<a class="btn" href="${esc(j.officialApplyUrl)}" target="_blank" rel="noopener noreferrer">அதிகாரப்பூர்வமாக விண்ணப்பிக்க</a>`:''].filter(Boolean).join('');
   const link=encodeURIComponent(j.title+' ');
   return crumb([['முகப்பு','home'],[TYPE[j.type][0],j.type==='pvt'?'private':j.type],...(j.type==='govt'&&j.level==='state'?[[sn(j.state),'state-'+j.state]]:[]),['வேலை விவரம்']])+
-  `<div class="w"><div class="ptitle">${j.imageUrl?`<img src="${esc(j.imageUrl)}" alt="${esc(j.title)} வேலைவாய்ப்பு படம்" loading="lazy" style="display:block;width:100%;max-width:420px;height:150px;object-fit:cover;border-radius:14px;margin:0 0 14px">`:''}<div class="jc-top" style="margin-bottom:6px"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.verified?'<span class="tag t-pvt">சரிபார்க்கப்பட்டது</span>':''}</div><h1>${esc(j.title)}</h1></div></div>
+  `<div class="w"><div class="ptitle">${j.imageUrl?`<img src="${esc(j.imageUrl)}" alt="${esc(j.title)} வேலைவாய்ப்பு படம்" loading="lazy" style="display:block;width:100%;max-width:420px;height:150px;object-fit:cover;border-radius:14px;margin:0 0 14px">`:''}<div class="jc-top" style="margin-bottom:6px"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.verified?'<span class="tag t-pvt">சரிபார்க்கப்பட்டது</span>':''}</div><h1 class="job-detail-title">${esc(j.title)}</h1></div><div class="job-pair"><div class="job-pair-box"><small>வேலை / பதவி</small><strong>${esc(j.post||j.title)}</strong></div><div class="job-pair-box"><small>நிறுவனம் / துறை</small><strong>${esc(j.org||j.departmentName||dn(j.dept)||TYPE[j.type][0])}</strong></div></div><div class="expiry-line">விண்ணப்ப நிலை: ${dleft(j.lastDate)}${j.lastDate?' · கடைசித் தேதி: '+fmt(j.lastDate):''}</div></div>
   <section class="w sec" style="padding-top:12px"><div class="two"><div>
   <div class="panel"><div class="acts" style="margin-bottom:14px"><button class="btn" data-a="apply" data-id="${j.id}">${j.type==='govt'?'விண்ணப்ப வழிகாட்டி & பயிற்சி':'விண்ணப்பிக்க'}</button><button class="btn alt" data-a="save" data-id="${j.id}">${S.saved.has(j.id)?'சேமிக்கப்பட்டது ✓':'சேமிக்க'}</button></div>${shareBar(j)}
   <div class="detail-list">${rows.filter(r=>r[1]).map(r=>`<div class="detail-row"><strong>${esc(r[0])}</strong><span>${esc(r[1])}</span></div>`).join('')}</div>${officialLinks?`<div class="acts" style="margin-top:14px">${officialLinks}</div>`:''}</div></div>
