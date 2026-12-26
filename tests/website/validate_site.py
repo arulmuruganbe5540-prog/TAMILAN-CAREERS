@@ -115,7 +115,11 @@ assert "govtTab:'all'" in H and "['all','அனைத்து அரசு வ�
 assert "case 'employer':h=pEmployer();break;" in r
 home=H[H.index('function pHome()'):H.index('function pSearch()')]
 assert all(x in home for x in ["byType('govt')","byType('pvt')","byType('intl')"])
-assert all(x in home for x in ['href=\"#govt\"','href=\"#private\"','href=\"#intl\"'])
+assert "const preview=(arr,type,label,href,empty)=>" in home
+assert "arr.slice(0,3).map(jobCard)" in home
+assert "மொத்தம் ${arr.length} வேலைவாய்ப்புகள்" in home
+assert 'href="#${href}"' in home
+assert all(x in home for x in ["preview(g,'govt','அரசு வேலைகள்','govt',", "preview(p,'pvt','தனியார் வேலைகள்','private',", "preview(i,'intl','வெளிநாட்டு வேலைகள்','intl',"])
 assert 'jobsBlock' not in home
 assert "S.publicFeed.status==='loading'" in H and "S.publicFeed.status==='error'" in H
 job=H[H.index('function pJob('):H.index('function loginUI(')]
