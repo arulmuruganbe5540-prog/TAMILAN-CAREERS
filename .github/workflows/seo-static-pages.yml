@@ -61,5 +61,9 @@ jobs:
             job/
             private-jobs/
             international-jobs/
+            state/
+            qual/
+            dept/
+            exam/
             job-sitemap-1.xml
 
