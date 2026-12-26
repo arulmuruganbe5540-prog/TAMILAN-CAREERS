@@ -31,6 +31,13 @@ test('government, private and international category menus use the red menu wrap
   assert.ok(html.includes('.job-category-menu .chip{background:#8f1024'));
 });
 
+test('private and international category filters only show categories backed by job data', () => {
+  assert.ok(html.includes('const availableCategories=categories.filter(c=>all.some(j=>j.cat===c[0]));'));
+  assert.ok(html.includes("const selectedCategory=availableCategories.some(c=>c[0]===S.f[key])?S.f[key]:'';"));
+  assert.ok(html.includes("const categoryMenu=availableCategories.length?`"));
+  assert.ok(html.includes("availableCategories.map(c=>[c[0],c[1],all.filter(j=>j.cat===c[0]).length])"));
+});
+
 test('red tab styling is scoped only to government job tabs', () => {
   assert.ok(html.includes('class="tabs govt-tabs"'), 'government tab group should carry its own styling scope');
   assert.ok(html.includes('.govt-tabs{background:#8f1024'));
