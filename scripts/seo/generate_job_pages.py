@@ -43,6 +43,49 @@ EMPLOYMENT_TYPES = {
     "volunteer": "VOLUNTEER", "per diem": "PER_DIEM", "other": "OTHER",
 }
 PRIVATE_MANIFEST = ROOT / ".seo-generated-private-job-pages.json"
+PAGINATION_SCRIPT = """<script>
+(function(){
+  const list=document.querySelector('main ul');
+  if(!list)return;
+  const items=Array.from(list.children),size=10;
+  const params=new URLSearchParams(location.search);
+  let page=Math.max(1,parseInt(params.get('page')||'1',10)||1);
+  const total=Math.max(1,Math.ceil(items.length/size));
+  const nav=document.createElement('nav');
+  nav.id='job-pagination';
+  nav.setAttribute('aria-label','Job listing pages');
+  nav.style.cssText='display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:18px 0';
+  list.after(nav);
+  function draw(){
+    page=Math.min(page,total);
+    items.forEach((item,index)=>{item.hidden=index<(page-1)*size||index>=page*size;});
+    nav.replaceChildren();
+    if(total<=1)return;
+    function addButton(label,next,disabled){
+      const button=document.createElement('button');
+      button.type='button';button.textContent=label;button.disabled=disabled;
+      button.style.cssText='border:1px solid #ccd6e2;border-radius:8px;padding:8px 13px;background:#fff;color:#123b83;font:inherit;cursor:pointer';
+      button.addEventListener('click',()=>{
+        page=next;params.set('page',String(page));
+        history.pushState({},'',location.pathname+'?'+params.toString());
+        draw();window.scrollTo({top:0,behavior:'smooth'});
+      });
+      nav.append(button);
+    }
+    addButton('← முந்தைய 10',page-1,page===1);
+    const label=document.createElement('span');
+    label.textContent='பக்கம் '+page+' / '+total+' · '+items.length+' வேலைகள்';
+    nav.append(label);
+    addButton('அடுத்த 10 →',page+1,page===total);
+  }
+  draw();
+  window.addEventListener('popstate',()=>{
+    page=Math.max(1,parseInt(new URLSearchParams(location.search).get('page')||'1',10)||1);draw();
+  });
+})();
+</script>"""
+
+
 INTERNATIONAL_MANIFEST = ROOT / ".seo-generated-international-job-pages.json"
 
 
@@ -321,6 +364,44 @@ footer{max-width:820px;margin:0 auto 30px;padding:0 18px;color:var(--muted);font
 """
 
 
+def write_legacy_route_redirects() -> int:
+    """Keep older state, qualification, department and exam URLs working."""
+    routes: list[tuple[str, str, str]] = []
+    patterns = [
+        ("state", r"const ST=\[(.*?)\]\.map"),
+        ("qual", r"const QUALS=\[(.*?)\];"),
+        ("dept", r"const DEPTS=\[(.*?)\];"),
+    ]
+    for folder, pattern in patterns:
+        match = re.search(pattern, INDEX, re.S)
+        if not match:
+            raise RuntimeError("Could not read legacy route list for " + folder)
+        for slug in re.findall(r"\['([a-z0-9_-]+)'", match.group(1)):
+            routes.append((folder, slug, folder + "-" + slug))
+    exam_match = re.search(r"const EXAMS=\{(.*?)\n\};", INDEX, re.S)
+    if not exam_match:
+        raise RuntimeError("Could not read exam route list from index.html")
+    for slug in re.findall(r"^\s*([a-z0-9_-]+):\{n:", exam_match.group(1), re.M):
+        routes.append(("exam", slug, "exam-" + slug))
+
+    for folder, slug, target in routes:
+        page = ROOT / folder / slug / "index.html"
+        page.parent.mkdir(parents=True, exist_ok=True)
+        document = (
+            '<!doctype html><html lang="ta"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<meta name="robots" content="noindex,follow">'
+            '<link rel="canonical" href="' + BASE + '/">'
+            '<meta http-equiv="refresh" content="0;url=/#' + target + '">'
+            '<title>பக்கம் மாற்றப்பட்டது | TAMILAN CAREERS</title></head><body>'
+            '<p>இந்தப் பக்கம் புதிய முகவரிக்கு மாற்றப்பட்டுள்ளது. '
+            '<a href="/#' + target + '">தொடரவும்</a></p>'
+            '<script>location.replace("/#' + target + '")</script></body></html>'
+        )
+        page.write_text(document, encoding="utf-8")
+    return len(routes)
+
+
 def render_job_index(current_slugs: dict[str, dict]) -> str:
     items = []
     for slug, row in sorted(
@@ -358,7 +439,7 @@ li a{font-weight:700;color:#123b83;text-decoration:none}li p{margin:4px 0 0;colo
 <h1>தற்போது விண்ணப்பிக்கக்கூடிய அரசு வேலைவாய்ப்புகள்</h1>\n<p><a href="/">முகப்பு</a> · <a href="/private-jobs/">தனியார் வேலைகள்</a> · <a href="/international-jobs/">சர்வதேச வேலைகள்</a></p>
 <p>அதிகாரப்பூர்வ அறிவிப்புகள், கல்வித்தகுதி, சம்பளம், கடைசி தேதி மற்றும் விண்ணப்பிக்கும் முறையை ஒவ்வொரு வேலைப் பக்கத்திலும் பார்க்கலாம்.</p>
 <ul>""" + "".join(items) + """</ul>
-</main></body></html>
+</main>""" + PAGINATION_SCRIPT + """</body></html>
 """
 
 
@@ -433,7 +514,7 @@ li a{font-weight:700;color:#123b83;text-decoration:none}li p{margin:4px 0 0;colo
 <h1>தற்போது விண்ணப்பிக்கக்கூடிய """ + html.escape(category_ta) + """</h1>
 <p>ஒவ்வொரு வேலைப்பக்கத்திலும் வேலை விவரம், தகுதி, சம்பளம், கடைசி தேதி மற்றும் அதிகாரப்பூர்வ விண்ணப்ப இணைப்பைப் பார்க்கலாம்.</p>
 """ + empty + """<ul>""" + "".join(items) + """</ul>
-</main></body></html>
+</main>""" + PAGINATION_SCRIPT + """</body></html>
 """
 
 
@@ -473,6 +554,8 @@ def read_manifest(path: Path) -> list[str]:
 
 
 def main() -> None:
+    legacy_routes = write_legacy_route_redirects()
+    print('Generated', legacy_routes, 'legacy route redirects.')
     rows = fetch_jobs()
     by_category: dict[str, dict[str, dict]] = {key: {} for key in CATEGORY_META}
     all_current: dict[str, dict] = {}
