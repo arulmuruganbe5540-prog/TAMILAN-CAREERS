@@ -97,6 +97,10 @@ C=(ROOT/'support.html').read_text(encoding='utf-8')
 A=(ROOT/'admin.html').read_text(encoding='utf-8')
 assert '<link rel="canonical" href="https://tamilancareers.in/disclaimer.html">' in D
 assert '<link rel="canonical" href="https://tamilancareers.in/support.html">' in C
+assert 'Contact &amp; Complaint' in H
+assert 'Contact Us</a>' not in H
+assert 'Copyright © 2026 Tamil Nadu Job News. All Rights Reserved.' in H
+assert 'Copyright © 2026 TAMILAN CAREERS. All Rights Reserved.' not in H
 assert '<meta name="robots" content="noindex,nofollow">' in A
 subprocess.run(['python3','-m','py_compile',str(ROOT/'scripts/seo/generate_job_pages.py')],check=True)
 nav=H[H.index('function shell('):H.index('/* ---------- public pages ---------- */')]
