@@ -1,7 +1,7 @@
 name: Job card UI checks
 on:
   push:
-    branches: [ui/job-card-gold-red-current-main]
+    branches: [ui/job-card-gold-red-main-sync]
     paths: ["index.html", "tests/job-card-ui.test.js", ".github/workflows/job-card-ui-check.yml"]
   pull_request:
     paths: ["index.html", "tests/job-card-ui.test.js", ".github/workflows/job-card-ui-check.yml"]
