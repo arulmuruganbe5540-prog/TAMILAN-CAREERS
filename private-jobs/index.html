@@ -12,7 +12,7 @@
 <meta property="og:title" content="தனியார் வேலைகள் | TAMILAN CAREERS">
 <meta property="og:description" content="தமிழ்நாடு மற்றும் இந்தியாவில் தற்போது விண்ணப்பிக்கக்கூடிய தனியார் வேலைவாய்ப்புகள், நிறுவன விவரங்கள் மற்றும் அதிகாரப்பூர்வ விண்ணப்ப இணைப்புகள்.">
 <meta property="og:url" content="https://tamilancareers.in/private-jobs/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Private Jobs", "url": "https://tamilancareers.in/private-jobs/", "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Senior Logistics Executive", "url": "https://tamilancareers.in/job/senior-logistics-executive-unilever-0efcdd49/"}, {"@type": "ListItem", "position": 2, "name": "SC Executive", "url": "https://tamilancareers.in/job/sc-executive-unilever-b14400b0/"}, {"@type": "ListItem", "position": 3, "name": "Assistant Customer Excellence Manager", "url": "https://tamilancareers.in/job/assistant-customer-excellence-manager-unilever-2bec3d73/"}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Private Jobs", "url": "https://tamilancareers.in/private-jobs/", "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Senior Logistics Executive", "url": "https://tamilancareers.in/job/senior-logistics-executive-unilever-0efcdd49/"}, {"@type": "ListItem", "position": 2, "name": "SC Executive", "url": "https://tamilancareers.in/job/sc-executive-unilever-b14400b0/"}, {"@type": "ListItem", "position": 3, "name": "Assistant Customer Excellence Manager", "url": "https://tamilancareers.in/job/assistant-customer-excellence-manager-unilever-2bec3d73/"}, {"@type": "ListItem", "position": 4, "name": "Assistant Manager - IT Controls SME", "url": "https://tamilancareers.in/job/assistant-manager-it-controls-sme-unilever-ed547398/"}]}}</script>
 <style>
 body{margin:0;background:#f5f7fb;color:#17243a;font:16px/1.7 system-ui,-apple-system,"Noto Sans Tamil",sans-serif}
 header{background:#102e63;color:white;padding:16px 20px}header a{color:white;text-decoration:none;font-weight:800}
@@ -26,5 +26,45 @@ li a{font-weight:700;color:#123b83;text-decoration:none}li p{margin:4px 0 0;colo
 <main><p><a href="/">முகப்பு</a> / தனியார் வேலைகள்</p>
 <h1>தற்போது விண்ணப்பிக்கக்கூடிய தனியார் வேலைகள்</h1>
 <p>ஒவ்வொரு வேலைப்பக்கத்திலும் வேலை விவரம், தகுதி, சம்பளம், கடைசி தேதி மற்றும் அதிகாரப்பூர்வ விண்ணப்ப இணைப்பைப் பார்க்கலாம்.</p>
-<ul><li><a href="/job/senior-logistics-executive-unilever-0efcdd49/">Senior Logistics Executive</a><p>UNILEVER · Lucknow, Uttar Pradesh, India · கடைசி நாள் 2026-12-29</p></li><li><a href="/job/sc-executive-unilever-b14400b0/">SC Executive</a><p>UNILEVER · Rajahmundry, Andhra Pradesh, India · கடைசி நாள் 2026-12-30</p></li><li><a href="/job/assistant-customer-excellence-manager-unilever-2bec3d73/">Assistant Customer Excellence Manager</a><p>UNILEVER · Navi Mumbai, Mahārāshtra, India · கடைசி நாள் 2026-12-31</p></li></ul>
-</main></body></html>
+<ul><li><a href="/job/senior-logistics-executive-unilever-0efcdd49/">Senior Logistics Executive</a><p>UNILEVER · Lucknow, Uttar Pradesh, India · கடைசி நாள் 2026-12-29</p></li><li><a href="/job/sc-executive-unilever-b14400b0/">SC Executive</a><p>UNILEVER · Rajahmundry, Andhra Pradesh, India · கடைசி நாள் 2026-12-30</p></li><li><a href="/job/assistant-customer-excellence-manager-unilever-2bec3d73/">Assistant Customer Excellence Manager</a><p>UNILEVER · Navi Mumbai, Mahārāshtra, India · கடைசி நாள் 2026-12-31</p></li><li><a href="/job/assistant-manager-it-controls-sme-unilever-ed547398/">Assistant Manager - IT Controls SME</a><p>UNILEVER · Bangalore, Karnātaka, India · கடைசி நாள் 2027-01-08</p></li></ul>
+</main><script>
+(function(){
+  const list=document.querySelector('main ul');
+  if(!list)return;
+  const items=Array.from(list.children),size=10;
+  const params=new URLSearchParams(location.search);
+  let page=Math.max(1,parseInt(params.get('page')||'1',10)||1);
+  const total=Math.max(1,Math.ceil(items.length/size));
+  const nav=document.createElement('nav');
+  nav.id='job-pagination';
+  nav.setAttribute('aria-label','Job listing pages');
+  nav.style.cssText='display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:18px 0';
+  list.after(nav);
+  function draw(){
+    page=Math.min(page,total);
+    items.forEach((item,index)=>{item.hidden=index<(page-1)*size||index>=page*size;});
+    nav.replaceChildren();
+    if(total<=1)return;
+    function addButton(label,next,disabled){
+      const button=document.createElement('button');
+      button.type='button';button.textContent=label;button.disabled=disabled;
+      button.style.cssText='border:1px solid #ccd6e2;border-radius:8px;padding:8px 13px;background:#fff;color:#123b83;font:inherit;cursor:pointer';
+      button.addEventListener('click',()=>{
+        page=next;params.set('page',String(page));
+        history.pushState({},'',location.pathname+'?'+params.toString());
+        draw();window.scrollTo({top:0,behavior:'smooth'});
+      });
+      nav.append(button);
+    }
+    addButton('← முந்தைய 10',page-1,page===1);
+    const label=document.createElement('span');
+    label.textContent='பக்கம் '+page+' / '+total+' · '+items.length+' வேலைகள்';
+    nav.append(label);
+    addButton('அடுத்த 10 →',page+1,page===total);
+  }
+  draw();
+  window.addEventListener('popstate',()=>{
+    page=Math.max(1,parseInt(new URLSearchParams(location.search).get('page')||'1',10)||1);draw();
+  });
+})();
+</script></body></html>
