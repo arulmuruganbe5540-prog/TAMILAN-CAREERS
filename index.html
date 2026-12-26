@@ -382,7 +382,7 @@ const grpName=(sid,key)=>{if(sid==='tn')return {psc:'TNPSC (குரூப் 1
 
 /* ---------- app state ---------- */
 const S={jobs:[],nid:1,session:null,saGatePassed:false,saved:new Set(),apps:[],logs:[],q:'',qt:'',
- f:{govtTab:'qual',stQual:'',stGrp:'',stBy:'qual',qLvl:'',dLvl:'',pCat:'',pLetter:'',pQual:'',pQ:'',pCity:'',iCountry:'',iCat:'',iLetter:'',iQ:''},
+ f:{govtTab:'all',stQual:'',stGrp:'',stBy:'qual',qLvl:'',dLvl:'',pCat:'',pLetter:'',pQual:'',pQ:'',pCity:'',iCountry:'',iCat:'',iLetter:'',iQ:''},
  adminTab:'dash',saTab:'ov',postType:'govt',empTab:'dash',seekTab:'dash',seekMode:'login',empMode:'login',empReg:'in',postsType:'',postsStatus:'',
  settings:{hero:{rot:true,timer:true,mq:true,words:['அரசு வேலை','தனியார் வேலை','வெளிநாட்டு வேலை']},ads:false,adsOn:{head:false,article:false,side:false,foot:false},adsense:'',ga:'',gsc:'',
   notice:'',site:'TAMILAN CAREERS – அரசு வேலைவாய்ப்பு',schema:true,sitemap:true,
@@ -732,8 +732,9 @@ function pGovt(){
   const t=S.f.govtTab,g=byType('govt');
   if(S.publicFeed.status==='loading')return crumb([['முகப்பு','home'],['அரசு வேலை']])+sectionHead('அரசு வேலை வாய்ப்புகள்','')+'<section class="w sec"><div class="empty">அரசு வேலைவாய்ப்பு விவரங்கள் சரிபார்க்கப்படுகின்றன…</div></section>';
   if(S.publicFeed.status==='error')return crumb([['முகப்பு','home'],['அரசு வேலை']])+sectionHead('அரசு வேலை வாய்ப்புகள்','')+'<section class="w sec"><div class="empty">'+esc(S.publicFeed.error)+'<p style="margin-top:12px"><button class="btn" data-a="retryJobs" type="button">மீண்டும் முயற்சி செய்க</button></p></div></section>';
-  const tabs=[['qual','தகுதி வாரியாக'],['dept','துறை வாரியாக'],['state','மாநில வாரியாக'],['central','மத்திய அரசு']];
+  const tabs=[['all','அனைத்து அரசு வேலைகள்'],['qual','தகுதி வாரியாக'],['dept','துறை வாரியாக'],['state','மாநில வாரியாக'],['central','மத்திய அரசு']];
   let body='';
+  if(t==='all')body=list(g,'தற்போது அரசு வேலை அறிவிப்புகள் இல்லை.');
   if(t==='qual')body=g.length?`<div class="grid">${QUALS.filter(q=>g.some(j=>j.qual.includes(q[0]))).map(q=>`<a class="tile" href="#qual-${q[0]}"><span>${q[1]}</span><b>${g.filter(j=>j.qual.includes(q[0])).length}</b></a>`).join('')}</div>`:`<div class="empty">தற்போது அரசு வேலை அறிவிப்புகள் இல்லை.</div>`;
   if(t==='dept')body=g.length?`<div class="grid">${DEPTS.filter(d=>g.some(j=>j.dept===d[0])).map(d=>`<a class="tile" href="#dept-${d[0]}"><span>${d[1]}</span><b>${g.filter(j=>j.dept===d[0]).length}</b></a>`).join('')}</div>`:`<div class="empty">தற்போது அரசு வேலை அறிவிப்புகள் இல்லை.</div>`;
   if(t==='state')body=g.some(j=>j.level==='state')?`<p class="hint" style="margin:0 0 10px">அறிவிப்பு உள்ள மாநிலங்கள் மட்டும் காட்டப்படும்.</p><div class="grid">${ST.filter(s=>g.some(j=>j.state===s.id)).map(s=>`<a class="tile" href="#state-${s.id}"><span>${s.ta}</span><b>${g.filter(j=>j.state===s.id).length}</b></a>`).join('')}</div>`:`<div class="empty">தற்போது மாநில அரசு வேலை அறிவிப்புகள் இல்லை.</div>`;
