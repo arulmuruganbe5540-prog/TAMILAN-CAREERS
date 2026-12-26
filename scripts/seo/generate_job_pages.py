@@ -303,11 +303,11 @@ def render_job(row: dict, slug: str) -> str:
         "validThrough": closing or None,
         "employmentType": employment_code,
         "hiringOrganization": {"@type": "Organization", "name": organization},
-        "jobபணியிடம்": {
+        "jobLocation": {
             "@type": "Place",
             "address": {
                 "@type": "PostalAddress",
-                "addressநாடு": country_code,
+                "addressCountry": country_code,
                 **({"addressRegion": state} if state else {}),
             },
         },
