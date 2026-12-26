@@ -130,6 +130,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media(max-width:820px){.three{grid-template-columns:1fr}}
 .secard{display:block;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:18px;position:relative;overflow:hidden}
+.secard.govt{background:linear-gradient(135deg,#fff8df,#f5e3a6);border:3px solid #b88718;box-shadow:0 5px 18px #9b741c26}.secard.pvt{background:linear-gradient(135deg,#e8f2ff,#cfe2ff);border:3px solid #2864a8;box-shadow:0 5px 18px #2864a826}.secard.intl{background:linear-gradient(135deg,#e8f8f1,#c9ecdf);border:3px solid #21835f;box-shadow:0 5px 18px #21835f26}.secard h3{font-weight:900;font-size:22px;line-height:1.3}.secard.govt h3{color:#795300}.secard.pvt h3{color:#174b83}.secard.intl h3{color:#126044}.secard p{font-weight:600;color:#263445}.jc-short{border:2px solid #c79a31;background:linear-gradient(145deg,#fffdf6,#fff7df)}.jc-short h3{font-size:18px;font-weight:800;color:#5f4308}.jc-short .btn{margin-top:12px}
 .secard h3{font-size:20px;margin-bottom:4px}
 .secard p{color:var(--muted);font-size:14px}
 .secard .n{font-family:var(--head-font);font-size:34px;font-weight:800;line-height:1.1;margin-bottom:6px}
@@ -648,13 +649,20 @@ function jobCard(j){
   return `<a class="jc" href="${jobHref(j)}"><div class="jc-top"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.featured?'<span class="tag feat">சிறப்பு</span>':''}${j.status!=='published'?`<span class="tag mute">${j.status==='draft'?'வரைவு':'அனுமதி காத்திருப்பு'}</span>`:''}</div>
   <h3>${esc(j.title)}</h3><p class="org">${esc(j.org)} · ${esc(j.post)}</p>
   <div class="meta">${j.vac?`<span>காலியிடம்: <b>${j.vac}</b></span>`:''}<span>${esc(loc(j))}</span>${j.qual.length?`<span>${j.qual.slice(0,2).map(q=>esc(QN[q])).join(', ')}</span>`:''}<span>${dleft(j.lastDate)}</span></div></a>`}
-const list=(arr,empty)=>{
+const list=(arr,empty,pageSize=10,compact=false)=>{
  if(!arr.length)return `<div class="empty">${empty||'இந்தப் பிரிவில் தற்போது காலியிடங்கள் இல்லை. புதிய அறிவிப்புகள் வந்ததும் இங்கே காட்டப்படும்.'}</div>`;
  const key=`${arr.length}-${String(arr[0]?.id||'first')}-${String(arr[arr.length-1]?.id||'last')}`;
  S.listPages=S.listPages||{};
- const pages=Math.ceil(arr.length/10),page=Math.min(Math.max(0,Number(S.listPages[key]||0)),pages-1),items=arr.slice(page*10,page*10+10);
- return `<div class="grid g2">${items.map(jobCard).join('')}</div>${pages>1?`<div class="acts" style="justify-content:center;align-items:center;margin-top:16px"><button class="btn alt sm" data-a="listPage" data-k="${esc(key)}" data-v="${page-1}" ${page===0?'disabled':''}>← முந்தைய 10</button><span class="hint" style="margin:0;padding:0 8px">பக்கம் ${page+1} / ${pages} · ${arr.length} வேலைகள்</span><button class="btn sm" data-a="listPage" data-k="${esc(key)}" data-v="${page+1}" ${page>=pages-1?'disabled':''}>அடுத்த 10 →</button></div>`:''}`;
+ const pages=Math.ceil(arr.length/pageSize),page=Math.min(Math.max(0,Number(S.listPages[key]||0)),pages-1),items=arr.slice(page*pageSize,page*pageSize+pageSize);
+ const cards=compact?items.map(govtShortCard).join(''):items.map(jobCard).join('');
+ return `<div class="grid g2">${cards}</div>${pages>1?`<div class="acts" style="justify-content:center;align-items:center;margin-top:16px"><button class="btn alt sm" data-a="listPage" data-k="${esc(key)}" data-v="${page-1}" ${page===0?'disabled':''}>← முந்தைய ${pageSize}</button><span class="hint" style="margin:0;padding:0 8px">பக்கம் ${page+1} / ${pages}</span><button class="btn sm" data-a="listPage" data-k="${esc(key)}" data-v="${page+1}" ${page>=pages-1?'disabled':''}>அடுத்த ${pageSize} →</button></div>`:''}`;
 };
+function govtShortCard(j){
+ return `<article class="jc jc-short"><div class="jc-top"><span class="tag t-govt">அரசு வேலை</span>${j.level==='central'?'<span class="tag mute">மத்திய அரசு</span>':'<span class="tag mute">மாநில அரசு</span>'}</div>
+ <h3>${esc(j.title)}</h3><p class="org">${esc(j.org)} · ${esc(j.post)}</p>
+ <div class="meta">${j.vac?`<span>காலியிடங்கள்: <b>${j.vac}</b></span>`:''}<span>${esc(loc(j))}</span>${j.qual.length?`<span>தகுதி: ${j.qual.slice(0,2).map(q=>esc(QN[q])).join(', ')}</span>`:''}${j.lastDate?`<span>கடைசி தேதி: ${fmt(j.lastDate)}</span>`:''}</div>
+ <a class="btn sm" style="margin-top:12px" href="${jobHref(j)}">மேலும் விவரம் →</a></article>`;
+}
 const adSlot=k=>S.settings.ads&&S.settings.adsOn[k]&&!/^ca-pub-0+$/.test(S.settings.adsense||'')?`<div class="ad">விளம்பர இடம் (Google AdSense – ${k}) · மாதிரி</div>`:'';
 const crumb=a=>`<div class="w crumb">${a.map(([l,h])=>h?`<a href="#${h}">${esc(l)}</a>`:esc(l)).join(' › ')}</div>`;
 const sectionHead=(t,sub,cls)=>`<div class="w"><div class="ptitle"><h1 class="${cls||''}">${t}</h1><p style="color:var(--muted);margin-top:4px">${sub||''}</p></div></div>`;
@@ -708,9 +716,9 @@ function startTimer(){
 function pHome(){
   const g=byType('govt'),p=byType('pvt'),i=byType('intl');
   const jobCategories=`<section class="w sec"><div class="three home-cats">
-    <a class="secard govt" href="#govt"><div class="n">${g.length}</div><h3>அரசு வேலைகள்</h3><p>மத்திய மற்றும் மாநில அரசு வேலை அறிவிப்புகள், தகுதி, துறை மற்றும் மாநிலம் வாரியாக.</p><span class="btn sm" style="margin-top:12px">அரசு வேலைகளைப் பார்க்க →</span></a>
-    <a class="secard pvt" href="#private"><div class="n">${p.length}</div><h3>தனியார் வேலைகள்</h3><p>நிறுவன வேலைவாய்ப்புகள், துறை, அனுபவம் மற்றும் வேலை இடம் வாரியாக.</p><span class="btn sm" style="margin-top:12px">தனியார் வேலைகளைப் பார்க்க →</span></a>
-    <a class="secard intl" href="#intl"><div class="n">${i.length}</div><h3>வெளிநாட்டு வேலைகள்</h3><p>நாடு, வேலை வகை, விசா மற்றும் சரிபார்க்கப்பட்ட நிறுவன விவரங்களுடன்.</p><span class="btn sm" style="margin-top:12px">வெளிநாட்டு வேலைகளைப் பார்க்க →</span></a>
+    <a class="secard govt" href="#govt"><h3>அரசு வேலைகள்</h3><p>மத்திய மற்றும் மாநில அரசு வேலை அறிவிப்புகள், தகுதி, துறை மற்றும் மாநிலம் வாரியாக.</p><span class="btn sm" style="margin-top:12px">அரசு வேலைகளைப் பார்க்க →</span></a>
+    <a class="secard pvt" href="#private"><h3>தனியார் வேலைகள்</h3><p>நிறுவன வேலைவாய்ப்புகள், துறை, அனுபவம் மற்றும் வேலை இடம் வாரியாக.</p><span class="btn sm" style="margin-top:12px">தனியார் வேலைகளைப் பார்க்க →</span></a>
+    <a class="secard intl" href="#intl"><h3>வெளிநாட்டு வேலைகள்</h3><p>நாடு, வேலை வகை, விசா மற்றும் சரிபார்க்கப்பட்ட நிறுவன விவரங்களுடன்.</p><span class="btn sm" style="margin-top:12px">வெளிநாட்டு வேலைகளைப் பார்க்க →</span></a>
   </div></section>`;
   return `${hero()}${jobCategories}
   <section class="w sec"><div class="two"><div class="panel"><h3>வயது தகுதி கணிப்பான்</h3><form data-f="age" class="frm">${F('பிறந்த தேதி','dob',{t:'date',req:1})}${F('கணக்கிட வேண்டிய தேதி','asof',{t:'date',req:1,val:addDays(60)})}<div class="fld full"><button class="btn">வயதைக் கணக்கிடு</button></div></form><div id="ageOut" class="hint"></div></div>
@@ -736,7 +744,7 @@ function pGovt(){
   if(S.publicFeed.status==='error')return crumb([['முகப்பு','home'],['அரசு வேலை']])+sectionHead('அரசு வேலை வாய்ப்புகள்','')+'<section class="w sec"><div class="empty">'+esc(S.publicFeed.error)+'<p style="margin-top:12px"><button class="btn" data-a="retryJobs" type="button">மீண்டும் முயற்சி செய்க</button></p></div></section>';
   const tabs=[['all','அனைத்து அரசு வேலைகள்'],['qual','தகுதி வாரியாக'],['dept','துறை வாரியாக'],['state','மாநில வாரியாக'],['central','மத்திய அரசு']];
   let body='';
-  if(t==='all')body=list(g,'தற்போது அரசு வேலை அறிவிப்புகள் இல்லை.');
+  if(t==='all')body=list(g,'தற்போது அரசு வேலை அறிவிப்புகள் இல்லை.',4,true);
   if(t==='qual')body=g.length?`<div class="grid">${QUALS.filter(q=>g.some(j=>j.qual.includes(q[0]))).map(q=>`<a class="tile" href="#qual-${q[0]}"><span>${q[1]}</span><b>${g.filter(j=>j.qual.includes(q[0])).length}</b></a>`).join('')}</div>`:`<div class="empty">தற்போது அரசு வேலை அறிவிப்புகள் இல்லை.</div>`;
   if(t==='dept')body=g.length?`<div class="grid">${DEPTS.filter(d=>g.some(j=>j.dept===d[0])).map(d=>`<a class="tile" href="#dept-${d[0]}"><span>${d[1]}</span><b>${g.filter(j=>j.dept===d[0]).length}</b></a>`).join('')}</div>`:`<div class="empty">தற்போது அரசு வேலை அறிவிப்புகள் இல்லை.</div>`;
   if(t==='state')body=g.some(j=>j.level==='state')?`<p class="hint" style="margin:0 0 10px">அறிவிப்பு உள்ள மாநிலங்கள் மட்டும் காட்டப்படும்.</p><div class="grid">${ST.filter(s=>g.some(j=>j.state===s.id)).map(s=>`<a class="tile" href="#state-${s.id}"><span>${s.ta}</span><b>${g.filter(j=>j.state===s.id).length}</b></a>`).join('')}</div>`:`<div class="empty">தற்போது மாநில அரசு வேலை அறிவிப்புகள் இல்லை.</div>`;
