@@ -321,6 +321,44 @@ footer{max-width:820px;margin:0 auto 30px;padding:0 18px;color:var(--muted);font
 """
 
 
+def write_legacy_route_redirects() -> int:
+    """Keep older state, qualification, department and exam URLs working."""
+    routes: list[tuple[str, str, str]] = []
+    patterns = [
+        ("state", r"const ST=\[(.*?)\]\.map"),
+        ("qual", r"const QUALS=\[(.*?)\];"),
+        ("dept", r"const DEPTS=\[(.*?)\];"),
+    ]
+    for folder, pattern in patterns:
+        match = re.search(pattern, INDEX, re.S)
+        if not match:
+            raise RuntimeError("Could not read legacy route list for " + folder)
+        for slug in re.findall(r"\['([a-z0-9_-]+)'", match.group(1)):
+            routes.append((folder, slug, folder + "-" + slug))
+    exam_match = re.search(r"const EXAMS=\{(.*?)\n\};", INDEX, re.S)
+    if not exam_match:
+        raise RuntimeError("Could not read exam route list from index.html")
+    for slug in re.findall(r"^\s*([a-z0-9_-]+):\{n:", exam_match.group(1), re.M):
+        routes.append(("exam", slug, "exam-" + slug))
+
+    for folder, slug, target in routes:
+        page = ROOT / folder / slug / "index.html"
+        page.parent.mkdir(parents=True, exist_ok=True)
+        document = (
+            '<!doctype html><html lang="ta"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<meta name="robots" content="noindex,follow">'
+            '<link rel="canonical" href="' + BASE + '/">'
+            '<meta http-equiv="refresh" content="0;url=/#' + target + '">'
+            '<title>பக்கம் மாற்றப்பட்டது | TAMILAN CAREERS</title></head><body>'
+            '<p>இந்தப் பக்கம் புதிய முகவரிக்கு மாற்றப்பட்டுள்ளது. '
+            '<a href="/#' + target + '">தொடரவும்</a></p>'
+            '<script>location.replace("/#' + target + '")</script></body></html>'
+        )
+        page.write_text(document, encoding="utf-8")
+    return len(routes)
+
+
 def render_job_index(current_slugs: dict[str, dict]) -> str:
     items = []
     for slug, row in sorted(
@@ -473,6 +511,8 @@ def read_manifest(path: Path) -> list[str]:
 
 
 def main() -> None:
+    legacy_routes = write_legacy_route_redirects()
+    print('Generated', legacy_routes, 'legacy route redirects.')
     rows = fetch_jobs()
     by_category: dict[str, dict[str, dict]] = {key: {} for key in CATEGORY_META}
     all_current: dict[str, dict] = {}
