@@ -253,32 +253,32 @@ def render_job(row: dict, slug: str) -> str:
 
     if category == "government":
         details = [
-            ("Recruiting authority", organization),
-            ("Vacancies", plain(row.get("vacancies"))),
-            ("Qualification", plain(row.get("qualification"))),
-            ("Salary", plain(row.get("salary_text"))),
-            ("Age limit", plain(row.get("age_limit"))),
-            ("Location", state),
-            ("Application starts", date_only(row.get("application_start"))),
-            ("Last date", closing),
-            ("Selection process", plain(row.get("selection_process"))),
-            ("Application method", plain(row.get("application_method"))),
-            ("Last updated", date_only(row.get("updated_at"))),
-            ("Notification number", notification),
+            ("பணியாளர் தேர்வு அமைப்பு", organization),
+            ("காலிப்பணியிடங்கள்", plain(row.get("vacancies"))),
+            ("கல்வித் தகுதி", plain(row.get("qualification"))),
+            ("சம்பளம்", plain(row.get("salary_text"))),
+            ("வயது வரம்பு", plain(row.get("age_limit"))),
+            ("பணியிடம்", state),
+            ("விண்ணப்பம் தொடங்கும் நாள்", date_only(row.get("application_start"))),
+            ("விண்ணப்பிக்க கடைசி நாள்", closing),
+            ("தேர்வு முறை", plain(row.get("selection_process"))),
+            ("விண்ணப்பிக்கும் முறை", plain(row.get("application_method"))),
+            ("கடைசியாகப் புதுப்பிக்கப்பட்டது", date_only(row.get("updated_at"))),
+            ("அறிவிப்பு எண்", notification),
         ]
     else:
         details = [
-            ("Hiring company", organization),
-            ("Location", state),
-            ("Country", country),
-            ("Employment type", employment),
-            ("Experience", experience),
-            ("Qualification", plain(row.get("qualification"))),
-            ("Skills", skills),
-            ("Vacancies", plain(row.get("vacancies"))),
-            ("Salary", plain(row.get("salary_text"))),
-            ("Posted date", posted),
-            ("Last date", closing),
+            ("பணியமர்த்தும் நிறுவனம்", organization),
+            ("பணியிடம்", state),
+            ("நாடு", country),
+            ("வேலை வகை", employment),
+            ("அனுபவம்", experience),
+            ("கல்வித் தகுதி", plain(row.get("qualification"))),
+            ("திறன்கள்", skills),
+            ("காலிப்பணியிடங்கள்", plain(row.get("vacancies"))),
+            ("சம்பளம்", plain(row.get("salary_text"))),
+            ("வெளியிடப்பட்ட நாள்", posted),
+            ("விண்ணப்பிக்க கடைசி நாள்", closing),
         ]
     detail_html = "\n".join(
         "<div class=\"detail\"><dt>" + html.escape(label) + "</dt><dd>" +
@@ -288,9 +288,9 @@ def render_job(row: dict, slug: str) -> str:
     paragraphs = "\n".join("<p>" + html.escape(p) + "</p>" for p in re.split(r"\n\s*\n", body) if plain(p))
     links = []
     if notice_url:
-        links.append('<a class="link" href="' + html.escape(notice_url, quote=True) + '" rel="noopener">Official notification / source</a>')
+        links.append('<a class="link" href="' + html.escape(notice_url, quote=True) + '" rel="noopener">அதிகாரப்பூர்வ அறிவிப்பு / ஆதாரம்</a>')
     if apply_url:
-        links.append('<a class="link primary" href="' + html.escape(apply_url, quote=True) + '" rel="noopener nofollow">Apply on official website</a>')
+        links.append('<a class="link primary" href="' + html.escape(apply_url, quote=True) + '" rel="noopener nofollow">அதிகாரப்பூர்வ இணையதளத்தில் விண்ணப்பிக்கவும்</a>')
     link_html = '<div class="actions">' + " ".join(links) + "</div>" if links else ""
 
     country_code = COUNTRY_CODES.get(country.lower(), country)
@@ -303,11 +303,11 @@ def render_job(row: dict, slug: str) -> str:
         "validThrough": closing or None,
         "employmentType": employment_code,
         "hiringOrganization": {"@type": "Organization", "name": organization},
-        "jobLocation": {
+        "jobபணியிடம்": {
             "@type": "Place",
             "address": {
                 "@type": "PostalAddress",
-                "addressCountry": country_code,
+                "addressநாடு": country_code,
                 **({"addressRegion": state} if state else {}),
             },
         },
@@ -327,7 +327,7 @@ def render_job(row: dict, slug: str) -> str:
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
+            {"@type": "ListItem", "position": 1, "name": "முகப்பு", "item": BASE + "/"},
             {"@type": "ListItem", "position": 2, "name": category_en, "item": BASE + category_path},
             {"@type": "ListItem", "position": 3, "name": plain(row.get("title")), "item": canonical},
         ],
@@ -337,7 +337,7 @@ def render_job(row: dict, slug: str) -> str:
         '<meta property="og:image" content="' + html.escape(image_url, quote=True) + '">'
         if image_url else ""
     )
-    details_heading = "Recruitment details" if category == "government" else "Job details"
+    details_heading = "பணி நியமன விவரங்கள்" if category == "government" else "வேலை விவரங்கள்"
     return """<!doctype html>
 <html lang="ta">
 <head>
@@ -379,12 +379,12 @@ footer{max-width:820px;margin:0 auto 30px;padding:0 18px;color:var(--muted);font
 <article>
 <h1>""" + html.escape(plain(row.get("title"))) + """</h1>
 <p class="lead">""" + html.escape(organization) + """</p>
-<section aria-label="Job details"><h2>""" + html.escape(details_heading) + """</h2><dl class="details">""" + detail_html + """</dl></section>
-<section><h2>About this job</h2>""" + paragraphs + """</section>
+<section aria-label="வேலை விவரங்கள்"><h2>""" + html.escape(details_heading) + """</h2><dl class="details">""" + detail_html + """</dl></section>
+<section><h2>இந்த வேலை பற்றிய விவரம்</h2>""" + paragraphs + """</section>
 """ + link_html + """
-<p class="notice">Applicants must read the official source and confirm eligibility, dates, fees and application instructions with the recruiting organization before applying.</p>
+<p class="notice">விண்ணப்பிப்பதற்கு முன், அதிகாரப்பூர்வ அறிவிப்பைப் படித்து கல்வித் தகுதி, வயது வரம்பு, தேதிகள், கட்டணம் மற்றும் விண்ணப்பிக்கும் முறையைத் தொடர்புடைய நிறுவனத்தின் இணையதளத்தில் உறுதிப்படுத்திக் கொள்ளவும்.</p>
 </article></main>
-<footer>© 2026 TAMILAN CAREERS · Independent recruitment information service.</footer>
+<footer>© 2026 TAMILAN CAREERS · சுயாதீன வேலைவாய்ப்புத் தகவல் சேவை.</footer>
 </body></html>
 """
 
