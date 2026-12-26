@@ -346,7 +346,7 @@ const OPT=(arr,first)=>[['',first||'தேர்வு செய்க'],...arr.
 const stOpts=OPT(ST.map(s=>[s.id,s.ta]),'மாநிலம்');
 const chips=(key,items,all)=>`<div class="chips">${all?`<button class="chip ${!S.f[key]?'on':''}" data-a="setF" data-k="${key}" data-v="">${all}</button>`:''}${items.map(([v,l,c])=>`<button class="chip ${S.f[key]===v?'on':''}" data-a="setF" data-k="${key}" data-v="${esc(v)}">${esc(l)}${c!=null?` (${c})`:''}</button>`).join('')}</div>`;
 const loc=j=>j.type==='govt'?(j.level==='central'?'இந்தியா முழுவதும்':sn(j.state)):j.type==='pvt'?(j.city||'—'):cn(j.country);
-const dleft=d=>{const n=left(d);return n<0?'<span class="bad">முடிந்தது</span>':n===0?'<span class="bad">இன்றே கடைசி</span>':`<span class="${n<=7?'warn':'ok'}">${n} நாள் மீதம்</span>`};
+const dleft=d=>{const n=left(d);return n<0?'<span class="bad">காலாவதியானது</span>':n===0?'<span class="bad">இன்றே கடைசி</span>':`<span class="${n<=7?'warn':'ok'}">${n} நாள் மீதம்</span>`};
 function jobCard(j){
   return `<a class="jc" href="#job-${j.id}"><div class="jc-top"><span class="tag t-${j.type}">${TYPE[j.type][0]}</span>${j.featured?'<span class="tag feat">சிறப்பு</span>':''}${j.demo?'<span class="tag mute">மாதிரி</span>':''}${j.status!=='published'?`<span class="tag mute">${j.status==='draft'?'வரைவு':'அனுமதி காத்திருப்பு'}</span>`:''}</div>
   <h3>${esc(j.title)}</h3><div class="job-pair"><div class="job-pair-box"><small>வேலை / பதவி</small><strong>${esc(j.post||j.title)}</strong></div><div class="job-pair-box"><small>நிறுவனம் / துறை</small><strong>${esc(j.org||dn(j.dept)||TYPE[j.type][0])}</strong></div></div>
