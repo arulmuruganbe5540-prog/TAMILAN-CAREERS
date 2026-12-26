@@ -714,12 +714,22 @@ function startTimer(){
 }
 function pHome(){
   const g=byType('govt'),p=byType('pvt'),i=byType('intl');
-  const jobCategories=`<section class="w sec"><div class="three home-cats">
-    <a class="secard govt" href="#govt"><h3>அரசு வேலைகள்</h3><p>மத்திய மற்றும் மாநில அரசு வேலை அறிவிப்புகள், தகுதி, துறை மற்றும் மாநிலம் வாரியாக.</p><span class="btn sm" style="margin-top:12px">அரசு வேலைகளைப் பார்க்க →</span></a>
-    <a class="secard pvt" href="#private"><h3>தனியார் வேலைகள்</h3><p>நிறுவன வேலைவாய்ப்புகள், துறை, அனுபவம் மற்றும் வேலை இடம் வாரியாக.</p><span class="btn sm" style="margin-top:12px">தனியார் வேலைகளைப் பார்க்க →</span></a>
-    <a class="secard intl" href="#intl"><h3>வெளிநாட்டு வேலைகள்</h3><p>நாடு, வேலை வகை, விசா மற்றும் சரிபார்க்கப்பட்ட நிறுவன விவரங்களுடன்.</p><span class="btn sm" style="margin-top:12px">வெளிநாட்டு வேலைகளைப் பார்க்க →</span></a>
-  </div></section>`;
-  return `${hero()}${jobCategories}
+  const preview=(arr,type,label,href,empty)=>{
+    const loading=S.publicFeed.status==='loading';
+    const failed=S.publicFeed.status==='error';
+    const cards=loading
+      ? '<div class="empty">வேலைவாய்ப்பு விவரங்கள் சரிபார்க்கப்படுகின்றன…</div>'
+      : failed
+        ? '<div class="empty">வேலைவாய்ப்பு விவரங்களை இப்போது பெற முடியவில்லை.</div>'
+        : arr.length
+          ? '<div class="grid g2">'+arr.slice(0,3).map(jobCard).join('')+'</div>'
+          : '<div class="empty">'+empty+'</div>';
+    return `<section class="w sec home-job-section"><div class="sh"><div><h2>${label}</h2><p class="hint" style="margin:2px 0 0;padding:0">மொத்தம் ${arr.length} வேலைவாய்ப்புகள்</p></div><a class="btn sm" href="#${href}">அனைத்து ${label} பார்க்க →</a></div>${cards}</section>`;
+  };
+  return `${hero()}
+  ${preview(g,'govt','அரசு வேலைகள்','govt','தற்போது அரசு வேலை அறிவிப்புகள் இல்லை.')}
+  ${preview(p,'pvt','தனியார் வேலைகள்','private','தற்போது தனியார் வேலைவாய்ப்புகள் இல்லை.')}
+  ${preview(i,'intl','வெளிநாட்டு வேலைகள்','intl','தற்போது வெளிநாட்டு வேலைவாய்ப்புகள் இல்லை.')}
   <section class="w sec"><div class="two"><div class="panel"><h3>வயது தகுதி கணிப்பான்</h3><form data-f="age" class="frm">${F('பிறந்த தேதி','dob',{t:'date',req:1})}${F('கணக்கிட வேண்டிய தேதி','asof',{t:'date',req:1,val:addDays(60)})}<div class="fld full"><button class="btn">வயதைக் கணக்கிடு</button></div></form><div id="ageOut" class="hint"></div></div>
   <div class="panel"><h3>வேலை அறிவிப்பு எச்சரிக்கை</h3><p style="color:var(--muted);font-size:14px">புதிய வேலை அறிவிப்புகள் பற்றிய தகவல்களைப் பெற பதிவு செய்யலாம்.</p><p style="margin-top:12px"><a class="btn" href="#seeker">இலவசமாகப் பதிவு செய்க</a></p></div></div></section>`;
 }
@@ -748,7 +758,7 @@ function pGovt(){
   if(t==='dept')body=g.length?`<div class="grid">${DEPTS.filter(d=>g.some(j=>j.dept===d[0])).map(d=>`<a class="tile" href="#dept-${d[0]}"><span>${d[1]}</span><b>${g.filter(j=>j.dept===d[0]).length}</b></a>`).join('')}</div>`:`<div class="empty">தற்போது அரசு வேலை அறிவிப்புகள் இல்லை.</div>`;
   if(t==='state')body=g.some(j=>j.level==='state')?`<p class="hint" style="margin:0 0 10px">அறிவிப்பு உள்ள மாநிலங்கள் மட்டும் காட்டப்படும்.</p><div class="grid">${ST.filter(s=>g.some(j=>j.state===s.id)).map(s=>`<a class="tile" href="#state-${s.id}"><span>${s.ta}</span><b>${g.filter(j=>j.state===s.id).length}</b></a>`).join('')}</div>`:`<div class="empty">தற்போது மாநில அரசு வேலை அறிவிப்புகள் இல்லை.</div>`;
   if(t==='central')body=list(g.filter(j=>j.level==='central'));
-  return crumb([['முகப்பு','home'],['அரசு வேலை']])+sectionHead('அரசு வேலை வாய்ப்புகள்','தகுதி, துறை அல்லது மாநிலம் — உங்களுக்கு ஏற்றதைத் தேர்வு செய்க','')+
+  return crumb([['முகப்பு','home'],['அரசு வேலை']])+sectionHead('அரசு வேலை வாய்ப்புகள்',`மொத்தம் ${g.length} அரசு வேலை அறிவிப்புகள் — தகுதி, துறை அல்லது மாநிலம் வாரியாகத் தேர்வு செய்க`,'')+
   `<section class="w sec" style="padding-top:12px"><div class="tabs">${tabs.map(x=>`<button class="${t===x[0]?'on':''}" data-a="setTab" data-k="f.govtTab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${body}${adSlot('article')}
   </section>`;
 }
