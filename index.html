@@ -104,8 +104,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tabs button.on:hover{background:#fff;color:#8f1024}
 .az button{background:#8f1024!important;color:#fff!important;border:1px solid #6f0b1b!important;border-radius:8px;padding:6px 10px;font-weight:700}
 .az button.on{background:#fff!important;color:#8f1024!important;border-color:#8f1024!important}
-.chips .chip{border-color:#8f1024;color:#8f1024}
-.chips .chip.on{background:#8f1024;color:#fff;border-color:#6f0b1b}
+.job-category-menu .chip{background:#8f1024;color:#fff;border-color:#6f0b1b}
+.job-category-menu .chip.on{background:#fff;color:#8f1024;border-color:#8f1024}
+.job-category-menu .chip:hover{background:#b51c36;color:#fff}
 .job-detail-title{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:10px;background:linear-gradient(110deg,#8f1024,#c51d3a);color:#ffe5a3;font-weight:800}.jc h3{font-size:17px;margin:9px 0 6px;padding:8px 11px;border-radius:9px;background:linear-gradient(110deg,#8f1024,#c51d3a);color:#ffe5a3;font-weight:800;line-height:1.5}
 .job-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
 .job-pair-box{min-width:0;background:var(--surface);border:1px solid var(--line);border-top:3px solid #9b1730;border-radius:11px;padding:12px;text-align:center}
@@ -460,7 +461,7 @@ function pPrivate(){
   if(f.pQ)a=a.filter(j=>(j.title+j.org+j.post).toLowerCase().includes(f.pQ.toLowerCase()));if(f.pCity)a=a.filter(j=>(j.city||'').includes(f.pCity));
   return crumb([['முகப்பு','home'],['தனியார் வேலை']])+sectionHead('இந்திய தனியார் வேலை வாய்ப்புகள்','A முதல் Z வரை — எல்லா துறைகள், எல்லா தகுதிகள்')+
   `<section class="w sec" style="padding-top:8px"><div class="panel"><div class="lbl" style="margin-bottom:6px">A – Z துறைகள்</div><div class="az"><button class="${!f.pLetter?'on':''}" data-a="setF" data-k="pLetter" data-v="">அனைத்தும்</button>${letters.map(l=>`<button class="${f.pLetter===l?'on':''}" data-a="setF" data-k="pLetter" data-v="${l}">${l}</button>`).join('')}</div>
-  ${chips('pCat',shownCats.map(c=>[c[0],c[1],byType('pvt').filter(j=>j.cat===c[0]).length]),'எல்லாத் துறையும்')}
+  <div class="job-category-menu">${chips('pCat',shownCats.map(c=>[c[0],c[1],byType('pvt').filter(j=>j.cat===c[0]).length]),'எல்லாத் துறையும்')}</div>
   <div class="fl" style="margin-top:14px"><label class="lbl">தகுதி<select data-a="selF" data-k="pQual"><option value="">அனைத்தும்</option>${QUALS.map(q=>`<option value="${q[0]}" ${f.pQual===q[0]?'selected':''}>${q[1]}</option>`).join('')}</select></label><label class="lbl">நகரம்<input data-a="inF" data-k="pCity" value="${esc(f.pCity)}" placeholder="எ.கா. சென்னை"></label><label class="lbl">பதவி / நிறுவனம்<input data-a="inF" data-k="pQ" value="${esc(f.pQ)}" placeholder="தேடுக"></label></div></div>
   <div class="sh" style="margin-top:20px"><h2>${a.length} வேலைகள்</h2></div>${list(a,'இந்தத் தேர்வுக்கு வேலைகள் இல்லை. வடிகட்டிகளை மாற்றிப் பாருங்கள்.')}${adSlot('article')}</section>`;
 }
@@ -474,7 +475,7 @@ function pIntl(){
   return crumb([['முகப்பு','home'],['வெளிநாட்டு வேலை']])+sectionHead('வெளிநாட்டு வேலை வாய்ப்புகள்','நாடு வாரியாக, சமையல் முதல் மென்பொருள் வரை')+
   `<section class="w sec" style="padding-top:8px"><div class="warnbox" style="margin-bottom:14px"><b>எச்சரிக்கை:</b> விண்ணப்பக் கட்டணம் அல்லது விசா பணம் முன்கூட்டியே கேட்கும் ஏஜென்ட்களை நம்ப வேண்டாம். ஏஜென்சியின் உரிமம் / பதிவு எண்ணை அரசு தளத்தில் சரிபார்த்த பின்னரே தொடரவும்.</div>
   <div class="panel"><div class="lbl" style="margin-bottom:6px">நாடு</div>${chips('iCountry',COUNTRIES.map(c=>[c[0],c[1],byType('intl').filter(j=>j.country===c[0]).length]),'எல்லா நாடுகளும்')}
-  <div class="lbl" style="margin:14px 0 6px">A – Z வேலை வகை</div><div class="az"><button class="${!f.iLetter?'on':''}" data-a="setF" data-k="iLetter" data-v="">அனைத்தும்</button>${letters.map(l=>`<button class="${f.iLetter===l?'on':''}" data-a="setF" data-k="iLetter" data-v="${l}">${l}</button>`).join('')}</div>${chips('iCat',shown.map(c=>[c[0],c[1]]),'எல்லா வகையும்')}
+  <div class="lbl" style="margin:14px 0 6px">A – Z வேலை வகை</div><div class="az"><button class="${!f.iLetter?'on':''}" data-a="setF" data-k="iLetter" data-v="">அனைத்தும்</button>${letters.map(l=>`<button class="${f.iLetter===l?'on':''}" data-a="setF" data-k="iLetter" data-v="${l}">${l}</button>`).join('')}</div><div class="job-category-menu">${chips('iCat',shown.map(c=>[c[0],c[1]]),'எல்லா வகையும்')}</div>
   <div class="fl" style="margin-top:14px"><label class="lbl">பதவி / நிறுவனம்<input data-a="inF" data-k="iQ" value="${esc(f.iQ)}" placeholder="தேடுக"></label></div></div>
   <div class="sh" style="margin-top:20px"><h2>${a.length} வேலைகள்</h2></div>${list(a,'இந்த நாட்டிற்கு / வகைக்கு வேலைகள் இல்லை.')}${adSlot('article')}</section>`;
 }
