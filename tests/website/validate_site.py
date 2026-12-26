@@ -69,6 +69,7 @@ for folder, slug, target in [('state','tn','state-tn'),('qual','10','qual-10'),(
  assert 'noindex,follow' in legacy_html and f'url=/#'+target in legacy_html
 assert "['papers','முந்தைய வினாத்தாள்கள்']" in H and "['results','தேர்வு முடிவுகள்']" in H
 assert "official:'https://www.tnpsc.gov.in/'" in H and "official:'https://ssc.gov.in/'" in H
+assert "official:'https://upsc.gov.in/'" in H
 assert "req:type==='govt'" in H and "!officialSite&&!applyUrl" in H
 assert "!j.lic||!d.get('nofee')" in H
 assert "['newjob','புதிய வேலைப் பதிவு']" in H and "postForm(S.postType||'govt','super')" in H
