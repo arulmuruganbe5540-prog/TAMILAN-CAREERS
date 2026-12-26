@@ -31,6 +31,15 @@ test('government, private and international category menus use the red menu wrap
   assert.ok(html.includes('.job-category-menu .chip{background:#8f1024'));
 });
 
+test('red tab styling is scoped only to government job tabs', () => {
+  assert.ok(html.includes('class="tabs govt-tabs"'), 'government tab group should carry its own styling scope');
+  assert.ok(html.includes('.govt-tabs{background:#8f1024'));
+  assert.ok(html.includes('.govt-tabs button{color:#fff'));
+  assert.ok(html.includes('.govt-tabs button.on{background:#fff'));
+  assert.ok(!html.includes('.tabs{background:#8f1024'), 'generic tabs must not receive the red theme');
+  assert.ok(!html.includes('.tabs button{color:#fff'), 'generic tab buttons must retain their original theme');
+});
+
 test('job detail page shows expiry and handles an unannounced deadline', () => {
   assert.ok(html.includes('class="expiry-line">விண்ணப்ப நிலை:'));
   assert.ok(html.includes('கடைசி தேதி அறிவிக்கப்படவில்லை'));
