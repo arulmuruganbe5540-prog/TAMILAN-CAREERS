@@ -173,6 +173,31 @@ def fetch_jobs() -> list[dict]:
     for row in rows:
         if row.get("status") != "published" or row.get("category") not in CATEGORY_META:
             continue
+
+        # A published status alone is not proof that the recruitment details
+        # were checked. Require a recorded verification timestamp and a
+        # secure primary source URL before making a page indexable.
+        verified_at = plain(row.get("source_verified_at"))
+        source_url = plain(row.get("official_notification_url") or row.get("source_url"))
+        try:
+            verified_time = dt.datetime.fromisoformat(verified_at.replace("Z", "+00:00"))
+            if verified_time.tzinfo is None:
+                verified_time = verified_time.replace(tzinfo=dt.timezone.utc)
+        except (TypeError, ValueError):
+            print("Skipping job without a valid source verification timestamp:", plain(row.get("title")))
+            continue
+        if verified_time > now:
+            print("Skipping job with a future source verification timestamp:", plain(row.get("title")))
+            continue
+        try:
+            parsed_source = urllib.parse.urlparse(source_url)
+            source_is_https = parsed_source.scheme == "https" and bool(parsed_source.netloc)
+        except ValueError:
+            source_is_https = False
+        if not source_is_https:
+            print("Skipping job without a secure official/source URL:", plain(row.get("title")))
+            continue
+
         if row.get("category") in {"private", "international"} and not plain(row.get("country")):
             raise RuntimeError("A published external job is missing its verified country; refusing to generate invalid JobPosting data.")
         published = row.get("published_at") or row.get("created_at")
