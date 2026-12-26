@@ -748,8 +748,10 @@ function pSearch(){
 /* government */
 function pJobCategory(type){
  const title=type==='pvt'?'தனியார் வேலைவாய்ப்புகள்':'வெளிநாட்டு வேலைவாய்ப்புகள்',all=byType(type),key=type==='pvt'?'pCat':'iCat',categories=type==='pvt'?PCATS:ICATS;
- const arr=S.f[key]?all.filter(j=>j.cat===S.f[key]):all;
- const categoryMenu=`<div class="panel" style="margin-bottom:14px"><div class="lbl" style="margin-bottom:8px">வேலை வகை</div><div class="job-category-menu">${chips(key,categories.map(c=>[c[0],c[1],all.filter(j=>j.cat===c[0]).length]),'அனைத்து வேலை வகைகளும்')}</div></div>`;
+ const availableCategories=categories.filter(c=>all.some(j=>j.cat===c[0]));
+ const selectedCategory=availableCategories.some(c=>c[0]===S.f[key])?S.f[key]:'';
+ const arr=selectedCategory?all.filter(j=>j.cat===selectedCategory):all;
+ const categoryMenu=availableCategories.length?`<div class="panel" style="margin-bottom:14px"><div class="lbl" style="margin-bottom:8px">வேலை வகை</div><div class="job-category-menu">${chips(key,availableCategories.map(c=>[c[0],c[1],all.filter(j=>j.cat===c[0]).length]),'அனைத்து வேலை வகைகளும்')}</div></div>`:'';
  let body='';
  if(S.publicFeed.status==='loading')body='<div class="empty">வேலைவாய்ப்பு விவரங்கள் சரிபார்க்கப்படுகின்றன…</div>';
  else if(S.publicFeed.status==='error')body='<div class="empty">'+esc(S.publicFeed.error)+'<p style="margin-top:12px"><button class="btn" data-a="retryJobs" type="button">மீண்டும் முயற்சி செய்க</button></p></div>';
