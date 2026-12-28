@@ -382,7 +382,7 @@ const grpName=(sid,key)=>{if(sid==='tn')return {psc:'TNPSC (குரூப் 1
   const s=ST.find(x=>x.id===sid);return {psc:(s&&s.psc?s.psc:sn(sid)+' மாநில தேர்வாணையம்'),police:sn(sid)+' காவல் / சீருடைப் பணி',teach:sn(sid)+' ஆசிரியர் தேர்வு',health:sn(sid)+' சுகாதாரத் துறை',local:sn(sid)+' உள்ளாட்சி / கிராம நிர்வாகம்',eb:sn(sid)+' மின்வாரியம்'}[key]||dn(key)};
 
 /* ---------- app state ---------- */
-const S={jobs:[],nid:1,session:null,saGatePassed:false,saved:new Set(),apps:[],logs:[],q:'',qt:'',
+const S={jobs:[],publicJobs:[],nid:1,session:null,saGatePassed:false,saved:new Set(),apps:[],logs:[],q:'',qt:'',
  f:{govtTab:'all',stQual:'',stGrp:'',stBy:'qual',qLvl:'',dLvl:'',pCat:'',pLetter:'',pQual:'',pQ:'',pCity:'',iCountry:'',iCat:'',iLetter:'',iQ:''},
  adminTab:'dash',saTab:'ov',postType:'govt',empTab:'dash',seekTab:'dash',seekMode:'login',empMode:'login',empReg:'in',postsType:'',postsStatus:'',
  settings:{hero:{rot:true,timer:true,mq:true,words:['அரசு வேலை','தனியார் வேலை','வெளிநாட்டு வேலை']},ads:false,adsOn:{head:false,article:false,side:false,foot:false},adsense:'',ga:'',gsc:'',
@@ -402,7 +402,7 @@ function currentGovtJob(j,now=Date.now()){
  if(closing){const end=new Date(String(closing).slice(0,10)+'T23:59:59+05:30').getTime();if(Number.isFinite(end)&&end<now)return false}
  return true;
 }
-const pub=()=>S.jobs.filter(j=>['govt','pvt','intl'].includes(j.type)&&j.status==='published'&&currentGovtJob(j)).sort((a,b)=>new Date(b.published_at||b.publishedAt||b.posted||b.created_at||b.createdAt)-new Date(a.published_at||a.publishedAt||a.posted||a.created_at||a.createdAt));
+const pub=()=>S.publicJobs.filter(j=>['govt','pvt','intl'].includes(j.type)&&j.status==='published'&&currentGovtJob(j)).sort((a,b)=>new Date(b.published_at||b.publishedAt||b.posted||b.created_at||b.createdAt)-new Date(a.published_at||a.publishedAt||a.posted||a.created_at||a.createdAt));
 const byType=t=>pub().filter(j=>j.type===t);
 /* ---------- public Supabase jobs feed (read-only; RLS enforced) ---------- */
 const TC_SUPABASE_URL='https://qkmljuuusfjowexvybvy.supabase.co';
@@ -566,7 +566,7 @@ async function loadPublicGovtJobs(){
   const endpoint=TC_SUPABASE_URL+'/rest/v1/jobs?select='+fields+'&status=eq.published&category=in.(government,private,international)&order=published_at.desc&limit=1000';
   const response=await fetch(endpoint,{method:'GET',headers:{apikey:TC_SUPABASE_PUBLISHABLE_KEY,Accept:'application/json'},cache:'no-store',signal:controller.signal});
   if(!response.ok)throw new Error('Jobs API returned '+response.status);
-  const rows=await response.json();S.jobs=Array.isArray(rows)?rows.map(mapPublicJob).filter(j=>currentGovtJob(j)):[];
+  const rows=await response.json();S.publicJobs=Array.isArray(rows)?rows.map(mapPublicJob).filter(j=>currentGovtJob(j)):[];
   S.publicFeed={status:'success',error:''};render();
  }catch(error){console.warn('Public jobs feed unavailable.',error);S.publicFeed={status:'error',error:error&&error.name==='AbortError'?'இணைய இணைப்பு தாமதமாகிறது. மீண்டும் முயற்சிக்கவும்.':'வேலைவாய்ப்பு விவரங்களைப் பெற முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'};render();
  }finally{clearTimeout(timeout)}
@@ -830,7 +830,7 @@ function socTab(){const n=S.settings.notif||{};return `<div class="panel"><h3>�
 function datTab(){const ex=S.jobs.filter(j=>j.lastDate&&left(j.lastDate)<0).length,soon=pub().filter(j=>left(j.lastDate)>=0&&left(j.lastDate)<=7);return `<div class="stats"><div class="stat"><b>${ex}</b><span>காலாவதி போஸ்ட்</span></div><div class="stat"><b>${soon.length}</b><span>7 நாளில் முடிவு</span></div></div><div class="panel"><h3>காலாவதி & தரவு ஏற்றுமதி</h3><label class="ck"><input type="checkbox" data-sh="hx" ${S.settings.hideExpired?'checked':''}> காலாவதியான போஸ்ட்களை தளத்தில் மறை (தற்போதைய தள அமைப்பு)</label><p class="hint">இந்த அமைப்பு தளத்தின் காலாவதி போஸ்ட் காட்சியை கட்டுப்படுத்தும்; இது Database பதிவுகளை நீக்காது.</p><p style="margin-top:12px"><button class="btn sm" data-sh="csv">வேலைப் பதிவுகள் CSV பதிவிறக்கம்</button> <button class="btn alt sm" data-sh="bak">வேலைப் பதிவுகள் JSON ஏற்றுமதி</button></p><p class="hint" style="margin-top:10px">JSON கோப்பில் தற்போது ஏற்றப்பட்டுள்ள வேலைப் பதிவுகள் மட்டும் இருக்கும். இது முழு Supabase Database Backup அல்ல; பயனர்கள், விண்ணப்பங்கள், அமைப்புகள் அல்லது Storage கோப்புகள் இதில் சேராது.</p></div><div class="panel" style="margin-top:14px"><h3>விரைவில் முடிவடைபவை — நினைவூட்டல் பகிர்வு</h3>${soon.map(j=>`<div class="sp"><span>${esc(j.title)} · ${dleft(j.lastDate)}</span><button class="btn sm" data-sh="cp" data-id="${j.id}">உரை நகல்</button></div>`).join('')||'<span class="hint">இல்லை</span>'}</div>`}
 /* job detail */
 function pJob(id){
-  const j=S.jobs.find(x=>String(x.id)===String(id));if(!j||!['govt','pvt','intl'].includes(j.type))return pNF();
+  const j=(S.publicJobs||[]).find(x=>String(x.id)===String(id))||S.jobs.find(x=>String(x.id)===String(id));if(!j||!['govt','pvt','intl'].includes(j.type))return pNF();
   document.title=j.title;
   const rows=[['நிறுவனம் / துறை',j.org],['பதவி',j.post],['காலியிடங்கள்',j.vac],['கல்வித் தகுதி',j.qualificationText||j.qual.map(q=>QN[q]).filter(Boolean).join(', ')],['சம்பளம்',j.salary],['கடைசி தேதி',j.lastDate?fmt(j.lastDate)+' ('+(left(j.lastDate)<0?'முடிந்தது':left(j.lastDate)+' நாள் மீதம்')+')':'அறிவிப்பில் குறிப்பிடப்படவில்லை'],['வெளியிட்ட தேதி',fmt(j.posted)]];
   if(j.type==='govt')rows.push(['இடம்',loc(j)],['துறை',j.departmentName||dn(j.dept)],['தேர்வு / குரூப்',j.grp||grpName(j.state||'',j.dept)],['வயது வரம்பு',j.age],['விண்ணப்பக் கட்டணம்',j.fee],['தேர்வு முறை',j.sel],['அறிவிப்பு எண்',j.notif]);
