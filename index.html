@@ -50,6 +50,7 @@
 <!-- End Google Tag Manager (noscript) -->
 
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://qkmljuuusfjowexvybvy.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wdth,wght@75..125,500..800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -558,17 +559,30 @@ function mapPublicJob(row){
  const type=row.category==='government'?'govt':row.category==='international'?'intl':'pvt';
  return {id:String(row.id),slug:String(row.slug||''),type,status:'published',metadata:row.metadata||{},imageUrl:safeUrl(row.image_url||''),jtype:String(row.employment_type||''),title:String(row.title||'வேலைவாய்ப்பு அறிவிப்பு'),org:String(row.organization||row.department||'அரசுத் துறை'),post:(Array.isArray(row.metadata?.post_breakdown)&&row.metadata.post_breakdown.length===1?String(row.metadata.post_breakdown[0].post||row.title):String(row.job_subcategory||row.title||'அரசுப் பணி')),vac:row.vacancies==null?'':String(row.vacancies),qual:[],qualificationText:String(row.qualification||''),salary:String(row.salary_text||''),lastDate:row.application_end||'',posted:row.published_at||row.created_at||'',published_at:row.published_at||row.created_at||'',created_at:row.created_at||'',level:row.government_level||'central',state:stateCode(row.state),dept:'',departmentName:String(row.department||''),age:String(row.age_limit||''),fee:String(row.application_fee_text||''),sel:String(row.selection_process||''),notif:'',noticeDate:row.notice_date||'',startDate:row.application_start||'',examDate:row.exam_date||'',site:safeUrl(notice),pdfUrl:/\.pdf(?:$|[?#])/i.test(notice)?safeUrl(notice):'',applyUrl:safeUrl(apply),sourceUrl:safeUrl(row.source_url),auto:false,desc:String(row.description||''),keywords:Array.isArray(row.keywords)?row.keywords:[],slugText:String(row.slug||''),officialApplyUrl:safeUrl(apply),officialNoticeUrl:safeUrl(notice),sourceVerifiedAt:row.source_verified_at||'',city:String(row.location||''),country:String(row.country||''),cat:String(row.job_subcategory||''),exp:String(row.experience_required||''),mode:String(row.work_mode||''),visa:String(row.visa_details||''),acc:!!row.accommodation_provided,food:!!row.food_provided,ticket:!!row.ticket_provided,lic:String(row.agency_license_number||''),verified:!!row.source_verified_at};
 }
+/* Saved copy of the job list: show it at once, then refresh from the server in the background. */
+const JOBS_CACHE_KEY='tc_jobs_v1',JOB_FIELDS='id,title,organization,department,vacancies,qualification,salary_text,application_end,published_at,created_at,category,government_level,state,age_limit,application_fee_text,selection_process,notice_date,application_start,exam_date,official_notification_url,official_apply_url,source_url,description,keywords,slug,source_verified_at,image_url,employment_type,location,country,job_subcategory,experience_required,work_mode,visa_details,accommodation_provided,food_provided,ticket_provided,agency_license_number,metadata';
+let jobsRaw='';
+function useJobRows(rows){S.publicJobs=rows.map(mapPublicJob).filter(j=>currentGovtJob(j));S.publicFeed={status:'success',error:''}}
+async function fetchJobRows(query,signal){
+ const response=await fetch(TC_SUPABASE_URL+'/rest/v1/jobs?select='+JOB_FIELDS+'&status=eq.published&category=in.(government,private,international)'+query,{method:'GET',headers:{apikey:TC_SUPABASE_PUBLISHABLE_KEY,Accept:'application/json'},cache:'no-store',signal});
+ if(!response.ok)throw new Error('Jobs API returned '+response.status);
+ const rows=await response.json();return Array.isArray(rows)?rows:[];
+}
 async function loadPublicGovtJobs(){
- S.publicFeed={status:'loading',error:''};
+ if(!jobsRaw){try{const saved=localStorage.getItem(JOBS_CACHE_KEY);if(saved){useJobRows(JSON.parse(saved));jobsRaw=saved}}catch(e){}if(jobsRaw)render()}
+ const hadData=!!jobsRaw;
+ if(!hadData){S.publicFeed={status:'loading',error:''};render()}
  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
+ let fullDone=false;
+ /* First visit straight to one job: fetch just that job so it appears without waiting for the whole list. */
+ const wanted=new URLSearchParams(location.search).get('id')||(location.hash.startsWith('#job-')?location.hash.slice(5):'');
+ if(!hadData&&wanted)fetchJobRows('&id=eq.'+encodeURIComponent(wanted),controller.signal).then(rows=>{if(!fullDone&&rows.length){useJobRows(rows);render()}}).catch(()=>{});
  try{
-  const fields='id,title,organization,department,vacancies,qualification,salary_text,application_end,published_at,created_at,category,government_level,state,age_limit,application_fee_text,selection_process,notice_date,application_start,exam_date,official_notification_url,official_apply_url,source_url,description,keywords,slug,source_verified_at,image_url,employment_type,location,country,job_subcategory,experience_required,work_mode,visa_details,accommodation_provided,food_provided,ticket_provided,agency_license_number,metadata';
-  const endpoint=TC_SUPABASE_URL+'/rest/v1/jobs?select='+fields+'&status=eq.published&category=in.(government,private,international)&order=published_at.desc&limit=1000';
-  const response=await fetch(endpoint,{method:'GET',headers:{apikey:TC_SUPABASE_PUBLISHABLE_KEY,Accept:'application/json'},cache:'no-store',signal:controller.signal});
-  if(!response.ok)throw new Error('Jobs API returned '+response.status);
-  const rows=await response.json();S.publicJobs=Array.isArray(rows)?rows.map(mapPublicJob).filter(j=>currentGovtJob(j)):[];
-  S.publicFeed={status:'success',error:''};render();
- }catch(error){console.warn('Public jobs feed unavailable.',error);S.publicFeed={status:'error',error:error&&error.name==='AbortError'?'இணைய இணைப்பு தாமதமாகிறது. மீண்டும் முயற்சிக்கவும்.':'வேலைவாய்ப்பு விவரங்களைப் பெற முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'};render();
+  const rows=await fetchJobRows('&order=published_at.desc&limit=1000',controller.signal);fullDone=true;
+  const fresh=JSON.stringify(rows);
+  if(fresh!==jobsRaw){jobsRaw=fresh;useJobRows(rows);try{localStorage.setItem(JOBS_CACHE_KEY,fresh)}catch(e){}render()}
+ }catch(error){fullDone=true;console.warn('Public jobs feed unavailable.',error);
+  if(!hadData){S.publicFeed={status:'error',error:error&&error.name==='AbortError'?'இணைய இணைப்பு தாமதமாகிறது. மீண்டும் முயற்சிக்கவும்.':'வேலைவாய்ப்பு விவரங்களைப் பெற முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'};render()}
  }finally{clearTimeout(timeout)}
 }
 
