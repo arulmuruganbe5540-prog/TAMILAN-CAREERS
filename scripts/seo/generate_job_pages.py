@@ -644,28 +644,33 @@ def main() -> None:
          "0.8")
         for slug, row in sorted(all_current.items())
     ]
-    entries = static_urls + job_urls
-    xml = ['<?xml version="1.0" encoding="UTF-8"?>',
-           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for url, lastmod, priority in entries:
-        xml.append("  <url><loc>" + html.escape(url) + "</loc><lastmod>" + lastmod +
-                   "</lastmod><priority>" + priority + "</priority></url>")
-    xml.append("</urlset>")
-    (ROOT / "sitemap.xml").write_text("\n".join(xml) + "\n", encoding="utf-8")
+    def write_urlset(path: Path, urls: list[tuple[str, str, str]]) -> None:
+        urlset = [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        ]
+        for url, lastmod, priority in urls:
+            urlset.append(
+                "  <url><loc>" + html.escape(url) + "</loc><lastmod>" + lastmod +
+                "</lastmod><priority>" + priority + "</priority></url>"
+            )
+        urlset.append("</urlset>")
+        path.write_text("\n".join(urlset) + "\n", encoding="utf-8")
 
-    legacy_job_xml = [
+    # Keep each URL in exactly one child sitemap. sitemap.xml is the sitemap index.
+    write_urlset(ROOT / "static-sitemap.xml", static_urls)
+    write_urlset(ROOT / "job-sitemap-1.xml", job_urls)
+    sitemap_index = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '  <sitemap><loc>' + BASE + '/static-sitemap.xml</loc></sitemap>',
+        '  <sitemap><loc>' + BASE + '/job-sitemap-1.xml</loc></sitemap>',
+        '</sitemapindex>',
     ]
-    for url, lastmod, priority in job_urls:
-        legacy_job_xml.append(
-            "  <url><loc>" + html.escape(url) + "</loc><lastmod>" + lastmod +
-            "</lastmod><priority>" + priority + "</priority></url>"
-        )
-    legacy_job_xml.append("</urlset>")
-    (ROOT / "job-sitemap-1.xml").write_text(
-        "\n".join(legacy_job_xml) + "\n", encoding="utf-8"
+    (ROOT / "sitemap.xml").write_text(
+        "\n".join(sitemap_index) + "\n", encoding="utf-8"
     )
+    entries = static_urls + job_urls
 
     MANIFEST.write_text(json.dumps(sorted(by_category["government"]), indent=2) + "\n", encoding="utf-8")
     PRIVATE_MANIFEST.write_text(json.dumps(sorted(by_category["private"]), indent=2) + "\n", encoding="utf-8")
