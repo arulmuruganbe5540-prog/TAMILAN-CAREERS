@@ -133,7 +133,17 @@ def slug_for(row: dict) -> str:
     slug = re.sub(r"[^a-z0-9-]+", "-", raw.lower()).strip("-")
     if not slug:
         slug = re.sub(r"[^a-z0-9-]+", "-", plain(row.get("id")).lower()).strip("-")
-    if not slug or len(slug) > 120:
+    if not slug:
+        raise RuntimeError("A published job has no safe canonical slug.")
+    # Keep unusually long source slugs usable without dropping the published job.
+    # Add a stable ID suffix so truncation remains deterministic and collision-resistant.
+    if len(slug) > 120:
+        id_suffix = re.sub(r"[^a-z0-9]+", "", plain(row.get("id")).lower())[-8:]
+        if id_suffix:
+            slug = slug[:111].rstrip("-") + "-" + id_suffix
+        else:
+            slug = slug[:120].rstrip("-")
+    if not slug:
         raise RuntimeError("A published job has no safe canonical slug.")
     return slug
 
