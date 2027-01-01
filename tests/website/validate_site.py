@@ -10,7 +10,7 @@ assert legacy_detail.is_file(), 'legacy government job URL fallback missing'
 legacy_html=legacy_detail.read_text(encoding='utf-8')
 assert 'name="robots" content="noindex,follow"' in legacy_html
 assert 'https://tamilancareers.in/job/' in legacy_html
-R=(ROOT/'robots.txt').read_text(encoding='utf-8'); S=(ROOT/'sitemap.xml').read_text(encoding='utf-8'); LS=(ROOT/'job-sitemap-1.xml').read_text(encoding='utf-8')
+R=(ROOT/'robots.txt').read_text(encoding='utf-8'); S=(ROOT/'sitemap.xml').read_text(encoding='utf-8'); ST=(ROOT/'static-sitemap.xml').read_text(encoding='utf-8'); LS=(ROOT/'job-sitemap-1.xml').read_text(encoding='utf-8')
 class Doc(HTMLParser):
  def __init__(self): super().__init__(); self.ids=[]; self.lang=''; self.head=0; self.title=0; self.in_head=False; self.title_text=[]
  def handle_starttag(self,t,a):
@@ -33,11 +33,21 @@ j=re.search(r'<script type="application/ld\+json">(.*?)</script>',H,re.S); asser
 j=json.loads(j.group(1)); assert j['@type']=='WebSite' and j['name']=='Tamilan Careers' and j['url']=='https://tamilancareers.in/'
 assert 'User-agent: *' in R and 'Allow: /' in R and 'Sitemap: https://tamilancareers.in/sitemap.xml' in R
 assert "slug:String(row.slug||'')" in H and "j.type==='govt'&&j.slug?'/job/'" in H
-u=ET.fromstring(S); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
-urls={x.text for x in u.findall('s:url/s:loc',ns)}
+ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+u=ET.fromstring(S)
+assert u.tag.endswith('sitemapindex'), 'sitemap.xml must be a sitemap index'
+sitemap_locations={x.text for x in u.findall('s:sitemap/s:loc',ns)}
+assert sitemap_locations=={'https://tamilancareers.in/static-sitemap.xml','https://tamilancareers.in/job-sitemap-1.xml'}
+static_root=ET.fromstring(ST)
+job_root=ET.fromstring(LS)
+static_urls={x.text for x in static_root.findall('s:url/s:loc',ns)}
+legacy_urls={x.text for x in job_root.findall('s:url/s:loc',ns)}
+urls=static_urls|legacy_urls
 required={'https://tamilancareers.in/','https://tamilancareers.in/job/','https://tamilancareers.in/private-jobs/','https://tamilancareers.in/international-jobs/','https://tamilancareers.in/privacy.html','https://tamilancareers.in/about.html','https://tamilancareers.in/terms.html','https://tamilancareers.in/disclaimer.html','https://tamilancareers.in/support.html'}
-assert required.issubset(urls)
-assert len(urls)==len(u.findall('s:url/s:loc',ns))
+assert required==static_urls, 'static sitemap must contain all and only the canonical static pages'
+assert len(static_urls)==len(ET.fromstring(ST).findall('s:url/s:loc',ns))
+assert len(legacy_urls)==len(ET.fromstring(LS).findall('s:url/s:loc',ns))
+assert not (static_urls & legacy_urls), 'a URL must not be duplicated across child sitemaps'
 manifest=json.loads((ROOT/'.seo-generated-job-pages.json').read_text(encoding='utf-8'))
 private_manifest=json.loads((ROOT/'.seo-generated-private-job-pages.json').read_text(encoding='utf-8'))
 international_manifest=json.loads((ROOT/'.seo-generated-international-job-pages.json').read_text(encoding='utf-8'))
@@ -46,10 +56,10 @@ expected_job_urls={f'https://tamilancareers.in/job/{slug}/' for slug in all_job_
 legacy_root=ET.fromstring(LS)
 legacy_urls={x.text for x in legacy_root.findall('s:url/s:loc',ns)}
 assert legacy_urls==expected_job_urls, 'legacy job sitemap must contain only current canonical job pages'
-actual_job_urls={url for url in urls if urlparse(url).path.startswith('/job/')}
-assert expected_job_urls.issubset(actual_job_urls), 'generated canonical job pages are missing from sitemap'
+actual_job_urls=legacy_urls
+assert actual_job_urls==expected_job_urls, 'job sitemap must contain all and only current canonical job pages'
 assert not any(urlparse(url).path=='/job.html' for url in urls), 'non-canonical query job URLs must not be in sitemap'
-assert len(urls)==len(expected_job_urls)+len(required), 'sitemap contains missing or unexpected URLs'
+assert len(urls)==len(expected_job_urls)+len(required), 'sitemap index contains missing or unexpected URLs'
 job_index=ROOT/'job'/'index.html'
 assert job_index.is_file(), 'government jobs index page missing'
 job_index_content=job_index.read_text(encoding='utf-8')
