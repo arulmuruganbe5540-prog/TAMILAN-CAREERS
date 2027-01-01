@@ -55,6 +55,7 @@ jobs:
             Please review the generated page and sitemap diff.
           add-paths: |
             sitemap.xml
+            static-sitemap.xml
             .seo-generated-job-pages.json
             .seo-generated-private-job-pages.json
             .seo-generated-international-job-pages.json
